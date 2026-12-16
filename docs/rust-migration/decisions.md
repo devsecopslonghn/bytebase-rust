@@ -2789,3 +2789,9 @@ DROP forms outside the common path.
 Defer row archives on MariaDB. Additive DDL records an empty backup
 and versioned files bypass sheet backup. Compare target rows after lock contention, rollback
 and crashes with independent MariaDB servers for Go and Rust.
+
+### MariaDB periodic discovery and unsynced review
+
+Exercise MariaDB during the HA job's existing fifteen-minute scan.
+Set BB_MARIADB_PREFIX for the extracted installation alongside
+BB_MYSQL_PREFIX. Go and Rust each use separate loopback servers.

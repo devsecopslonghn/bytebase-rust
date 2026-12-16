@@ -2510,3 +2510,9 @@ MariaDB migration tasks share the integer DML, additive DDL and versioned releas
 executor with MySQL. The worker selects the MariaDB reader for schema
 validation and history snapshots. It rechecks the metadata versions
 after target I/O and before claiming the run.
+
+### MariaDB periodic discovery and unsynced review
+
+The periodic instance scan schedules MariaDB through the existing
+advisory lock and activation checks. A direct review target without a
+schema reports missing metadata and leaves prior threads open.

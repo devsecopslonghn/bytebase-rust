@@ -3,6 +3,7 @@ from contextlib import ExitStack
 import os
 from pathlib import Path
 from verify_mysql_preview import target as mysql_target
+from verify_mariadb_preview import target as maria_target
 from datetime import datetime, timezone
 import json
 import time
@@ -33,12 +34,15 @@ def observe(url):
     return state
 
 
-def prepare(url, number, mysql_port):
+def prepare(url, number, mysql_port, maria_port):
     config = json.loads(admin_metadata(number))
     config.update(activation=True, syncInterval='60s', syncDatabases=dict(databases=['alpha','zulu']))
     mysql = json.loads(admin_metadata(mysql_port))
     mysql.update(engine='MYSQL', activation=True, syncInterval='60s',
                  syncDatabases=dict(databases=['alpha','team db']))
+    maria = json.loads(admin_metadata(maria_port))
+    maria.update(engine='MARIADB', activation=True, syncInterval='60s',
+                 syncDatabases=dict(databases=['alpha']))
     base = json.dumps(config)
     disabled = json.dumps(dict(config, syncInterval='0s'))
     future = json.dumps(dict(config, lastSyncTime='2099-01-01T00:00:00Z'))
@@ -46,6 +50,8 @@ def prepare(url, number, mysql_port):
             WHERE replica_id='rolling-restart';
         INSERT INTO project(workspace,resource_id,name,deleted) VALUES ('ws-a','archived','Archived',true);
         INSERT INTO instance(workspace,resource_id,project,metadata) VALUES
+            ('ws-a','scheduled-maria','alpha','{json.dumps(maria)}'),
+            ('ws-a','scheduled-maria-disabled','alpha','{json.dumps(dict(maria,syncInterval="0s"))}'),
             ('ws-a','scheduled-mysql','alpha','{json.dumps(mysql)}'),
             ('ws-a','scheduled-mysql-disabled','alpha','{json.dumps(dict(mysql,syncInterval="0s"))}'),
             ('ws-a','scheduled-live','alpha','{base}'),
@@ -72,7 +78,7 @@ def prepare(url, number, mysql_port):
           RETURN NEW;
         END $$;
         CREATE TRIGGER observe_schedule AFTER UPDATE ON instance FOR EACH ROW
-            WHEN (NEW.resource_id IN ('scheduled-live','scheduled-mysql')) EXECUTE FUNCTION observe_schedule()""")
+            WHEN (NEW.resource_id IN ('scheduled-live','scheduled-mysql','scheduled-maria')) EXECUTE FUNCTION observe_schedule()""")
 
 
 def periodic(root, urls, started):
@@ -88,7 +94,11 @@ def periodic(root, urls, started):
             mysql_path.mkdir()
             prefix = Path(os.environ.get('BB_MYSQL_PREFIX','/usr')).resolve()
             mysql_port = stack.enter_context(mysql_target(mysql_path, prefix))
-            prepare(url, number, mysql_port)
+            maria_path = root / ('maria-'+side)
+            maria_path.mkdir()
+            maria_prefix = Path(os.environ.get('BB_MARIADB_PREFIX','/usr')).resolve()
+            maria_port = stack.enter_context(maria_target(maria_path, maria_prefix))
+            prepare(url, number, mysql_port, maria_port)
         time.sleep(max(0, 890-(time.monotonic()-started)))
         before = list(map(observe,urls))
         assert before[0] == before[1] and before[0]['schemas'] is None, before
@@ -99,18 +109,21 @@ def periodic(root, urls, started):
             while sql(url, 'SELECT count(*) FROM scheduled_events') == '0':
                 assert time.monotonic() < deadline, 'missing periodic tick'
                 time.sleep(1)
-            wait_for(url, "SELECT count(*) FROM db_schema WHERE instance LIKE 'scheduled-%'", '3')
+            wait_for(url, "SELECT count(*) FROM db_schema WHERE instance LIKE 'scheduled-%'", '4')
             assert sql(url, """SELECT count(*),bool_and(held AND at_time>=pg_postmaster_start_time()
-                         + interval '15 minutes') FROM scheduled_events""") == '2|t'
+                         + interval '15 minutes') FROM scheduled_events""") == '3|t'
             state = observe(url)
             assert state['instances']['scheduled-live']['lastSyncTime'] == 'recent'
             assert state['instances']['scheduled-mysql']['lastSyncTime'] == 'recent'
-            for key in ('scheduled-mysql-disabled','scheduled-disabled','scheduled-future','scheduled-archived'):
+            assert state['instances']['scheduled-maria']['lastSyncTime'] == 'recent'
+            for key in ('scheduled-maria-disabled','scheduled-mysql-disabled','scheduled-disabled','scheduled-future','scheduled-archived'):
                 assert state['instances'][key] == before[0]['instances'][key]
-            assert [r[:2] for r in state['schemas']] == [['scheduled-future','alpha'],['scheduled-live','alpha'],['scheduled-mysql','alpha']]
+            assert [r[:2] for r in state['schemas']] == [['scheduled-future','alpha'],['scheduled-live','alpha'],['scheduled-maria','alpha'],['scheduled-mysql','alpha']]
             assert all('periodic' in r[-1] for r in state['schemas'][:2])
             assert state['schemas'][2][2]['schemas']==[{}]
-            assert 'FOREIGN_KEY_CHECKS' in state['schemas'][2][-1]
+            assert 'EXPLICIT_DEFAULTS_FOR_TIMESTAMP' in state['schemas'][2][-1]
+            assert state['schemas'][3][2]['schemas']==[{}]
+            assert 'FOREIGN_KEY_CHECKS' in state['schemas'][3][-1]
             assert any(r[:2]==['scheduled-mysql','team db'] and not r[3] and
                        r[4]['lastSyncTime']=='2099-01-01T00:00:00Z' for r in state['databases'])
             assert any(r[:4] == ['scheduled-live','missing','alpha',True] for r in state['databases'])

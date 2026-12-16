@@ -5986,3 +5986,24 @@ under lock and timeouts. Restarted after interruption before commit,
 after commit, between autocommit statements and after schema sync.
 Compared revision skips, retries, reactivation, DDL and raw dumps.
 See benchmarks/results/m2-mariadb-dml-* for timing and suite totals.
+
+### 2026-12-16 MariaDB discovery and missing metadata
+
+[CI 49695948466](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49695948466) passed all seven jobs on
+596f30d2a6c92edd1cee01261e1b088a0eaec181 in 28 min 19 s.
+
+[CI 49700122565](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49700122565) on c4ac43012576f382e37282fb924b84ae51ef1025 was pending at local freeze.
+
+On base c4ac430, incremental check took 2 s and 2 focused tests
+took 24 s. The debug build took 32 s. The debug comparison took
+8 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (539 passed, 5 ignored). One release build took 703 s.
+The 7 affected suites took 1062 s on that release, with 241 paired
+cases, 52 Connect-Web calls and 68 Rust checks. Full CI pending.
+
+Compared unsynced MariaDB reviews with single and mixed targets and
+checked retained comments and audits. The real periodic scan runs on CI.
+On 3fa1244, probes took 19 min 5 s and rollout took 16 min 9 s.
+Move the refresh and logout checks with both artifacts to rollout.
+The full run took 29 min 2 s compared with 30 min on e9aa437.
+See benchmarks/results/m2-mariadb-periodic-* for timing and suite totals.

@@ -750,7 +750,8 @@
         "getSingleFileSDL",
         "getMultiFileSDL",
         "Query",
-        "Export"
+        "Export",
+        "Syncer.trySyncAll"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -767,7 +768,8 @@
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
-        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor."
+        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
+        "Discover due MariaDB instances on the periodic tick and queue schema reads."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -836,7 +838,8 @@
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-mariadb-preview-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
-        "benchmarks/results/m2-mariadb-editor-affected.json"
+        "benchmarks/results/m2-mariadb-editor-affected.json",
+        "benchmarks/results/m2-mariadb-periodic-affected.json"
       ],
       "status": "implementing"
     },
@@ -2946,7 +2949,8 @@
         "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections.",
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
-        "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery."
+        "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery.",
+        "Report unsynced MariaDB targets without closing review threads."
       ],
       "dependencies": [
         "metadata"
@@ -3019,7 +3023,8 @@
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-insert-columns-affected.json",
         "benchmarks/results/m2-mysql-update-columns-affected.json",
-        "benchmarks/results/m2-mariadb-review-affected.json"
+        "benchmarks/results/m2-mariadb-review-affected.json",
+        "benchmarks/results/m2-mariadb-periodic-affected.json"
       ],
       "status": "implementing"
     },
@@ -3072,7 +3077,8 @@
         "BatchSyncInstances",
         "UpdateDataSource",
         "GetDatabaseSchema",
-        "GetDatabaseMetadata"
+        "GetDatabaseMetadata",
+        "Syncer.trySyncAll"
       ],
       "contracts": [
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
@@ -3088,7 +3094,8 @@
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
         "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
-        "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration."
+        "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
+        "Discover due MariaDB instances on the periodic tick and queue schema reads."
       ],
       "dependencies": [
         "metadata"
@@ -3138,7 +3145,8 @@
         "benchmarks/connect-web-client/pg-preview.mjs",
         "benchmarks/results/m2-mariadb-preview-affected.json",
         "benchmarks/results/m2-mariadb-tables-affected.json",
-        "benchmarks/results/m2-mariadb-constraints-affected.json"
+        "benchmarks/results/m2-mariadb-constraints-affected.json",
+        "benchmarks/results/m2-mariadb-periodic-affected.json"
       ],
       "status": "implementing"
     },
@@ -3711,7 +3719,8 @@
         "ReviewsEngine",
         "GetReviewRun",
         "DatabaseMigrateExecutor.RunOnce",
-        "BatchCancelTaskRuns"
+        "BatchCancelTaskRuns",
+        "Syncer.trySyncAll"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3721,7 +3730,9 @@
         "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
         "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
         "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery.",
-        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics."
+        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
+        "Report unsynced MariaDB targets without closing review threads.",
+        "Discover due MariaDB instances on the periodic tick and queue schema reads."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3745,7 +3756,9 @@
         "src/auth/rollouts/scheduler/postgres.rs",
         "src/auth/review_run/worker/projections.rs",
         "src/auth/review_run/worker/findings.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql.rs",
+        "src/auth/review_run/worker/unsynced.rs",
+        "src/auth/instances/periodic.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -3760,7 +3773,10 @@
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-mariadb-review-affected.json",
         "benchmarks/verify_mysql_preview.py",
-        "benchmarks/results/m2-mariadb-dml-affected.json"
+        "benchmarks/results/m2-mariadb-dml-affected.json",
+        "benchmarks/verify_review_unsynced.py",
+        "benchmarks/verify_periodic_sync.py",
+        "benchmarks/results/m2-mariadb-periodic-affected.json"
       ],
       "status": "implementing"
     },

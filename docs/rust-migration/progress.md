@@ -2903,3 +2903,8 @@ DML predicates. Full dialect coverage remains open. Full CI pending.
 
 The MariaDB worker handles bounded integer DML with transaction
 directives, additive DDL and versioned files. Row archives remain open. Full CI pending.
+
+### 2026-12-16 MariaDB discovery and missing metadata
+
+MariaDB now participates in periodic discovery. Unsynced reviews
+report missing metadata. Full CI including the real tick remains pending.

@@ -16,11 +16,12 @@ def verify(urls,ports):
     for url in urls:
         sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata) VALUES
             ('ws-a','pg','{{"engine":"POSTGRES"}}'),('ws-a','mysql','{{"engine":"MYSQL"}}'),
+            ('ws-a','maria','{{"engine":"MARIADB"}}'),
             ('ws-a','analytics','{{"engine":"CLICKHOUSE"}}');
             INSERT INTO instance(workspace,project,resource_id,metadata) VALUES ('ws-a','alpha','scoped','{{"engine":"POSTGRES"}}');
             INSERT INTO instance(workspace,resource_id,metadata,deleted) VALUES ('ws-a','retired','{{"engine":"POSTGRES"}}',true);
             INSERT INTO db(instance,project,name) VALUES ('pg','alpha','one'),('pg','alpha','two'),
-              ('mysql','alpha','a'),('mysql','alpha','b'),('analytics','alpha','warehouse'),('scoped','alpha','one');
+              ('maria','alpha','a'),('mysql','alpha','a'),('mysql','alpha','b'),('analytics','alpha','warehouse'),('scoped','alpha','one');
             INSERT INTO sheet_blob(sha256,content) VALUES(decode('{SHA}','hex'),'{SHEET}');
             INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{SHA}','hex'));
             UPDATE project SET setting='{{"ciSamplingSize":5}}' WHERE resource_id='alpha';""")
@@ -31,6 +32,8 @@ def verify(urls,ports):
     cases=[[targets[0]],[targets[2]],targets[:3],targets]
     cases.extend([[name] for name in missing])
     cases.extend([missing,missing[:3]+[targets[0]],['projects/alpha/instances/scoped/databases/one']])
+    maria='instances/maria/databases/a'
+    cases.extend([[maria],[targets[0],maria,targets[2]],missing[:4]+[maria],missing+[maria]])
     for i,subset in enumerate(cases,1):
         config=dict(approvalInputVersion='9007199254740993',specs=[dict(id='s',changeDatabaseConfig=dict(targets=subset,sheetSha256=SHA))])
         answers=[]
@@ -48,7 +51,7 @@ def verify(urls,ports):
             assert response['status']==200,response
             wait_for(url,f"SELECT status FROM review_run WHERE issue_id={i}",'FAILED')
             result=call(port,req,'','/bytebase.v1.IssueService/GetReviewRun',headers)
-            expected=2 if all(name in missing for name in subset) else 9
+            expected=2 if all(name in missing for name in subset[:5]) else 9
             assert result['status']==200 and result['body']['error']['code']==expected,result
             for key in ('createTime','endTime'):
                 assert result['body'].pop(key)

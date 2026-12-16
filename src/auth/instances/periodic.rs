@@ -15,7 +15,7 @@ const PERIOD: Duration = Duration::from_secs(15 * 60);
 fn supported_engine(meta: &DynamicMessage) -> bool {
     matches!(
         serde_json::json!(meta)["engine"].as_str(),
-        Some("POSTGRES" | "MYSQL")
+        Some("POSTGRES" | "MYSQL" | "MARIADB")
     )
 }
 
@@ -186,7 +186,7 @@ mod tests {
             ("MYSQL", true),
             ("POSTGRES", true),
             ("TIDB", false),
-            ("MARIADB", false),
+            ("MARIADB", true),
         ] {
             let meta = metadata_json::decode(
                 "bytebase.store.Instance",
