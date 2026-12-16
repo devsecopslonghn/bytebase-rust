@@ -105,11 +105,20 @@ def periodic(root, urls, started):
         assert 'lastSyncTime' not in before[0]['instances']['scheduled-live']
         deadline = started + 970
         states = []
-        for url in urls:
+        for side,url in zip(('go','rust'),urls):
             while sql(url, 'SELECT count(*) FROM scheduled_events') == '0':
                 assert time.monotonic() < deadline, 'missing periodic tick'
                 time.sleep(1)
-            wait_for(url, "SELECT count(*) FROM db_schema WHERE instance LIKE 'scheduled-%'", '4')
+            try:
+                wait_for(url, "SELECT count(*) FROM db_schema WHERE instance LIKE 'scheduled-%'", '4')
+            except AssertionError as error:
+                # Report identities only. Connection settings and raw dumps stay private.
+                targets=sql(url, """SELECT i.resource_id, i.metadata ? 'lastSyncTime',
+                    d.name, d.deleted, s.instance IS NOT NULL
+                    FROM instance i LEFT JOIN db d ON d.instance=i.resource_id AND d.name='alpha'
+                    LEFT JOIN db_schema s ON s.instance=d.instance AND s.db_name=d.name
+                    WHERE i.resource_id LIKE 'scheduled-%' ORDER BY i.resource_id""")
+                raise AssertionError((side,targets)) from error
             assert sql(url, """SELECT count(*),bool_and(held AND at_time>=pg_postmaster_start_time()
                          + interval '15 minutes') FROM scheduled_events""") == '3|t'
             state = observe(url)
