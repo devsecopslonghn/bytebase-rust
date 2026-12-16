@@ -17,10 +17,15 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
         r"UPDATE\s+{table}\s+SET\s+{assignment}(?:\s*,\s*{assignment})*\s+WHERE\s+{predicate}"
     );
     let delete = format!(r"DELETE\s+FROM\s+{table}\s+WHERE\s+{predicate}");
-    let tuple = format!(r"\(\s*{literal}(?:\s*,\s*{literal})*\s*\)");
-    let insert = format!(
-        r"INSERT\s+INTO\s+{table}\s*\(\s*{id}(?:\s*,\s*{id})*\s*\)\s+VALUES\s*{tuple}(?:\s*,\s*{tuple})*"
-    );
+    // INSERT-only prior backups have no preimage. Keep conflict updates,
+    // query sources and RETURNING outside this grammar.
+    let columns = format!(r"\(\s*{id}(?:\s*,\s*{id})*\s*\)");
+    let item = format!(r"(?:{literal}|DEFAULT)");
+    let tuple = format!(r"\(\s*{item}(?:\s*,\s*{item})*\s*\)");
+    let source = format!(r"(?:DEFAULT\s+VALUES|VALUES\s*{tuple}(?:\s*,\s*{tuple})*)");
+    let conflict =
+        format!(r"ON\s+CONFLICT(?:\s*{columns}|\s+ON\s+CONSTRAINT\s+{id})?\s+DO\s+NOTHING");
+    let insert = format!(r"INSERT\s+INTO\s+{table}(?:\s*{columns})?\s+{source}(?:\s+{conflict})?");
     Regex::new(&format!(
         r"(?i-u)^\s*(?:{update}|{delete}|{insert})\s*(?:;|\z)"
     ))
@@ -904,6 +909,33 @@ mod tests {
             assert!(!supported(&format!("{directive}\n{command}")));
         }
     }
+    #[test]
+    fn defaults_and_skipped_conflicts_have_no_prior_rows() {
+        for sql in [
+            "INSERT INTO public.t DEFAULT VALUES;",
+            "INSERT INTO public.t(id) VALUES(DEFAULT) ON CONFLICT DO NOTHING;",
+            "INSERT INTO public.t VALUES(1, DEFAULT),(2,'a;b') ON CONFLICT(id) DO NOTHING;",
+            "INSERT INTO public.t VALUES(1, TRUE) ON CONFLICT (id, flag) DO NOTHING;",
+            r#"INSERT INTO public."T" VALUES(1) ON CONFLICT ON CONSTRAINT "key" DO NOTHING;"#,
+        ] {
+            assert!(super::Script::parse(sql).unwrap().inserts_only(), "{sql}");
+        }
+        for tail in [
+            "ON CONFLICT(id) DO UPDATE SET id=1",
+            "ON CONFLICT ((lower(id))) DO NOTHING",
+            "ON CONFLICT () DO NOTHING",
+            "ON CONFLICT DO NOTHING RETURNING id",
+            "ON CONFLICT DO NOTHING; SELECT 1",
+            "RETURNING *",
+        ] {
+            assert!(!supported(&format!(
+                "INSERT INTO public.t(id) VALUES(DEFAULT) {tail};"
+            )));
+        }
+        assert!(!supported("INSERT INTO public.t SELECT 1;"));
+        assert!(!supported("UPDATE public.t SET id=DEFAULT WHERE id=1;"));
+    }
+
     #[test]
     fn literal_lists_are_bounded_by_the_statement() {
         assert!(supported(

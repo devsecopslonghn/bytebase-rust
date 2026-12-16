@@ -3066,9 +3066,14 @@ synchronized targets. [CI on e5a7c0f](https://github.com/devsecopslonghn/bytebas
 The metadata pool and dedicated worker connections support verified TLS
 and optional client credentials. Absolute URL files can rotate credentials for
 the same target. Changing only the contents of referenced PEM files needs restart.
-Full CI pending.
+[CI on 0690989](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49817035039) passed all seven jobs in 0:30:13.
 
 ### 2026-12-16 Typed PostgreSQL write reviews
 
 Default PostgreSQL review accepts typed writes across bounded public relations.
 Full CI pending.
+
+### 2026-12-16 PostgreSQL defaults and unique conflicts
+
+PostgreSQL Task Executor handles bounded inserts using DEFAULT and ON CONFLICT
+DO NOTHING. Conflict updates and query sources remain deferred. Full CI pending.

@@ -2745,3 +2745,10 @@ Managed databases retain their own policies.
 ReviewRun collects column references by public relation for each supported
 PostgreSQL write. It resolves names and scalar types against all sampled
 catalogs before evaluating the complete sheet and reconciling comments.
+
+### PostgreSQL defaults and unique conflicts
+
+PostgreSQL executes default values and resolves unique conflicts in the
+target transaction. The executor preserves the original statements and uses the
+server command tag for affected rows. A sheet containing only supported inserts
+follows the existing prior backup path without copying rows.

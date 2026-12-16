@@ -8,10 +8,10 @@ import subprocess
 import tempfile
 import time
 
-from verify_login import PIN, servers, sql
+from verify_login import PIN, pg_tool, servers, sql
 from verify_org_read import seed as seed_org
 from verify_pg_preview import target
-from verify_task_pg import add, seed, state, wait_for
+from verify_task_pg import add, seed, state, task_sql, wait_for
 from verify_task_pg_retry import hold
 
 
@@ -88,10 +88,74 @@ def verify(urls, targets):
     return phases, go
 
 
+def inserts(urls, targets, standalone):
+    if standalone:
+        seed_org(urls)
+    for url, (port, managed) in zip(urls, targets):
+        if standalone:
+            seed(url, port)
+            sql(managed, 'CREATE TABLE accounts(id integer PRIMARY KEY, balance integer); INSERT INTO accounts VALUES(1,42)')
+        else:
+            sql(managed, 'ALTER DATABASE alpha RESET lock_timeout')
+        sql(url, "INSERT INTO db_schema(instance,db_name) VALUES ('local','alpha') ON CONFLICT DO NOTHING")
+        sql(managed, """CREATE TABLE tickets(id integer DEFAULT 1 PRIMARY KEY,
+                         note text DEFAULT 'initial', active boolean DEFAULT true)""")
+    rows = [[1, 'initial', True]]
+    second = rows + [[2, 'initial', False], [3, 'a;b', True]]
+    steps = [
+        ("INSERT INTO public.tickets DEFAULT VALUES;", 'DONE', rows),
+        ("INSERT INTO public.tickets VALUES (1,'unchanged',false),(2,DEFAULT,false),(3,'a;b',DEFAULT) ON CONFLICT (id) DO NOTHING;", 'DONE', second),
+        ("INSERT INTO public.tickets(id,note) VALUES (3,'unchanged') ON CONFLICT DO NOTHING;", 'DONE', second),
+        ("INSERT INTO public.tickets VALUES (4,DEFAULT,DEFAULT); INSERT INTO public.tickets DEFAULT VALUES;", 'FAILED', second),
+        ("INSERT INTO public.tickets(id) VALUES (1),(5) ON CONFLICT ON CONSTRAINT tickets_pkey DO NOTHING;", 'DONE', second+[[5,'initial',True]]),
+    ]
+    phases=[]
+    for i,(statement,status,expected) in enumerate(steps,10):
+        for url in urls:
+            sql(url,task_sql(i,statement)+f"""
+                UPDATE task SET payload=payload || '{{"enablePriorBackup":true}}'::jsonb WHERE project='alpha' AND id={i};
+                INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',{i},{i},0,'AVAILABLE')""")
+        for url,(_,managed) in zip(urls,targets):
+            wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+            assert sql(url,f'SELECT status FROM task_run WHERE id={i}')==status,state(url,managed)
+            observed=json.loads(sql(managed,'SELECT json_agg(json_build_array(id,note,active) ORDER BY id) FROM tickets'))
+            assert observed==expected,(i,observed)
+        phases.append(dict(task=i,status=status,rows=expected))
+    # The inserting transaction wins the unique-key race. The executor
+    # must wait, then skip the committed row without overwriting it.
+    with ExitStack() as stack:
+        locks=[]
+        for _,managed in targets:
+            lock=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',managed],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+            lock.stdin.write("BEGIN; INSERT INTO tickets VALUES (6,'winner',false); SELECT pg_backend_pid();\n")
+            lock.stdin.flush()
+            locks.append((lock,int(lock.stdout.readline().strip())))
+        for url in urls:
+            add(url,15,"INSERT INTO public.tickets(id) VALUES (6),(7) ON CONFLICT(id) DO NOTHING;")
+        for (_,managed),(lock,pid) in zip(targets,locks):
+            wait_for(managed,f"SELECT count(*) FROM pg_stat_activity WHERE {pid}=ANY(pg_blocking_pids(pid))",'1')
+            lock.communicate('COMMIT;\n',timeout=5)
+    results=[]
+    for url,(_,managed) in zip(urls,targets):
+        wait_for(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=15",'1')
+        assert sql(url,"SELECT status FROM task_run WHERE id=15")=='DONE'
+        observed=json.loads(sql(managed,'SELECT json_agg(json_build_array(id,note,active) ORDER BY id) FROM tickets'))
+        assert observed==steps[-1][2]+[[6,'winner',False],[7,'initial',True]],observed
+        data=state(url,managed)
+        assert len([entry for i,entry in data['logs'] if 10<=i<15 and entry['type'].startswith('PRIOR_BACKUP')])==10
+        assert sql(url,'SELECT count(*) FROM audit_log')=='0'
+        results.append(data)
+    assert results[0]==results[1],results
+    phases.append(dict(task=15,status='DONE',rows=observed))
+    return phases,results[0]
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
+    parser.add_argument('--inserts-only',action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
@@ -104,7 +168,9 @@ def main():
             targets.append((number, f'postgresql://preview@/alpha?host={root}/{key}&port={number}'))
         urls, _, _ = stack.enter_context(servers(root, args.go_binary.resolve(), args.binary.resolve(),
                                                prefix='task-pg-commit'))
-        phases, result = verify(urls, targets)
+        phases = [] if args.inserts_only else verify(urls, targets)[0]
+        additional, result = inserts(urls, targets, args.inserts_only)
+        phases.extend(additional)
     summary = dict(source=PIN, cases=len(phases), web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/task-pg-commit-cases.json').write_text(
         json.dumps(dict(summary=summary, phases=phases, state=result), indent=2) + '\n')

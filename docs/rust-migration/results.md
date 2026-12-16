@@ -6700,7 +6700,7 @@ took 77 s. The debug build took 85 s. The debug comparison took
 60 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (565 passed, 5 ignored). One release build took 729 s.
 The 10 affected suites took 496 s on that release, with 383 paired
-cases, 64 Connect-Web calls and 81 Rust checks. Full CI pending.
+cases, 64 Connect-Web calls and 81 Rust checks. [CI on 0690989](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49817035039) passed all seven jobs in 0:30:13.
 
 Compared fresh startup, signup, workspace IAM, audit and login after restart on
 isolated hostssl databases against pinned Go. Checked pg_stat_ssl on live
@@ -6737,3 +6737,21 @@ to catalog and PostgreSQL task recovery to probes. Compared all workflow
 run commands as a multiset. All 173 verifier invocations remain. The
 effect on total duration requires measurement on the new CI revision.
 See benchmarks/results/m2-review-typed-writes-* for timing and suite totals.
+
+### 2026-12-16 PostgreSQL defaults and unique conflicts
+
+
+[CI 49823782041](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49823782041) on 86a63bb85110189d0e22c26e31941467ba103f82 was pending at local freeze.
+
+On base 86a63bb, incremental check took 3 s and 46 focused tests
+took 35 s. The debug build took 40 s. The debug comparison took
+38 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (567 passed, 5 ignored). One release build took 723 s.
+The 9 affected suites took 367 s on that release, with 215 paired
+cases, 8 Connect-Web calls and 10 Rust checks. Full CI pending.
+
+Compared committed rows, affected counts, task attempts, prior backup events,
+rollback after a duplicate key, changelog and webhook records with pinned Go.
+Held an uncommitted unique key on both target servers, confirmed the executor
+waited and verified the competing insert retained its original values.
+See benchmarks/results/m2-task-inserts-* for timing and suite totals.

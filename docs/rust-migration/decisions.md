@@ -3020,3 +3020,11 @@ Allow same-column integer arithmetic and text concatenation. Exclude zero diviso
 Keep the schema fixed across DML. Defer missing, ambiguous or generated columns,
 mixed DDL, cross-column expressions and implicit casts. Bound the inspection to 64 statements,
 256 tables per public schema and 128 columns per referenced relation.
+
+### PostgreSQL defaults and unique conflicts
+
+Allow qualified insert targets, optional column lists, ordinary literals,
+DEFAULT and conflict skipping with an optional column list or named constraint.
+Reject conflict updates because they can replace existing rows. Also defer
+expression indexes, INSERT SELECT and RETURNING. Validate the entire sheet
+before claiming a task.

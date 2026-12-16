@@ -3574,7 +3574,9 @@
         "GetProjectReleaseID",
         "Store.GetRelease",
         "SDLMigration",
-        "DatabaseService.DiffSchema"
+        "DatabaseService.DiffSchema",
+        "executeLogger.CommandResponse",
+        "executeLogger.TransactionControl"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3642,7 +3644,8 @@
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
         "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
         "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
-        "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset."
+        "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset.",
+        "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback."
       ],
       "dependencies": [
         "metadata",
@@ -3799,7 +3802,8 @@
         "benchmarks/results/m2-declarative-postgres-affected.json",
         "benchmarks/results/m2-declarative-baseline-affected.json",
         "benchmarks/results/m2-sdl-preview-affected.json",
-        "benchmarks/results/m2-preview-review-affected.json"
+        "benchmarks/results/m2-preview-review-affected.json",
+        "benchmarks/results/m2-task-inserts-affected.json"
       ],
       "status": "implementing"
     },
@@ -4546,7 +4550,10 @@
         "groupReviewUnits",
         "ReviewsEngine",
         "GetEffectiveReviewRulePolicy",
-        "GetDefaultReviewRulePolicy"
+        "GetDefaultReviewRulePolicy",
+        "executeLogger.CommandResponse",
+        "executeLogger.TransactionControl",
+        "isAllDML"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4573,7 +4580,8 @@
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
-        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review."
+        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
+        "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4646,7 +4654,10 @@
         "benchmarks/results/m2-review-targets-affected.json",
         "benchmarks/results/m2-default-review-affected.json",
         "benchmarks/results/m2-default-review-writes-affected.json",
-        "benchmarks/results/m2-review-typed-writes-affected.json"
+        "benchmarks/results/m2-review-typed-writes-affected.json",
+        "benchmarks/verify_task_pg_commit.py",
+        "benchmarks/results/task-pg-commit-cases.json",
+        "benchmarks/results/m2-task-inserts-affected.json"
       ],
       "status": "implementing"
     },
