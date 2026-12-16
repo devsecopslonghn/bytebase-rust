@@ -257,7 +257,8 @@ impl Script {
                 writable("id")
                     && written.iter().all(|field| writable(field))
                     && cols.iter().all(|c| {
-                        matches!(c["type"].as_str(), Some("int" | "bigint"))
+                        c["isInvisible"] != true
+                            && matches!(c["type"].as_str(), Some("int" | "bigint"))
                             && c.get("generation").is_none_or(|g| {
                                 self.kind == Kind::Data
                                     && matches!(

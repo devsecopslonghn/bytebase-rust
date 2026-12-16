@@ -2918,3 +2918,8 @@ restores. Generated columns and wider SQL remain open. Full CI pending.
 
 MariaDB sync and integer row recovery cover generated columns.
 Unsupported expression forms remain deferred. Full CI pending.
+
+### 2026-12-16 MariaDB timestamp defaults and invisible columns
+
+MariaDB schema reads cover bounded timestamp defaults and invisible
+columns. Full CI pending.

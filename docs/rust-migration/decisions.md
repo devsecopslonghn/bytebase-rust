@@ -2807,3 +2807,9 @@ MariaDB schema support.
 Accept known generation markers and bounded expressions. Compare
 SHOW CREATE TABLE and computed values on a second schema restored from
 the dump. Use the same generated-column backup cases on both engines.
+
+### MariaDB timestamp defaults and invisible columns
+
+Accept CURRENT_TIMESTAMP with fractional precision up to six.
+Check restored column visibility, timestamp defaults and SHOW CREATE TABLE
+against the same MariaDB version. Defer other expressions.

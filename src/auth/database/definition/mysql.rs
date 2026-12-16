@@ -1,5 +1,6 @@
 //! Render table metadata without using the raw dump or dialing a managed database.
 use super::{ConnectError, Export, Value, list, name, only, unsupported};
+use crate::auth::instances::mysql::current_timestamp;
 use std::collections::{HashMap, HashSet};
 
 fn quote(s: &str) -> String {
@@ -49,10 +50,16 @@ fn column(c: &Value, t: &Value, maria: bool) -> Result<String, ConnectError> {
             "charsetInherited",
             "collationInherited",
             "generation",
+            "onUpdate",
+            "isInvisible",
             "comment",
         ],
     )?;
+    if !maria && (c.get("onUpdate").is_some() || c.get("isInvisible").is_some()) {
+        return Err(unsupported());
+    }
     let ty = attr(c, "type");
+    let temporal = matches!(ty.split('(').next(), Some("timestamp" | "datetime"));
     if !matches!(
         ty.split(['(', ' ']).next(),
         Some(
@@ -107,6 +114,8 @@ fn column(c: &Value, t: &Value, maria: bool) -> Result<String, ConnectError> {
     }
     if c["nullable"] != true {
         sql.push_str(" NOT NULL");
+    } else if maria && ty.starts_with("timestamp") {
+        sql.push_str(" NULL");
     }
     match attr(c, "default") {
         "" => {}
@@ -114,8 +123,21 @@ fn column(c: &Value, t: &Value, maria: bool) -> Result<String, ConnectError> {
         // MariaDB quotes the SQL NULL marker in synchronized metadata.
         "'NULL'" if maria && c.get("generation").is_some() => {}
         "AUTO_INCREMENT" => sql.push_str(" AUTO_INCREMENT"),
+        value if maria && temporal && current_timestamp(value).is_some() => {
+            sql.push_str(&format!(" DEFAULT {value}"))
+        }
         value if maria => sql.push_str(&format!(" DEFAULT {}", maria_default(value)?)),
         value => sql.push_str(&format!(" DEFAULT {value}")),
+    }
+    if let Some(update) = c.get("onUpdate") {
+        let value = update.as_str().ok_or_else(unsupported)?;
+        if !temporal || current_timestamp(value).is_none() {
+            return Err(unsupported());
+        }
+        sql.push_str(&format!(" ON UPDATE {value}"));
+    }
+    if c["isInvisible"] == true {
+        sql.push_str(" INVISIBLE");
     }
     if let Some(comment) = c["comment"].as_str().filter(|s| !s.is_empty()) {
         sql.push_str(&format!(" COMMENT '{comment}'"))
@@ -496,6 +518,26 @@ mod tests {
                 .unwrap()
                 .ends_with(" GENERATED ALWAYS AS (`qty` * 2) STORED")
         );
+    }
+
+    #[test]
+    fn maria_timestamp_precision_and_visibility() {
+        let mut meta = json!({"name":"changed","type":"timestamp(6)","nullable":true,"default":"'NULL'","onUpdate":"CURRENT_TIMESTAMP(6)","isInvisible":true});
+        assert!(
+            column(&meta, &json!({}), true)
+                .unwrap()
+                .ends_with(" NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6) INVISIBLE")
+        );
+        assert!(column(&meta, &json!({}), false).is_err());
+        for value in [
+            "now()",
+            "CURRENT_TIMESTAMP(9)",
+            "CURRENT_TIMESTAMP; SELECT 1",
+            "CURRENT_TIMESTAMP(1) extra",
+        ] {
+            meta["onUpdate"] = value.into();
+            assert!(column(&meta, &json!({}), true).is_err());
+        }
     }
 
     #[test]

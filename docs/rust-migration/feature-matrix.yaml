@@ -498,7 +498,8 @@
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
         "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
         "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
-        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback."
+        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
+        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -578,7 +579,8 @@
         "benchmarks/results/m2-mariadb-preview-affected.json",
         "benchmarks/results/m2-mariadb-tables-affected.json",
         "benchmarks/results/m2-mariadb-constraints-affected.json",
-        "benchmarks/results/m2-mariadb-generated-affected.json"
+        "benchmarks/results/m2-mariadb-generated-affected.json",
+        "benchmarks/results/m2-mariadb-temporal-affected.json"
       ],
       "status": "implementing"
     },
@@ -3107,7 +3109,8 @@
         "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
         "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
         "Discover due MariaDB instances on the periodic tick and queue schema reads.",
-        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback."
+        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
+        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay."
       ],
       "dependencies": [
         "metadata"
@@ -3160,7 +3163,8 @@
         "benchmarks/results/m2-mariadb-tables-affected.json",
         "benchmarks/results/m2-mariadb-constraints-affected.json",
         "benchmarks/results/m2-mariadb-periodic-affected.json",
-        "benchmarks/results/m2-mariadb-generated-affected.json"
+        "benchmarks/results/m2-mariadb-generated-affected.json",
+        "benchmarks/results/m2-mariadb-temporal-affected.json"
       ],
       "status": "implementing"
     },
@@ -3317,7 +3321,8 @@
         "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
         "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
         "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
-        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback."
+        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
+        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay."
       ],
       "dependencies": [
         "metadata",
@@ -3465,7 +3470,8 @@
         "benchmarks/results/m2-mariadb-create-affected.json",
         "benchmarks/results/m2-mariadb-dml-affected.json",
         "benchmarks/results/m2-mariadb-archive-affected.json",
-        "benchmarks/results/m2-mariadb-generated-affected.json"
+        "benchmarks/results/m2-mariadb-generated-affected.json",
+        "benchmarks/results/m2-mariadb-temporal-affected.json"
       ],
       "status": "implementing"
     },
@@ -3758,7 +3764,8 @@
         "Report unsynced MariaDB targets without closing review threads.",
         "Discover due MariaDB instances on the periodic tick and queue schema reads.",
         "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
-        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback."
+        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
+        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3808,7 +3815,8 @@
         "benchmarks/results/m2-mariadb-periodic-affected.json",
         "benchmarks/verify_task_rollback.py",
         "benchmarks/results/m2-mariadb-archive-affected.json",
-        "benchmarks/results/m2-mariadb-generated-affected.json"
+        "benchmarks/results/m2-mariadb-generated-affected.json",
+        "benchmarks/results/m2-mariadb-temporal-affected.json"
       ],
       "status": "implementing"
     },

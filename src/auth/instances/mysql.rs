@@ -5,6 +5,19 @@ use mysql_async::{Conn, OptsBuilder, prelude::Queryable};
 use serde_json::Value;
 use std::{net::IpAddr, time::Duration};
 
+// Only emit temporal expressions that can be read back as MariaDB defaults.
+pub(in crate::auth) fn current_timestamp(value: &str) -> Option<&str> {
+    let suffix = value.get("current_timestamp".len()..)?;
+    if !value[.."current_timestamp".len()].eq_ignore_ascii_case("current_timestamp") {
+        return None;
+    }
+    match suffix.as_bytes() {
+        b"" | b"()" => Some(""),
+        [b'(', b'0'..=b'6', b')'] => Some(suffix),
+        _ => None,
+    }
+}
+
 const DATABASES: &str = "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA
  WHERE LOWER(SCHEMA_NAME) NOT IN ('LBACSYS','ORAAUDITOR','SYS','__public',
  'information_schema','mysql','oceanbase','performance_schema','sys')

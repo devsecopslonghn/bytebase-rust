@@ -38,8 +38,8 @@ CREATE DATABASE oceanbase;
 CREATE DATABASE __public;
 GRANT SHOW DATABASES ON *.* TO 'preview'@'127.0.0.1';
 GRANT SELECT ON `team db`.* TO 'preview'@'127.0.0.1';
-GRANT SELECT, CREATE, REFERENCES, INSERT ON zulu.* TO 'preview'@'127.0.0.1';
-GRANT SELECT, CREATE, ALTER, DROP, INSERT, REFERENCES ON alpha.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, REFERENCES, INSERT, UPDATE ON zulu.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, ALTER, DROP, INSERT, UPDATE, REFERENCES ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         if worker:
             config.append("--innodb-lock-wait-timeout=8")
@@ -183,12 +183,20 @@ def table_sync(prefix, number, urls, ports):
         qty INT NOT NULL DEFAULT 7, note VARCHAR(40) DEFAULT 'hello',
         doubled BIGINT GENERATED ALWAYS AS (qty * 2) STORED,
         remaining BIGINT GENERATED ALWAYS AS (qty - 1) VIRTUAL,
+        created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        changed TIMESTAMP(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),
+        logged DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+        internal_code INT DEFAULT 42 INVISIBLE,
         KEY by_note (note) IGNORED) ENGINE=InnoDB;
         CREATE TABLE unkeyed (a BIGINT, b CHAR(1), c DECIMAL(8,2) DEFAULT -4.25) ENGINE=InnoDB;""")
     metadata,dump,_ = refresh('MariaDB tables')
     assert len(metadata['schemas'][0]['tables'])==2 and ' IGNORED' in dump
     sample = next(t for t in metadata['schemas'][0]['tables'] if t['name']=='sample')
     assert [c['generation']['type'] for c in sample['columns'] if 'generation' in c]==['TYPE_STORED','TYPE_VIRTUAL']
+    columns={c['name']:c for c in sample['columns']}
+    assert columns['changed']['nullable'] and columns['changed']['onUpdate']=='CURRENT_TIMESTAMP(6)'
+    assert columns['logged']['onUpdate']=='CURRENT_TIMESTAMP(3)'
+    assert columns['internal_code']['isInvisible']
     assert 'SQL_GENERATE_INVISIBLE_PRIMARY_KEY' not in dump
     execute("""CREATE TABLE parents (tenant INT NOT NULL, code INT NOT NULL,
         PRIMARY KEY (tenant,code)) ENGINE=InnoDB;
@@ -224,6 +232,14 @@ def table_sync(prefix, number, urls, ports):
         assert execute(show)==execute(show,'zulu')
     for database in ('alpha','zulu'):
         assert execute('INSERT INTO sample(qty) VALUES (6); SELECT doubled,remaining FROM sample;',database).splitlines()[-1]=='12\t5'
+        assert execute('SELECT created IS NOT NULL,changed IS NULL,logged IS NOT NULL,internal_code FROM sample;',database).splitlines()[-1]=='1\t1\t1\t42'
+        visible=execute('SELECT * FROM sample;',database).splitlines()[0]
+        assert 'logged' in visible and 'internal_code' not in visible
+        updated = execute('''SET time_zone='+00:00';
+            SET timestamp=1700000000.123456;
+            UPDATE sample SET qty=7;
+            SELECT changed,logged,doubled,remaining FROM sample;''', database)
+        assert updated.splitlines()[-1]=='2023-11-14 22:13:20.123456\t2023-11-14 22:13:20.123\t14\t6',updated
     execute('ALTER TABLE children DROP FOREIGN KEY by_parent, DROP CONSTRAINT within_cap; ALTER TABLE sample DROP INDEX by_note;')
     _,dump,_ = refresh('MariaDB index removed')
     # Dropping the foreign key leaves its supporting index in MariaDB.

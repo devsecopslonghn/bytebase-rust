@@ -4685,6 +4685,35 @@
                         "type": "TYPE_VIRTUAL",
                         "expression": "`qty` - 1"
                       }
+                    },
+                    {
+                      "name": "created",
+                      "position": 6,
+                      "default": "current_timestamp()",
+                      "type": "timestamp"
+                    },
+                    {
+                      "name": "changed",
+                      "position": 7,
+                      "default": "'NULL'",
+                      "onUpdate": "CURRENT_TIMESTAMP(6)",
+                      "nullable": true,
+                      "type": "timestamp(6)"
+                    },
+                    {
+                      "name": "logged",
+                      "position": 8,
+                      "default": "current_timestamp(3)",
+                      "onUpdate": "CURRENT_TIMESTAMP(3)",
+                      "type": "datetime(3)"
+                    },
+                    {
+                      "name": "internal_code",
+                      "position": 9,
+                      "default": "'42'",
+                      "nullable": true,
+                      "type": "int",
+                      "isInvisible": true
                     }
                   ],
                   "indexes": [
@@ -4762,7 +4791,7 @@
           "characterSet": "latin1",
           "collation": "latin1_swedish_ci"
         },
-        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  `doubled` bigint GENERATED ALWAYS AS (`qty` * 2) STORED,\n  `remaining` bigint GENERATED ALWAYS AS (`qty` - 1) VIRTUAL,\n  PRIMARY KEY (`id`),\n  KEY `by_note` (`note`) IGNORED\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  `doubled` bigint GENERATED ALWAYS AS (`qty` * 2) STORED,\n  `remaining` bigint GENERATED ALWAYS AS (`qty` - 1) VIRTUAL,\n  `created` timestamp NOT NULL DEFAULT current_timestamp(),\n  `changed` timestamp(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),\n  `logged` datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `internal_code` int DEFAULT 42 INVISIBLE,\n  PRIMARY KEY (`id`),\n  KEY `by_note` (`note`) IGNORED\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
         {}
       ]
     },
@@ -4965,6 +4994,35 @@
                         "type": "TYPE_VIRTUAL",
                         "expression": "`qty` - 1"
                       }
+                    },
+                    {
+                      "name": "created",
+                      "position": 6,
+                      "default": "current_timestamp()",
+                      "type": "timestamp"
+                    },
+                    {
+                      "name": "changed",
+                      "position": 7,
+                      "default": "'NULL'",
+                      "onUpdate": "CURRENT_TIMESTAMP(6)",
+                      "nullable": true,
+                      "type": "timestamp(6)"
+                    },
+                    {
+                      "name": "logged",
+                      "position": 8,
+                      "default": "current_timestamp(3)",
+                      "onUpdate": "CURRENT_TIMESTAMP(3)",
+                      "type": "datetime(3)"
+                    },
+                    {
+                      "name": "internal_code",
+                      "position": 9,
+                      "default": "'42'",
+                      "nullable": true,
+                      "type": "int",
+                      "isInvisible": true
                     }
                   ],
                   "indexes": [
@@ -5042,7 +5100,7 @@
           "characterSet": "latin1",
           "collation": "latin1_swedish_ci"
         },
-        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`),\n  CONSTRAINT `by_parent` FOREIGN KEY (`tenant`, `code`) REFERENCES `parents` (`tenant`, `code`) ON DELETE CASCADE,\n  CONSTRAINT `within_cap` CHECK (`qty` <= `cap`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  `doubled` bigint GENERATED ALWAYS AS (`qty` * 2) STORED,\n  `remaining` bigint GENERATED ALWAYS AS (`qty` - 1) VIRTUAL,\n  PRIMARY KEY (`id`),\n  KEY `by_note` (`note`) IGNORED\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`),\n  CONSTRAINT `by_parent` FOREIGN KEY (`tenant`, `code`) REFERENCES `parents` (`tenant`, `code`) ON DELETE CASCADE,\n  CONSTRAINT `within_cap` CHECK (`qty` <= `cap`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  `doubled` bigint GENERATED ALWAYS AS (`qty` * 2) STORED,\n  `remaining` bigint GENERATED ALWAYS AS (`qty` - 1) VIRTUAL,\n  `created` timestamp NOT NULL DEFAULT current_timestamp(),\n  `changed` timestamp(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),\n  `logged` datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `internal_code` int DEFAULT 42 INVISIBLE,\n  PRIMARY KEY (`id`),\n  KEY `by_note` (`note`) IGNORED\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
         {}
       ]
     },
@@ -5051,7 +5109,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`),\n  CONSTRAINT `by_parent` FOREIGN KEY (`tenant`, `code`) REFERENCES `parents` (`tenant`, `code`) ON DELETE CASCADE,\n  CONSTRAINT `within_cap` CHECK (`qty` <= `cap`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  `doubled` bigint GENERATED ALWAYS AS (`qty` * 2) STORED,\n  `remaining` bigint GENERATED ALWAYS AS (`qty` - 1) VIRTUAL,\n  PRIMARY KEY (`id`),\n  KEY `by_note` (`note`) IGNORED\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n"
+          "schemaString": "--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`),\n  CONSTRAINT `by_parent` FOREIGN KEY (`tenant`, `code`) REFERENCES `parents` (`tenant`, `code`) ON DELETE CASCADE,\n  CONSTRAINT `within_cap` CHECK (`qty` <= `cap`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  `doubled` bigint GENERATED ALWAYS AS (`qty` * 2) STORED,\n  `remaining` bigint GENERATED ALWAYS AS (`qty` - 1) VIRTUAL,\n  `created` timestamp NOT NULL DEFAULT current_timestamp(),\n  `changed` timestamp(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),\n  `logged` datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `internal_code` int DEFAULT 42 INVISIBLE,\n  PRIMARY KEY (`id`),\n  KEY `by_note` (`note`) IGNORED\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n"
         },
         "cookies": []
       }
@@ -5288,6 +5346,35 @@
                         "type": "TYPE_VIRTUAL",
                         "expression": "`qty` - 1"
                       }
+                    },
+                    {
+                      "name": "created",
+                      "position": 6,
+                      "default": "current_timestamp()",
+                      "type": "timestamp"
+                    },
+                    {
+                      "name": "changed",
+                      "position": 7,
+                      "default": "'NULL'",
+                      "onUpdate": "CURRENT_TIMESTAMP(6)",
+                      "nullable": true,
+                      "type": "timestamp(6)"
+                    },
+                    {
+                      "name": "logged",
+                      "position": 8,
+                      "default": "current_timestamp(3)",
+                      "onUpdate": "CURRENT_TIMESTAMP(3)",
+                      "type": "datetime(3)"
+                    },
+                    {
+                      "name": "internal_code",
+                      "position": 9,
+                      "default": "'42'",
+                      "nullable": true,
+                      "type": "int",
+                      "isInvisible": true
                     }
                   ],
                   "indexes": [
@@ -5352,7 +5439,7 @@
           "characterSet": "latin1",
           "collation": "latin1_swedish_ci"
         },
-        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  `doubled` bigint GENERATED ALWAYS AS (`qty` * 2) STORED,\n  `remaining` bigint GENERATED ALWAYS AS (`qty` - 1) VIRTUAL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  `doubled` bigint GENERATED ALWAYS AS (`qty` * 2) STORED,\n  `remaining` bigint GENERATED ALWAYS AS (`qty` - 1) VIRTUAL,\n  `created` timestamp NOT NULL DEFAULT current_timestamp(),\n  `changed` timestamp(6) NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP(6),\n  `logged` datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `internal_code` int DEFAULT 42 INVISIBLE,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
         {}
       ]
     },

@@ -2528,3 +2528,9 @@ without applying it to the managed database.
 MariaDB introspection preserves generated expressions and the virtual
 or stored kind. Archive copy and restore select writable columns so the
 database recomputes the other values.
+
+### MariaDB timestamp defaults and invisible columns
+
+MariaDB sync records automatic timestamps and invisible columns.
+The renderer emits explicit NULL for nullable timestamps. The bounded
+integer task executor defers tables with invisible columns.

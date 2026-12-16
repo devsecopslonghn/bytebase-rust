@@ -6050,3 +6050,21 @@ Compared stored and virtual expressions, dump replay, archive rows
 and restored values. The pinned MariaDB driver is in the Omni module
 selected by the Go source revision.
 See benchmarks/results/m2-mariadb-generated-* for timing and suite totals.
+
+### 2026-12-16 MariaDB timestamp defaults and invisible columns
+
+The archive and generated column commits were integrated on 9340cca.
+
+[CI 49712886001](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49712886001) on 9340cca43a1b163e8617f91af16d2e91b6de68e9 was pending at local freeze.
+
+On base 9340cca, incremental check took 4 s and 30 focused tests
+took 46 s. The debug build took 54 s. The debug comparison took
+20 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (542 passed, 5 ignored). One release build took 701 s.
+The 5 affected suites took 610 s on that release, with 325 paired
+cases, 72 Connect-Web calls and 24 Rust checks. Full CI pending.
+
+Compared synchronized temporal metadata, explicit nullability, automatic
+updates and invisible columns. Replayed the dump and checked stored defaults
+and the visible columns of a SELECT query.
+See benchmarks/results/m2-mariadb-temporal-* for timing and suite totals.

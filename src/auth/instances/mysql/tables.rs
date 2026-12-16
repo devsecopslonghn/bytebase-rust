@@ -74,6 +74,40 @@ fn attribute(meta: &mut Value, key: &str, value: &str) {
 }
 
 impl Fields {
+    fn maria_column(&mut self, mut row: Column) -> Result<(), ConnectError> {
+        let temporal = matches!(row.5.split('(').next(), Some("timestamp" | "datetime"));
+        if temporal
+            && let Some(value) = row
+                .3
+                .as_deref()
+                .and_then(|v| v.strip_prefix('\'')?.strip_suffix('\''))
+            && super::current_timestamp(value).is_some()
+        {
+            row.3 = Some(value.to_owned());
+        }
+        let update = match row.9.as_str() {
+            "INVISIBLE" => {
+                row.9.clear();
+                self.column(row)?;
+                self.columns.last_mut().ok_or_else(unsupported)?["isInvisible"] = true.into();
+                return Ok(());
+            }
+            extra if temporal && extra.starts_with("on update ") => {
+                let precision = super::current_timestamp(&extra["on update ".len()..])
+                    .ok_or_else(unsupported)?;
+                let update = format!("CURRENT_TIMESTAMP{precision}");
+                row.9.clear();
+                Some(update)
+            }
+            _ => None,
+        };
+        self.column(row)?;
+        if let Some(value) = update {
+            self.columns.last_mut().ok_or_else(unsupported)?["onUpdate"] = value.into();
+        }
+        Ok(())
+    }
+
     fn column(&mut self, row: Column) -> Result<(), ConnectError> {
         let (_, name, pos, default, nullable, ty, charset, collation, comment, extra, expr) = row;
         if name.eq_ignore_ascii_case("my_row_id") || pos as usize != self.columns.len() + 1 {
@@ -359,13 +393,8 @@ pub(super) async fn read(
                 other => other,
             }
             .to_owned();
-            if !matches!(
-                row.9.as_str(),
-                "" | "auto_increment" | "STORED GENERATED" | "VIRTUAL GENERATED"
-            ) || row.5.starts_with("timestamp")
-            {
-                return Err(unsupported());
-            }
+            fields.entry(row.0.clone()).or_default().maria_column(row)?;
+            continue;
         }
         fields.entry(row.0.clone()).or_default().column(row)?;
     }
