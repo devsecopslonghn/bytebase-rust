@@ -3088,3 +3088,10 @@ Allow a single precision digit from zero through six in temporal literal
 casts. Support explicit PostgreSQL timestamp zone clauses. Keep existing date, time and explicit zone checks. PostgreSQL defaults
 to six fractional digits when the result has no type modifier. Each target
 applies its own rounding rules. Exports retain the Go formatter's fixed width.
+
+### PostgreSQL task conflict updates
+
+Accept a column list or named constraint as conflict target and allow
+literal, DEFAULT and EXCLUDED column assignments. Keep expression targets,
+conditional updates and RETURNING unclaimed. Standard upserts requesting
+prior backup stay pending until preimages can be archived reliably.

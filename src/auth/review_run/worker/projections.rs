@@ -13,7 +13,7 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
      JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
      WHERE jsonb_array_length(sample.targets)<=16 AND t.target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
      ORDER BY t.ord),
- CASE WHEN (b.content LIKE 'DELETE FROM %' OR b.content LIKE 'UPDATE %'
+ CASE WHEN (b.content LIKE 'INSERT INTO public.%' OR b.content LIKE 'DELETE FROM %' OR b.content LIKE 'UPDATE %'
      OR b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %' OR b.content LIKE '% DROP COLUMN %') AND jsonb_array_length(sample.targets) <= 16
  THEN ARRAY(SELECT CASE WHEN octet_length(ds.metadata::text) <= 65536 THEN ds.metadata::text ELSE 'null' END
      FROM jsonb_array_elements_text(sample.targets) WITH ORDINALITY AS t(target,ord)
@@ -229,6 +229,41 @@ fn fresh_preview(sql: &str, engines: &[String], schemas: &[String]) -> bool {
     })
 }
 
+// Restrict conflict review to a single explicit key and one typed
+// payload. The executor accepts more forms than the reviewer can resolve.
+pub(super) struct Upsert<'a> {
+    table: &'a str,
+    key: &'a str,
+    values: [(&'a str, &'a str); 2],
+}
+
+pub(super) fn upsert(line: &str) -> Option<Upsert<'_>> {
+    use crate::auth::postgres_types::preview_identifier;
+    use std::sync::LazyLock;
+    static SQL: LazyLock<regex::Regex> = LazyLock::new(|| {
+        let id = r"[a-z_][a-z_0-9]{0,62}";
+        let text = crate::auth::rollouts::POSTGRES_TEXT;
+        let int = r"-?[0-9]{1,9}";
+        regex::Regex::new(&format!(
+            r"\AINSERT INTO public\.({id}) \(({id}), ({id})\) VALUES \(({int}), ({int}|TRUE|FALSE|{text})\) ON CONFLICT \(({id})\) DO UPDATE SET ({id}) *= *(?i-u:excluded)\.({id});\z"
+        )).unwrap()
+    });
+    let (_, [table, key, column, id, value, target, dest, src]) = SQL.captures(line)?.extract();
+    if ![table, key, column].into_iter().all(preview_identifier)
+        || key == column
+        || key != target
+        || column != dest
+        || column != src
+    {
+        return None;
+    }
+    Some(Upsert {
+        table,
+        key,
+        values: [(key, id), (column, value)],
+    })
+}
+
 // Resolve every write against each synchronized target before handing a
 // complete sheet to the rules. DML does not mutate the schema between lines.
 fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
@@ -251,15 +286,32 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
         return false;
     };
     let mut writes = HashMap::new();
+    let mut keys = HashMap::new();
     for (index, line) in sql.lines().enumerate() {
+        if index >= 64 {
+            return false;
+        }
+        if !mysql && line.starts_with("INSERT INTO ") {
+            let Some(insert) = upsert(line) else {
+                return false;
+            };
+            if keys
+                .insert(insert.table, insert.key)
+                .is_some_and(|prior| prior != insert.key)
+            {
+                return false;
+            }
+            writes
+                .entry(insert.table)
+                .or_insert_with(Vec::new)
+                .extend(insert.values);
+            continue;
+        }
         let Some(parts) = pattern.captures(line) else {
             return false;
         };
         let name = parts.get(2).unwrap().as_str();
-        if index >= 64
-            || !preview_identifier(name)
-            || (&parts[1] == "UPDATE") != parts.get(3).is_some()
-        {
+        if !preview_identifier(name) || (&parts[1] == "UPDATE") != parts.get(3).is_some() {
             return false;
         }
         let fields = writes.entry(name).or_insert_with(Vec::new);
@@ -298,9 +350,15 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
             {
                 return false;
             }
-            writes
-                .iter()
-                .all(|(relation, columns)| write_table(tables, relation, columns, mysql))
+            writes.iter().all(|(relation, columns)| {
+                write_table(
+                    tables,
+                    relation,
+                    columns,
+                    mysql,
+                    keys.get(relation).copied(),
+                )
+            })
         })
 }
 
@@ -384,6 +442,7 @@ fn write_table(
     relation: &str,
     columns: &[(&str, &str)],
     mysql: bool,
+    key: Option<&str>,
 ) -> bool {
     let mut matches = tables
         .iter()
@@ -417,6 +476,19 @@ fn write_table(
         })
     {
         return false;
+    }
+    if let Some(key) = key {
+        let Some([index]) = table["indexes"].as_array().map(Vec::as_slice) else {
+            return false;
+        };
+        if index["primary"] != true
+            || index["unique"] != true
+            || index["expressions"]
+                .as_array()
+                .is_none_or(|cols| cols.len() != 1 || cols[0] != key)
+        {
+            return false;
+        }
     }
     columns.iter().all(|&(name, literal)| {
         let mut found = fields
@@ -505,7 +577,9 @@ fn evaluate_specs(rows: &[tokio_postgres::Row]) -> Option<Vec<serde_json::Value>
         }
         let engines: Vec<String> = row.get(8);
         let schemas: Option<Vec<String>> = row.get(9);
-        if !row.get::<_, bool>(6) {
+        let pg_insert = engines.iter().any(|e| e == "POSTGRES")
+            && sql.lines().any(|line| line.starts_with("INSERT INTO "));
+        if pg_insert || !row.get::<_, bool>(6) {
             let catalogs = schemas.as_deref()?;
             if !row.get::<_, bool>(11)
                 || !(fresh_preview(sql, &engines, catalogs)
@@ -781,6 +855,26 @@ mod tests {
         ));
         assert!(!valid(&sheet.replace("label=", "enabled="), db));
         assert!(!valid(&sheet.replace("O''Brien", "broken'"), db));
+    }
+
+    #[test]
+    fn conflict_updates_require_a_matching_primary_key_on_all_targets() {
+        let db = r#"{"schemas":[{"name":"public","tables":[{"name":"items","columns":[{"name":"id","type":"integer"},{"name":"amount","type":"bigint"}],"indexes":[{"primary":true,"unique":true,"expressions":["id"]}]}]}]}"#;
+        let sql = "INSERT INTO public.items (id, amount) VALUES (1, 7) ON CONFLICT (id) DO UPDATE SET amount=excluded.amount;";
+        let check = |s: &str, other: &str| {
+            super::known_writes(
+                s,
+                &["POSTGRES".into(), "POSTGRES".into()],
+                &[db.into(), other.into()],
+            )
+        };
+        assert!(check(sql, db));
+        assert!(!check(sql, &db.replace("bigint", "text")));
+        assert!(!check(sql, &db.replace("true", "false")));
+        assert!(!check(sql, &db.replace("[\"id\"]", "[\"amount\"]")));
+        for bad in ["excluded.id", "other.amount", "excluded.amount WHERE id=1"] {
+            assert!(!check(&sql.replace("excluded.amount", bad), db));
+        }
     }
 
     #[test]

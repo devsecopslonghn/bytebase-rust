@@ -148,7 +148,66 @@ def inserts(urls, targets, standalone):
         results.append(data)
     assert results[0]==results[1],results
     phases.append(dict(task=15,status='DONE',rows=observed))
-    return phases,results[0]
+    # A sheet with an updating conflict must never select the rowless
+    # backup plan. Leave it pending while independent tasks complete.
+    guarded = ("INSERT INTO public.tickets(id) VALUES (90); "
+               "INSERT INTO public.tickets(id) VALUES (1) ON CONFLICT(id) DO UPDATE SET note='lost';")
+    sql(urls[1],task_sql(16,guarded)+"""
+        UPDATE task SET payload=payload || '{"enablePriorBackup":true}'::jsonb WHERE id=16;
+        INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',16,16,0,'AVAILABLE')""")
+
+    def compare(i, status, expected):
+        states=[]
+        for url,(_,managed) in zip(urls,targets):
+            wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+            data=state(url,managed)
+            if url==urls[1]:
+                data['runs'].remove([16,'AVAILABLE',{},False])
+            assert data['runs'][-1][0:2]==[i,status],data
+            assert sql(url,'SELECT count(*) FROM audit_log')=='0'
+            rows=json.loads(sql(managed,'SELECT json_agg(json_build_array(id,note,active) ORDER BY id) FROM tickets'))
+            assert rows==expected,(i,rows)
+            states.append(data)
+        assert states[0]==states[1],states
+        phases.append(dict(task=i,status=status,rows=expected))
+        return states[0]
+
+    update=("INSERT INTO public.tickets VALUES (1,'edited; ok',false),(8,'created',true) "
+            "ON CONFLICT (id) DO UPDATE SET note=EXCLUDED.note, active=excluded.active;")
+    changed=[[1,'edited; ok',False]]+observed[1:]+[[8,'created',True]]
+    for url in urls:
+        add(url,17,update)
+    compare(17,'DONE',changed)
+    rollback=("INSERT INTO public.tickets VALUES (1,'temporary',true) ON CONFLICT (id) DO UPDATE SET note=excluded.note; "
+              "INSERT INTO public.tickets(id) VALUES (9); INSERT INTO public.tickets(id) VALUES (8);")
+    for url in urls:
+        add(url,18,rollback)
+    compare(18,'FAILED',changed)
+    reset=("INSERT INTO public.tickets(id) VALUES (1) ON CONFLICT ON CONSTRAINT tickets_pkey "
+           "DO UPDATE SET note=DEFAULT, active=true;")
+    for url in urls:
+        sql(url,task_sql(19,reset)+"""
+            UPDATE task SET payload=payload || '{"enablePriorBackup":true}'::jsonb WHERE id=19;
+            INSERT INTO task_run(project,id,task_id,attempt,status,payload)
+            VALUES ('alpha',19,19,0,'AVAILABLE','{"skipPriorBackup":true}')""")
+    changed=[[1,'initial',True]]+changed[1:]
+    compare(19,'DONE',changed)
+    with ExitStack() as stack:
+        locks=[]
+        for _,managed in targets:
+            lock=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',managed],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+            lock.stdin.write("BEGIN; INSERT INTO tickets VALUES (10,'winner',true); SELECT pg_backend_pid();\n")
+            lock.stdin.flush()
+            locks.append((lock,int(lock.stdout.readline().strip())))
+        for url in urls:
+            add(url,20,"INSERT INTO public.tickets VALUES (10,'new',false) ON CONFLICT(id) DO UPDATE SET note=excluded.note;")
+        for (_,managed),(lock,pid) in zip(targets,locks):
+            wait_for(managed,f"SELECT count(*) FROM pg_stat_activity WHERE {pid}=ANY(pg_blocking_pids(pid))",'1')
+            lock.communicate('COMMIT;\n',timeout=5)
+    result=compare(20,'DONE',changed+[[10,'new',True]])
+    return phases,result
+
 
 
 def main():
@@ -171,7 +230,7 @@ def main():
         phases = [] if args.inserts_only else verify(urls, targets)[0]
         additional, result = inserts(urls, targets, args.inserts_only)
         phases.extend(additional)
-    summary = dict(source=PIN, cases=len(phases), web_calls=0, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=len(phases), rust_guards=1, web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/task-pg-commit-cases.json').write_text(
         json.dumps(dict(summary=summary, phases=phases, state=result), indent=2) + '\n')
     print(summary)

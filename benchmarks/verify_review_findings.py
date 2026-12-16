@@ -409,6 +409,18 @@ def verify(root, urls, ports, source, scope=None):
         check(suffix[:-1]+" WHERE label IS NOT NULL;",0,supersededCount=1)
         check(amount[:-1]+" WHERE amount <> NULL;",1,postedCount=1)
         check("UPDATE public.accounts SET amount=amount / 5 WHERE amount IS NOT NULL;",0,supersededCount=1)
+        # Resolve the conflict key on synchronized metadata before an
+        # upsert can close an existing REQUIRE_WHERE thread.
+        for url in urls:
+            sql(url,"""UPDATE db_schema SET metadata=jsonb_set(metadata::jsonb,'{schemas,0,tables,0,indexes}',
+                '[{"name":"accounts_pkey","unique":true,"primary":true,"isConstraint":true,"expressions":["id"]}]')
+                WHERE instance='pg' AND db_name='app'""")
+        upsert="INSERT INTO public.accounts (id, amount) VALUES (1, 42) ON CONFLICT (id) DO UPDATE SET amount=excluded.amount;"
+        check(upsert,0)
+        check(upsert+'\n'+update,1,postedCount=1)
+        check(upsert+'\n'+update,1,keptCount=1)
+        check(upsert,0,supersededCount=1)
+        check("INSERT INTO public.accounts (id, label) VALUES (1, 'O''Brien') ON CONFLICT (id) DO UPDATE SET label=EXCLUDED.label;",0)
         for url in urls:
             sql(url,"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
                 VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,'{"rules":[1,2,5,6]}')""")

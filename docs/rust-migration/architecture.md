@@ -2814,3 +2814,13 @@ The SQL editor obtains timestamp accuracy from PostgreSQL column type
 modifiers and MySQL or MariaDB column decimals. This preserves the output
 scale chosen by UNION and trailing zeros omitted by the text protocol.
 PostgreSQL zone conversion uses the rounded instant returned by the server.
+
+### PostgreSQL task conflict updates
+
+ReviewRun first resolves a single explicit primary key and one payload
+column across all synchronized PostgreSQL targets for a single-row upsert.
+The PostgreSQL task parser tags conflict updates while consuming each
+statement. One such statement excludes the entire sheet from the rowless
+and predicate-based archive plans. Versioned files, sheets without backup
+and attempts with a persisted skip execute the original commands on the
+target. PostgreSQL resolves unique key waits and supplies the affected count.

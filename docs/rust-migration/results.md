@@ -6911,3 +6911,26 @@ scales, rounding across a DST transition, audit, history, REST, Connect-Web
 and CSV, JSON, SQL and XLSX output on isolated targets. MySQL ran with
 --editor-only and MariaDB with --schema-only.
 See benchmarks/results/m2-editor-precision-* for timing and suite totals.
+
+### 2026-12-17 PostgreSQL task conflict updates
+
+
+[CI 49872205904](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49872205904) on 7cae9bb635c75f17de5ead5c008c3b604522f7cc was pending at local freeze.
+
+On base 7cae9bb, incremental check took 3 s and 83 focused tests
+took 45 s. The debug build took 52 s. The debug comparison took
+108 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (579 passed, 5 ignored). One release build took 724 s.
+The 15 affected suites took 667 s on that release, with 696 paired
+cases, 28 Connect-Web calls and 99 Rust checks. Full CI pending.
+
+The first check caught a missing flag on generated schema changes. The
+recorded run includes the corrected initializer. The review fixture needed a
+JSONB cast on db_schema.metadata. Only that debug verifier was retried.
+Compared ReviewRun thread creation, retention and supersession alongside
+insert and update branches, unique waits, named constraints,
+persisted backup skips and rollback of a failed sheet. A Rust guard checks
+that an upsert requesting backup remains unclaimed. Versioned migrations
+exercise authorization, blocked cancellation after a write, crash, revision
+reconciliation, logs, audit, history and webhook delivery.
+See benchmarks/results/m2-task-upserts-* for timing and suite totals.

@@ -2760,7 +2760,8 @@
         "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
         "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
-        "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim."
+        "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
+        "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2805,7 +2806,8 @@
         "benchmarks/verify_task_rollback.py",
         "benchmarks/results/m2-mysql-task-defaults-affected.json",
         "benchmarks/results/m2-mysql-key-ranges-affected.json",
-        "benchmarks/results/m2-review-filters-affected.json"
+        "benchmarks/results/m2-review-filters-affected.json",
+        "benchmarks/results/m2-task-upserts-affected.json"
       ],
       "status": "implementing"
     },
@@ -3282,7 +3284,8 @@
         "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
         "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
-        "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim."
+        "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
+        "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings."
       ],
       "dependencies": [
         "metadata"
@@ -3378,7 +3381,8 @@
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-mysql-task-defaults-affected.json",
         "benchmarks/results/m2-mysql-key-ranges-affected.json",
-        "benchmarks/results/m2-review-filters-affected.json"
+        "benchmarks/results/m2-review-filters-affected.json",
+        "benchmarks/results/m2-task-upserts-affected.json"
       ],
       "status": "implementing"
     },
@@ -3702,7 +3706,8 @@
         "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset.",
         "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback.",
         "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
-        "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior."
+        "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
+        "PostgreSQL conflict updates in task sheets and versioned releases with rollback, contention, cancellation and recovery."
       ],
       "dependencies": [
         "metadata",
@@ -3862,7 +3867,8 @@
         "benchmarks/results/m2-preview-review-affected.json",
         "benchmarks/results/m2-task-inserts-affected.json",
         "benchmarks/results/m2-mysql-task-defaults-affected.json",
-        "benchmarks/results/m2-mysql-key-ranges-affected.json"
+        "benchmarks/results/m2-mysql-key-ranges-affected.json",
+        "benchmarks/results/m2-task-upserts-affected.json"
       ],
       "status": "implementing"
     },
@@ -4718,7 +4724,9 @@
         "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching.",
         "Query and export PostgreSQL BYTEA, BIT, VARBIT and TIMESTAMPTZ literals with typed nulls and exact grant matching.",
         "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
-        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats."
+        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
+        "PostgreSQL conflict updates in task sheets and versioned releases with rollback, contention, cancellation and recovery.",
+        "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4801,7 +4809,9 @@
         "benchmarks/results/m2-review-filters-affected.json",
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/verify_mariadb_preview.py",
-        "benchmarks/results/m2-editor-precision-affected.json"
+        "benchmarks/results/m2-editor-precision-affected.json",
+        "benchmarks/results/task-versioned-cases.json",
+        "benchmarks/results/m2-task-upserts-affected.json"
       ],
       "status": "implementing"
     },

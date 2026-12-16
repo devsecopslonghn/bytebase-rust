@@ -17,14 +17,16 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
         r"UPDATE\s+{table}\s+SET\s+{assignment}(?:\s*,\s*{assignment})*\s+WHERE\s+{predicate}"
     );
     let delete = format!(r"DELETE\s+FROM\s+{table}\s+WHERE\s+{predicate}");
-    // INSERT-only prior backups have no preimage. Keep conflict updates,
-    // query sources and RETURNING outside this grammar.
+    // A conflict update can replace existing rows. Tag the parsed action
+    // so a sheet cannot bypass prior backup by starting with INSERT.
     let columns = format!(r"\(\s*{id}(?:\s*,\s*{id})*\s*\)");
     let item = format!(r"(?:{literal}|DEFAULT)");
     let tuple = format!(r"\(\s*{item}(?:\s*,\s*{item})*\s*\)");
     let source = format!(r"(?:DEFAULT\s+VALUES|VALUES\s*{tuple}(?:\s*,\s*{tuple})*)");
-    let conflict =
-        format!(r"ON\s+CONFLICT(?:\s*{columns}|\s+ON\s+CONSTRAINT\s+{id})?\s+DO\s+NOTHING");
+    let target = format!(r"(?:\s*{columns}|\s+ON\s+CONSTRAINT\s+{id})");
+    let set = format!(r"{id}\s*=\s*(?:{item}|EXCLUDED\.{id})");
+    let action = format!(r"(?P<upsert>UPDATE\s+SET\s+{set}(?:\s*,\s*{set})*)");
+    let conflict = format!(r"ON\s+CONFLICT(?:{target}?\s+DO\s+NOTHING|{target}\s+DO\s+{action})");
     let insert = format!(r"INSERT\s+INTO\s+{table}(?:\s*{columns})?\s+{source}(?:\s+{conflict})?");
     Regex::new(&format!(
         r"(?i-u)^\s*(?:{update}|{delete}|{insert})\s*(?:;|\z)"
@@ -217,6 +219,7 @@ enum Commands {
 }
 pub(super) struct Script {
     pub(super) changes_schema: bool,
+    conflict_update: bool,
     body: String,
     ends: Vec<usize>,
     offset: usize,
@@ -231,10 +234,10 @@ impl Script {
         !self.autocommit || retries == 0 || self.ends.len() == 1
     }
 
-    // INSERT has no prior rows in the supported grammar. Check every
-    // parsed command, never a prefix or text inside a string literal.
+    // Archive selection currently covers only ordinary UPDATE and DELETE
+    // predicates. Never claim an upsert with an incomplete backup.
     pub(super) fn archive_statements(&self) -> Option<impl Iterator<Item = &str>> {
-        if self.offset != 0 {
+        if self.offset != 0 || self.conflict_update {
             return None;
         }
         Some(self.ends.iter().scan(0, |start, &end| {
@@ -245,6 +248,9 @@ impl Script {
     }
 
     pub(super) fn inserts_only(&self) -> bool {
+        if self.conflict_update {
+            return false;
+        }
         let mut start = 0;
         self.ends.iter().all(|&end| {
             let command = self.body[start..end].trim_ascii_start();
@@ -278,6 +284,7 @@ impl Script {
         let mut ends = Vec::new();
         let mut pos = 0;
         let mut changes_schema = false;
+        let mut conflict_update = false;
         let mut fresh = FreshTables::default();
         let reset = crate::auth::postgres_types::before_comment_reset(body);
         // Parse the prefix through the normal executor grammar. The
@@ -289,8 +296,9 @@ impl Script {
             {
                 pos = prefix.len();
                 changes_schema = true;
-            } else if let Some(command) = WRITE.find(rest) {
-                pos += command.end();
+            } else if let Some(parts) = WRITE.captures(rest) {
+                conflict_update |= parts.name("upsert").is_some();
+                pos += parts.get(0)?.end();
             } else if let Some(parts) = SCHEMA_CHANGE.captures(rest) {
                 let command = parts.get(0)?;
                 // PostgreSQL also accepts an unnamed concurrent build.
@@ -334,6 +342,7 @@ impl Script {
         }
         Some(Self {
             changes_schema,
+            conflict_update,
             body: body.to_owned(),
             ends,
             offset,
@@ -494,6 +503,7 @@ impl Attempt {
                     ends.push(body.len());
                 }
                 generated = Script {
+                    conflict_update: false,
                     changes_schema: true,
                     body,
                     ends,
@@ -921,7 +931,12 @@ mod tests {
             assert!(super::Script::parse(sql).unwrap().inserts_only(), "{sql}");
         }
         for tail in [
-            "ON CONFLICT(id) DO UPDATE SET id=1",
+            "ON CONFLICT DO UPDATE SET id=1",
+            "ON CONFLICT(id) DO UPDATE SET id=now()",
+            "ON CONFLICT(id) DO UPDATE SET id=other.id",
+            "ON CONFLICT(id) DO UPDATE SET id=excluded.id WHERE id=1",
+            "ON CONFLICT(id) DO UPDATE SET id=1 RETURNING *",
+            "ON CONFLICT(id) DO UPDATE SET id=1; SELECT 1",
             "ON CONFLICT ((lower(id))) DO NOTHING",
             "ON CONFLICT () DO NOTHING",
             "ON CONFLICT DO NOTHING RETURNING id",
@@ -934,6 +949,23 @@ mod tests {
         }
         assert!(!supported("INSERT INTO public.t SELECT 1;"));
         assert!(!supported("UPDATE public.t SET id=DEFAULT WHERE id=1;"));
+    }
+
+    #[test]
+    fn prior_backup_never_treats_conflict_updates_as_rowless() {
+        let plain = "INSERT INTO public.t VALUES(1,'DO UPDATE SET a=1');";
+        assert!(Script::parse(plain).unwrap().inserts_only());
+        for sql in [
+            "INSERT INTO public.t VALUES(1,'a;b') ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name, flag=true;",
+            r#"INSERT INTO public.t VALUES(DEFAULT) ON CONFLICT ON CONSTRAINT "key" DO UPDATE SET "X"=excluded."X", b=DEFAULT;"#,
+            "INSERT INTO public.t DEFAULT VALUES ON CONFLICT(a,b) DO UPDATE SET a=NULL;",
+        ] {
+            for sheet in [sql.to_string(), format!("{plain}{sql}{plain}")] {
+                let script = Script::parse(&sheet).unwrap();
+                assert!(!script.inserts_only());
+                assert!(script.archive_statements().is_none());
+            }
+        }
     }
 
     #[test]

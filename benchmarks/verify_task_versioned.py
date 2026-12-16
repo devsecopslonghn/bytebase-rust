@@ -29,7 +29,9 @@ def prepare(url, port, managed):
     files = []
     for number, query in enumerate(['INSERT INTO public.accounts(id,amount) VALUES(1,10);',
                                     'INSERT INTO public.accounts(id,amount) VALUES(2,20);',
-                                    'UPDATE public.accounts SET amount=30 WHERE id=1;'], 1):
+                                    'UPDATE public.accounts SET amount=21 WHERE id=2; '
+                                    'INSERT INTO public.accounts VALUES (1,30),(2,20) '
+                                    'ON CONFLICT (id) DO UPDATE SET amount=excluded.amount;'], 1):
         sha = hashlib.sha256(query.encode()).hexdigest()
         files.append(dict(version=f'00{number}', path=f'v{number}.sql', sheetSha256=sha))
         sql(url, f"""INSERT INTO sheet_blob(sha256,content) VALUES (decode('{sha}','hex'),$s${query}$s$);
@@ -473,13 +475,15 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
-    parser.add_argument('--declarative-only',action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--declarative-only',action='store_true')
+    mode.add_argument('--versioned-only',action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     cases=[]
     binaries=[args.go_binary.resolve(),args.binary.resolve()]
-    for fresh in (False,True):
+    for fresh in (() if args.versioned_only else (False,True)):
         with tempfile.TemporaryDirectory(prefix='bb-sdl-') as tmp, ExitStack() as stack:
             root=Path(tmp)
             targets=[]

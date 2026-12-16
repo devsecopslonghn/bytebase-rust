@@ -3117,3 +3117,9 @@ query and export. Full CI pending.
 
 PostgreSQL, MySQL and MariaDB support bounded temporal precision in editor
 queries and exports. Full CI pending.
+
+### 2026-12-17 PostgreSQL task conflict updates
+
+Task sheets and versioned files support PostgreSQL ON CONFLICT DO UPDATE
+for literal, DEFAULT and EXCLUDED assignments. Prior backup for those
+updates remains open. Full CI pending.

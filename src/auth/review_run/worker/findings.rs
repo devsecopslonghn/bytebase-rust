@@ -148,6 +148,10 @@ pub(super) fn evaluate(
             )]
         } else if engine == "MYSQL" && crate::auth::rollouts::mysql_addition(body).is_some() {
             continue;
+        } else if engine == "POSTGRES" && body.starts_with("INSERT INTO ") {
+            // The claim validates conflict targets and types on every catalog.
+            super::projections::upsert(line)?;
+            continue;
         } else if engine == "MYSQL" && body.starts_with("INSERT INTO ") {
             crate::auth::rollouts::mysql_insert(body)?;
             continue;
