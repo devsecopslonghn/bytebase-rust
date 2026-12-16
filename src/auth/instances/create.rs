@@ -95,7 +95,7 @@ impl Creation<'_> {
         }
         let supported = matches!(
             data["engine"].as_str(),
-            Some("POSTGRES" | "MYSQL" | "MARIADB")
+            Some("POSTGRES" | "MYSQL" | "MARIADB" | "REDIS")
         );
         if self.validate_only && supported {
             let name = if let Some(p) = self.owner {

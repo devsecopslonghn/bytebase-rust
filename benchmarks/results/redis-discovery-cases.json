@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 14,
+    "cases": 34,
     "web_calls": 8,
     "status": "passed",
     "services_cleaned": true
@@ -429,6 +429,121 @@
         "",
         true
       ]
+    },
+    {
+      "name": "create denied",
+      "status": 403,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "validate only",
+      "status": 200,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "ACL denied no_ping",
+      "status": 400,
+      "changed": false,
+      "audits": 1
+    },
+    {
+      "name": "ACL denied unnamed",
+      "status": 400,
+      "changed": false,
+      "audits": 1
+    },
+    {
+      "name": "create saved connection",
+      "status": 200,
+      "changed": true,
+      "audits": 1
+    },
+    {
+      "name": "duplicate connection",
+      "status": 409,
+      "changed": false,
+      "audits": 1
+    },
+    {
+      "name": "edit denied",
+      "status": 403,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "validate edit",
+      "status": 200,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "invalid credential",
+      "status": 400,
+      "changed": false,
+      "audits": 1
+    },
+    {
+      "name": "source rollback",
+      "status": 500,
+      "changed": false
+    },
+    {
+      "name": "preserve credential",
+      "status": 200,
+      "changed": true,
+      "audits": 1
+    },
+    {
+      "name": "preview saved connection",
+      "status": 200,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "replace admin",
+      "status": 200,
+      "changed": true,
+      "audits": 1
+    },
+    {
+      "name": "delete",
+      "status": 200,
+      "changed": true,
+      "audits": 1
+    },
+    {
+      "name": "restore",
+      "status": 200,
+      "changed": true,
+      "audits": 1
+    },
+    {
+      "name": "restored connection",
+      "status": 200,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "wrong CA",
+      "status": 400,
+      "category": "ssl_tls_failed"
+    },
+    {
+      "name": "mutual TLS",
+      "status": 200,
+      "category": null
+    },
+    {
+      "name": "save TLS",
+      "status": 200,
+      "category": null
+    },
+    {
+      "name": "stored TLS",
+      "status": 200,
+      "category": null
     }
   ],
   "web": [

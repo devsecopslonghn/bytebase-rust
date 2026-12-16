@@ -227,7 +227,7 @@ impl Target {
                     if !sources.is_empty()
                         && !matches!(
                             data["engine"].as_str(),
-                            Some("POSTGRES" | "MYSQL" | "MARIADB")
+                            Some("POSTGRES" | "MYSQL" | "MARIADB" | "REDIS")
                         )
                     {
                         return Ok(Err(ConnectError::unimplemented(

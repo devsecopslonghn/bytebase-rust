@@ -6097,3 +6097,22 @@ project authorization, filtered sync and empty database schemas against
 the pinned Go server. Local targets used Valkey 8.1.12. The CI job
 uses the Ubuntu Redis packages.
 See benchmarks/results/m2-redis-discovery-* for timing and suite totals.
+
+### 2026-12-16 Redis connection lifecycle
+
+[CI 49717159881](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49717159881) passed all seven jobs on
+73647b00aeb6e77221936a8a30955ac1ada8c11d in 30 min 9 s.
+
+Redis discovery and lifecycle share one CI run on the combined revision.
+
+On base 7a742db, incremental check took 10 s and 5 focused tests
+took 57 s. The debug build took 66 s. The debug comparison took
+9 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (545 passed, 5 ignored). One release build took 709 s.
+The 7 affected suites took 99 s on that release, with 258 paired
+cases, 60 Connect-Web calls and 0 Rust checks. Full CI pending.
+
+Compared creation, validation, authorization, ACL and password failures,
+rollback, credential preservation, replacement, soft deletion and restore
+and mutual TLS against Go using Valkey. Instance regression suites also exercise contention.
+See benchmarks/results/m2-redis-lifecycle-* for timing and suite totals.

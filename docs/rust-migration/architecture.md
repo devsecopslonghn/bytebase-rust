@@ -2541,3 +2541,10 @@ Redis previews and instance refresh share a short-lived RESP2 session.
 The driver reads the server version and configured database count. If
 the server disallows CONFIG GET, INFO keyspace supplies database numbers.
 A schema projection contains only the database name and an empty dump.
+
+### Redis connection lifecycle
+
+Redis connection validation opens a short-lived session after releasing
+the metadata connection. Verified TLS reuses the PostgreSQL root and client
+certificate configuration. Redis authenticates, names the client and sends PING.
+The existing instance service handles saved credentials and the initial sync.

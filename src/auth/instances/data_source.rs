@@ -248,7 +248,7 @@ impl Change {
         }
         if !matches!(
             metadata["engine"].as_str(),
-            Some("POSTGRES" | "MYSQL" | "MARIADB")
+            Some("POSTGRES" | "MYSQL" | "MARIADB" | "REDIS")
         ) {
             return Err(ConnectError::unimplemented(
                 "live connection validation and other instance engines are pending",

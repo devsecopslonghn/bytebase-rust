@@ -143,6 +143,15 @@ pub(in crate::auth) async fn connector(
     source: &Value,
     secret: &str,
 ) -> Result<tokio_postgres_rustls::MakeRustlsConnect, ConnectError> {
+    Ok(tokio_postgres_rustls::MakeRustlsConnect::new(
+        tls_config(source, secret).await?,
+    ))
+}
+
+pub(super) async fn tls_config(
+    source: &Value,
+    secret: &str,
+) -> Result<rustls::ClientConfig, ConnectError> {
     let roots = if let Some(ca) = source["obfuscatedSslCa"].as_str() {
         roots(&decode(ca, secret)?)?
     } else {
@@ -174,7 +183,7 @@ pub(in crate::auth) async fn connector(
         )),
         None => config.with_no_client_auth(),
     };
-    Ok(tokio_postgres_rustls::MakeRustlsConnect::new(config))
+    Ok(config)
 }
 
 fn failure(error: tokio_postgres::Error, ping: bool) -> ConnectError {
@@ -323,6 +332,7 @@ pub(super) async fn validate(
     secret: &str,
 ) -> Result<(), ConnectError> {
     match engine.as_str() {
+        Some("REDIS") => return super::redis::ping(source, secret).await,
         Some("MYSQL" | "MARIADB") => super::mysql::inspect(source, secret, true).await?,
         Some("POSTGRES") => inspect(source, secret, true).await?,
         _ => {

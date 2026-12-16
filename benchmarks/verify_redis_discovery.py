@@ -20,20 +20,32 @@ from verify_roles import rest_call
 
 
 @contextmanager
-def target(root, prefix):
+def target(root, prefix, *, tls=False):
     port = str(free_port())
     server = next(p for p in (prefix/'bin/redis-server',prefix/'bin/valkey-server') if p.is_file())
     cli = server.with_name(server.name.replace('server','cli'))
     env = dict(PATH=os.environ['PATH'], HOME=str(root), LD_LIBRARY_PATH=str(prefix/'lib/x86_64-linux-gnu'))
+    tls_args=[]
+    listen='port '+port
+    if tls:
+        subprocess.run(['go','run',Path(__file__).parent/'fixtures/pg-tls/main.go',root],check=True)
+        tls_args=['--tls','--cacert',root/'ca.pem','--cert',root/'client.crt','--key',root/'client.key']
+        listen=f'''port 0
+tls-port {port}
+tls-cert-file server.crt
+tls-key-file server.key
+tls-ca-cert-file ca.pem
+tls-auth-clients yes'''
     config = root/'redis.conf'
     config.write_text(f'''bind 127.0.0.1
-port {port}
+{listen}
 databases 4
 save ""
 appendonly no
 user default off
 user preview on >synthetic-cache +ping +client|setname +info +config|get +select
 user limited on >synthetic-cache +ping +client|setname +info +select
+user no_ping on >synthetic-cache +client|setname +info +select
 user unnamed on >synthetic-cache +ping +info +select
 user seed on >synthetic-cache +ping +select +set ~fixture
 ''')
@@ -41,7 +53,7 @@ user seed on >synthetic-cache +ping +select +set ~fixture
         proc = subprocess.Popen([server,config],cwd=root,env=env,stdout=log,stderr=log)
         try:
             def run(*args):
-                return subprocess.run([cli,'-h','127.0.0.1','-p',port,'--user','seed',*args],
+                return subprocess.run([cli,*tls_args,'-h','127.0.0.1','-p',port,'--user','seed',*args],
                     env=dict(env,REDISCLI_AUTH='synthetic-cache'),stdout=subprocess.PIPE,
                     stderr=subprocess.DEVNULL,timeout=3,text=True).stdout.strip()
             for _ in range(100):
@@ -127,7 +139,147 @@ def verify(root, source, urls, ports, number, run):
                     FROM db_schema WHERE instance='local' AND db_name='{n}'""")) for url in urls]
         assert projected[0]==projected[1]==[dict(name=n),'',True],projected
         records[-1]['schema']=projected[0]
+    records.extend(connection_changes(urls,ports,number))
     return records,web
+
+
+def connection_changes(urls, ports, number):
+    from verify_instance_sources import state
+    from verify_pg_tls import request as connect_request
+
+    records = []
+    admin = dict(id='admin',type='ADMIN',host='127.0.0.1',port=number,
+                 username='preview',password='synthetic-cache',redisType='STANDALONE')
+    name = 'instances/cache'
+    def compare(label, method, request, status=200, actor=OWNER, *, changes=True, category=None):
+        answers = []
+        for url, port in zip(urls, ports):
+            sql(url,'DELETE FROM audit_log')
+            before = state(url)
+            reply = connect_request(port,method,request,
+                         {'Authorization':'Bearer '+jwt(actor)})
+            after = state(url)
+            assert reply['status']==status, (label,reply)
+            assert reply['category']==category,(label,reply)
+            assert (before!=after)==changes,label
+            # A successful creation synchronizes the live catalog immediately.
+            # Compare each clock to UTC before comparing persisted metadata.
+            from datetime import datetime, timezone
+            audit = snapshot(url)['audit']
+            for row in after:
+                if row[0]=='cache':
+                    stamp = row[-1]['lastSyncTime']
+                    assert stamp.endswith('Z') and abs((datetime.now(timezone.utc)-datetime.fromisoformat(stamp)).total_seconds()) < 120
+                    row[-1]['lastSyncTime']='recent'
+                    for payload in [reply['body'], *((a.get('response') or {}) for a in audit or [])]:
+                        if 'lastSyncTime' in payload:
+                            assert payload['lastSyncTime']==stamp
+                            payload['lastSyncTime']='recent'
+            assert [r for r in before if r[0]!='cache']==[r for r in after if r[0]!='cache']
+            answers.append((reply,audit,[r for r in after if r[0]=='cache']))
+        assert all(password not in json.dumps(answers) for password in ('synthetic-cache','synthetic-wrong'))
+        assert answers[0]==answers[1], (label,[(r,a) for r,a,_ in answers])
+        reply,audit,_ = answers[0]
+        assert 'obfuscatedPassword' not in json.dumps([reply,audit])
+        records.append(dict(name=label,status=status,changed=changes,audits=len(audit or [])))
+        return reply['body']
+
+    create = dict(instanceId='cache',instance=dict(engine='REDIS',title='Cache',dataSources=[admin]))
+    compare('create denied','CreateInstance',create,403,USER,changes=False)
+    compare('validate only','CreateInstance',dict(create,validateOnly=True),changes=False)
+    for username in ['no_ping','unnamed']:
+        denied = dict(create,instance=dict(create['instance'],dataSources=[dict(admin,username=username)]),validateOnly=True)
+        compare('ACL denied '+username,'CreateInstance',denied,400,changes=False,category='unknown')
+    compare('create saved connection','CreateInstance',create)
+    compare('duplicate connection','CreateInstance',create,409,changes=False)
+    source = dict(name=name,dataSource=dict(id='admin',username='limited'),updateMask='username')
+    compare('edit denied','UpdateDataSource',source,403,USER,changes=False)
+    compare('validate edit','UpdateDataSource',dict(source,validateOnly=True),changes=False)
+    bad = dict(name=name,dataSource=dict(id='admin',password='synthetic-wrong'),updateMask='password',validateOnly=True)
+    compare('invalid credential','UpdateDataSource',bad,400,changes=False,category='auth_failed')
+    for url, port in zip(urls, ports):
+        sql(url,"""CREATE FUNCTION reject_source() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'fixture rollback'; END $$;
+            CREATE TRIGGER reject_write AFTER UPDATE ON instance FOR EACH ROW
+            WHEN (NEW.resource_id='cache') EXECUTE FUNCTION reject_source()""")
+        try:
+            before = state(url)
+            result = call(port,source,'','/bytebase.v1.InstanceService/UpdateDataSource',
+                          {'Authorization':'Bearer '+jwt(OWNER)})
+            assert result['status']==500 and 'fixture rollback' in result['body']['message'],result
+            assert state(url)==before
+        finally:
+            sql(url,"DROP TRIGGER reject_write ON instance; DROP FUNCTION reject_source()")
+    records.append(dict(name='source rollback',status=500,changed=False))
+    compare('preserve credential','UpdateDataSource',source)
+    listed = compare('preview saved connection','ListInstanceDatabase',dict(name=name),changes=False)
+    assert listed['databases']==['1','3']
+    replace = dict(instance=dict(name=name,dataSources=[admin]),updateMask='dataSources')
+    compare('replace admin','UpdateInstance',replace)
+    for url in urls:
+        stored = json.loads(sql(url,"SELECT metadata->'dataSources'->0 FROM instance WHERE resource_id='cache'"))
+        assert stored['redisType']=='STANDALONE' and stored['obfuscatedPassword']
+    compare('delete','DeleteInstance',dict(name=name))
+    compare('restore','UndeleteInstance',dict(name=name))
+    listed = compare('restored connection','ListInstanceDatabase',dict(name=name),changes=False)
+    assert listed['databases']==list('0123')
+    return records
+
+
+def tls_changes(root,urls,ports,number):
+    from verify_instance_sources import state
+    from verify_pg_tls import request
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
+    admin=dict(id='admin',type='ADMIN',host='127.0.0.1',port=number,username='preview',
+               password='synthetic-cache',redisType='STANDALONE',useSsl=True,verifyTlsCertificate=True,
+               sslCa=(root/'ca.pem').read_text(),sslCert=(root/'client.crt').read_text(),
+               sslKey=(root/'client.key').read_text())
+    name='instances/cache'
+    source=dict(engine='REDIS',dataSources=[admin])
+    other=root/'other'
+    other.mkdir()
+    subprocess.run(['go','run',Path(__file__).parent/'fixtures/pg-tls/main.go',other],check=True)
+    wrong=dict(source,dataSources=[dict(admin,sslCa=(other/'ca.pem').read_text())])
+    records=[]
+    for label,method,req in [
+        ('wrong CA','CreateInstance',dict(instanceId='verify-tls',instance=wrong,validateOnly=True)),
+        ('mutual TLS','CreateInstance',dict(instanceId='verify-tls',instance=source,validateOnly=True)),
+        ('save TLS','UpdateInstance',dict(instance=dict(source,name=name),updateMask='dataSources')),
+        ('stored TLS','ListInstanceDatabase',dict(name=name)),
+    ]:
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            before=state(url)
+            reply=request(port,method,req,headers)
+            audit=snapshot(url)['audit']
+            after=state(url)
+            assert (after!=before)==(label=='save TLS'),label
+            assert '-----BEGIN' not in json.dumps([reply,audit,after])
+            assert 'synthetic-cache' not in json.dumps([reply,audit,after])
+            if label=='wrong CA':
+                assert reply['status']==400 and reply['category']=='ssl_tls_failed',reply
+                assert reply['body']['code']=='invalid_argument' and audit[0]['status']['code']==3
+                assert 'failed to connect to database' in reply['body']['message']
+                # X.509 implementations report different diagnostic text.
+                reply['body']['message']=audit[0]['status']['message']='<TLS verification failed>'
+            else:
+                assert reply['status']==200 and reply['category'] is None,reply
+            if label=='stored TLS':
+                assert reply['body']['databases']==list('0123')
+            if label=='save TLS':
+                stored=next(row[-1]['dataSources'][0] for row in after if row[0]=='cache')
+                assert all(stored['obfuscatedSsl'+key] for key in ('Cert','Key','Ca'))
+                assert 'obfuscated' not in json.dumps([reply,audit])
+                stamp=next(row[-1]['lastSyncTime'] for row in after if row[0]=='cache')
+                assert reply['body'].pop('lastSyncTime')==stamp
+                for row in audit or []:
+                    if row.get('response'):
+                        assert row['response'].pop('lastSyncTime')==stamp
+            answers.append((reply,audit))
+        assert answers[0]==answers[1],label
+        records.append(dict(name=label,status=reply['status'],category=reply['category']))
+    return records
 
 
 def main():
@@ -143,6 +295,10 @@ def main():
         with target(root,args.prefix.resolve()) as (number,run), servers(root,args.go_binary.resolve(),
                 args.binary.resolve(),prefix='redis-discovery') as (urls,go,rust):
             cases,web=verify(root,source,urls,[go,rust],number,run)
+            secure=root/'tls'
+            secure.mkdir()
+            with target(secure,args.prefix.resolve(),tls=True) as (tls_port,_):
+                cases.extend(tls_changes(secure,urls,[go,rust],tls_port))
     summary=dict(source=PIN,cases=len(cases),web_calls=len(web),status='passed',services_cleaned=True)
     Path('benchmarks/results/redis-discovery-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases,web=web),indent=2)+'\n')
     print(summary)

@@ -2928,3 +2928,8 @@ columns. Full CI pending.
 
 Standalone Redis discovery covers loopback password connections.
 TLS, Sentinel, cluster, query and mutation paths remain open. Full CI pending.
+
+### 2026-12-16 Redis connection lifecycle
+
+Standalone Redis instance changes now use the existing metadata and audit
+paths, including verified mutual TLS. Sentinel, cluster and query execution remain open. Full CI pending.

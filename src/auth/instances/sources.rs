@@ -34,6 +34,7 @@ pub(super) fn store_source(source: &Value, secret: &str) -> Result<Value, Connec
             | "database"
             | "useSsl"
             | "verifyTlsCertificate" => stored[key] = value.clone(),
+            "redisType" if value == "STANDALONE" => stored[key] = value.clone(),
             "authenticationType" if value == "PASSWORD" => {}
             "sslCa" | "sslCert" | "sslKey" if source["useSsl"] != true => {}
             "password" | "sslCa" | "sslCert" | "sslKey" => {

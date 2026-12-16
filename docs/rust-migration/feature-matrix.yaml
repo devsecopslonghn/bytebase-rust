@@ -771,7 +771,11 @@
         "Syncer.trySyncAll",
         "Syncer.GetInstanceMeta",
         "InstanceService.ListInstanceDatabase",
-        "redisTopology"
+        "redisTopology",
+        "InstanceService.CreateInstance",
+        "InstanceService.UpdateDataSource",
+        "InstanceService.UpdateInstance",
+        "convertV1RedisType"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -790,7 +794,8 @@
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
         "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
         "Discover due MariaDB instances on the periodic tick and queue schema reads.",
-        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys."
+        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys.",
+        "Validate and persist standalone Redis connections while preserving masked credentials."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -863,7 +868,8 @@
         "benchmarks/results/m2-mariadb-editor-affected.json",
         "benchmarks/results/m2-mariadb-periodic-affected.json",
         "benchmarks/verify_redis_discovery.py",
-        "benchmarks/results/m2-redis-discovery-affected.json"
+        "benchmarks/results/m2-redis-discovery-affected.json",
+        "benchmarks/results/m2-redis-lifecycle-affected.json"
       ],
       "status": "implementing"
     },
@@ -4252,17 +4258,23 @@
         "backend/plugin/db/drivers/execute.go",
         "backend/plugin/parser/engines.go",
         "backend/runner/schemasync/syncer.go",
-        "backend/api/v1/instance_service.go"
+        "backend/api/v1/instance_service.go",
+        "backend/api/v1/instance_service_converter.go"
       ],
       "source_symbols": [
         "storepb.Engine_REDIS",
         "Syncer.GetInstanceMeta",
         "InstanceService.ListInstanceDatabase",
-        "redisTopology"
+        "redisTopology",
+        "InstanceService.CreateInstance",
+        "InstanceService.UpdateDataSource",
+        "InstanceService.UpdateInstance",
+        "convertV1RedisType"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
-        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys."
+        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys.",
+        "Validate and persist standalone Redis connections while preserving masked credentials."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4272,11 +4284,16 @@
         "src/auth/instances/redis.rs",
         "src/auth/instances/catalog.rs",
         "src/auth/instances/preview.rs",
-        "src/auth/database/sync.rs"
+        "src/auth/database/sync.rs",
+        "src/auth/instances/create.rs",
+        "src/auth/instances/update.rs",
+        "src/auth/instances/data_source.rs",
+        "src/auth/instances/sources.rs"
       ],
       "checks": [
         "benchmarks/verify_redis_discovery.py",
-        "benchmarks/results/m2-redis-discovery-affected.json"
+        "benchmarks/results/m2-redis-discovery-affected.json",
+        "benchmarks/results/m2-redis-lifecycle-affected.json"
       ],
       "status": "implementing"
     },

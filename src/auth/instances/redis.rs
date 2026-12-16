@@ -13,7 +13,9 @@ use tokio::{
     net::TcpStream,
 };
 
-type Session = BufReader<TcpStream>;
+trait Transport: tokio::io::AsyncRead + tokio::io::AsyncWrite + Send + Unpin {}
+impl<T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Send + Unpin> Transport for T {}
+type Session = BufReader<Box<dyn Transport>>;
 fn unsupported() -> ConnectError {
     ConnectError::unimplemented("unsupported Redis discovery configuration")
 }
@@ -57,7 +59,27 @@ async fn bulk(stream: &mut Session, header: &str) -> Result<String, ConnectError
     String::from_utf8(data).map_err(|_| failed())
 }
 
-async fn connect(source: &Value, secret: &str, instance: &str) -> Result<Session, ConnectError> {
+enum Operation<'a> {
+    Discovery(&'a str),
+    Validation,
+}
+
+fn ping_error(category: &'static str, reason: &str) -> ConnectError {
+    let mut error =
+        ConnectError::invalid_argument(format!("failed to connect to database: {reason}"));
+    error.response_headers_mut().insert(
+        "bytebase-connection-failure-category",
+        axum::http::HeaderValue::from_static(category),
+    );
+    error
+}
+
+async fn connect(
+    source: &Value,
+    secret: &str,
+    operation: Operation<'_>,
+) -> Result<Session, ConnectError> {
+    let tls = source["useSsl"] == true;
     if !source.as_object().is_some_and(|s| {
         s.keys().all(|k| {
             matches!(
@@ -69,6 +91,9 @@ async fn connect(source: &Value, secret: &str, instance: &str) -> Result<Session
                     | "obfuscatedPassword"
                     | "authenticationType"
                     | "redisType"
+                    | "obfuscatedSslCa"
+                    | "obfuscatedSslCert"
+                    | "obfuscatedSslKey"
                     | "useSsl"
                     | "verifyTlsCertificate"
             )
@@ -78,8 +103,11 @@ async fn connect(source: &Value, secret: &str, instance: &str) -> Result<Session
             source["authenticationType"].as_str(),
             None | Some("PASSWORD")
         )
-        || source["useSsl"] == true
-        || source["verifyTlsCertificate"] == true
+        || tls != (source["verifyTlsCertificate"] == true)
+        || (!tls
+            && ["obfuscatedSslCa", "obfuscatedSslCert", "obfuscatedSslKey"]
+                .iter()
+                .any(|key| source.get(*key).is_some()))
     {
         return Err(unsupported());
     }
@@ -102,35 +130,101 @@ async fn connect(source: &Value, secret: &str, instance: &str) -> Result<Session
     if password.len() > 16384 || user.len() > 256 || (!user.is_empty() && password.is_empty()) {
         return Err(unsupported());
     }
-    let mut stream = BufReader::new(
-        TcpStream::connect((host, port))
+    let connector = if tls {
+        let config = super::preview::tls_config(source, secret).await?;
+        Some(tokio_rustls::TlsConnector::from(std::sync::Arc::new(
+            config,
+        )))
+    } else {
+        None
+    };
+    let socket = TcpStream::connect((host, port))
+        .await
+        .map_err(|_| match operation {
+            Operation::Validation => ping_error("network_unreachable", "Redis connection failed"),
+            Operation::Discovery(_) => failed(),
+        })?;
+    let transport: Box<dyn Transport> = if let Some(connector) = connector {
+        let stream = connector
+            .connect(host.into(), socket)
             .await
-            .map_err(|_| failed())?,
-    );
+            .map_err(|_| match operation {
+                Operation::Validation => ping_error("ssl_tls_failed", "Redis TLS handshake failed"),
+                Operation::Discovery(_) => failed(),
+            })?;
+        Box::new(stream)
+    } else {
+        Box::new(socket)
+    };
+    let mut stream = BufReader::new(transport);
     if !password.is_empty() {
         if user.is_empty() {
             command(&mut stream, &[b"AUTH", &password]).await?;
         } else {
             command(&mut stream, &[b"AUTH", user.as_bytes(), &password]).await?;
         }
-        if line(&mut stream).await? != "+OK" {
+        let reply = line(&mut stream).await?;
+        if reply != "+OK" {
+            if matches!(operation, Operation::Validation) && reply.starts_with("-WRONGPASS ") {
+                return Err(ping_error(
+                    "auth_failed",
+                    "WRONGPASS invalid username-password pair or user is disabled.",
+                ));
+            }
             return Err(failed());
         }
     }
     // The pinned admin driver names non-task connections "bytebase".
     command(&mut stream, &[b"CLIENT", b"SETNAME", b"bytebase"]).await?;
     let reply = line(&mut stream).await?;
-    if let Some(reason) = reply.strip_prefix("-NOPERM ")
-        && reason.ends_with("permissions to run the 'client|setname' command")
-    {
-        return Err(ConnectError::internal(format!(
-            "failed to sync instance: {instance}: failed to get server version: NOPERM {reason}"
-        )));
+    if let Some(reason) = acl_denial(&reply, user, "client|setname") {
+        return Err(match operation {
+            Operation::Discovery(instance) => ConnectError::internal(format!(
+                "failed to sync instance: {instance}: failed to get server version: {reason}"
+            )),
+            Operation::Validation => ping_error("unknown", reason),
+        });
     }
     if reply != "+OK" {
         return Err(failed());
     }
     Ok(stream)
+}
+
+// Redis and Valkey have different ACL messages. Only expose known forms,
+// never arbitrary target diagnostics that might contain credentials.
+fn acl_denial<'a>(reply: &'a str, user: &str, command: &str) -> Option<&'a str> {
+    let reason = reply.strip_prefix("-NOPERM ")?;
+    let user = if user.is_empty() { "default" } else { user };
+    let who = reason.strip_suffix(&format!(
+        " has no permissions to run the '{command}' command"
+    ))?;
+    if who == "this user" || who == format!("User {user}") {
+        reply.strip_prefix('-')
+    } else {
+        None
+    }
+}
+
+pub(super) async fn ping(source: &Value, secret: &str) -> Result<(), ConnectError> {
+    tokio::time::timeout(Duration::from_secs(5), async {
+        let mut stream = connect(source, secret, Operation::Validation).await?;
+        command(&mut stream, &[b"PING"]).await?;
+        let reply = line(&mut stream).await?;
+        if let Some(reason) = acl_denial(
+            &reply,
+            source["username"].as_str().unwrap_or_default(),
+            "ping",
+        ) {
+            return Err(ping_error("unknown", reason));
+        }
+        if reply != "+PONG" {
+            return Err(ping_error("unknown", "Redis PING failed"));
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|_| ping_error("timeout", "context deadline exceeded"))?
 }
 
 fn unavailable(header: &str) -> bool {
@@ -185,7 +279,7 @@ pub(super) async fn discover(
     instance: &str,
 ) -> Result<Catalog, ConnectError> {
     tokio::time::timeout(Duration::from_secs(5), async {
-        let mut stream = connect(source, secret, instance).await?;
+        let mut stream = connect(source, secret, Operation::Discovery(instance)).await?;
         command(&mut stream, &[b"INFO", b"server"]).await?;
         let header = line(&mut stream).await?;
         let data = bulk(&mut stream, &header).await?;
@@ -216,7 +310,7 @@ pub(in crate::auth) async fn schema(
     }
     let read_at = SystemTime::now();
     tokio::time::timeout(Duration::from_secs(5), async {
-        let mut stream = connect(source, secret, instance).await?;
+        let mut stream = connect(source, secret, Operation::Discovery(instance)).await?;
         if n > 0 {
             command(&mut stream, &[b"SELECT", name.as_bytes()]).await?;
             if line(&mut stream).await? != "+OK" {
@@ -238,6 +332,21 @@ pub(in crate::auth) async fn schema(
 mod tests {
     use super::*;
     #[test]
+    fn acl_diagnostics_match_the_requested_user_and_command() {
+        let reply = "-NOPERM User preview has no permissions to run the 'ping' command";
+        assert_eq!(acl_denial(reply, "preview", "ping"), Some(&reply[1..]));
+        assert_eq!(acl_denial(reply, "other", "ping"), None);
+        assert_eq!(acl_denial(reply, "preview", "select"), None);
+        assert_eq!(
+            acl_denial(
+                "-NOPERM this user has no permissions to run the 'ping' command",
+                "preview",
+                "ping"
+            ),
+            Some("NOPERM this user has no permissions to run the 'ping' command")
+        );
+    }
+    #[test]
     fn fallback_is_limited_to_command_unavailability() {
         assert!(unavailable("-NOPERM command denied"));
         assert!(unavailable("-ERR unknown command 'CONFIG'"));
@@ -249,6 +358,8 @@ mod tests {
         for extra in [
             json!({"redisType":"SENTINEL"}),
             json!({"useSsl":true}),
+            json!({"verifyTlsCertificate":true}),
+            json!({"obfuscatedSslCa":"ignored"}),
             json!({"host":"example.com"}),
             json!({"additionalAddresses":[]}),
         ] {
@@ -258,7 +369,7 @@ mod tests {
                 .unwrap()
                 .extend(extra.as_object().unwrap().clone());
             assert!(
-                matches!(connect(&source,"","test").await,Err(e) if e.code==connectrpc::ErrorCode::Unimplemented)
+                matches!(connect(&source,"",Operation::Validation).await,Err(e) if e.code==connectrpc::ErrorCode::Unimplemented)
             );
         }
     }

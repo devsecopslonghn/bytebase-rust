@@ -2820,3 +2820,9 @@ Limit standalone Redis discovery to loopback and a fixed set of commands.
 Bound response lengths and use one five-second deadline per operation.
 Keep access checks and metadata transactions in the existing services.
 No new runtime dependency is required for this limited protocol subset.
+
+### Redis connection lifecycle
+
+Persist an explicit STANDALONE topology and keep Sentinel and cluster
+connections outside this driver. Require certificate verification for TLS. Restrict Redis ACL diagnostics
+to the expected user and command. A validation request never updates metadata.
