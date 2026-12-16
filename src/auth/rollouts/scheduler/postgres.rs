@@ -64,8 +64,7 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  AND (r.project,r.id)>($1::text,$2::bigint)
  AND ((COALESCE(t.payload->>'release','')='' AND octet_length(b.content) BETWEEN 1 AND 8192)
    OR ((v.payload->>'type'='VERSIONED' OR
-         (v.payload->>'type'='DECLARATIVE' AND i.metadata->>'engine'='POSTGRES'
-          AND EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name)))
+         (v.payload->>'type'='DECLARATIVE' AND i.metadata->>'engine'='POSTGRES'))
        AND NOT t.payload ?| ARRAY['sheetSha256','sheet_sha256']
        AND v.release_id ~ '^[a-zA-Z0-9_-]+$' AND octet_length(v.payload::text)<=32768
        AND (SELECT count(*) FROM release other WHERE other.project=v.project
@@ -387,7 +386,7 @@ impl AuthService {
                 break;
             }
         }
-        let Some((job, more, needs_baseline, versions)) = next else {
+        let Some((mut job, more, needs_baseline, versions)) = next else {
             if !full_page {
                 *cursor = Default::default();
             }
@@ -451,11 +450,20 @@ impl AuthService {
             {
                 return Ok(more);
             }
-            if let Work::Declarative(change) = &job.work {
+            if let Work::Declarative(change) = &mut job.work {
                 let Ok(live) = &snapshot else {
                     return Ok(more);
                 };
-                if !change.current(&tx, &job, &live.metadata).await? {
+                if !change
+                    .current(
+                        &tx,
+                        &job.project,
+                        &job.instance,
+                        &job.database,
+                        &live.metadata,
+                    )
+                    .await?
+                {
                     return Ok(more);
                 }
             }

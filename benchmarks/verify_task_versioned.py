@@ -345,30 +345,40 @@ def interrupted(root, urls, targets, binaries):
                 dict(retired='last revision at claim',state=retired[0])]
 
 
-def declarative(urls,ports,targets):
+def declarative(urls,ports,targets,fresh):
     from verify_task_pg import task_sql
     seed_org(urls)
     for url,(number,managed) in zip(urls,targets):
         seed(url,number)
+        if fresh:
+            sql(url,"""DELETE FROM changelog WHERE instance='local' AND db_name='alpha';
+                       DELETE FROM policy WHERE type='IAM' AND resource='projects/alpha'""")
+            continue
         sql(managed,'COMMENT ON SCHEMA public IS NULL')
         sql(url,"""DELETE FROM policy WHERE type='IAM' AND resource='projects/alpha';
                    INSERT INTO db_schema(instance,db_name,metadata) VALUES
                        ('local','alpha','{"name":"alpha","schemas":[{"name":"public"}]}')""")
-    records=[]
-    base='CREATE TABLE public.accounts (id bigint NOT NULL, note text);'
-    for i,stmt in enumerate([base,base+'\n',base.replace('text','text, num integer NOT NULL'),
-                             base.replace('text','text, num integer')],1):
-        plan=300+i
+    def prepare(url,plan,i,stmt):
         sha=hashlib.sha256(stmt.encode()).hexdigest()
         payload=json.dumps(dict(type='DECLARATIVE',files=[dict(version=f'v{i}',sheetSha256=sha,path='schema.sql')]))
-        for url,port,(_,managed) in zip(urls,ports,targets):
-            if i==3:
-                sql(managed,"INSERT INTO public.accounts(id,note) VALUES (1,'kept')")
-            sql(url,task_sql(plan,stmt)+f"""INSERT INTO release(project,train,iteration,release_id,creator,payload)
+        sql(url,task_sql(plan,stmt)+f"""INSERT INTO release(project,train,iteration,release_id,creator,payload)
                     VALUES ('alpha','schema',{i},'schema-{i}','a@example.com','{payload}');
                 UPDATE task SET payload=jsonb_build_object('release','projects/alpha/releases/schema-{i}'::text)
                     WHERE project='alpha' AND id={plan};
                 DELETE FROM audit_log""")
+
+    records=[]
+    base='CREATE TABLE public.accounts (id bigint NOT NULL, note text);'
+    # On the fresh target, a failing second ALTER must roll back the first
+    # one too. The corrected release must be able to add both columns.
+    extra='tag text, num integer' if fresh else 'num integer'
+    corrected=base.replace('note text',f'note text, {extra}')
+    for i,stmt in enumerate([base,base+'\n',corrected.replace('integer','integer NOT NULL'),corrected],1):
+        plan=300+i
+        for url,port,(_,managed) in zip(urls,ports,targets):
+            if i==3:
+                sql(managed,"INSERT INTO public.accounts(id,note) VALUES (1,'kept')")
+            prepare(url,plan,i,stmt)
             if i==1:
                 denied=schedule(port,plan,USER)
                 assert denied['status']==403 and sql(url,'SELECT count(*) FROM task_run')=='0'
@@ -384,21 +394,67 @@ def declarative(urls,ports,targets):
             wait_for(url,f'SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={plan}','1')
             view=log_view(url,port,plan,100+i)
             state=snapshot(url,managed,100+i,plan)
+            if fresh:
+                state['baseline']=json.loads(sql(url,"""SELECT json_agg(json_build_array(
+                    c.status,c.payload,s.metadata,s.raw_dump))
+                    FROM changelog c LEFT JOIN sync_history s ON c.sync_history=s.resource_id
+                    WHERE c.instance='local' AND c.db_name='alpha' AND NOT c.payload ? 'taskRun'"""))
+                state['comment']=sql(managed,"""SELECT obj_description(oid,'pg_namespace') IS NULL
+                    FROM pg_namespace WHERE nspname='public'""")
             state['view']=view
             states.append(state)
         go,rust=states
         assert go==rust,[(key,go[key],rust[key]) for key in go if go[key]!=rust[key]]
         assert go['run'][0]==('FAILED' if i==3 else 'DONE') and go['versions'] is None
         assert go['db']['release']==f"projects/alpha/releases/schema-{2 if i==3 else i}"
-        assert go['rows']==['','','1|kept','1|kept|'][i-1]
+        assert go['rows']==['','','1|kept','1|kept||' if fresh else '1|kept|'][i-1]
         assert len(go['audit'])==1 and len(go['history'])==i and go['history'][-1][0]==go['run'][0]
-        assert go['logs'][0]['releaseFileExecute']==dict(version=f'v{i}')
-        assert [e['type'] for e in go['logs'][1:3]]==['COMPUTE_DIFF_START','COMPUTE_DIFF_END']
+        logs=go['logs']
+        if fresh:
+            baseline,=go['baseline']
+            assert baseline[:2]==['DONE',{'gitCommit':'unknown'}]
+            assert baseline[2]['schemas'][0]['comment']=='standard public schema'
+            assert 'CREATE TABLE' not in baseline[3] and go['comment']=='t'
+            if i==1:
+                assert [e['type'] for e in logs[:2]]==['DATABASE_SYNC_START','DATABASE_SYNC_END']
+                logs=logs[2:]
+        assert logs[0]['releaseFileExecute']==dict(version=f'v{i}')
+        assert [e['type'] for e in logs[1:3]]==['COMPUTE_DIFF_START','COMPUTE_DIFF_END']
         commands=[e['commandExecute'] for e in go['logs'] if e['type']=='COMMAND_EXECUTE']
-        assert len(commands)==(0 if i==2 else 1) and all(set(c)=={'statement'} for c in commands)
+        assert len(commands)==(0 if i==2 else 2 if fresh else 1) and all(set(c)=={'statement'} for c in commands)
+        if fresh and i==1:
+            assert commands[-1]['statement']=='\nCOMMENT ON SCHEMA "public" IS NULL'
         if i==3:
             assert '23502' in go['run'][1]['detail']
             assert any(e.get('transactionControl',{}).get('type')=='ROLLBACK' for e in go['logs'])
+        records.append(go)
+    if fresh:
+        with ExitStack() as stack:
+            for url,port,(_,managed) in zip(urls,ports,targets):
+                prepare(url,305,5,corrected.replace('num integer','num integer, flag boolean'))
+                lock=stack.enter_context(subprocess.Popen(
+                    [pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',managed],
+                    stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+                lock.stdin.write('BEGIN; SELECT id FROM accounts WHERE id=1;\n')
+                lock.stdin.flush()
+                assert lock.stdout.readline().strip()=='1'
+                assert schedule(port,305,OWNER)['status']==200
+            for _,managed in targets:
+                wait_for(managed,"""SELECT count(*) FROM pg_stat_activity
+                    WHERE application_name='bytebase-taskrun-105' AND wait_event_type='Lock'
+                    AND query LIKE '%ALTER TABLE%'""",'1')
+            parent='projects/alpha/plans/305/rollout/stages/prod/tasks/-'
+            request=dict(parent=parent,taskRuns=[parent[:-1]+'305/taskRuns/105'])
+            replies=[call(port,request,'',CANCEL,{'Authorization':'Bearer '+jwt(OWNER)}) for port in ports]
+            assert replies[0]==replies[1] and replies[0]['status']==200,replies
+            for url in urls:
+                wait_for(url,"SELECT status FROM task_run WHERE id=105",'CANCELED')
+                wait_for(url,"""SELECT count(*) FROM changelog WHERE status='FAILED'
+                    AND payload->>'taskRun' LIKE '%/taskRuns/105'""",'1')
+        go,rust=[snapshot(url,managed,105,305) for url,(_,managed) in zip(urls,targets)]
+        assert go==rust,[(key,go[key],rust[key]) for key in go if go[key]!=rust[key]]
+        assert go['rows']=='1|kept||' and go['db']['release']=='projects/alpha/releases/schema-4'
+        assert go['versions'] is None and len(go['audit'])==2 and go['delivery'] is None
         records.append(go)
     return records
 
@@ -413,15 +469,16 @@ def main():
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     cases=[]
     binaries=[args.go_binary.resolve(),args.binary.resolve()]
-    with tempfile.TemporaryDirectory(prefix='bb-sdl-') as tmp, ExitStack() as stack:
-        root=Path(tmp)
-        targets=[]
-        for side in ('a','b'):
-            (root/side).mkdir()
-            port=stack.enter_context(target(root/side))
-            targets.append((port,f'postgresql://preview@/alpha?host={root}/{side}&port={port}'))
-        with servers(root,*binaries,prefix='task-sdl') as (urls,go,rust):
-            cases.extend(declarative(urls,[go,rust],targets))
+    for fresh in (False,True):
+        with tempfile.TemporaryDirectory(prefix='bb-sdl-') as tmp, ExitStack() as stack:
+            root=Path(tmp)
+            targets=[]
+            for side in ('a','b'):
+                (root/side).mkdir()
+                port=stack.enter_context(target(root/side))
+                targets.append((port,f'postgresql://preview@/alpha?host={root}/{side}&port={port}'))
+            with servers(root,*binaries,prefix='task-sdl-new' if fresh else 'task-sdl') as (urls,go,rust):
+                cases.extend(declarative(urls,[go,rust],targets,fresh))
     if not args.declarative_only:
         with tempfile.TemporaryDirectory(prefix='bb-version-') as tmp, ExitStack() as stack:
             root = Path(tmp)

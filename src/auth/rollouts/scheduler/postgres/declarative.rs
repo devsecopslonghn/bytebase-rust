@@ -9,8 +9,8 @@ pub(super) struct Change {
     pub name: String,
     pub version: String,
     sha: String,
-    source: String,
-    pub command: String,
+    source: Option<String>,
+    pub commands: Vec<String>,
 }
 
 fn only(value: &Value, fields: &[&str]) -> Option<()> {
@@ -21,7 +21,58 @@ fn only(value: &Value, fields: &[&str]) -> Option<()> {
         .then_some(())
 }
 
-fn diff(sheet: &str, source: &str) -> Option<String> {
+fn existing_columns(
+    tables: &[Value],
+    table: &str,
+    columns: &[(&str, &str, &str)],
+) -> Option<usize> {
+    let [current] = tables else { return None };
+    only(
+        current,
+        &[
+            "name",
+            "owner",
+            "columns",
+            "dataSize",
+            "indexSize",
+            "rowCount",
+        ],
+    )?;
+    if current["name"] != table {
+        return None;
+    }
+    let old = current["columns"].as_array()?;
+    if old.is_empty() || old.len() > columns.len() {
+        return None;
+    }
+    for (index, col) in old.iter().enumerate() {
+        only(
+            col,
+            &[
+                "name",
+                "position",
+                "type",
+                "nullable",
+                "notNullConstraintName",
+            ],
+        )?;
+        let (name, decl, ty) = columns[index];
+        let nullable = match col.get("nullable") {
+            Some(v) => v.as_bool()?,
+            None => false,
+        };
+        if col["name"] != name
+            || col["type"] != ty
+            || col["position"] != index + 1
+            || nullable != (decl == ty)
+        {
+            return None;
+        }
+    }
+    Some(old.len())
+}
+
+fn diff(sheet: &str, source: &str) -> Option<Vec<String>> {
     let (table, fields) = sheet
         .trim_ascii()
         .strip_prefix("CREATE TABLE public.")?
@@ -58,7 +109,13 @@ fn diff(sheet: &str, source: &str) -> Option<String> {
     let [schema] = meta["schemas"].as_array()?.as_slice() else {
         return None;
     };
-    only(schema, &["name", "owner", "tables"])?;
+    only(schema, &["name", "owner", "tables", "comment"])?;
+    let reset_comment = match schema.get("comment") {
+        None => false,
+        Some(value) if value == "standard public schema" => true,
+        _ => return None,
+    };
+    let mut commands = Vec::new();
     if schema["name"] != "public" {
         return None;
     }
@@ -72,55 +129,19 @@ fn diff(sheet: &str, source: &str) -> Option<String> {
             .map(|(name, decl, _)| format!("    \"{name}\" {decl}"))
             .collect::<Vec<_>>()
             .join(",\n");
-        return Some(format!("CREATE TABLE \"public\".\"{table}\" (\n{defs}\n)"));
-    }
-    let [current] = tables else { return None };
-    only(
-        current,
-        &[
-            "name",
-            "owner",
-            "columns",
-            "dataSize",
-            "indexSize",
-            "rowCount",
-        ],
-    )?;
-    if current["name"] != table {
-        return None;
-    }
-    let old = current["columns"].as_array()?;
-    if old.is_empty() || columns.len().checked_sub(old.len())? > 1 {
-        return None;
-    }
-    for (index, col) in old.iter().enumerate() {
-        only(
-            col,
-            &[
-                "name",
-                "position",
-                "type",
-                "nullable",
-                "notNullConstraintName",
-            ],
-        )?;
-        let (name, decl, ty) = columns[index];
-        let nullable = match col.get("nullable") {
-            Some(v) => v.as_bool()?,
-            None => false,
-        };
-        if col["name"] != name
-            || col["type"] != ty
-            || col["position"] != index + 1
-            || nullable != (decl == ty)
-        {
-            return None;
+        commands.push(format!("CREATE TABLE \"public\".\"{table}\" (\n{defs}\n)"));
+    } else {
+        let count = existing_columns(tables, table, &columns)?;
+        for (name, decl, _) in &columns[count..] {
+            commands.push(format!(
+                "ALTER TABLE public.{table} ADD COLUMN {name} {decl}"
+            ));
         }
     }
-    Some(match columns.get(old.len()) {
-        Some((name, decl, _)) => format!("ALTER TABLE public.{table} ADD COLUMN {name} {decl}"),
-        None => String::new(),
-    })
+    if reset_comment {
+        commands.push("COMMENT ON SCHEMA \"public\" IS NULL".into());
+    }
+    Some(commands)
 }
 
 impl Change {
@@ -134,19 +155,21 @@ impl Change {
         if version.is_empty() || sha.len() != 64 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
             return None;
         }
+        let baseline: bool = row.get(14);
         let sheet = tx
             .query_opt(
                 "SELECT b.content, ds.metadata::text
            FROM sheet_blob b JOIN sheet_blob_ref r USING(sha256)
-           JOIN db_schema ds ON ds.instance=$3 AND ds.db_name=$4
+           LEFT JOIN db_schema ds ON ds.instance=$3 AND ds.db_name=$4 AND NOT $5
            WHERE r.project=$1 AND b.sha256=decode($2,'hex')
              AND octet_length(b.content) BETWEEN 1 AND 8192
-             AND octet_length(ds.metadata::text)<=65536",
+             AND ($5 OR octet_length(ds.metadata::text)<=65536)",
                 &[
                     &row.get::<_, &str>(0),
                     &sha,
                     &row.get::<_, &str>(4),
                     &row.get::<_, &str>(5),
+                    &baseline,
                 ],
             )
             .await
@@ -155,44 +178,59 @@ impl Change {
         if data_encoding::HEXLOWER.encode(&Sha256::digest(sql.as_bytes())) != sha {
             return None;
         }
-        let source: String = sheet.get(1);
-        let command = diff(sql, &source)?;
+        let source: Option<String> = sheet.get(1);
+        // The first run records the live catalog before computing the diff.
+        // No previous schema is authoritative until that baseline is saved.
+        let commands = match &source {
+            Some(metadata) => diff(sql, metadata)?,
+            None if baseline => Vec::new(),
+            None => return None,
+        };
         Some(Self {
             name: row.get(16),
             version: version.into(),
             sha: sha.into(),
             source,
-            command,
+            commands,
         })
     }
 
     pub(super) async fn current(
-        &self,
+        &mut self,
         tx: &Transaction<'_>,
-        job: &Attempt,
+        project: &str,
+        instance: &str,
+        database: &str,
         live: &str,
     ) -> Result<bool, Error> {
         let row = tx
             .query_opt(
                 "SELECT b.content FROM sheet_blob_ref r
-            JOIN sheet_blob b USING(sha256) JOIN db_schema ds ON ds.instance=$3 AND ds.db_name=$4
-            WHERE r.project=$1 AND b.sha256=decode($2,'hex') AND ds.metadata::text=$5
-            AND octet_length(b.content)<=8192 FOR KEY SHARE OF r,b,ds",
-                &[
-                    &job.project,
-                    &self.sha,
-                    &job.instance,
-                    &job.database,
-                    &self.source,
-                ],
+            JOIN sheet_blob b USING(sha256)
+            WHERE r.project=$1 AND b.sha256=decode($2,'hex')
+            AND ($5::text IS NULL OR EXISTS (
+              SELECT 1 FROM db_schema ds WHERE ds.instance=$3 AND ds.db_name=$4
+              AND ds.metadata::text=$5 FOR KEY SHARE))
+            AND octet_length(b.content)<=8192 FOR KEY SHARE OF r,b",
+                &[&project, &self.sha, &instance, &database, &self.source],
             )
             .await?;
         let Some(row) = row else { return Ok(false) };
         let sql: &str = row.get(0);
-        Ok(
-            data_encoding::HEXLOWER.encode(&Sha256::digest(sql.as_bytes())) == self.sha
-                && diff(sql, live).as_deref() == Some(self.command.as_str()),
-        )
+        if data_encoding::HEXLOWER.encode(&Sha256::digest(sql.as_bytes())) != self.sha {
+            return Ok(false);
+        }
+        if live.len() > 65536 {
+            return Ok(false);
+        }
+        let Some(commands) = diff(sql, live) else {
+            return Ok(false);
+        };
+        if self.source.is_some() && self.commands != commands {
+            return Ok(false);
+        }
+        self.commands = commands;
+        Ok(true)
     }
 
     pub(super) async fn log_file(&self, job: &Attempt, db: &Client) -> Result<(), Error> {
@@ -208,23 +246,36 @@ impl Change {
 mod tests {
     use super::*;
     #[test]
+    fn preserve_custom_comments_and_validate_all_append_operations() {
+        let meta = r#"{"schemas":[{"name":"public","comment":"standard public schema","tables":[{"name":"items","columns":[{"name":"id","type":"integer","position":1}]}]}]}"#;
+        let sql = "CREATE TABLE public.items (id integer NOT NULL, note text, num integer);";
+        assert_eq!(
+            diff(sql, meta).unwrap(),
+            [
+                "ALTER TABLE public.items ADD COLUMN note text",
+                "ALTER TABLE public.items ADD COLUMN num integer",
+                "COMMENT ON SCHEMA \"public\" IS NULL",
+            ]
+        );
+        assert!(diff(sql, &meta.replace("standard public schema", "retain this")).is_none());
+        assert!(diff(&sql.replace("num integer", "note integer"), meta).is_none());
+        assert!(diff(&sql.replace("num integer", "num integer DEFAULT 1"), meta).is_none());
+    }
+
+    #[test]
     fn reject_partial_or_destructive_schema_diffs() {
         let meta = r#"{"schemas":[{"name":"public","tables":[{"name":"items","columns":[{"name":"id","type":"integer","position":1}]}]}]}"#;
         let sql = "CREATE TABLE public.items (id integer NOT NULL, note text);";
         assert_eq!(
-            diff(sql, meta).as_deref(),
-            Some("ALTER TABLE public.items ADD COLUMN note text")
+            diff(sql, meta).unwrap(),
+            ["ALTER TABLE public.items ADD COLUMN note text"]
         );
-        assert_eq!(
-            diff(&sql.replace(", note text", ""), meta).as_deref(),
-            Some("")
-        );
+        assert_eq!(diff(&sql.replace(", note text", ""), meta), Some(vec![]));
         for bad in [
             "id bigint NOT NULL",
             "note text",
             "id integer",
             "id integer NOT NULL, id text",
-            "id integer NOT NULL, note text, flag boolean",
             "id integer NOT NULL, note text DEFAULT 'x'",
         ] {
             assert!(diff(&format!("CREATE TABLE public.items ({bad});"), meta).is_none());

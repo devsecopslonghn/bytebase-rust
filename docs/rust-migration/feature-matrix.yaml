@@ -1451,7 +1451,8 @@
       "contracts": [
         "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open.",
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
-        "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows."
+        "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
+        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1476,7 +1477,8 @@
         "benchmarks/verify_task_executor.py",
         "benchmarks/results/m2-task-release-validation-affected.json",
         "benchmarks/verify_task_versioned.py",
-        "benchmarks/results/m2-declarative-postgres-affected.json"
+        "benchmarks/results/m2-declarative-postgres-affected.json",
+        "benchmarks/results/m2-declarative-baseline-affected.json"
       ],
       "status": "implementing"
     },
@@ -1751,7 +1753,8 @@
         "Track each declared integer column for later files in an ordered versioned release on InnoDB.",
         "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets.",
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
-        "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows."
+        "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
+        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1879,7 +1882,8 @@
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/results/m2-rollout-thread-hold-affected.json",
         "benchmarks/results/m2-task-release-validation-affected.json",
-        "benchmarks/results/m2-declarative-postgres-affected.json"
+        "benchmarks/results/m2-declarative-postgres-affected.json",
+        "benchmarks/results/m2-declarative-baseline-affected.json"
       ],
       "status": "implementing"
     },
@@ -3536,7 +3540,8 @@
         "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
         "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup.",
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
-        "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows."
+        "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
+        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction."
       ],
       "dependencies": [
         "metadata",
@@ -3690,7 +3695,8 @@
         "benchmarks/results/m2-task-prerequisites-affected.json",
         "benchmarks/results/m2-task-admin-source-affected.json",
         "benchmarks/results/m2-task-release-validation-affected.json",
-        "benchmarks/results/m2-declarative-postgres-affected.json"
+        "benchmarks/results/m2-declarative-postgres-affected.json",
+        "benchmarks/results/m2-declarative-baseline-affected.json"
       ],
       "status": "implementing"
     },
@@ -4418,7 +4424,8 @@
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
         "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
-        "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows."
+        "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
+        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4482,7 +4489,8 @@
         "benchmarks/results/m2-postgres-type-diff-affected.json",
         "benchmarks/results/m2-pg18-preview-affected.json",
         "benchmarks/verify_task_versioned.py",
-        "benchmarks/results/m2-declarative-postgres-affected.json"
+        "benchmarks/results/m2-declarative-postgres-affected.json",
+        "benchmarks/results/m2-declarative-baseline-affected.json"
       ],
       "status": "implementing"
     },

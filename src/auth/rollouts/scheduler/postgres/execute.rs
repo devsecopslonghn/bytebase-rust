@@ -463,11 +463,24 @@ impl Attempt {
             }
             super::Work::Single(script) => script,
             super::Work::Declarative(change) => {
-                let body = &change.command;
+                let mut body = String::new();
+                let mut ends = Vec::new();
+                // Go splits the migration after each semicolon. The
+                // following newline belongs to the next logged statement.
+                for (index, statement) in change.commands.iter().enumerate() {
+                    if index != 0 {
+                        body.push('\n');
+                    }
+                    body.push_str(statement);
+                    if index + 1 < change.commands.len() {
+                        body.push(';');
+                    }
+                    ends.push(body.len());
+                }
                 generated = Script {
                     changes_schema: true,
-                    body: body.clone(),
-                    ends: vec![body.len()],
+                    body,
+                    ends,
                     offset: 0,
                     autocommit: false,
                     isolation: None,

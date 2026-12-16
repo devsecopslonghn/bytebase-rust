@@ -6514,3 +6514,23 @@ webhook delivery and managed rows on isolated PostgreSQL databases.
 The fixture clears the default public schema comment on both targets.
 Declarative changes involving comments remain outside this subset.
 See benchmarks/results/m2-declarative-postgres-* for timing and suite totals.
+
+### 2026-12-16 PostgreSQL declarative baseline and transaction boundaries
+
+
+[CI 49780501177](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49780501177) on 759439bbac02c656ef79be0c4dc8ebe9d0b3d9c8 was pending at local freeze.
+
+On base 759439b, incremental check took 4 s and 52 focused tests
+took 42 s. The debug build took 39 s. The debug comparison took
+20 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (555 passed, 5 ignored). One release build took 710 s.
+The 9 affected suites took 318 s on that release, with 202 paired
+cases, 8 Connect-Web calls and 2 Rust checks. Full CI pending.
+
+Compared a fresh PostgreSQL target and an existing baseline. Checked
+denial, first sync, snapshot and dump, the standard schema comment,
+ordered command logs, no change, rollback, correction and cancellation
+while waiting on a table lock. A failed second column addition leaves
+the first addition unapplied. Verified the managed row, revision absence,
+last successful release, history, audit and delivery state.
+See benchmarks/results/m2-declarative-baseline-* for timing and suite totals.

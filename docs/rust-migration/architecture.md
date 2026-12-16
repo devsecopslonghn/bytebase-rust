@@ -2668,3 +2668,11 @@ and rechecks the sheet hash, project reference and schema before claim.
 The execution log contains generated SQL. An unchanged schema still gets
 a history entry and sync. Only successful attempts update the release
 pointer. Declarative runs create no versioned revision.
+
+### PostgreSQL declarative baseline and transaction boundaries
+
+A first declarative release uses the live PostgreSQL snapshot that
+will be recorded as the baseline. Later releases require agreement
+between stored and live schema changes. The worker validates the full
+declaration before claiming the task. It logs each generated command
+separately and executes all commands inside one managed transaction.

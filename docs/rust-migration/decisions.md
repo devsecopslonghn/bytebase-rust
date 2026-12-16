@@ -2943,3 +2943,11 @@ no change or one appended integer, bigint, text or boolean column. Defer
 destructive changes, constraints beyond nullability, schema comments,
 extra objects, complex types and multi-statement input. Generate SQL from
 validated identifiers and types. Never execute the supplied SDL directly.
+
+### PostgreSQL declarative baseline and transaction boundaries
+
+Allow multiple new columns within the existing 16-column limit.
+Only the exact PostgreSQL default public schema comment can be cleared
+by the bounded diff. Reject other comments, column changes and drops.
+Preserve failed attempts in history and advance the release pointer only
+after successful execution and synchronization.

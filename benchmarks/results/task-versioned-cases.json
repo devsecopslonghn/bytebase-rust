@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 15,
+    "cases": 21,
     "status": "passed",
     "web_calls": 0,
     "services_cleaned": true
@@ -961,6 +961,1491 @@
           }
         ]
       }
+    },
+    {
+      "denied": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "Not allowed to run tasks"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "Not allowed to run tasks"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/301/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/301/rollout/stages/prod/tasks/301"
+            ]
+          },
+          "resource": "projects/alpha/plans/301/rollout/stages/prod",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "run": [
+        "DONE",
+        {}
+      ],
+      "logs": [
+        {
+          "type": "DATABASE_SYNC_START",
+          "databaseSyncStart": {}
+        },
+        {
+          "type": "DATABASE_SYNC_END",
+          "databaseSyncEnd": {}
+        },
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
+            "version": "v1"
+          }
+        },
+        {
+          "type": "COMPUTE_DIFF_START",
+          "computeDiffStart": {}
+        },
+        {
+          "type": "COMPUTE_DIFF_END",
+          "computeDiffEnd": {}
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "statement": "CREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);"
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "statement": "\nCOMMENT ON SCHEMA \"public\" IS NULL"
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        },
+        {
+          "type": "DATABASE_SYNC_START",
+          "databaseSyncStart": {}
+        },
+        {
+          "type": "DATABASE_SYNC_END",
+          "databaseSyncEnd": {}
+        }
+      ],
+      "delivery": [
+        "PIPELINE_COMPLETED"
+      ],
+      "versions": null,
+      "db": {
+        "release": "projects/alpha/releases/schema-1",
+        "syncStatus": "SYNC_STATUS_OK"
+      },
+      "history": [
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/301/rollout/stages/prod/tasks/301/taskRuns/101",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/301/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/301/rollout/stages/prod/tasks/301"
+            ]
+          },
+          "resource": "projects/alpha/plans/301/rollout/stages/prod",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": "",
+      "baseline": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n"
+        ]
+      ],
+      "comment": "t",
+      "view": {
+        "name": "projects/alpha/plans/301/rollout/stages/prod/tasks/301/taskRuns/101/log",
+        "entries": [
+          {
+            "type": "DATABASE_SYNC",
+            "logTime": "recorded",
+            "databaseSync": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          },
+          {
+            "type": "RELEASE_FILE_EXECUTE",
+            "logTime": "recorded",
+            "releaseFileExecute": {
+              "version": "v1"
+            }
+          },
+          {
+            "type": "COMPUTE_DIFF",
+            "logTime": "recorded",
+            "computeDiff": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "statement": "CREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);",
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "statement": "\nCOMMENT ON SCHEMA \"public\" IS NULL",
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          },
+          {
+            "type": "DATABASE_SYNC",
+            "logTime": "recorded",
+            "databaseSync": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": [
+        "DONE",
+        {}
+      ],
+      "logs": [
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
+            "version": "v2"
+          }
+        },
+        {
+          "type": "COMPUTE_DIFF_START",
+          "computeDiffStart": {}
+        },
+        {
+          "type": "COMPUTE_DIFF_END",
+          "computeDiffEnd": {}
+        },
+        {
+          "type": "DATABASE_SYNC_START",
+          "databaseSyncStart": {}
+        },
+        {
+          "type": "DATABASE_SYNC_END",
+          "databaseSyncEnd": {}
+        }
+      ],
+      "delivery": [
+        "PIPELINE_COMPLETED"
+      ],
+      "versions": null,
+      "db": {
+        "release": "projects/alpha/releases/schema-2",
+        "syncStatus": "SYNC_STATUS_OK"
+      },
+      "history": [
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/301/rollout/stages/prod/tasks/301/taskRuns/101",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/302/rollout/stages/prod/tasks/302/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/302/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/302/rollout/stages/prod/tasks/302"
+            ]
+          },
+          "resource": "projects/alpha/plans/302/rollout/stages/prod",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": "",
+      "baseline": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n"
+        ]
+      ],
+      "comment": "t",
+      "view": {
+        "name": "projects/alpha/plans/302/rollout/stages/prod/tasks/302/taskRuns/102/log",
+        "entries": [
+          {
+            "type": "RELEASE_FILE_EXECUTE",
+            "logTime": "recorded",
+            "releaseFileExecute": {
+              "version": "v2"
+            }
+          },
+          {
+            "type": "COMPUTE_DIFF",
+            "logTime": "recorded",
+            "computeDiff": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          },
+          {
+            "type": "DATABASE_SYNC",
+            "logTime": "recorded",
+            "databaseSync": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": [
+        "FAILED",
+        {
+          "detail": "failed to execute declarative release: ERROR: column \"num\" of relation \"accounts\" contains null values (SQLSTATE 23502)"
+        }
+      ],
+      "logs": [
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
+            "version": "v3"
+          }
+        },
+        {
+          "type": "COMPUTE_DIFF_START",
+          "computeDiffStart": {}
+        },
+        {
+          "type": "COMPUTE_DIFF_END",
+          "computeDiffEnd": {}
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "statement": "ALTER TABLE public.accounts ADD COLUMN tag text;"
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "statement": "\nALTER TABLE public.accounts ADD COLUMN num integer NOT NULL"
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: column \"num\" of relation \"accounts\" contains null values (SQLSTATE 23502)"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        },
+        {
+          "type": "DATABASE_SYNC_START",
+          "databaseSyncStart": {}
+        },
+        {
+          "type": "DATABASE_SYNC_END",
+          "databaseSyncEnd": {}
+        }
+      ],
+      "delivery": [
+        "PIPELINE_FAILED"
+      ],
+      "versions": null,
+      "db": {
+        "release": "projects/alpha/releases/schema-2",
+        "syncStatus": "SYNC_STATUS_OK"
+      },
+      "history": [
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/301/rollout/stages/prod/tasks/301/taskRuns/101",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/302/rollout/stages/prod/tasks/302/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/303/rollout/stages/prod/tasks/303/taskRuns/103",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "16384",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/303/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/303/rollout/stages/prod/tasks/303"
+            ]
+          },
+          "resource": "projects/alpha/plans/303/rollout/stages/prod",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": "1|kept",
+      "baseline": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n"
+        ]
+      ],
+      "comment": "t",
+      "view": {
+        "name": "projects/alpha/plans/303/rollout/stages/prod/tasks/303/taskRuns/103/log",
+        "entries": [
+          {
+            "type": "RELEASE_FILE_EXECUTE",
+            "logTime": "recorded",
+            "releaseFileExecute": {
+              "version": "v3"
+            }
+          },
+          {
+            "type": "COMPUTE_DIFF",
+            "logTime": "recorded",
+            "computeDiff": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "statement": "ALTER TABLE public.accounts ADD COLUMN tag text;",
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "statement": "\nALTER TABLE public.accounts ADD COLUMN num integer NOT NULL",
+              "response": {
+                "logTime": "recorded",
+                "error": "ERROR: column \"num\" of relation \"accounts\" contains null values (SQLSTATE 23502)"
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "ROLLBACK"
+            }
+          },
+          {
+            "type": "DATABASE_SYNC",
+            "logTime": "recorded",
+            "databaseSync": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": [
+        "DONE",
+        {}
+      ],
+      "logs": [
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
+            "version": "v4"
+          }
+        },
+        {
+          "type": "COMPUTE_DIFF_START",
+          "computeDiffStart": {}
+        },
+        {
+          "type": "COMPUTE_DIFF_END",
+          "computeDiffEnd": {}
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "statement": "ALTER TABLE public.accounts ADD COLUMN tag text;"
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "statement": "\nALTER TABLE public.accounts ADD COLUMN num integer"
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        },
+        {
+          "type": "DATABASE_SYNC_START",
+          "databaseSyncStart": {}
+        },
+        {
+          "type": "DATABASE_SYNC_END",
+          "databaseSyncEnd": {}
+        }
+      ],
+      "delivery": [
+        "PIPELINE_COMPLETED"
+      ],
+      "versions": null,
+      "db": {
+        "release": "projects/alpha/releases/schema-4",
+        "syncStatus": "SYNC_STATUS_OK"
+      },
+      "history": [
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/301/rollout/stages/prod/tasks/301/taskRuns/101",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/302/rollout/stages/prod/tasks/302/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/303/rollout/stages/prod/tasks/303/taskRuns/103",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "16384",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/304/rollout/stages/prod/tasks/304/taskRuns/104",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "tag",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "num",
+                        "position": 4,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "dataSize": "16384",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/304/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/304/rollout/stages/prod/tasks/304"
+            ]
+          },
+          "resource": "projects/alpha/plans/304/rollout/stages/prod",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": "1|kept||",
+      "baseline": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n"
+        ]
+      ],
+      "comment": "t",
+      "view": {
+        "name": "projects/alpha/plans/304/rollout/stages/prod/tasks/304/taskRuns/104/log",
+        "entries": [
+          {
+            "type": "RELEASE_FILE_EXECUTE",
+            "logTime": "recorded",
+            "releaseFileExecute": {
+              "version": "v4"
+            }
+          },
+          {
+            "type": "COMPUTE_DIFF",
+            "logTime": "recorded",
+            "computeDiff": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "statement": "ALTER TABLE public.accounts ADD COLUMN tag text;",
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "statement": "\nALTER TABLE public.accounts ADD COLUMN num integer",
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          },
+          {
+            "type": "DATABASE_SYNC",
+            "logTime": "recorded",
+            "databaseSync": {
+              "startTime": "recorded",
+              "endTime": "recorded"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": [
+        "CANCELED",
+        {}
+      ],
+      "logs": [
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
+            "version": "v5"
+          }
+        },
+        {
+          "type": "COMPUTE_DIFF_START",
+          "computeDiffStart": {}
+        },
+        {
+          "type": "COMPUTE_DIFF_END",
+          "computeDiffEnd": {}
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "statement": "ALTER TABLE public.accounts ADD COLUMN flag boolean"
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "context canceled"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "conn closed"
+          }
+        },
+        {
+          "type": "DATABASE_SYNC_START",
+          "databaseSyncStart": {}
+        },
+        {
+          "type": "DATABASE_SYNC_END",
+          "databaseSyncEnd": {}
+        }
+      ],
+      "delivery": null,
+      "versions": null,
+      "db": {
+        "release": "projects/alpha/releases/schema-4",
+        "syncStatus": "SYNC_STATUS_OK"
+      },
+      "history": [
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/301/rollout/stages/prod/tasks/301/taskRuns/101",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/302/rollout/stages/prod/tasks/302/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/303/rollout/stages/prod/tasks/303/taskRuns/103",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "16384",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/304/rollout/stages/prod/tasks/304/taskRuns/104",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "tag",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "num",
+                        "position": 4,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "dataSize": "16384",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/305/rollout/stages/prod/tasks/305/taskRuns/105",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "tag",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "num",
+                        "position": 4,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "dataSize": "16384",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/305/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/305/rollout/stages/prod/tasks/305"
+            ]
+          },
+          "resource": "projects/alpha/plans/305/rollout/stages/prod",
+          "response": {},
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/305/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/305/rollout/stages/prod/tasks/305/taskRuns/105"
+            ]
+          },
+          "resource": "projects/alpha/plans/305/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": "1|kept||"
     },
     {
       "reply": {

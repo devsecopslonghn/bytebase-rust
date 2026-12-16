@@ -3019,3 +3019,8 @@ inputs before the driver lookup. Full CI pending.
 
 PostgreSQL supports one-table additive declarative releases under
 a bounded schema check. Full CI pending.
+
+### 2026-12-16 PostgreSQL declarative baseline and transaction boundaries
+
+First-run baseline, multiple additive columns and blocked PostgreSQL
+declarative cancellation have affected coverage. Full CI pending.
