@@ -2926,3 +2926,11 @@ Do not fall back to read replicas for migration. Keep unrecognized
 source lists out of this failure path. Preserve cancellation, replica
 ownership and terminal delivery guards. Redis command execution with
 a configured admin remains outside this change.
+
+### Release input validation in task runs
+
+Claim predictable input failures under the existing task lock.
+Do not fall back to a task sheet or prior backup for an invalid release.
+Restrict malformed-name diagnostics to bounded simple ASCII references.
+A valid declarative file with an admin connection remains outside this
+worker. No DDL is applied by this validation path.

@@ -6461,3 +6461,26 @@ read-only sources against Go. Checked backup logging, cancellation,
 webhook delivery and stale ownership on Redis restart. The synthetic
 read-only endpoints are never intended to receive a command.
 See benchmarks/results/m2-task-admin-source-* for timing and suite totals.
+
+### 2026-12-16 Task release input validation
+
+[CI 49767269257](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49767269257) passed all seven jobs on
+d5a0fae5cadd793e664b7ff60c0967af50a62f63 in 33 min 11 s.
+
+The admin source commit 6012d95 and this change share one pending CI run at the integration tip.
+
+On base 6012d95, incremental check took 3 s and 50 focused tests
+took 21 s. The debug build took 15 s. The debug comparison took
+77 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (553 passed, 5 ignored). One release build took 706 s.
+The 5 affected suites took 181 s on that release, with 125 paired
+cases, 8 Connect-Web calls and 2 Rust checks. Full CI pending.
+
+The initial fixture populated both Task.source alternatives. Go rejected
+the payload before scheduling. The corrected fixture supplies only the
+release and the Rust prerequisite worker skips conflicting inputs.
+Nine PostgreSQL attempts cover malformed names, duplicate active releases,
+unspecified type, declarative cardinality, missing sheet and missing admin.
+Compared stored errors, owner, start, file events, deliveries, history and
+audit. The versioned migration regression exercises valid releases.
+See benchmarks/results/m2-task-release-validation-* for timing and suite totals.

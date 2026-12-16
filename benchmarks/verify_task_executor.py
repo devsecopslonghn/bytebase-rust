@@ -135,7 +135,54 @@ def verify(urls, engine):
         assert 'admin data source not found' in errors[9] and errors[9]==final['logs'][-1][3]['priorBackupEnd']['error']
     else:
         assert 'admin data source not found' in details[8]
+    if engine=='POSTGRES':
+        return release_failures(urls,final)
     return final
+
+
+def release_failures(urls,prior):
+    from verify_task_pg import wait_for
+    # Release validation precedes prior backup for tasks with a baseline.
+    for url in urls:
+        sql(url,"""INSERT INTO release(project,train,iteration,release_id,creator,payload)
+            SELECT 'alpha','input',n,id,'a@example.com',payload
+            FROM (VALUES
+              (1,'empty','{"type":"DECLARATIVE"}'::jsonb),
+              (2,'many','{"type":"DECLARATIVE","files":[{},{}]}'::jsonb),
+              (3,'absent',jsonb_build_object('type','DECLARATIVE','files',
+                   jsonb_build_array(jsonb_build_object('sheetSha256',repeat('a',64))))),
+              (4,'invalid','{}'::jsonb),
+              (5,'duplicate','{"type":"VERSIONED"}'::jsonb),
+              (6,'duplicate','{"type":"DECLARATIVE"}'::jsonb),
+              (7,'schema',jsonb_build_object('type','DECLARATIVE','files',
+                 jsonb_build_array(jsonb_build_object('version','v7','path','artificial.sql',
+                   'sheetSha256',(SELECT encode(sha256,'hex') FROM sheet_blob
+                       WHERE content='UPDATE public.t SET a=1 WHERE id=1;')))))
+            ) AS names(n,id,payload);
+            INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+            SELECT 'alpha',n,3,'local','prod','used','DATABASE_MIGRATE',
+                   jsonb_build_object('release',ref,'enablePriorBackup',true)
+            FROM (VALUES (20,'short'), (21,'projects//releases/x'), (22,'projects/alpha/wrong/x'),
+                (23,'projects/alpha/releases/empty'), (24,'projects/alpha/releases/many'),
+                (25,'projects/alpha/releases/absent'), (26,'projects/alpha/releases/invalid'),
+                (27,'projects/alpha/releases/duplicate'), (28,'projects/alpha/releases/schema')
+            ) AS refs(n,ref);
+            INSERT INTO task_run(project,id,task_id,attempt,status)
+            SELECT project,id,id,0,'AVAILABLE' FROM task WHERE project='alpha' AND id BETWEEN 20 AND 28""")
+    for url in urls:
+        wait_for(url,"SELECT count(*) FROM task_run WHERE id BETWEEN 20 AND 28 AND status='FAILED'",'9')
+    go,rust=map(observe,urls)
+    assert go==rust,(go,rust)
+    for key in ('history','delivery','audit'):
+        assert go[key]==prior[key],go[key]
+    events=go['logs'][len(prior['logs']):]
+    assert len(events)==1 and events[0][:3]==['alpha',28,True],events
+    assert events[0][3]==dict(type='RELEASE_FILE_EXECUTE',releaseFileExecute=dict(version='v7')),events
+    for project,n,status,result,started,owned in go['runs']:
+        if 20<=n<=28:
+            assert project=='alpha' and status=='FAILED' and result['detail'] and started and owned
+    return go
+
 
 def restart(root,urls,binaries):
     from contextlib import ExitStack

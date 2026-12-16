@@ -2652,3 +2652,10 @@ known driver failures. An empty list or only READ_ONLY entries cannot
 supply an admin connection. Redis logs backup start when requested.
 The pinned driver has no backup generator, so no backup end is written
 before the admin lookup fails.
+
+### Release input validation in task runs
+
+After the baseline exists, resolve the active release by project and ID.
+Count matches across trains before reading one file. For a declarative
+release the executor validates cardinality and sheet existence before
+writing the version-only execution event and acquiring an admin driver.

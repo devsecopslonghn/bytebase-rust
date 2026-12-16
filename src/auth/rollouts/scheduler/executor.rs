@@ -27,22 +27,48 @@ const CLAIM:&str="WITH candidate AS (
  CROSS JOIN LATERAL (SELECT COALESCE(i.metadata->'dataSources',i.metadata->'data_sources','[]'::jsonb) AS items) src
  JOIN db d ON d.instance=t.instance AND d.name=t.db_name AND d.project=t.project AND NOT d.deleted
  WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB','REDIS')
+   -- A release and a sheet are mutually exclusive Task.source variants.
+   AND NOT (t.payload ? 'release' AND t.payload ?| ARRAY['sheetSha256','sheet_sha256'])
    AND (COALESCE(t.environment,'')='' OR t.environment=COALESCE(d.environment,i.environment))
 ), blocked AS (
- SELECT c.*,s.sha256 IS NOT NULL AS found FROM candidate c
+ SELECT c.*,s.sha256 IS NOT NULL AS found,
+        v.matches,v.kind,v.file_count,v.file_sha,
+        CASE WHEN v.matches=1 AND v.kind IN ('DECLARATIVE','2') AND v.file_count=1
+                  AND file.sha256 IS NOT NULL THEN v.file_version END AS file_version,
+        file.sha256 IS NOT NULL AS file_found
+ FROM candidate c
  JOIN task_run r ON r.project=c.project AND r.id=c.id
  LEFT JOIN sheet_blob s ON s.sha256=CASE WHEN sha ~ '^[a-fA-F0-9]{64}$' THEN decode(sha,'hex') END
+ -- Count active releases before choosing a file. A release ID is not
+ -- unique across trains, and GetRelease rejects ambiguous lookups.
+ LEFT JOIN LATERAL (
+    SELECT count(*) OVER () AS matches, payload->>'type' AS kind,
+       CASE WHEN jsonb_typeof(payload->'files')='array' THEN jsonb_array_length(payload->'files')
+            WHEN NOT payload ? 'files' THEN 0 END AS file_count,
+       COALESCE(payload#>>'{files,0,sheetSha256}',payload#>>'{files,0,sheet_sha256}','') AS file_sha,
+       COALESCE(payload#>>'{files,0,version}','') AS file_version
+    FROM release WHERE baseline AND rel ~ '^projects/[^/]+/releases/[^/]+$' AND project=split_part(rel,'/',2)
+      AND release_id=split_part(rel,'/',4) AND NOT deleted LIMIT 1
+ ) v ON true
+ LEFT JOIN sheet_blob file ON file.sha256=CASE WHEN v.file_sha ~ '^[a-fA-F0-9]{64}$'
+     THEN decode(v.file_sha,'hex') END
  WHERE r.status='AVAILABLE' AND (
  (NOT baseline AND no_admin) OR
  (baseline AND rel='' AND (s.sha256 IS NULL OR
     (no_admin AND octet_length(s.content)<=8192 AND position('gh-ost' in lower(s.content))=0))) OR
- (baseline AND rel ~ '^projects/[^/]+/releases/[^/]+$' AND NOT EXISTS (
-   SELECT FROM release v WHERE v.project=split_part(rel,'/',2) AND v.release_id=split_part(rel,'/',4) AND NOT v.deleted)))
+ (baseline AND rel<>'' AND (
+    (rel !~ '^projects/[^/]+/releases/[^/]+$' AND rel ~ '^[a-zA-Z0-9_./-]{1,255}$') OR
+    (rel ~ '^projects/[^/]+/releases/[^/]+$' AND (
+       v.matches IS DISTINCT FROM 1 OR
+       COALESCE(v.kind,'') IN ('','0','SCHEMA_CHANGE_TYPE_UNSPECIFIED') OR
+       (v.kind IN ('DECLARATIVE','2') AND (v.file_count<>1 OR
+          (v.file_count=1 AND (file.sha256 IS NULL OR no_admin)))))))))
  ORDER BY r.project,r.id LIMIT 64 FOR UPDATE OF r SKIP LOCKED
 )
 UPDATE task_run r SET status='RUNNING',updated_at=now(),replica_id=$1
  FROM blocked b WHERE r.project=b.project AND r.id=b.id AND r.status='AVAILABLE'
- RETURNING r.project,r.id,b.plan_id,b.instance,b.baseline,b.sha,b.rel,b.found,b.backup,b.env,b.owner,b.missing_archive,b.redis";
+ RETURNING r.project,r.id,b.plan_id,b.instance,b.baseline,b.sha,b.rel,b.found,b.backup,b.env,b.owner,b.missing_archive,b.redis,
+   b.matches,b.kind,b.file_count,b.file_sha,b.file_version,b.file_found";
 const START: &str = "UPDATE task_run SET started_at=now(),updated_at=now()
  WHERE project=$1 AND id=$2 AND status='RUNNING' AND replica_id=$3";
 const LOG: &str = "INSERT INTO task_run_log(project,task_run_id,payload)
@@ -61,6 +87,44 @@ pub(super) async fn process(db: &RequestDb, service: super::AuthService) -> Resu
         })
     })
     .await
+}
+
+fn release_error(name: &str, row: &tokio_postgres::Row, driver_error: String) -> String {
+    let mut parts = name.split('/');
+    let project_prefix = parts.next();
+    let project = parts.next();
+    let release_prefix = parts.next();
+    let id = parts.next();
+    let reason = if id.is_none() || parts.next().is_some() {
+        Some(format!("invalid request {name:?}"))
+    } else if project_prefix != Some("projects") || project == Some("") {
+        Some(format!("invalid prefix \"projects/\" in request {name:?}"))
+    } else if release_prefix != Some("releases") || id == Some("") {
+        Some(format!("invalid prefix \"releases/\" in request {name:?}"))
+    } else {
+        None
+    };
+    if let Some(reason) = reason {
+        return format!("failed to parse release name {name:?}: {reason}");
+    }
+    let id = id.unwrap_or_default();
+    match row.get::<_, Option<i64>>("matches") {
+        None => return format!("release {id} not found"),
+        Some(1) => {}
+        Some(n) => return format!("failed to get release {id}: found {n} releases, expect 1"),
+    }
+    if !matches!(
+        row.get::<_, Option<&str>>("kind"),
+        Some("DECLARATIVE" | "2")
+    ) {
+        return "unsupported release type \"SCHEMA_CHANGE_TYPE_UNSPECIFIED\"".into();
+    }
+    match row.get::<_, i32>("file_count") {
+        0 => "no files found in declarative release".into(),
+        1 if row.get("file_found") => driver_error,
+        1 => format!("sheet not found: {}", row.get::<_, &str>("file_sha")),
+        n => format!("declarative release should have exactly one file, found {n}"),
+    }
 }
 
 // Every step commits independently. A cancellation that wins the terminal
@@ -128,6 +192,24 @@ async fn fail_attempt(
             }
         }
     }
+    if let Some(version) = row.get::<_, Option<&str>>("file_version") {
+        let mut file = json!({});
+        if !version.is_empty() {
+            file["version"] = json!(version);
+        }
+        let payload =
+            json!({"type":"RELEASE_FILE_EXECUTE","replicaId":replica,"releaseFileExecute":file})
+                .to_string();
+        if conn
+            .execute(LOG, &[&project, &id, &replica, &payload])
+            .await
+            .is_err()
+        {
+            eprintln!("failed to append declarative release event");
+        }
+    }
+    let driver_error =
+        || format!("failed to get driver connection for instance {instance:?}: {message}");
     let detail = if !baseline {
         format!(
             "failed to ensure baseline changelog: failed to sync database schema for baseline: {message}"
@@ -136,15 +218,12 @@ async fn fail_attempt(
         if backup && !redis {
             backup_error
         } else {
-            format!("failed to get driver connection for instance {instance:?}: {message}")
+            driver_error()
         }
     } else if rel.is_empty() {
         format!("sheet not found: {sha}")
     } else {
-        format!(
-            "release {} not found",
-            rel.rsplit('/').next().unwrap_or_default()
-        )
+        release_error(rel, row, driver_error())
     };
     match conn
         .execute(FAIL, &[&project, &id, &replica, &detail])

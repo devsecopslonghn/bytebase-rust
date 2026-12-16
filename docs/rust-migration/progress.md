@@ -3009,3 +3009,8 @@ key and tracks a later replacement. Full CI pending.
 Migration tasks now report missing admin connections with only read
 replicas configured. Redis failures preserve backup log ordering.
 Full CI pending.
+
+### 2026-12-16 Task release input validation
+
+Task runs validate bounded release references and declarative file
+inputs before the driver lookup. Full CI pending.

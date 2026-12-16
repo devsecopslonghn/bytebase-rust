@@ -1427,7 +1427,10 @@
         "backend/api/v1/release_service.go",
         "backend/api/v1/release_service_check.go",
         "backend/store/vcs_provider_user.go",
-        "frontend/src/stores/app/release.ts"
+        "frontend/src/stores/app/release.ts",
+        "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/common/resource_name.go",
+        "backend/store/release.go"
       ],
       "source_symbols": [
         "ReleaseService",
@@ -1438,10 +1441,15 @@
         "DeleteRelease",
         "UndeleteRelease",
         "CheckRelease",
-        "ListReleaseCategories"
+        "ListReleaseCategories",
+        "DatabaseMigrateExecutor.RunOnce",
+        "DatabaseMigrateExecutor.runDeclarativeRelease",
+        "GetProjectReleaseID",
+        "Store.GetRelease"
       ],
       "contracts": [
-        "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open."
+        "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open.",
+        "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1454,12 +1462,15 @@
         "src/store/release_filter.rs",
         "src/auth/sheets.rs",
         "src/auth/gateway.rs",
-        "src/auth/service.rs"
+        "src/auth/service.rs",
+        "src/auth/rollouts/scheduler/executor.rs"
       ],
       "checks": [
         "benchmarks/verify_releases.py",
         "benchmarks/connect-web-client/releases.mjs",
-        "benchmarks/results/releases-cases.json"
+        "benchmarks/results/releases-cases.json",
+        "benchmarks/verify_task_executor.py",
+        "benchmarks/results/m2-task-release-validation-affected.json"
       ],
       "status": "implementing"
     },
@@ -1685,7 +1696,10 @@
         "DatabaseMigrateExecutor.dumpSchemaToHistory",
         "DatabaseMigrateExecutor.runVersionedRelease",
         "RolloutCreator.reviewBlocksRollout",
-        "RolloutCreator.hasOpenThread"
+        "RolloutCreator.hasOpenThread",
+        "DatabaseMigrateExecutor.runDeclarativeRelease",
+        "GetProjectReleaseID",
+        "Store.GetRelease"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1728,7 +1742,8 @@
         "Detect unsupported rollback engines before validating backup tables and preserve task session error ordering.",
         "MySQL 8 PROCESS denial blocks a first migration but leaves committed DDL intact when final sync fails.",
         "Track each declared integer column for later files in an ordered versioned release on InnoDB.",
-        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets."
+        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets.",
+        "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1853,7 +1868,8 @@
         "benchmarks/results/m2-rollout-capabilities-affected.json",
         "benchmarks/results/m2-mysql-release-columns-affected.json",
         "benchmarks/verify_rollout_automatic.py",
-        "benchmarks/results/m2-rollout-thread-hold-affected.json"
+        "benchmarks/results/m2-rollout-thread-hold-affected.json",
+        "benchmarks/results/m2-task-release-validation-affected.json"
       ],
       "status": "implementing"
     },
@@ -3374,7 +3390,9 @@
         "backend/runner/taskrun/database_create_executor.go",
         "backend/runner/reviewrun/rule_review.go",
         "backend/component/dbfactory/dbfactory.go",
-        "backend/plugin/parser/engines_test.go"
+        "backend/plugin/parser/engines_test.go",
+        "backend/common/resource_name.go",
+        "backend/store/release.go"
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
@@ -3439,7 +3457,10 @@
         "Syncer.trySyncAll",
         "DatabaseMigrateExecutor.ensureBaselineChangelog",
         "DBFactory.GetAdminDatabaseDriver",
-        "DatabaseMigrateExecutor.runStandardMigration"
+        "DatabaseMigrateExecutor.runStandardMigration",
+        "DatabaseMigrateExecutor.runDeclarativeRelease",
+        "GetProjectReleaseID",
+        "Store.GetRelease"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3502,7 +3523,8 @@
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
         "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
         "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
-        "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup."
+        "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup.",
+        "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging."
       ],
       "dependencies": [
         "metadata",
@@ -3653,7 +3675,8 @@
         "benchmarks/results/m2-mariadb-generated-affected.json",
         "benchmarks/results/m2-mariadb-temporal-affected.json",
         "benchmarks/results/m2-task-prerequisites-affected.json",
-        "benchmarks/results/m2-task-admin-source-affected.json"
+        "benchmarks/results/m2-task-admin-source-affected.json",
+        "benchmarks/results/m2-task-release-validation-affected.json"
       ],
       "status": "implementing"
     },
