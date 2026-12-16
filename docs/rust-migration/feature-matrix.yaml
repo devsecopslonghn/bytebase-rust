@@ -1593,7 +1593,8 @@
         "REQUIRE_WHERE",
         "REQUIRE_IS_NULL",
         "DatabaseCreateExecutor.RunOnce",
-        "DatabaseMigrateExecutor.RunOnce"
+        "DatabaseMigrateExecutor.RunOnce",
+        "DatabaseMigrateExecutor.backupData"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1631,7 +1632,8 @@
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
-        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics."
+        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
+        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1750,7 +1752,8 @@
         "benchmarks/results/m2-mysql-update-columns-affected.json",
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-mariadb-create-affected.json",
-        "benchmarks/results/m2-mariadb-dml-affected.json"
+        "benchmarks/results/m2-mariadb-dml-affected.json",
+        "benchmarks/results/m2-mariadb-archive-affected.json"
       ],
       "status": "implementing"
     },
@@ -3241,7 +3244,8 @@
         "DatabaseCreateExecutor.RunOnce",
         "CreateRollout",
         "BatchRunTasks",
-        "BatchCancelTaskRuns"
+        "BatchCancelTaskRuns",
+        "PreviewTaskRunRollback"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3299,7 +3303,8 @@
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
         "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
-        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics."
+        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
+        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them."
       ],
       "dependencies": [
         "metadata",
@@ -3345,7 +3350,8 @@
         "src/auth/rollouts/sheet.rs",
         "src/auth/instances/mysql/tables.rs",
         "src/auth/database/definition.rs",
-        "src/auth/database/definition/mysql.rs"
+        "src/auth/database/definition/mysql.rs",
+        "src/auth/rollouts/runs/rollback.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3444,7 +3450,8 @@
         "benchmarks/results/m2-mysql-sync-constraints-affected.json",
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-mariadb-create-affected.json",
-        "benchmarks/results/m2-mariadb-dml-affected.json"
+        "benchmarks/results/m2-mariadb-dml-affected.json",
+        "benchmarks/results/m2-mariadb-archive-affected.json"
       ],
       "status": "implementing"
     },
@@ -3695,7 +3702,8 @@
         "backend/runner/taskrun/running_scheduler.go",
         "backend/runner/reviewrun/rule_executor.go",
         "backend/runner/reviewrun/rule_review.go",
-        "backend/runner/taskrun/database_migrate_executor.go"
+        "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/api/v1/rollout_service.go"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -3720,7 +3728,9 @@
         "GetReviewRun",
         "DatabaseMigrateExecutor.RunOnce",
         "BatchCancelTaskRuns",
-        "Syncer.trySyncAll"
+        "Syncer.trySyncAll",
+        "DatabaseMigrateExecutor.backupData",
+        "PreviewTaskRunRollback"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3732,7 +3742,8 @@
         "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery.",
         "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
         "Report unsynced MariaDB targets without closing review threads.",
-        "Discover due MariaDB instances on the periodic tick and queue schema reads."
+        "Discover due MariaDB instances on the periodic tick and queue schema reads.",
+        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3758,7 +3769,10 @@
         "src/auth/review_run/worker/findings.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/review_run/worker/unsynced.rs",
-        "src/auth/instances/periodic.rs"
+        "src/auth/instances/periodic.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
+        "src/auth/rollouts/scheduler/executor.rs",
+        "src/auth/rollouts/runs/rollback.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -3776,7 +3790,9 @@
         "benchmarks/results/m2-mariadb-dml-affected.json",
         "benchmarks/verify_review_unsynced.py",
         "benchmarks/verify_periodic_sync.py",
-        "benchmarks/results/m2-mariadb-periodic-affected.json"
+        "benchmarks/results/m2-mariadb-periodic-affected.json",
+        "benchmarks/verify_task_rollback.py",
+        "benchmarks/results/m2-mariadb-archive-affected.json"
       ],
       "status": "implementing"
     },

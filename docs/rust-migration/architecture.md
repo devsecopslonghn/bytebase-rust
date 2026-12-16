@@ -2516,3 +2516,9 @@ after target I/O and before claiming the run.
 The periodic instance scan schedules MariaDB through the existing
 advisory lock and activation checks. A direct review target without a
 schema reports missing metadata and leaves prior threads open.
+
+### MariaDB row archives and rollback preview
+
+MariaDB data sheets use the archive planner for explicit integer keys.
+The preview API reads the completed backup log and reconstructs the SQL
+without applying it to the managed database.

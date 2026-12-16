@@ -2908,3 +2908,8 @@ directives, additive DDL and versioned files. Row archives remain open. Full CI 
 
 MariaDB now participates in periodic discovery. Unsynced reviews
 report missing metadata. Full CI including the real tick remains pending.
+
+### 2026-12-16 MariaDB row archives
+
+The MariaDB worker can archive ordinary integer rows and preview
+restores. Generated columns and wider SQL remain open. Full CI pending.

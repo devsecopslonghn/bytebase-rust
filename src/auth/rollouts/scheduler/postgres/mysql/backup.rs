@@ -237,7 +237,7 @@ impl Script {
         for (index, group) in groups.iter().enumerate() {
             let table = &group.table;
             let keys = &group.keys;
-            let columns:Vec<String>=client.exec("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND GENERATION_EXPRESSION='' ORDER BY ORDINAL_POSITION",(table,)).await.map_err(driver_error)?;
+            let columns:Vec<String>=client.exec("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND IFNULL(GENERATION_EXPRESSION,'')='' ORDER BY ORDINAL_POSITION",(table,)).await.map_err(driver_error)?;
             if columns.is_empty() {
                 return Err(Error::Other("missing archive source".into()));
             }

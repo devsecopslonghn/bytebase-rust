@@ -2795,3 +2795,9 @@ and crashes with independent MariaDB servers for Go and Rust.
 Exercise MariaDB during the HA job's existing fifteen-minute scan.
 Set BB_MARIADB_PREFIX for the extracted installation alongside
 BB_MYSQL_PREFIX. Go and Rust each use separate loopback servers.
+
+### MariaDB row archives and rollback preview
+
+Check the proposed restore in a disposable transaction and roll it back.
+Use ordinary integer columns for MariaDB. Generated columns still require
+MariaDB schema support.

@@ -132,10 +132,6 @@ impl Attempt {
                 return None;
             }
             let script = mysql::Script::parse(sql)?;
-            // MariaDB row archives need a separate copy and restore contract.
-            if maria && !script.supports_mariadb(backup) {
-                return None;
-            }
             let plan = if backup {
                 script.backup_plan(row.get(5))?
             } else {

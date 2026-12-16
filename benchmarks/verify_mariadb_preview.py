@@ -45,7 +45,7 @@ GRANT SELECT, CREATE, ALTER, DROP, INSERT, REFERENCES ON alpha.* TO 'preview'@'1
             config.append("--innodb-lock-wait-timeout=8")
             with init.open("a") as out:
                 print("GRANT PROCESS ON *.* TO 'preview'@'127.0.0.1';",file=out)
-                print("GRANT SELECT, CREATE ON bbdataarchive.* TO 'preview'@'127.0.0.1';",file=out)
+                print("GRANT SELECT, CREATE, INSERT, ALTER ON bbdataarchive.* TO 'preview'@'127.0.0.1';",file=out)
                 print("GRANT UPDATE, DELETE, INDEX ON alpha.* TO 'preview'@'127.0.0.1';",file=out)
                 for name in ('sales','teamops','durable','waiting'):
                     print(f"GRANT SELECT, CREATE ON {name}.* TO 'preview'@'127.0.0.1';", file=out)
@@ -233,9 +233,9 @@ def table_sync(prefix, number, urls, ports):
     return records
 
 
-def workers(root, prefix, go, rust, *, create=True, dml=True):
+def workers(root, prefix, go, rust, *, create=True, dml=True, backup=True):
     from contextlib import ExitStack
-    from verify_mysql_preview import create_databases, transactions
+    from verify_mysql_preview import backups, create_databases, transactions
     with ExitStack() as stack:
         ports = []
         for side in ('go-target','rust-target'):
@@ -249,6 +249,8 @@ def workers(root, prefix, go, rust, *, create=True, dml=True):
             data=transactions(root,prefix,go,rust,ports,engine='MARIADB')
             assert len(data)==24,len(data)
             records.extend(data)
+        if backup:
+            records.extend(backups(root,prefix,go,rust,ports,False,engine='MARIADB'))
         return records
 
 
@@ -259,16 +261,17 @@ def main():
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--create-only',action='store_true')
     mode.add_argument('--dml-only',action='store_true')
+    mode.add_argument('--backup-only',action='store_true')
     args = parser.parse_args()
     source = args.source.resolve()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-maria-') as tmp:
         root = Path(tmp)
-        if args.create_only or args.dml_only:
+        if args.create_only or args.dml_only or args.backup_only:
             cases = workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),
-                            create=args.create_only,dml=args.dml_only)
-            print(dict(cases=len(cases),scope='create-only' if args.create_only else 'dml-only',status='passed',source=PIN,services_cleaned=True))
+                            create=args.create_only,dml=args.dml_only,backup=args.backup_only)
+            print(dict(cases=len(cases),scope='create-only' if args.create_only else 'dml-only' if args.dml_only else 'backup-only',status='passed',source=PIN,services_cleaned=True))
             return
         with target(root,args.prefix.resolve()) as number, servers(
                 root,args.go_binary.resolve(),args.binary.resolve(),prefix='mariadb-preview') as (urls,go,rust):

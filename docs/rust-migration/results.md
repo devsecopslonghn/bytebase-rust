@@ -6007,3 +6007,22 @@ On 3fa1244, probes took 19 min 5 s and rollout took 16 min 9 s.
 Move the refresh and logout checks with both artifacts to rollout.
 The full run took 29 min 2 s compared with 30 min on e9aa437.
 See benchmarks/results/m2-mariadb-periodic-* for timing and suite totals.
+
+### 2026-12-16 MariaDB row archives
+
+[CI 49700122565](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49700122565) passed all seven jobs on
+c4ac43012576f382e37282fb924b84ae51ef1025 in 29 min 32 s.
+
+[CI 49704520837](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49704520837) on 870021e61b32c3be8510d501e8314a8bbdb750ff was pending at local freeze.
+
+On base 870021e, incremental check took 4 s and 20 focused tests
+took 45 s. The debug build took 45 s. The debug comparison took
+145 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (539 passed, 5 ignored). One release build took 702 s.
+The 6 affected suites took 548 s on that release, with 256 paired
+cases, 40 Connect-Web calls and 20 Rust checks. Full CI pending.
+
+Compared missing archives, skip requests, keyed changes, rollback
+previews and disposable restores. Included denial, cancellation during
+archive copy and restart with an existing archive.
+See benchmarks/results/m2-mariadb-archive-* for timing and suite totals.

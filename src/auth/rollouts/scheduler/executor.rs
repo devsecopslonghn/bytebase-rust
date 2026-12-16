@@ -5,7 +5,7 @@ use serde_json::json;
 
 const CLAIM:&str="WITH candidate AS (
  SELECT r.project,r.id,t.plan_id,t.instance,i.project AS owner,
-        i.metadata->>'engine'='MYSQL' AND NOT EXISTS(
+        i.metadata->>'engine' IN ('MYSQL','MARIADB') AND NOT EXISTS(
           SELECT FROM db archive WHERE archive.instance=i.resource_id
             AND archive.name='bbdataarchive' AND NOT archive.deleted) AS missing_archive,
         EXISTS(SELECT FROM changelog c WHERE c.instance=t.instance AND c.db_name=t.db_name) AS baseline,
@@ -19,7 +19,7 @@ const CLAIM:&str="WITH candidate AS (
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN instance i ON i.resource_id=t.instance AND i.workspace=p.workspace AND NOT i.deleted
  JOIN db d ON d.instance=t.instance AND d.name=t.db_name AND d.project=t.project AND NOT d.deleted
- WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL')
+ WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')
    AND (COALESCE(t.environment,'')='' OR t.environment=COALESCE(d.environment,i.environment))
 ), blocked AS (
  SELECT c.*,s.sha256 IS NOT NULL AS found FROM candidate c
@@ -82,7 +82,7 @@ async fn fail_attempt(
     let found: bool = row.get(7);
     let backup: bool = row.get(8);
     let message = format!("admin data source not found for instance {instance:?}");
-    // MySQL looks up the backup database before opening an admin driver.
+    // MySQL or MariaDB looks up the backup database before opening an admin driver.
     // PostgreSQL uses a schema within the source database instead.
     let backup_error = if row.get::<_, bool>(11) {
         let prefix = row

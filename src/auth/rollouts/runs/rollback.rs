@@ -104,7 +104,9 @@ impl AuthService {
         for item in detail["items"].as_array().into_iter().flatten() {
             statements.push(match row.get::<_, Option<&str>>(6) {
                 Some("POSTGRES") => postgres(&db, instance, sql, item).await?,
-                Some("MYSQL") => mysql::preview(&db, instance, sql, item, row.get(7)).await?,
+                Some("MYSQL" | "MARIADB") => {
+                    mysql::preview(&db, instance, sql, item, row.get(7)).await?
+                }
                 _ => {
                     return Err(ConnectError::unimplemented(
                         "rollback preview for this engine is pending",
