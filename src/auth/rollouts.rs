@@ -1,10 +1,54 @@
 mod create;
 
-// Use the same bounded integer list for execution and rollback preview.
-// Never accept expressions or subqueries in a keyed mutation.
-fn mysql_id_list() -> String {
-    let id = r"-?(?:0|[1-9][0-9]{0,8})";
-    format!(r"id IN \({id}(?:, ?{id}){{0,31}}\)")
+// Execution and prior backup must select exactly the same primary keys.
+// Rollback preview recognizes the same syntax without executing the sheet.
+const MYSQL_ID: &str = r"-?(?:0|[1-9][0-9]{0,8})";
+
+fn mysql_id_predicates() -> String {
+    let id = MYSQL_ID;
+    format!(
+        r"(?:id IN \({id}(?:, ?{id}){{0,31}}\)|id BETWEEN {id} AND {id}|id >= {id} AND id <= {id})"
+    )
+}
+
+fn mysql_keys(predicate: &str) -> Option<Vec<i64>> {
+    use regex::Regex;
+    use std::sync::LazyLock;
+    static VALID: LazyLock<Regex> = LazyLock::new(|| {
+        let choices = mysql_id_predicates();
+        Regex::new(&format!(r"\A(?:id *= *{MYSQL_ID}|{choices})\z")).unwrap()
+    });
+    if !VALID.is_match(predicate) {
+        return None;
+    }
+    if let Some(list) = predicate.strip_prefix("id IN (") {
+        return list
+            .strip_suffix(')')?
+            .split(',')
+            .map(|v| v.trim_ascii_start().parse().ok())
+            .collect();
+    }
+    let bounds = predicate
+        .strip_prefix("id BETWEEN ")
+        .and_then(|s| s.split_once(" AND "))
+        .or_else(|| predicate.strip_prefix("id >= ")?.split_once(" AND id <= "));
+    if let Some((first, last)) = bounds {
+        let first = first.parse::<i64>().ok()?;
+        let last = last.parse::<i64>().ok()?;
+        // Apply the same per-statement limit as IN before allocating.
+        if !(0..32).contains(&(last - first)) {
+            return None;
+        }
+        return Some((first..=last).collect());
+    }
+    Some(vec![
+        predicate
+            .split_once('=')?
+            .1
+            .trim_ascii_start()
+            .parse()
+            .ok()?,
+    ])
 }
 
 fn mysql_identifier(name: &str) -> bool {

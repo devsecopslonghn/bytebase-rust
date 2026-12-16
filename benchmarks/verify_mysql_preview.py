@@ -609,6 +609,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
             def execute(statement,cmd=command,environ=env):
                 return subprocess.check_output(cmd+['-e',statement],env=environ,text=True,timeout=10).strip()
             execute('CREATE DATABASE IF NOT EXISTS bbdataarchive; CREATE TABLE savings(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO savings VALUES (1,42),(2,7)')
+            execute('CREATE TABLE rangesheet(id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO rangesheet VALUES (-2,10),(1,11),(2,12),(4,14),(8,18)')
             execute('CREATE TABLE charges(id INT PRIMARY KEY, amount BIGINT NOT NULL DEFAULT 9, fee INT NOT NULL DEFAULT 11) ENGINE=InnoDB; INSERT INTO charges VALUES (1,42,3),(2,7,5)')
             execute('CREATE TABLE durable(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO durable VALUES (1,42),(2,7)')
             execute("CREATE TABLE held(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO held VALUES (1,42)")
@@ -645,8 +646,13 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                 (18,'INSERT INTO savings (id, amount) VALUES (4, 7),(5, 1); INSERT INTO savings (id, amount) VALUES (6, 2),(1, 3);','FAILED','1\t5\n2\t-4\n3\t6',None),
                 (27,'INSERT INTO charges (fee, id, amount) VALUES (DEFAULT,3,21),(4,1,50);','FAILED','1\t42\t3\n2\t7\t5',None),
                 (26,'UPDATE charges SET fee=fee + 2, amount=amount - 2 WHERE id IN (1,2); UPDATE charges SET amount=12,fee=DEFAULT WHERE id=2;','DONE','1\t40\t5\n2\t12\t11','1\t42\t3\n2\t7\t5'),
-                (28,'INSERT INTO charges (id) VALUES (3), (4);','DONE','1\t40\t5\n2\t12\t11\n3\t9\t11\n4\t9\t11',None)]:
-            source='computed' if i in (12,13) else 'charges' if i in (26,27,28) else 'savings'
+                (28,'INSERT INTO charges (id) VALUES (3), (4);','DONE','1\t40\t5\n2\t12\t11\n3\t9\t11\n4\t9\t11',None),
+                (29,'UPDATE rangesheet SET amount=amount + 1 WHERE id BETWEEN -2 AND 2; UPDATE rangesheet SET amount=amount - 2 WHERE id >= 2 AND id <= 4;','DONE',
+                    '-2\t11\n1\t12\n2\t11\n4\t12\n8\t18','-2\t10\n1\t11\n2\t12\n4\t14'),
+                (30,'DELETE FROM rangesheet WHERE id BETWEEN 1 AND 4; DELETE FROM rangesheet WHERE id = -2;','DONE',
+                    '8\t18','-2\t11\n1\t12\n2\t11\n4\t12')]:
+
+            source={12:'computed',13:'computed',26:'charges',27:'charges',28:'charges',29:'rangesheet',30:'rangesheet'}.get(i,'savings')
             read=f'SELECT * FROM {source} ORDER BY id'
             if cancel_only:
                 break
@@ -676,7 +682,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                     assert 'mixed DML' in state['run'][1]['detail'],state
                     assert [entry['type'] for entry in state['logs']]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],state
                 tables=execute('SHOW TABLES FROM bbdataarchive').splitlines()
-                assert len(tables)==min(4,max(0,i-3))+min(4,max(0,i-11))+int(i in (26,28)),state
+                assert len(tables)==min(4,max(0,i-3))+min(4,max(0,i-11))+int(i==26) + max(0,i-27),state
                 if archived is not None:
                     event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
                     item,=event['priorBackupEnd']['priorBackupDetail']['items']
@@ -794,7 +800,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                 lock.stdin.write("BEGIN; SELECT id FROM held WHERE id=1 FOR UPDATE;\n")
                 lock.stdin.flush()
                 assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
-                sql(url,task_sql(10,'UPDATE reservefund SET amount=30 WHERE id=1; INSERT INTO held (id, amount) VALUES (2, 7); UPDATE held SET amount=40 WHERE id IN (1, 2);')+"""
+                sql(url,task_sql(10,'UPDATE reservefund SET amount=30 WHERE id=1; INSERT INTO held (id, amount) VALUES (2, 7); UPDATE held SET amount=40 WHERE id BETWEEN 1 AND 2;')+"""
                     UPDATE task SET payload=payload||'{"enablePriorBackup":true}' WHERE id=10;
                     INSERT INTO task_run(project,id,task_id,attempt,status)
                     VALUES ('alpha',10,10,0,'AVAILABLE')""")
@@ -928,7 +934,7 @@ def crash_transfer(root,urls,managed,binaries,phase):
             if phase==3:
                 add(url,task,'-- txn-mode=off\nUPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE transfers SET amount=amount + 3 WHERE id=1;')
                 continue
-            journal='UPDATE transfers SET amount=amount + 3 WHERE id=1; '
+            journal='UPDATE transfers SET amount=amount + 3 WHERE id BETWEEN 1 AND 2; '
             add(url,task,f'-- {directive}\n{journal}UPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,"SELECT count(*) FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND objid=707070 AND NOT granted",'1')
@@ -1092,8 +1098,8 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
             records.append(dict(name='transaction '+str(i),**states[0]))
         for i,stmt,status,expected in [
                 (1,'INSERT INTO accounts (id, balance) VALUES (1, 42);','DONE','1\t42'),
-                (2,'UPDATE accounts SET balance=25 WHERE id=1; INSERT INTO accounts (id, balance) VALUES (2, 7);','DONE','1\t25\n2\t7'),
-                (3,'DELETE FROM accounts WHERE id=2; INSERT INTO transfers (id, amount) VALUES (1, 5); INSERT INTO accounts (id, balance) VALUES (1, 8);','FAILED','1\t25\n2\t7'),
+                (2,'UPDATE accounts SET balance=25 WHERE id BETWEEN 1 AND 2; INSERT INTO accounts (id, balance) VALUES (2, 7);','DONE','1\t25\n2\t7'),
+                (3,'DELETE FROM accounts WHERE id >= 2 AND id <= 3; INSERT INTO transfers (id, amount) VALUES (1, 5); INSERT INTO accounts (id, balance) VALUES (1, 8);','FAILED','1\t25\n2\t7'),
                 (4,'DELETE FROM accounts WHERE id=2; DELETE FROM accounts WHERE id=9;','DONE','1\t25')]:
             for url in urls:
                 add(url,i,stmt)

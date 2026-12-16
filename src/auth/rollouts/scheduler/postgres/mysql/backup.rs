@@ -137,15 +137,7 @@ impl Script {
             group.end = pos;
             group.mixed |= group.delete != delete;
             group.statements.push(index);
-            let (_, predicate) = cmd.strip_suffix(';')?.rsplit_once(" WHERE ")?;
-            if let Some(id) = predicate.strip_prefix("id=") {
-                group.keys.push(id.parse().ok()?);
-            } else {
-                let list = predicate.strip_prefix("id IN (")?.strip_suffix(')')?;
-                for id in list.split(',') {
-                    group.keys.push(id.trim_ascii_start().parse().ok()?);
-                }
-            }
+            group.keys.extend_from_slice(&command.keys);
         }
         if groups.is_empty() {
             Some(Plan::NoRows)

@@ -6810,7 +6810,7 @@ took 169 s. The debug build took 107 s. The debug comparison took
 15 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (572 passed, 5 ignored). One release build took 729 s.
 The 6 affected suites took 159 s on that release, with 598 paired
-cases, 156 Connect-Web calls and 55 Rust checks. Full CI pending.
+cases, 156 Connect-Web calls and 55 Rust checks. [CI on 76fa502](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49846325104) passed all seven jobs in 0:35:25.
 
 Compared BYTEA, BIT, VARBIT and TIMESTAMPTZ, REST limits, binary and JSON Connect-Web,
 query history, audit redaction and exact access grants. Compared CSV, JSON, SQL
@@ -6839,3 +6839,21 @@ Both preview verifiers ran separately with --backup-only and --dml-only.
 Key-only rows inherit both non-key defaults. A duplicate primary key fails the multirow insert. A defaulted update
 changes the row and the rollback script reproduces its original values.
 See benchmarks/results/m2-mysql-task-defaults-* for timing and suite totals.
+
+### 2026-12-17 MySQL and MariaDB primary key ranges
+
+
+[CI 49854355036](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49854355036) on b21e231f65d7a441e526bdf0af0037e82bad059e was pending at local freeze.
+
+On base b21e231, incremental check took 4 s and 89 focused tests
+took 50 s. The debug build took 55 s. The debug comparison took
+37 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (574 passed, 5 ignored). One release build took 729 s.
+The 8 affected suites took 875 s on that release, with 582 paired
+cases, 24 Connect-Web calls and 29 Rust checks. Full CI pending.
+
+Compared overlapping updates, sparse deletes, rollback previews and replay
+in a rolled back transaction. Compared blocked backup cancellation and
+interrupted transactions with pinned Go. Both preview verifiers ran separately
+with --backup-only and --dml-only.
+See benchmarks/results/m2-mysql-key-ranges-* for timing and suite totals.

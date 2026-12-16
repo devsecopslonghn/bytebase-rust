@@ -3059,3 +3059,11 @@ Allow key-only inserts to take defaults for all omitted fields. Keep an explicit
 MariaDB. Reject DEFAULT in the key, duplicate assignments, expressions such
 as DEFAULT(column), and upserts in this path. The target database determines
 the outcome when an otherwise eligible column lacks a usable default.
+
+### MySQL and MariaDB primary key ranges
+
+Keep ranges on the integer primary key within the same 32-key budget
+as explicit lists. Accept BETWEEN and paired inclusive lower and upper bounds.
+Reject reversed ranges, disjunctions, expressions and one-sided ranges in
+the task path. Rollback preview can read these range forms without issuing
+the original statement against the target.

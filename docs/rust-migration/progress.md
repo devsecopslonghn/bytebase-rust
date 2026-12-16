@@ -3091,9 +3091,14 @@ Query and Export accept bounded PostgreSQL JSON and network literals.
 ### 2026-12-16 Binary data and zoned timestamps in the PostgreSQL editor
 
 Query and Export accept bounded PostgreSQL binary and zoned timestamp literals.
-Full CI pending.
+[CI on 76fa502](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49846325104) passed all seven jobs in 0:35:25.
 
 ### 2026-12-16 MySQL and MariaDB column defaults in migration sheets
 
 Shared MySQL and MariaDB integer writes accept explicit DEFAULT for
 non-key columns through review, execution and rollback preview. Full CI pending.
+
+### 2026-12-17 MySQL and MariaDB primary key ranges
+
+Bounded primary key ranges now flow through MySQL and MariaDB migration
+tasks, archive and rollback preview. Full CI pending.

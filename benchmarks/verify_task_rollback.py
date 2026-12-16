@@ -256,6 +256,11 @@ def verify(urls,ports,managed,web_check):
     catalog(primary)
     first='UPDATE `demo`.`users` SET `balance`=1 WHERE id=1;'
     last="UPDATE users SET memo='paid, ok',balance=2.50 WHERE id=2;"
+    for predicate in ['id BETWEEN -2 AND 4','id >= 2 AND id <= 5']:
+        statement=f'UPDATE users SET balance=1 WHERE {predicate};'
+        sheet(statement)
+        restore=check('mysql range '+predicate,rest=True)['body']['statement']
+        assert statement in restore and '`balance` = VALUES(`balance`)' in restore,restore
     reset='UPDATE users SET balance=DEFAULT WHERE id=1;'
     sheet('INSERT INTO users (balance, id) VALUES (DEFAULT,5);'+reset)
     restored=check('mysql default update',rest=True)['body']['statement']

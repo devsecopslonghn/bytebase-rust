@@ -1774,7 +1774,8 @@
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
         "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
         "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
-        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
+        "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1907,7 +1908,8 @@
         "benchmarks/results/m2-declarative-baseline-affected.json",
         "benchmarks/verify_database_metadata.py",
         "benchmarks/results/m2-sdl-preview-affected.json",
-        "benchmarks/results/m2-mysql-task-defaults-affected.json"
+        "benchmarks/results/m2-mysql-task-defaults-affected.json",
+        "benchmarks/results/m2-mysql-key-ranges-affected.json"
       ],
       "status": "implementing"
     },
@@ -2752,7 +2754,8 @@
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
         "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
         "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
-        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
+        "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2766,7 +2769,8 @@
         "src/auth/review_run/worker/rules/constraints.rs",
         "src/auth/postgres_types.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
-        "src/auth/rollouts/runs/rollback/mysql.rs"
+        "src/auth/rollouts/runs/rollback/mysql.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
       ],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
@@ -2794,7 +2798,8 @@
         "benchmarks/results/m2-review-mysql-writes-affected.json",
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/verify_task_rollback.py",
-        "benchmarks/results/m2-mysql-task-defaults-affected.json"
+        "benchmarks/results/m2-mysql-task-defaults-affected.json",
+        "benchmarks/results/m2-mysql-key-ranges-affected.json"
       ],
       "status": "implementing"
     },
@@ -3269,7 +3274,8 @@
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
         "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
         "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
-        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
+        "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior."
       ],
       "dependencies": [
         "metadata"
@@ -3299,7 +3305,8 @@
         "src/auth/plans/worker/reports.rs",
         "src/auth/rollouts/create/automatic.rs",
         "src/auth/rollouts/create/write.rs",
-        "src/auth/rollouts/runs/rollback/mysql.rs"
+        "src/auth/rollouts/runs/rollback/mysql.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -3362,7 +3369,8 @@
         "benchmarks/results/m2-review-typed-writes-affected.json",
         "benchmarks/results/m2-review-mysql-writes-affected.json",
         "benchmarks/verify_mariadb_preview.py",
-        "benchmarks/results/m2-mysql-task-defaults-affected.json"
+        "benchmarks/results/m2-mysql-task-defaults-affected.json",
+        "benchmarks/results/m2-mysql-key-ranges-affected.json"
       ],
       "status": "implementing"
     },
@@ -3685,7 +3693,8 @@
         "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
         "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset.",
         "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback.",
-        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
+        "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior."
       ],
       "dependencies": [
         "metadata",
@@ -3844,7 +3853,8 @@
         "benchmarks/results/m2-sdl-preview-affected.json",
         "benchmarks/results/m2-preview-review-affected.json",
         "benchmarks/results/m2-task-inserts-affected.json",
-        "benchmarks/results/m2-mysql-task-defaults-affected.json"
+        "benchmarks/results/m2-mysql-task-defaults-affected.json",
+        "benchmarks/results/m2-mysql-key-ranges-affected.json"
       ],
       "status": "implementing"
     },
@@ -4170,7 +4180,8 @@
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
         "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
-        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
+        "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4239,7 +4250,8 @@
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
         "benchmarks/results/m2-review-mysql-writes-affected.json",
-        "benchmarks/results/m2-mysql-task-defaults-affected.json"
+        "benchmarks/results/m2-mysql-task-defaults-affected.json",
+        "benchmarks/results/m2-mysql-key-ranges-affected.json"
       ],
       "status": "implementing"
     },
@@ -4424,7 +4436,8 @@
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
         "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
-        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
+        "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4523,7 +4536,8 @@
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
         "benchmarks/results/m2-review-mysql-writes-affected.json",
-        "benchmarks/results/m2-mysql-task-defaults-affected.json"
+        "benchmarks/results/m2-mysql-task-defaults-affected.json",
+        "benchmarks/results/m2-mysql-key-ranges-affected.json"
       ],
       "status": "implementing"
     },

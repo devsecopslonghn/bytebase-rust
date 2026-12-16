@@ -239,6 +239,8 @@ def verify(root, urls, ports, source, scope=None):
         defaults='INSERT INTO credits (points, id, amount) VALUES (DEFAULT, 2, 27), (9, 3, 8);'
         run(create+'\n'+defaults,dict(attempt=str(len(cases))),0,targets)
         mysql_policy(urls)
+        for predicate in ['id BETWEEN 1 AND 3','id >= 2 AND id <= 4']:
+            run(f'UPDATE credits SET points=1 WHERE {predicate};',dict(attempt=str(len(cases))),0,targets)
         reset='UPDATE credits SET points=DEFAULT'
         run(reset+';',dict(attempt=str(len(cases)),postedCount=1),1,targets)
         run(reset+' WHERE id=2;',dict(attempt=str(len(cases)),supersededCount=1),0,targets)

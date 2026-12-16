@@ -25,6 +25,7 @@ async fn interrupt(connection_id: u32, opts: mysql_async::OptsBuilder) {
 struct Command {
     sql: String,
     table: String,
+    keys: Vec<i64>,
 }
 
 pub(super) struct Script {
@@ -106,10 +107,6 @@ struct Batch<'a> {
 
 impl Script {
     pub(super) fn parse(sql: &str) -> Option<Self> {
-        static PREDICATE: LazyLock<Regex> = LazyLock::new(|| {
-            let list = crate::auth::rollouts::mysql_id_list();
-            Regex::new(&format!(r"\A(?:id=-?(?:0|[1-9][0-9]{{0,8}})|{list})\z")).unwrap()
-        });
         static DELETE: LazyLock<Regex> =
             LazyLock::new(|| Regex::new(r"\ADELETE FROM ([a-z_][a-z_0-9]{0,62})\z").unwrap());
         use mysql_async::IsolationLevel as My;
@@ -136,6 +133,7 @@ impl Script {
                 commands: vec![Command {
                     sql: sql_body.to_owned(),
                     table: name.to_owned(),
+                    keys: Vec::new(),
                 }],
                 offset: sheet.offset,
                 body_position,
@@ -149,13 +147,13 @@ impl Script {
             if commands.len() >= 32 {
                 return None;
             }
+            let keys;
             let (name, columns) = if body.starts_with("INSERT INTO ") {
+                keys = Vec::new();
                 crate::auth::rollouts::mysql_insert(body)?
             } else {
                 let (head, predicate) = body.split_once(" WHERE ")?;
-                if !PREDICATE.is_match(predicate) {
-                    return None;
-                }
+                keys = crate::auth::rollouts::mysql_keys(predicate)?;
                 if head.starts_with("UPDATE ") {
                     crate::auth::rollouts::mysql_update(head)?
                 } else {
@@ -174,6 +172,7 @@ impl Script {
             );
             commands.push(Command {
                 sql: cmd.to_owned(),
+                keys,
                 table: name.to_owned(),
             });
         }
@@ -824,6 +823,43 @@ mod tests {
             "(1,2) ON DUPLICATE KEY UPDATE balance=0",
         ] {
             assert!(insert(bad).is_none());
+        }
+    }
+
+    #[test]
+    fn bounded_ranges_use_the_original_sql_and_all_archive_keys() {
+        let stmt = "UPDATE accounts SET balance=4 WHERE id BETWEEN -2 AND 1; UPDATE accounts SET balance=3 WHERE id >= 1 AND id <= 2; UPDATE accounts SET balance=9 WHERE id = 5;";
+        let script = Script::parse(stmt).unwrap();
+        assert_eq!(
+            script
+                .commands
+                .iter()
+                .map(|c| c.sql.as_str())
+                .collect::<String>(),
+            stmt
+        );
+        let Some(super::super::backup::Plan::MysqlRows { groups }) = script.backup_plan("alpha")
+        else {
+            panic!("missing backup")
+        };
+        assert_eq!(groups[0].keys, [-2, -1, 0, 1, 1, 2, 5]);
+        assert_eq!(groups[0].statements, [0, 1, 2]);
+        for predicate in ["id BETWEEN -16 AND 15", "id >= 4 AND id <= 4", "id = -9"] {
+            assert!(Script::parse(&format!("DELETE FROM accounts WHERE {predicate};")).is_some());
+        }
+        for predicate in [
+            "id BETWEEN 1 AND 33",
+            "id BETWEEN 4 AND 3",
+            "id BETWEEN 0 AND 1 OR id=2",
+            "id >= 2 AND balance <= 5",
+            "id >= 1 AND id <= 999999999",
+            "id NOT BETWEEN 0 AND 1",
+            "id BETWEEN 1 AND NULL",
+        ] {
+            assert!(
+                Script::parse(&format!("{stmt} DELETE FROM accounts WHERE {predicate};")).is_none(),
+                "{predicate}"
+            );
         }
     }
 

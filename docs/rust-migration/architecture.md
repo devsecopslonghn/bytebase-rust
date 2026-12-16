@@ -2783,3 +2783,11 @@ DEFAULT in a non-key column preserves the original statement so each InnoDB
 target evaluates its own schema default. The backup path records update keys.
 Rollback preview restores the affected columns from archived rows and skips
 plain inserts while retaining their positions in the sheet.
+
+### MySQL and MariaDB primary key ranges
+
+The MySQL and MariaDB task parser records validated integer keys on each
+command. For a bounded inclusive interval the prior backup path copies existing
+rows using the same primary key lookup as a list. Overlapping predicates
+retain each original statement for execution and rollback SQL. The archive
+contains one before image per existing key.
