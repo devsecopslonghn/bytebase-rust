@@ -399,6 +399,36 @@ def verify(root, urls, ports, source, scope=None):
         check(DELETE,1,postedCount=1)
         check(clean,0,supersededCount=1)
 
+    def mysql_default_writes():
+        for url in urls:
+            sql(url,"DELETE FROM policy WHERE type='REVIEW_RULE' AND resource='projects/alpha'")
+            for engine,integer in [('mysql','int'),('maria','int(11)')]:
+                table=dict(name='accounts',engine='InnoDB',charset='utf8mb4',collation='utf8mb4_bin',
+                           columns=[dict(name='id',type=integer,position=1),
+                                    dict(name='amount',type='bigint',position=2,nullable=True),
+                                    dict(name='label',type='text',position=3,nullable=True)])
+                catalog=dict(name='app',schemas=[dict(tables=[table])])
+                sql(url,f"UPDATE db_schema SET metadata='{json.dumps(catalog)}' WHERE instance='{engine}' AND db_name='app'")
+        def check(stmt,engines,opened,**counts):
+            if cases:
+                counts['attempt']=str(len(cases))
+            run(stmt,counts,opened,[f'instances/{name}/databases/app' for name in engines])
+        for engine in ['mysql','maria']:
+            check('DELETE FROM accounts;',[engine],1,postedCount=1)
+            check('DELETE FROM accounts WHERE id = 2;',[engine],0,supersededCount=1)
+            check("UPDATE accounts SET label='active' WHERE amount = NULL;",[engine],1,postedCount=1)
+            check("UPDATE accounts SET label='active' WHERE amount IS NULL;",[engine],0,supersededCount=1)
+        both=['mysql','maria']
+        check('UPDATE accounts SET amount=42;',both,2,postedCount=2)
+        check('UPDATE accounts SET amount=42;',both,2,keptCount=2)
+        check('UPDATE accounts SET amount=42 WHERE id = NULL;',both,2,postedCount=2,supersededCount=2)
+        check('UPDATE accounts SET amount=42 WHERE id <=> NULL;',both,0,supersededCount=2)
+        for url in urls:
+            sql(url,"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
+                VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,'{"rules":[1,2,5,6]}')""")
+        check('DELETE FROM accounts;',both,2,postedCount=2)
+        check('DELETE FROM accounts WHERE id IS NOT NULL;',both,0,supersededCount=2)
+
     def default_rules():
         for url in urls:
             sql(url,"""DELETE FROM policy WHERE type='REVIEW_RULE' AND resource='projects/alpha';
@@ -602,6 +632,10 @@ def verify(root, urls, ports, source, scope=None):
         mysql_policy(urls)
         correction(304, 'mysql', MYSQL_FILTER, MYSQL_FIX)
 
+    if scope=='mysql-writes-only':
+        maria_target(urls)
+        mysql_default_writes()
+        return cases,[],history
     if scope=='writes-only':
         default_writes()
         return cases,[],history
@@ -916,6 +950,7 @@ def verify(root, urls, ports, source, scope=None):
     review_targets()
     default_rules()
     default_writes()
+    mysql_default_writes()
     # Keep issue 302 attempts together before corrections for other issues.
     column_drops()
 
@@ -931,7 +966,7 @@ def main():
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
     scope=parser.add_mutually_exclusive_group()
-    for name in ('preview','mixed','specs','targets','default','writes'):
+    for name in ('preview','mixed','specs','targets','default','writes','mysql-writes'):
         scope.add_argument(f'--{name}-only',action='store_const',dest='subset',const=f'{name}-only')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN

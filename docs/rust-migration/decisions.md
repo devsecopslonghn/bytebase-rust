@@ -3028,3 +3028,11 @@ DEFAULT and conflict skipping with an optional column list or named constraint.
 Reject conflict updates because they can replace existing rows. Also defer
 expression indexes, INSERT SELECT and RETURNING. Validate the entire sheet
 before claiming a task.
+
+### Default MySQL and MariaDB write review
+
+Require signed int, bigint or text references across all sampled InnoDB
+targets. Handle ordinary equality, NULL tests and null-safe equality.
+Keep PostgreSQL qualification, arithmetic and concatenation out of the
+MySQL grammar. Other storage engines, generated fields and SQL mode
+dependent expressions remain deferred.

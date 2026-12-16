@@ -13,7 +13,7 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
      JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
      WHERE jsonb_array_length(sample.targets)<=16 AND t.target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
      ORDER BY t.ord),
- CASE WHEN (b.content LIKE 'DELETE FROM public.%' OR b.content LIKE 'UPDATE public.%'
+ CASE WHEN (b.content LIKE 'DELETE FROM %' OR b.content LIKE 'UPDATE %'
      OR b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %' OR b.content LIKE '% DROP COLUMN %') AND jsonb_array_length(sample.targets) <= 16
  THEN ARRAY(SELECT CASE WHEN octet_length(ds.metadata::text) <= 65536 THEN ds.metadata::text ELSE 'null' END
      FROM jsonb_array_elements_text(sample.targets) WITH ORDINALITY AS t(target,ord)
@@ -235,26 +235,24 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
     use crate::auth::postgres_types::preview_identifier;
     use serde_json::Value;
     use std::{collections::HashMap, sync::LazyLock};
-    static WRITE: LazyLock<regex::Regex> = LazyLock::new(|| {
-        let id = r"[a-z_][a-z_0-9]{0,62}";
-        let text = crate::auth::rollouts::POSTGRES_TEXT;
-        let scalar = format!(r"(?:-?[0-9]{{1,9}}|TRUE|FALSE|{text})");
-        let assigned = format!(
-            r"(?:{scalar}|{id} [*+-] [0-9]{{1,9}}|{id} / [1-9][0-9]{{0,8}}|{id} \|\| {text})"
-        );
-        regex::Regex::new(&format!(
-            r"\A(DELETE FROM|UPDATE) public\.({id})(?: SET ({id}) *= *({assigned}))?(?: WHERE ({id}) (?:IS (?:NOT )?NULL|(?:=|<>|!=) ({scalar}|NULL)))?;\z"
-        )).unwrap()
-    });
-    if engines.is_empty()
-        || engines.len() != schemas.len()
-        || engines.iter().any(|e| e != "POSTGRES")
-    {
+    static POSTGRES: LazyLock<regex::Regex> = LazyLock::new(|| write_pattern(false));
+    static MYSQL: LazyLock<regex::Regex> = LazyLock::new(|| write_pattern(true));
+    if engines.is_empty() || engines.len() != schemas.len() {
         return false;
     }
+    let mysql = engines
+        .iter()
+        .all(|e| matches!(e.as_str(), "MYSQL" | "MARIADB"));
+    let pattern = if mysql {
+        &MYSQL
+    } else if engines.iter().all(|e| e == "POSTGRES") {
+        &POSTGRES
+    } else {
+        return false;
+    };
     let mut writes = HashMap::new();
     for (index, line) in sql.lines().enumerate() {
-        let Some(parts) = WRITE.captures(line) else {
+        let Some(parts) = pattern.captures(line) else {
             return false;
         };
         let name = parts.get(2).unwrap().as_str();
@@ -288,7 +286,12 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
             let Some(tables) = schema["tables"].as_array() else {
                 return false;
             };
-            if schema["name"] != "public"
+            let valid_schema = if mysql {
+                schema.get("name").is_none_or(|name| name == "")
+            } else {
+                schema["name"] == "public"
+            };
+            if !valid_schema
                 || tables.len() > 256
                 || db.get("eventTriggers").is_some()
                 || db.get("event_triggers").is_some()
@@ -297,11 +300,37 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
             }
             writes
                 .iter()
-                .all(|(relation, columns)| write_table(tables, relation, columns))
+                .all(|(relation, columns)| write_table(tables, relation, columns, mysql))
         })
 }
 
-fn write_table(tables: &[serde_json::Value], relation: &str, columns: &[(&str, &str)]) -> bool {
+fn write_pattern(mysql: bool) -> regex::Regex {
+    let id = r"[a-z_][a-z_0-9]{0,62}";
+    let text = crate::auth::rollouts::POSTGRES_TEXT;
+    // MySQL || is not PostgreSQL concatenation. Do not infer arithmetic
+    // types from unsigned values, division or server SQL modes.
+    let (schema, boolean, comparison) = if mysql {
+        ("", "", r"(?:<=>|=|<>|!=)")
+    } else {
+        (r"public\.", "|TRUE|FALSE", r"(?:=|<>|!=)")
+    };
+    let scalar = format!(r"(?:-?[0-9]{{1,9}}{boolean}|{text})");
+    let assigned = if mysql {
+        scalar.clone()
+    } else {
+        format!(r"(?:{scalar}|{id} [*+-] [0-9]{{1,9}}|{id} / [1-9][0-9]{{0,8}}|{id} \|\| {text})")
+    };
+    regex::Regex::new(&format!(
+        r"\A(DELETE FROM|UPDATE) {schema}({id})(?: SET ({id}) *= *({assigned}))?(?: WHERE ({id}) (?:IS (?:NOT )?NULL|{comparison} ({scalar}|NULL)))?;\z"
+    )).unwrap()
+}
+
+fn write_table(
+    tables: &[serde_json::Value],
+    relation: &str,
+    columns: &[(&str, &str)],
+    mysql: bool,
+) -> bool {
     let mut matches = tables
         .iter()
         .filter(|table| table["name"].as_str() == Some(relation));
@@ -311,11 +340,15 @@ fn write_table(tables: &[serde_json::Value], relation: &str, columns: &[(&str, &
     let Some(fields) = table["columns"].as_array() else {
         return false;
     };
-    if matches.next().is_some()
+    if (mysql && table["engine"] != "InnoDB")
+        || matches.next().is_some()
         || fields.is_empty()
         || fields.len() > 128
         || table.as_object().is_none_or(|m| {
             m.keys().any(|k| {
+                if mysql && matches!(k.as_str(), "engine" | "charset" | "collation") {
+                    return false;
+                }
                 !matches!(
                     k.as_str(),
                     "name"
@@ -344,6 +377,18 @@ fn write_table(tables: &[serde_json::Value], relation: &str, columns: &[(&str, &
             || col.get("identity_generation").is_some()
         {
             return false;
+        }
+        if mysql {
+            let Some(ty) = col["type"].as_str() else {
+                return false;
+            };
+            return match ty.to_ascii_lowercase().as_str() {
+                "int" | "int(11)" | "bigint" | "bigint(20)" => {
+                    literal == "NULL" || literal.parse::<i32>().is_ok()
+                }
+                "text" => literal == "NULL" || literal.starts_with('\''),
+                _ => false,
+            };
         }
         // The expression grammar permits one source column. Restrict it
         // to the destination to avoid guessing casts between different types.
@@ -595,6 +640,25 @@ fn creation_targets(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn mysql_default_writes_require_compatible_innodb_targets() {
+        let db = r#"{"schemas":[{"tables":[{"name":"items","engine":"InnoDB","columns":[{"name":"id","type":"int"},{"name":"label","type":"text"}]}]}]}"#;
+        let stmt = "UPDATE items SET label='value' WHERE id <=> NULL;";
+        let check = |sql: &str, second: &str| {
+            super::known_writes(
+                sql,
+                &["MYSQL".into(), "MARIADB".into()],
+                &[db.into(), second.into()],
+            )
+        };
+        assert!(check(stmt, &db.replace("int", "int(11)")));
+        assert!(!check(stmt, &db.replace("InnoDB", "MyISAM")));
+        assert!(!check(stmt, &db.replace("text", "int")));
+        assert!(!check("UPDATE items SET label=label || 'x';", db));
+        assert!(!check("UPDATE public.items SET id=1;", db));
+        assert!(!check("UPDATE items SET id=TRUE;", db));
+    }
+
     #[test]
     fn typed_writes_check_all_relations_and_columns() {
         let db = r#"{"schemas":[{"name":"public","tables":[{"name":"items","columns":[{"name":"label","type":"text"}]},{"name":"flags","columns":[{"name":"enabled","type":"boolean"}]}]}]}"#;

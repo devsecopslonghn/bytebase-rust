@@ -3071,9 +3071,14 @@ the same target. Changing only the contents of referenced PEM files needs restar
 ### 2026-12-16 Typed PostgreSQL write reviews
 
 Default PostgreSQL review accepts typed writes across bounded public relations.
-Full CI pending.
+[CI on 86a63bb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49823782041) passed all seven jobs in 0:28:25.
 
 ### 2026-12-16 PostgreSQL defaults and unique conflicts
 
 PostgreSQL Task Executor handles bounded inserts using DEFAULT and ON CONFLICT
 DO NOTHING. Conflict updates and query sources remain deferred. Full CI pending.
+
+### 2026-12-16 Full policy MySQL and MariaDB writes
+
+MySQL and MariaDB reviews resolve bounded writes on synchronized InnoDB tables.
+Full CI pending.

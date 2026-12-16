@@ -2734,7 +2734,8 @@
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
-        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review."
+        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
+        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2771,7 +2772,8 @@
         "benchmarks/results/m2-review-targets-affected.json",
         "benchmarks/results/m2-default-review-affected.json",
         "benchmarks/results/m2-default-review-writes-affected.json",
-        "benchmarks/results/m2-review-typed-writes-affected.json"
+        "benchmarks/results/m2-review-typed-writes-affected.json",
+        "benchmarks/results/m2-review-mysql-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -3239,7 +3241,8 @@
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
-        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review."
+        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
+        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies."
       ],
       "dependencies": [
         "metadata"
@@ -3328,7 +3331,8 @@
         "benchmarks/results/m2-review-targets-affected.json",
         "benchmarks/results/m2-default-review-affected.json",
         "benchmarks/results/m2-default-review-writes-affected.json",
-        "benchmarks/results/m2-review-typed-writes-affected.json"
+        "benchmarks/results/m2-review-typed-writes-affected.json",
+        "benchmarks/results/m2-review-mysql-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -4060,7 +4064,8 @@
         "backend/plugin/db/drivers/network.go",
         "backend/component/dbfactory/dbfactory.go",
         "backend/plugin/parser/engines_test.go",
-        "backend/runner/plancheck/derive.go"
+        "backend/runner/plancheck/derive.go",
+        "backend/store/policy.go"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -4098,7 +4103,9 @@
         "DatabaseMigrateExecutor.runStandardMigration",
         "groupReviewUnits",
         "DeriveCheckTargets",
-        "markOtherSpecs"
+        "markOtherSpecs",
+        "GetEffectiveReviewRulePolicy",
+        "GetDefaultReviewRulePolicy"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4121,7 +4128,8 @@
         "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup.",
         "Group sampled direct ReviewRun targets by engine and preserve independent MySQL and MariaDB finding identities.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
-        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs."
+        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
+        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4152,7 +4160,8 @@
         "src/auth/rollouts/scheduler/executor.rs",
         "src/auth/rollouts/runs/rollback.rs",
         "src/auth/cleaner.rs",
-        "src/auth/rollouts/scheduler/postgres/release.rs"
+        "src/auth/rollouts/scheduler/postgres/release.rs",
+        "src/auth/review_run/worker/rules.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -4185,7 +4194,8 @@
         "benchmarks/results/m2-mixed-review-affected.json",
         "benchmarks/verify_review_restart.py",
         "benchmarks/results/m2-multi-spec-review-affected.json",
-        "benchmarks/results/m2-review-targets-affected.json"
+        "benchmarks/results/m2-review-targets-affected.json",
+        "benchmarks/results/m2-review-mysql-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -4262,7 +4272,8 @@
         "backend/plugin/db/ssl.go",
         "backend/plugin/db/drivers/network.go",
         "backend/runner/reviewrun/rule_executor.go",
-        "backend/runner/plancheck/derive.go"
+        "backend/runner/plancheck/derive.go",
+        "backend/store/policy.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -4314,7 +4325,9 @@
         "RuleExecutor.review",
         "DeriveCheckTargets",
         "markOtherSpecs",
-        "ReviewsEngine"
+        "ReviewsEngine",
+        "GetEffectiveReviewRulePolicy",
+        "GetDefaultReviewRulePolicy"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4361,7 +4374,8 @@
         "Track each declared integer column for later files in an ordered versioned release on InnoDB.",
         "Group sampled direct ReviewRun targets by engine and preserve independent MySQL and MariaDB finding identities.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
-        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs."
+        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
+        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4458,7 +4472,8 @@
         "benchmarks/results/m2-mixed-review-affected.json",
         "benchmarks/verify_review_restart.py",
         "benchmarks/results/m2-multi-spec-review-affected.json",
-        "benchmarks/results/m2-review-targets-affected.json"
+        "benchmarks/results/m2-review-targets-affected.json",
+        "benchmarks/results/m2-review-mysql-writes-affected.json"
       ],
       "status": "implementing"
     },

@@ -6725,7 +6725,7 @@ took 29 s. The debug build took 34 s. The debug comparison took
 11 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (566 passed, 5 ignored). One release build took 723 s.
 The 6 affected suites took 274 s on that release, with 431 paired
-cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 88 Rust checks. [CI on 86a63bb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49823782041) passed all seven jobs in 0:28:25.
 
 Compared text with an escaped quote, a boolean update, NULL equality and
 mixed-table corrections, arithmetic and concatenation under the default review policy. Matched persisted
@@ -6755,3 +6755,26 @@ rollback after a duplicate key, changelog and webhook records with pinned Go.
 Held an uncommitted unique key on both target servers, confirmed the executor
 waited and verified the competing insert retained its original values.
 See benchmarks/results/m2-task-inserts-* for timing and suite totals.
+
+### 2026-12-16 Full policy MySQL and MariaDB writes
+
+
+[CI 49823782041](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49823782041) passed all seven jobs on
+86a63bb85110189d0e22c26e31941467ba103f82 in 28 min 25 s.
+
+On base 8105cd8, incremental check took 3 s and 32 focused tests
+took 6 s. The debug build took 13 s. The debug comparison took
+9 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (568 passed, 5 ignored). One release build took 725 s.
+The 6 affected suites took 276 s on that release, with 445 paired
+cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+
+Grouped with 8105cd8 for CI. On 86a63bb the five differential jobs took 15 min 19 s
+to 18 min 29 s. The total of 28 min 25 s was 108 s shorter than 0690989.
+Runner variability and different inputs prevent attribution to scheduling alone.
+
+The first debug run stayed AVAILABLE because schema selection required the PostgreSQL
+public qualifier. Expanded the DML schema lookup and retained the bounded per-engine
+reference checks. Compared missing WHERE, ordinary and null-safe comparisons, posted and retained
+findings and corrections on each engine and a shared sheet across both engines.
+See benchmarks/results/m2-review-mysql-writes-* for timing and suite totals.

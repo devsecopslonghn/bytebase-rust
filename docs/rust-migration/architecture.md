@@ -2752,3 +2752,9 @@ PostgreSQL executes default values and resolves unique conflicts in the
 target transaction. The executor preserves the original statements and uses the
 server command tag for affected rows. A sheet containing only supported inserts
 follows the existing prior backup path without copying rows.
+
+### Default MySQL and MariaDB write review
+
+Default review accepts bounded writes to synchronized InnoDB tables with
+an unnamed schema. MySQL and MariaDB share reference checks. Each engine
+retains its own findings and review identities.
