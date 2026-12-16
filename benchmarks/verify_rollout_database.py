@@ -215,6 +215,9 @@ def observe_worker(url,managed,instance,name,plan,run):
 
 def create_flow(url,port,number,managed):
     seed_worker(url,number)
+    # The maintenance database owner cannot create databases. The login can.
+    sql(managed,'CREATE ROLE maintenance_owner NOCREATEDB; ALTER DATABASE postgres OWNER TO maintenance_owner')
+    sql(url,"""UPDATE project SET setting='{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha'""")
     from verify_org_read import USER
     cfg=dict(target='instances/managed',database='denied',owner='preview',characterSet='UTF8')
     config=dict(specs=[dict(id='new',createDatabaseConfig=cfg)])

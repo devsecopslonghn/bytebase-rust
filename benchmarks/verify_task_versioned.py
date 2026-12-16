@@ -366,7 +366,11 @@ def declarative(urls,ports,targets,fresh):
             sql(url,"""DELETE FROM changelog WHERE instance='local' AND db_name='alpha';
                        DELETE FROM policy WHERE type='IAM' AND resource='projects/alpha'""")
             continue
-        sql(managed,'COMMENT ON SCHEMA public IS NULL')
+        sql(managed,"""COMMENT ON SCHEMA public IS NULL;
+            CREATE ROLE schema_owner; ALTER DATABASE alpha OWNER TO schema_owner;
+            GRANT CREATE ON SCHEMA public TO schema_owner;
+            CREATE ROLE restricted_login LOGIN PASSWORD 'synthetic-pg-fixture'""")
+        sql(url,"""UPDATE project SET setting='{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha'""")
         sql(url,"""DELETE FROM policy WHERE type='IAM' AND resource='projects/alpha';
                    INSERT INTO db_schema(instance,db_name,metadata) VALUES
                        ('local','alpha','{"name":"alpha","schemas":[{"name":"public"}]}')""")
@@ -420,6 +424,9 @@ def declarative(urls,ports,targets,fresh):
                     WHERE c.instance='local' AND c.db_name='alpha' AND NOT c.payload ? 'taskRun'"""))
                 state['comment']=sql(managed,"""SELECT obj_description(oid,'pg_namespace') IS NULL
                     FROM pg_namespace WHERE nspname='public'""")
+            if not fresh:
+                state['owner']=sql(managed,"SELECT tableowner FROM pg_tables WHERE schemaname='public' AND tablename='accounts'")
+                assert state['owner']=='schema_owner',state
             state['view']=view
             states.append(state)
         go,rust=states
@@ -478,6 +485,24 @@ def declarative(urls,ports,targets,fresh):
         assert go['rows']=='1|kept||' and go['db']['release']=='projects/alpha/releases/schema-4'
         assert go['versions'] is None and len(go['audit'])==2 and go['delivery'] is None
         records.append(go)
+    else:
+        # Role denial must leave the last release and schema untouched.
+        denied=[]
+        for url,port,(_,managed) in zip(urls,ports,targets):
+            sql(url,"""UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"restricted_login"')
+                WHERE resource_id='local'""")
+            prepare(url,305,5,corrected.replace('num integer','num integer, flag boolean'))
+            assert schedule(port,305,OWNER)['status']==200
+        for url,(_,managed) in zip(urls,targets):
+            wait_for(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=305",'1')
+            state=snapshot(url,managed,105,305)
+            assert state['run'][0]=='FAILED' and '42501' in state['run'][1]['detail'],state
+            assert [event['type'] for event in state['logs']]==['RELEASE_FILE_EXECUTE'],state
+            assert state['history']==records[-1]['history'] and state['rows']==records[-1]['rows'],state
+            assert state['db']['release']=='projects/alpha/releases/schema-4',state
+            denied.append(state)
+        assert denied[0]==denied[1],denied
+        records.append(denied[0])
     return records
 
 

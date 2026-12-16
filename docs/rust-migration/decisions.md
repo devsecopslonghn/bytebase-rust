@@ -3146,3 +3146,10 @@ A tenant backup opens its driver inside the backup log interval. A role
 failure ends the backup before migration history. A versioned release opens
 its changelog before the driver and records revisions for successful files.
 Tenant database creation and declarative changes remain outside this path.
+
+### PostgreSQL provisioning and declarative roles
+
+Apply tenant mode to PostgreSQL migrations only. A maintenance
+database can have an owner with no permission to create other databases.
+Preserve the requested owner change after creation and the existing
+reservation, cancellation and recovery paths.

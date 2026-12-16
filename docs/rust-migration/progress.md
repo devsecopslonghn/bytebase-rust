@@ -3154,16 +3154,22 @@ preview for these statements remain open. [CI on 592d96b](https://github.com/dev
 
 Duplicate key updates with prior backup now terminate with the reference
 error before mutation. Skipped backups still run the original sheet.
-Full CI pending.
+[CI on 53b3b0c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49906232625) passed all seven jobs in 0:28:57.
 
 ### 2026-12-17 Tenant project execution roles
 
 PostgreSQL tenant tasks support bounded DML without an active backup.
 Tenant DDL, backup and release execution remain open. MySQL and MariaDB
-migrations no longer stall on a PostgreSQL project option. Full CI pending.
+migrations no longer stall on a PostgreSQL project option. [CI on 53b3b0c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49906232625) passed all seven jobs in 0:28:57.
 
 ### 2026-12-17 PostgreSQL tenant migration ownership
 
 PostgreSQL tenant execution includes bounded DDL, prior backup and
 versioned releases. Declarative releases and database creation with tenant
 mode remain open. Full CI pending.
+
+### 2026-12-17 PostgreSQL tenant provisioning and schema releases
+
+Tenant mode selects the database owner for supported declarative releases
+and leaves provisioning on the maintenance login. Tenant SQL report and
+release check support remain open. Full CI pending.

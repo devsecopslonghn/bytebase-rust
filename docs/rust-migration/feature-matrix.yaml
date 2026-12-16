@@ -1785,7 +1785,8 @@
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
         "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
-        "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership."
+        "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
+        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1926,7 +1927,8 @@
         "benchmarks/results/m2-task-tenant-affected.json",
         "benchmarks/verify_task_pg_backup.py",
         "benchmarks/verify_task_ddl.py",
-        "benchmarks/results/m2-tenant-migrations-affected.json"
+        "benchmarks/results/m2-tenant-migrations-affected.json",
+        "benchmarks/results/m2-tenant-provisioning-affected.json"
       ],
       "status": "implementing"
     },
@@ -3743,7 +3745,8 @@
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
         "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
-        "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership."
+        "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
+        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file."
       ],
       "dependencies": [
         "metadata",
@@ -3909,7 +3912,8 @@
         "benchmarks/verify_task_run_cancel.py",
         "benchmarks/results/m2-prior-backup-errors-affected.json",
         "benchmarks/results/m2-task-tenant-affected.json",
-        "benchmarks/results/m2-tenant-migrations-affected.json"
+        "benchmarks/results/m2-tenant-migrations-affected.json",
+        "benchmarks/results/m2-tenant-provisioning-affected.json"
       ],
       "status": "implementing"
     },
@@ -4735,7 +4739,8 @@
         "backend/component/export/csv.go",
         "backend/component/export/json.go",
         "backend/component/export/xlsx.go",
-        "proto/v1/v1/project_service.proto"
+        "proto/v1/v1/project_service.proto",
+        "backend/runner/taskrun/database_create_executor.go"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -4767,7 +4772,8 @@
         "DatabaseMigrateExecutor.adminDriver",
         "pgMode",
         "DatabaseMigrateExecutor.backupData",
-        "DatabaseMigrateExecutor.runVersionedRelease"
+        "DatabaseMigrateExecutor.runVersionedRelease",
+        "DatabaseCreateExecutor.RunOnce"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4804,7 +4810,8 @@
         "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings.",
         "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
-        "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership."
+        "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
+        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4835,7 +4842,8 @@
         "src/auth/rollouts/scheduler/postgres/declarative.rs",
         "src/auth/sql_query/mysql.rs",
         "src/auth/database_target.rs",
-        "src/auth/rollouts/scheduler/postgres.rs"
+        "src/auth/rollouts/scheduler/postgres.rs",
+        "src/auth/rollouts/scheduler/postgres/create.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -4896,7 +4904,9 @@
         "benchmarks/results/sql-query-pilot.json",
         "benchmarks/results/m2-editor-roundtrips-affected.json",
         "benchmarks/results/m2-task-tenant-affected.json",
-        "benchmarks/results/m2-tenant-migrations-affected.json"
+        "benchmarks/results/m2-tenant-migrations-affected.json",
+        "benchmarks/verify_rollout_database.py",
+        "benchmarks/results/m2-tenant-provisioning-affected.json"
       ],
       "status": "implementing"
     },

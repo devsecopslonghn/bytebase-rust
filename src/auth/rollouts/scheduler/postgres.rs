@@ -177,12 +177,11 @@ impl Attempt {
             .iter()
             .find(|s| s["type"] == "ADMIN")?
             .clone();
-        // The project flag only changes PostgreSQL sessions. Never admit
-        // unsupported tenant workloads under the admin role.
-        let tenant = meta["engine"] == "POSTGRES" && row.get::<_, &str>(24).parse::<bool>().ok()?;
-        if tenant && !matches!(work, Work::Single(_) | Work::Versioned(_)) {
-            return None;
-        }
+        // Provisioning connects to the maintenance database as the login.
+        // Only migrations switch to the owner of the managed database.
+        let tenant = meta["engine"] == "POSTGRES"
+            && !matches!(work, Work::Create(_))
+            && row.get::<_, &str>(24).parse::<bool>().ok()?;
         let database: String = row.get(5);
         let id: i64 = row.get(1);
         let config = if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {

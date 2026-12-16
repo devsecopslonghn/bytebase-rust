@@ -7080,7 +7080,7 @@ took 24 s. The debug build took 25 s. The debug comparison took
 51 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (582 passed, 5 ignored). One release build took 725 s.
 The 4 affected suites took 394 s on that release, with 168 paired
-cases, 12 Connect-Web calls and 3 Rust checks. Full CI pending.
+cases, 12 Connect-Web calls and 3 Rust checks. [CI on 53b3b0c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49906232625) passed all seven jobs in 0:28:57.
 
 Verified missing archive precedence, a persisted backup skip and an
 unsupported conflict update after an ordinary update. Both engines compare
@@ -7099,7 +7099,7 @@ took 11 s. The debug build took 29 s. The debug comparison took
 82 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (582 passed, 5 ignored). One release build took 726 s.
 The 12 affected suites took 787 s on that release, with 305 paired
-cases, 12 Connect-Web calls and 11 Rust checks. Full CI pending.
+cases, 12 Connect-Web calls and 11 Rust checks. [CI on 53b3b0c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49906232625) passed all seven jobs in 0:28:57.
 
 The first debug assertion expected tabs instead of the psql pipe separator. Reused both binaries after fixing the fixture. The login can write even without membership in the owner role. Compared
 role switch denial, a quoted database owner, membership grant, transactional
@@ -7125,3 +7125,22 @@ archived and newly created tables. A non-inheriting release login exercises
 partial success, retry and revision skips. Compared task and archive logs,
 rollback previews, changelog, target rows, metadata and delivery.
 See benchmarks/results/m2-tenant-migrations-* for timing and suite totals.
+
+### 2026-12-17 PostgreSQL tenant provisioning and schema releases
+
+
+Prior grouped CI pending.
+
+On base c3e4793, incremental check took 3 s and 50 focused tests
+took 10 s. The debug build took 17 s. The debug comparison took
+20 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (582 passed, 5 ignored). One release build took 726 s.
+The 8 affected suites took 374 s on that release, with 171 paired
+cases, 16 Connect-Web calls and 14 Rust checks. Full CI pending.
+
+Compared the owner of a declarative table across create, unchanged,
+failed and corrected releases. A denied driver must retain the last
+release and schema with only the file event. Provisioning uses a maintenance
+database whose owner cannot create databases. Checked project scope, audit,
+reservation failure, cancellation and restart.
+See benchmarks/results/m2-tenant-provisioning-* for timing and suite totals.

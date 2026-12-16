@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 21,
+    "cases": 22,
     "status": "passed",
     "web_calls": 0,
     "services_cleaned": true
@@ -129,7 +129,7 @@
                       }
                     ],
                     "dataSize": "8192",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -137,10 +137,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ]
       ],
       "audit": [
@@ -160,6 +160,7 @@
         }
       ],
       "rows": "",
+      "owner": "schema_owner",
       "view": {
         "name": "projects/alpha/plans/301/rollout/stages/prod/tasks/301/taskRuns/101/log",
         "entries": [
@@ -285,7 +286,7 @@
                       }
                     ],
                     "dataSize": "8192",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -293,10 +294,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ],
         [
           "DONE",
@@ -327,7 +328,7 @@
                       }
                     ],
                     "dataSize": "8192",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -335,10 +336,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ]
       ],
       "audit": [
@@ -358,6 +359,7 @@
         }
       ],
       "rows": "",
+      "owner": "schema_owner",
       "view": {
         "name": "projects/alpha/plans/302/rollout/stages/prod/tasks/302/taskRuns/102/log",
         "entries": [
@@ -481,7 +483,7 @@
                       }
                     ],
                     "dataSize": "8192",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -489,10 +491,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ],
         [
           "DONE",
@@ -523,7 +525,7 @@
                       }
                     ],
                     "dataSize": "8192",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -531,10 +533,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ],
         [
           "FAILED",
@@ -565,7 +567,7 @@
                       }
                     ],
                     "dataSize": "16384",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -573,10 +575,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ]
       ],
       "audit": [
@@ -596,6 +598,7 @@
         }
       ],
       "rows": "1|kept",
+      "owner": "schema_owner",
       "view": {
         "name": "projects/alpha/plans/303/rollout/stages/prod/tasks/303/taskRuns/103/log",
         "entries": [
@@ -745,7 +748,7 @@
                       }
                     ],
                     "dataSize": "8192",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -753,10 +756,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ],
         [
           "DONE",
@@ -787,7 +790,7 @@
                       }
                     ],
                     "dataSize": "8192",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -795,10 +798,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ],
         [
           "FAILED",
@@ -829,7 +832,7 @@
                       }
                     ],
                     "dataSize": "16384",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -837,10 +840,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ],
         [
           "DONE",
@@ -877,7 +880,7 @@
                       }
                     ],
                     "dataSize": "16384",
-                    "owner": "preview"
+                    "owner": "schema_owner"
                   }
                 ],
                 "owner": "pg_database_owner"
@@ -885,10 +888,10 @@
             ],
             "characterSet": "UTF8",
             "collation": "C",
-            "owner": "preview",
+            "owner": "schema_owner",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
         ]
       ],
       "audit": [
@@ -908,6 +911,7 @@
         }
       ],
       "rows": "1|kept|",
+      "owner": "schema_owner",
       "view": {
         "name": "projects/alpha/plans/304/rollout/stages/prod/tasks/304/taskRuns/104/log",
         "entries": [
@@ -965,6 +969,223 @@
         ]
       },
       "preview": "ALTER TABLE public.accounts ADD COLUMN num integer"
+    },
+    {
+      "run": [
+        "FAILED",
+        {
+          "detail": "failed to get driver connection for instance \"local\": failed to set role to database owner \"schema_owner\": ERROR: permission denied to set role \"schema_owner\" (SQLSTATE 42501)"
+        }
+      ],
+      "logs": [
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
+            "version": "v5"
+          }
+        }
+      ],
+      "delivery": [
+        "PIPELINE_FAILED"
+      ],
+      "versions": null,
+      "db": {
+        "release": "projects/alpha/releases/schema-4",
+        "syncStatus": "SYNC_STATUS_OK"
+      },
+      "history": [
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/301/rollout/stages/prod/tasks/301/taskRuns/101",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "schema_owner"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "schema_owner",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/302/rollout/stages/prod/tasks/302/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "schema_owner"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "schema_owner",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/303/rollout/stages/prod/tasks/303/taskRuns/103",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "16384",
+                    "owner": "schema_owner"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "schema_owner",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/304/rollout/stages/prod/tasks/304/taskRuns/104",
+            "gitCommit": "unknown"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint",
+                        "notNullConstraintName": "accounts_id_not_null"
+                      },
+                      {
+                        "name": "note",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "num",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "dataSize": "16384",
+                    "owner": "schema_owner"
+                  }
+                ],
+                "owner": "pg_database_owner"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "schema_owner",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"schema_owner\";\n\n"
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/305/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/305/rollout/stages/prod/tasks/305"
+            ]
+          },
+          "resource": "projects/alpha/plans/305/rollout/stages/prod",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": "1|kept|"
     },
     {
       "denied": {

@@ -2871,3 +2871,9 @@ The existing project version check covers the setting during baseline sync.
 Baseline inspection uses the configured login. Tenant archive copies and
 migration execution select the live database owner on separate connections.
 Post-migration schema reads reset the role before taking a snapshot.
+
+### PostgreSQL provisioning and declarative roles
+
+A declarative migration logs its release file before switching to
+the tenant owner. A failed role switch stops the run before diff events,
+history and target writes. Database creation uses the maintenance login.
