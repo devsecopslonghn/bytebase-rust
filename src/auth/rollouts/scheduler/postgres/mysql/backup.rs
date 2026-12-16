@@ -112,7 +112,9 @@ impl Script {
             let (line, column) = advance(from, raw);
             pos = (line, column + 1);
             if command.is_upsert() {
-                return None;
+                // Claim the task. Go checks the archive database first, then
+                // rejects the entire sheet before creating any archive tables.
+                return Some(Plan::MysqlUnsupportedUpsert);
             }
             // Plain inserts occupy a segment but have no prior rows.
             let cmd = raw.trim_ascii_start();
@@ -212,6 +214,11 @@ impl Script {
             &[&job.instance,&ARCHIVE,&job.workspace]).await? else {
             return Err(Error::Other(format!("backup database {target:?} not found")));
         };
+        if matches!(job.prior_backup, Plan::MysqlUnsupportedUpsert) {
+            return Err(Error::Other(
+                "failed to transform DML to select: failed to prepare transformation: prior backup does not support REPLACE or INSERT ... ON DUPLICATE KEY UPDATE statements".into(),
+            ));
+        }
         let Plan::MysqlRows { groups } = &job.prior_backup else {
             return Ok(json!({}));
         };

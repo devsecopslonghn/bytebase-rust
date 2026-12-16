@@ -1778,7 +1778,8 @@
         "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
         "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
-        "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling."
+        "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
+        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1913,7 +1914,8 @@
         "benchmarks/results/m2-sdl-preview-affected.json",
         "benchmarks/results/m2-mysql-task-defaults-affected.json",
         "benchmarks/results/m2-mysql-key-ranges-affected.json",
-        "benchmarks/results/m2-mysql-upserts-affected.json"
+        "benchmarks/results/m2-mysql-upserts-affected.json",
+        "benchmarks/results/m2-prior-backup-errors-affected.json"
       ],
       "status": "implementing"
     },
@@ -3723,7 +3725,8 @@
         "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
         "PostgreSQL conflict updates in task sheets and versioned releases with rollback, contention, cancellation and recovery.",
-        "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling."
+        "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
+        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips."
       ],
       "dependencies": [
         "metadata",
@@ -3885,7 +3888,9 @@
         "benchmarks/results/m2-mysql-task-defaults-affected.json",
         "benchmarks/results/m2-mysql-key-ranges-affected.json",
         "benchmarks/results/m2-task-upserts-affected.json",
-        "benchmarks/results/m2-mysql-upserts-affected.json"
+        "benchmarks/results/m2-mysql-upserts-affected.json",
+        "benchmarks/verify_task_run_cancel.py",
+        "benchmarks/results/m2-prior-backup-errors-affected.json"
       ],
       "status": "implementing"
     },
@@ -4229,7 +4234,8 @@
         "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
         "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
         "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
-        "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling."
+        "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
+        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4307,7 +4313,9 @@
         "benchmarks/verify_sql_query.py",
         "benchmarks/results/m2-editor-precision-affected.json",
         "benchmarks/results/m2-editor-roundtrips-affected.json",
-        "benchmarks/results/m2-mysql-upserts-affected.json"
+        "benchmarks/results/m2-mysql-upserts-affected.json",
+        "benchmarks/verify_task_run_cancel.py",
+        "benchmarks/results/m2-prior-backup-errors-affected.json"
       ],
       "status": "implementing"
     },
@@ -4506,7 +4514,8 @@
         "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
         "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
         "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
-        "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling."
+        "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
+        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4612,7 +4621,9 @@
         "benchmarks/results/m2-mysql-binary-affected.json",
         "benchmarks/results/m2-editor-precision-affected.json",
         "benchmarks/results/m2-editor-roundtrips-affected.json",
-        "benchmarks/results/m2-mysql-upserts-affected.json"
+        "benchmarks/results/m2-mysql-upserts-affected.json",
+        "benchmarks/verify_task_run_cancel.py",
+        "benchmarks/results/m2-prior-backup-errors-affected.json"
       ],
       "status": "implementing"
     },

@@ -7069,3 +7069,22 @@ versioned release updating only the listed field. Recovery assertions use
 the four crash task IDs so the new successful tasks cannot count as abandoned.
 The serializable crash case includes a conflict update alongside a debit and journal increment. The Rust tests cover mixed backup exclusion, rollback preview rejection and secondary indexes.
 See benchmarks/results/m2-mysql-upserts-* for timing and suite totals.
+
+### 2026-12-17 MySQL and MariaDB prior backup errors
+
+
+[CI 49894865486](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49894865486) on 592d96b092bcf733e7b4ef732d28f254659ba3c8 was pending at local freeze.
+
+On base 592d96b, incremental check took 4 s and 50 focused tests
+took 24 s. The debug build took 25 s. The debug comparison took
+51 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (582 passed, 5 ignored). One release build took 725 s.
+The 4 affected suites took 394 s on that release, with 168 paired
+cases, 12 Connect-Web calls and 3 Rust checks. Full CI pending.
+
+Verified missing archive precedence, a persisted backup skip and an
+unsupported conflict update after an ordinary update. Both engines compare
+worker status, backup log details, log reads, audit, webhook delivery, history,
+archive table counts and original rows against Go. Included cancellation
+and interruption after archive commit in the same release suites.
+See benchmarks/results/m2-prior-backup-errors-* for timing and suite totals.

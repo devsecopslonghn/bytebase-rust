@@ -825,7 +825,10 @@ mod tests {
             ))
         };
         let script = parse("tax = VALUES(tax), balance=VALUES(balance)").unwrap();
-        assert!(script.backup_plan("alpha").is_none());
+        assert!(matches!(
+            script.backup_plan("alpha"),
+            Some(super::super::backup::Plan::MysqlUnsupportedUpsert)
+        ));
         let mut table = json!({"name":"accounts","engine":"InnoDB",
             "indexes":[{"primary":true,"expressions":["id"]}],
             "columns":[{"name":"id","type":"int"},{"name":"balance","type":"bigint"},{"name":"tax","type":"int"}]});

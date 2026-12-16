@@ -3149,3 +3149,9 @@ ZRANK, ZREVRANK, TYPE, TTL and PTTL. Full CI pending.
 Task sheets, versioned files and ReviewRun support bounded ON DUPLICATE
 KEY UPDATE with same-column VALUES assignments. Prior backup and rollback
 preview for these statements remain open. Full CI pending.
+
+### 2026-12-17 MySQL and MariaDB prior backup errors
+
+Duplicate key updates with prior backup now terminate with the reference
+error before mutation. Skipped backups still run the original sheet.
+Full CI pending.

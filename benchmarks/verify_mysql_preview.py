@@ -516,7 +516,7 @@ def sync_denial(root,prefix,go,rust,ports,targets):
     return records
 
 
-def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True,cancel_only=False,denial_only=False):
+def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True,cancel_only=False,denial_only=False,upsert_only=False):
     """Use one disposable MySQL per implementation, with separate metadata per workflow."""
     from contextlib import ExitStack
     records=[]
@@ -534,7 +534,7 @@ def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True,cancel_only=F
         if dml:
             records.extend(transactions(root,prefix,go,rust,ports,targets))
         if backup:
-            records.extend(backups(root,prefix,go,rust,ports,cancel_only))
+            records.extend(backups(root,prefix,go,rust,ports,cancel_only,upsert_only=upsert_only))
         if dml:
             records.extend(sync_denial(root,prefix,go,rust,ports,targets))
     return records
@@ -621,7 +621,7 @@ def interrupted_archive(root,urls,binaries,managed):
     return dict(name='interrupted durable MySQL archive',**states[0])
 
 
-def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
+def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL',*,upsert_only=False):
     assert engine in ('MYSQL','MARIADB')
     client = 'mariadb' if engine=='MARIADB' else 'mysql'
     import re
@@ -636,7 +636,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
     managed=[]
     def restart(urls):
         records.append(interrupted_archive(meta,urls,[go,rust],managed))
-    with servers(meta,go,rust,prefix='mysql-backup',after_stop=restart) as (urls,g,r):
+    with servers(meta,go,rust,prefix='mysql-backup',after_stop=None if upsert_only else restart) as (urls,g,r):
         seed(urls)
         clients=[]
         for url,number in zip(urls,ports):
@@ -666,8 +666,11 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                 INSERT INTO db(instance,project,name) VALUES ('local','alpha','alpha')""")
         for i,stmt,status,expected,archived in [
                 (1,'UPDATE savings SET amount=40 WHERE id=1;','FAILED','1\t42\n2\t7',None),
+                (31,'INSERT INTO savings (id, amount) VALUES (1, 50) ON DUPLICATE KEY UPDATE amount=VALUES(amount);','FAILED','1\t42\n2\t7',None),
+                (32,'INSERT INTO savings (id, amount) VALUES (1, 39) ON DUPLICATE KEY UPDATE amount=VALUES(amount);','DONE','1\t39\n2\t7',None),
                 (2,'UPDATE savings SET amount=41 WHERE id=1;','DONE','1\t41\n2\t7',None),
                 (3,'INSERT INTO savings (id, amount) VALUES (3, 9);','DONE','1\t41\n2\t7\n3\t9',None),
+                (33,'UPDATE savings SET amount=22 WHERE id=1; INSERT INTO savings (id, amount) VALUES (1, 37),(4, 8) ON DUPLICATE KEY UPDATE amount=VALUES(amount);','FAILED','1\t41\n2\t7\n3\t9',None),
                 (4,'UPDATE savings SET amount=amount - 3 WHERE id=1;','DONE','1\t38\n2\t7\n3\t9','1\t41'),
                 (5,'DELETE FROM savings WHERE id=2;','DONE','1\t38\n3\t9','2\t7'),
                 (6,'UPDATE savings SET amount=amount - 2 WHERE id=1;\nUPDATE savings SET amount=amount + 2 WHERE id=3; UPDATE savings SET amount=37 WHERE id=1;','DONE','1\t37\n3\t11','1\t38\n3\t9'),
@@ -698,7 +701,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
             for url in urls:
                 if i==3:
                     sql(url,"INSERT INTO db(instance,project,name) VALUES ('local','alpha','bbdataarchive')")
-                payload=json.dumps(dict(skipPriorBackup=i==2))
+                payload=json.dumps(dict(skipPriorBackup=i in (2,32)))
                 sql(url,task_sql(i,stmt)+f"""UPDATE task SET payload=payload||'{{"enablePriorBackup":true}}' WHERE id={i};
                     INSERT INTO task_run(project,id,task_id,attempt,status,payload)
                     VALUES ('alpha',{i},{i},0,'AVAILABLE','{payload}')""")
@@ -715,11 +718,20 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                 state['rows']=execute(read)
                 assert state['rows']==expected,state
                 state['view']=log_view(url,port,i,i)
+                if i in (31,33):
+                    detail=state['run'][1]['detail']
+                    assert ('backup database' if i==31 else 'ON DUPLICATE KEY UPDATE') in detail,state
+                    assert [entry['type'] for entry in state['logs']]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],state
+                    assert state['logs'][-1]['priorBackupEnd']['error']==detail,state
+                    assert state['history']==records[-1]['history'],state
+                if i==32:
+                    assert not any(entry['type'].startswith('PRIOR_BACKUP') for entry in state['logs']),state
                 if i==9:
                     assert 'mixed DML' in state['run'][1]['detail'],state
                     assert [entry['type'] for entry in state['logs']]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],state
                 tables=execute('SHOW TABLES FROM bbdataarchive').splitlines()
-                assert len(tables)==min(4,max(0,i-3))+min(4,max(0,i-11))+int(i==26) + max(0,i-27),state
+                expected_tables=0 if i in (31,32,33) else min(4,max(0,i-3))+min(4,max(0,i-11))+int(i==26)+max(0,i-27)
+                assert len(tables)==expected_tables,state
                 if archived is not None:
                     event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
                     item,=event['priorBackupEnd']['priorBackupDetail']['items']
@@ -748,6 +760,8 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                 states.append(state)
             assert states[0]==states[1],(i,states)
             records.append(dict(name='prior backup '+str(i),**states[0]))
+            if upsert_only and i==33:
+                return records
         if not cancel_only:
             # The first referenced table sorts last. Its range includes a
             # change on another table, which must have its own restore SQL.
@@ -1318,6 +1332,7 @@ def main():
         parser.add_argument('--'+key,required=True,type=Path)
     parser.add_argument('--cancel-backup-only',action='store_true')
     parser.add_argument('--backup-only',action='store_true')
+    parser.add_argument('--upsert-backup-only',action='store_true')
     parser.add_argument('--editor-only',action='store_true')
     parser.add_argument('--sync-denial-only',action='store_true')
     parser.add_argument('--dml-only',action='store_true')
@@ -1330,6 +1345,11 @@ def main():
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-mysql-preview-') as tmp:
         root=Path(tmp)
+        if args.upsert_backup_only:
+            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,dml=False,upsert_only=True)
+            assert len(cases)==6
+            print(dict(source=PIN,scope='upsert-backup-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
+            return
         if args.backup_only or args.cancel_backup_only:
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,dml=False,cancel_only=args.cancel_backup_only)
             print(dict(source=PIN,scope='cancel-backup-only' if args.cancel_backup_only else 'backup-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))

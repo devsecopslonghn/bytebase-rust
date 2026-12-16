@@ -3124,3 +3124,10 @@ existing tables. Keep secondary indexes out until index conflict selection
 is covered. Reject key changes and repeated targets. A mixed sheet with
 an upsert cannot use the plain insert exemption for prior backup. Rollback
 preview still requires a supported before image.
+
+### Prior backup failure for duplicate key updates
+
+Match the pinned Omni backup generator for MySQL and MariaDB. Both
+reject a sheet containing ON DUPLICATE KEY UPDATE because its existing rows
+cannot be recovered from a plain insert. Preserve the missing archive error
+first. A persisted skipPriorBackup bypasses this check for the specified run.

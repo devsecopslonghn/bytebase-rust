@@ -2851,3 +2851,10 @@ ReviewRun and Task Executor parse the entire INSERT before accepting
 ON DUPLICATE KEY UPDATE. Each assigned column must occur in the input and
 refer to its own VALUES expression. The server executes the original SQL
 so affected row counts, lock waits and rollback follow InnoDB semantics.
+
+### Prior backup failure for duplicate key updates
+
+The backup planner marks an unsupported duplicate key update before
+execution. A claimed task logs backup start and checks the archive database
+in the task workspace. If present, the worker reports the transformation error
+in the backup end event and task result before creating history or copying rows.
