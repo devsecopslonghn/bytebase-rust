@@ -38,7 +38,8 @@ CREATE DATABASE oceanbase;
 CREATE DATABASE __public;
 GRANT SHOW DATABASES ON *.* TO 'preview'@'127.0.0.1';
 GRANT SELECT ON `team db`.* TO 'preview'@'127.0.0.1';
-GRANT SELECT, CREATE ON alpha.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE ON zulu.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, ALTER, DROP, INSERT ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         cmd = [daemon, *config, '--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}',
                f'--tmpdir={root}', f'--socket={root}/m.sock', f'--pid-file={root}/target.pid',
@@ -144,6 +145,56 @@ def connection_changes(urls, ports, number):
     return records
 
 
+def table_sync(prefix, number, urls, ports):
+    from verify_project_create import snapshot
+    def execute(statement, database='alpha'):
+        return subprocess.run([prefix/'bin/mariadb','--no-defaults','--protocol=TCP',
+                               '-h127.0.0.1','-P'+number,'-upreview','--batch',database],
+                              input=statement,text=True,stdout=subprocess.PIPE,
+                              env=dict(LD_LIBRARY_PATH=str(prefix/'lib64'),MYSQL_PWD='synthetic-pg-fixture'),
+                              check=True,timeout=10).stdout
+
+    name = 'projects/alpha/instances/local/databases/alpha'
+    headers = {'Authorization':'Bearer '+jwt(OWNER)}
+    query = "SELECT json_build_array(metadata,raw_dump,config) FROM db_schema WHERE instance='local' AND db_name='alpha'"
+    records = []
+    def refresh(label):
+        states = []
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            reply = call(port,dict(name=name),'','/bytebase.v1.DatabaseService/SyncDatabase',headers)
+            assert reply['status']==200,(label,reply)
+            states.append((reply,json.loads(sql(url,query)),snapshot(url)['audit']))
+        assert states[0]==states[1],(label,states)
+        reply,projection,audit = states[0]
+        assert not audit
+        records.append(dict(name=label,reply=reply,projection=projection))
+        return projection
+
+    execute("""CREATE TABLE sample (id INT PRIMARY KEY AUTO_INCREMENT,
+        qty INT NOT NULL DEFAULT 7, note VARCHAR(40) DEFAULT 'hello',
+        KEY by_note (note) IGNORED) ENGINE=InnoDB;
+        CREATE TABLE unkeyed (a BIGINT, b CHAR(1), c DECIMAL(8,2) DEFAULT -4.25) ENGINE=InnoDB;""")
+    metadata,dump,_ = refresh('MariaDB tables')
+    assert len(metadata['schemas'][0]['tables'])==2 and ' IGNORED' in dump
+    assert 'SQL_GENERATE_INVISIBLE_PRIMARY_KEY' not in dump
+    execute(dump,'zulu')
+    for table in ['sample','unkeyed']:
+        show = 'SHOW CREATE TABLE '+table
+        assert execute(show)==execute(show,'zulu')
+    execute('ALTER TABLE sample DROP INDEX by_note')
+    _,dump,_ = refresh('MariaDB index removed')
+    assert 'by_note' not in dump
+
+    # A partially supported schema must never replace the stored projection.
+    execute('CREATE TABLE guarded (qty INT CHECK (qty > 0))')
+    before = sql(urls[1],query)
+    result = call(ports[1],dict(name=name),'','/bytebase.v1.DatabaseService/SyncDatabase',headers)
+    assert result['body']['code']=='unimplemented',result
+    assert before and sql(urls[1],query)==before
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     for arg in ('--source', '--go-binary', '--binary', '--prefix'):
@@ -167,19 +218,7 @@ def main():
             web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MARIADB'],input=jwt(OWNER),text=True)))
 
-            # An unsupported table must leave the previous snapshot intact.
-            prefix = args.prefix.resolve()
-            subprocess.run([prefix/'bin/mariadb','--no-defaults','--protocol=TCP',
-                            '-h127.0.0.1','-P'+number,'-upreview','alpha',
-                            '-e','CREATE TABLE sample (id INT PRIMARY KEY)'],
-                           env=dict(LD_LIBRARY_PATH=str(prefix/'lib64'),MYSQL_PWD='synthetic-pg-fixture'),
-                           check=True,timeout=10)
-            snapshot = "SELECT json_build_array(metadata,raw_dump,config) FROM db_schema WHERE instance='local' AND db_name='alpha'"
-            before = sql(urls[1],snapshot)
-            result = call(rust,dict(name='projects/alpha/instances/local/databases/alpha'),'',
-                          '/bytebase.v1.DatabaseService/SyncDatabase',{'Authorization':'Bearer '+jwt(OWNER)})
-            assert result['body']['code']=='unimplemented',result
-            assert before and sql(urls[1],snapshot)==before
+            records.extend(table_sync(args.prefix.resolve(), number, urls, [go,rust]))
 
     summary = dict(rust_guards=17,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     output = Path('benchmarks/results/mariadb-preview-cases.json')

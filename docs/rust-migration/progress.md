@@ -2877,3 +2877,8 @@ persistent connection changes and execution remain open. Full CI pending.
 
 MariaDB supports persistent connection edits and bounded literal queries and exports.
 Reads from tables, writes and general SQL remain open. Full CI pending.
+
+### 2026-12-16 MariaDB table snapshots
+
+MariaDB sync covers ordinary InnoDB tables with supported defaults.
+Foreign keys, checks, views and general SQL remain open. Full CI pending.

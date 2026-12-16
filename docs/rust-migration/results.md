@@ -5876,3 +5876,25 @@ projections, pagination, query plans, CSV, JSON, SQL
 and XLSX exports, user permissions, audit and history. The local MySQL
 comparison uses --editor-only. The broader matrix runs in CI.
 See benchmarks/results/m2-mariadb-editor-* for timing and suite totals.
+
+### 2026-12-16 MariaDB table snapshots
+
+The parent f14d849 has local evidence. The combined MariaDB CI revision is 19111b1.
+
+[CI 49680215566](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49680215566) on 19111b19f2b3ab09e142f924c42b40ebbf34566d was pending at local freeze.
+
+On base 19111b1, incremental check took 10 s and 24 focused tests
+took 57 s. The debug build took 64 s. The debug comparison took
+20 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (536 passed, 5 ignored). One release build took 700 s.
+The 7 affected suites took 226 s on that release, with 393 paired
+cases, 132 Connect-Web calls and 43 Rust checks. Full CI pending.
+
+The first Clippy check requested a let-chain in the default parser.
+The debug comparison predates that syntax change. The final version
+ran through fmt, strict Clippy, workspace tests and release comparisons.
+Compared MariaDB InnoDB metadata and dumps, restored both tables in
+a separate database, compared SHOW CREATE TABLE and synchronized after
+dropping an index. An unsupported constraint leaves the projection
+intact. The local MySQL comparison uses --editor-only.
+See benchmarks/results/m2-mariadb-tables-* for timing and suite totals.

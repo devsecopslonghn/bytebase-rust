@@ -2479,3 +2479,9 @@ MariaDB session setting for explicit timestamp defaults.
 MariaDB shares the MySQL text protocol for constant projections.
 The SQL editor checks every statement in a batch before opening the
 managed connection. Query and export use the same projection reader.
+
+### MariaDB table snapshots
+
+The MariaDB 10.11 reader canonicalizes integer types before writing
+schema metadata. The dump writer unwraps the extra SQL quoting used
+in stored defaults and renders ignored indexes with IGNORED.

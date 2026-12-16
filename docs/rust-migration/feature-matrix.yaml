@@ -492,7 +492,8 @@
         "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization.",
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
-        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas."
+        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
+        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -568,7 +569,8 @@
         "benchmarks/results/m2-mysql-sync-constraints-affected.json",
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
-        "benchmarks/results/m2-mariadb-preview-affected.json"
+        "benchmarks/results/m2-mariadb-preview-affected.json",
+        "benchmarks/results/m2-mariadb-tables-affected.json"
       ],
       "status": "implementing"
     },
@@ -3044,7 +3046,9 @@
         "getMultiFileSDL",
         "ListInstanceDatabase",
         "BatchSyncInstances",
-        "UpdateDataSource"
+        "UpdateDataSource",
+        "GetDatabaseSchema",
+        "GetDatabaseMetadata"
       ],
       "contracts": [
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
@@ -3058,7 +3062,8 @@
         "Schedule MySQL with the existing instance lock and per-database due times.",
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
-        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas."
+        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
+        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps."
       ],
       "dependencies": [
         "metadata"
@@ -3106,7 +3111,8 @@
         "benchmarks/results/m2-mysql-sync-constraints-affected.json",
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
-        "benchmarks/results/m2-mariadb-preview-affected.json"
+        "benchmarks/results/m2-mariadb-preview-affected.json",
+        "benchmarks/results/m2-mariadb-tables-affected.json"
       ],
       "status": "implementing"
     },
@@ -3639,7 +3645,9 @@
         "proto/v1/v1/instance_service.proto",
         "backend/runner/schemasync/syncer.go",
         "backend/api/v1/sql_service.go",
-        "proto/v1/v1/sql_service.proto"
+        "proto/v1/v1/sql_service.proto",
+        "backend/api/v1/database_service.go",
+        "proto/v1/v1/database_service.proto"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -3651,12 +3659,15 @@
         "Query",
         "Export",
         "CreateInstance",
-        "UpdateInstance"
+        "UpdateInstance",
+        "GetDatabaseSchema",
+        "GetDatabaseMetadata"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
-        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor."
+        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
+        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3672,14 +3683,17 @@
         "src/auth/instances/update.rs",
         "src/auth/sql_query.rs",
         "src/auth/sql_query/mysql.rs",
-        "src/auth/sql_query/export.rs"
+        "src/auth/sql_query/export.rs",
+        "src/auth/instances/mysql/tables.rs",
+        "src/auth/database/definition/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
         "benchmarks/results/m2-mariadb-preview-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
-        "benchmarks/results/m2-mariadb-editor-affected.json"
+        "benchmarks/results/m2-mariadb-editor-affected.json",
+        "benchmarks/results/m2-mariadb-tables-affected.json"
       ],
       "status": "implementing"
     },

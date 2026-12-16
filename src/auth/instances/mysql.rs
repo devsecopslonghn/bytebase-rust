@@ -251,22 +251,26 @@ pub(in crate::auth) async fn read_schema_for_engine(
     let (charset, collation, constraints) =
         row.ok_or_else(|| ConnectError::unimplemented("unsupported MySQL schema"))?;
     let (schema, body) = if maria {
-        // Never project an unsupported MariaDB table or view as an empty schema.
-        let (raw, empty): (String,u8) = client.query_first(
-            "SELECT VERSION(), NOT EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE())")
-            .await.map_err(sync_error)?.ok_or_else(||ConnectError::unknown("missing MariaDB version"))?;
+        let raw: String = client
+            .query_first("SELECT VERSION()")
+            .await
+            .map_err(sync_error)?
+            .ok_or_else(|| ConnectError::unknown("missing MariaDB version"))?;
         catalog_version(&raw, true)?;
-        if empty != 1 || constraints != 0 {
-            return Err(ConnectError::unimplemented("unsupported MariaDB schema"));
+        if constraints != 0 {
+            return Err(ConnectError::unimplemented(
+                "unsupported MariaDB constraints",
+            ));
         }
+        let (schema, tables) = tables::read(&mut client, 0, true).await?;
         (
-            serde_json::json!({}),
-            String::from(
-                "SET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\n",
+            schema,
+            format!(
+                "SET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n{tables}SET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\n"
             ),
         )
     } else {
-        tables::read(&mut client, constraints).await?
+        tables::read(&mut client, constraints, false).await?
     };
     let _ = client.disconnect().await;
     let metadata = serde_json::json!({"name":name,"schemas":[schema],"characterSet":charset,"collation":collation});

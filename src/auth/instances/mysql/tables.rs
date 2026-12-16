@@ -1,4 +1,4 @@
-//! MySQL 8 InnoDB tables. Read in batches, retaining the driver's ordinal
+//! MySQL 8 and MariaDB 10.11 InnoDB tables. Read in batches, retaining the driver's ordinal
 //! column order and binary index-name order independently of server collation.
 use super::sync_error;
 use connectrpc::ConnectError;
@@ -135,7 +135,7 @@ impl Fields {
         Ok(())
     }
 
-    fn render(self, row: Table, dump: &mut String) -> Result<Value, ConnectError> {
+    fn render(self, row: Table, dump: &mut String, maria: bool) -> Result<Value, ConnectError> {
         let (name, kind, engine, charset, collation, options, comment, count, data, size, free) =
             row;
         if kind != "BASE TABLE"
@@ -188,9 +188,11 @@ impl Fields {
         attribute(&mut table, "comment", &comment);
         // Use the same metadata writer as GetSchemaString. This also
         // validates all column types before the snapshot can be persisted.
-        dump.push_str(&crate::auth::database::definition::mysql_table(
-            &table, false,
-        )?);
+        dump.push_str(&if maria {
+            crate::auth::database::definition::maria_table(&table)?
+        } else {
+            crate::auth::database::definition::mysql_table(&table, false)?
+        });
         Ok(table)
     }
 }
@@ -310,6 +312,7 @@ async fn constraints(
 pub(super) async fn read(
     client: &mut Conn,
     expected: u64,
+    maria: bool,
 ) -> Result<(Value, String), ConnectError> {
     let tables:Vec<Table>=rows(client,"SELECT t.TABLE_NAME,t.TABLE_TYPE,IFNULL(t.ENGINE,''),
         IFNULL(c.CHARACTER_SET_NAME,''),IFNULL(t.TABLE_COLLATION,''),IFNULL(t.CREATE_OPTIONS,''),
@@ -328,21 +331,45 @@ pub(super) async fn read(
     let columns:Vec<Column>=rows(client,"SELECT TABLE_NAME,COLUMN_NAME,ORDINAL_POSITION,
         IF(COLUMN_DEFAULT IS NULL,NULL,QUOTE(COLUMN_DEFAULT)),IS_NULLABLE,COLUMN_TYPE,
         IFNULL(CHARACTER_SET_NAME,''),IFNULL(COLLATION_NAME,''),
-        SUBSTRING(QUOTE(COLUMN_COMMENT),2,CHAR_LENGTH(QUOTE(COLUMN_COMMENT))-2),EXTRA,GENERATION_EXPRESSION
+        SUBSTRING(QUOTE(COLUMN_COMMENT),2,CHAR_LENGTH(QUOTE(COLUMN_COMMENT))-2),EXTRA,IFNULL(GENERATION_EXPRESSION,'')
         FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME,ORDINAL_POSITION LIMIT 16385")
         .await?;
     if columns.len() > 16384 {
         return Err(unsupported());
     }
-    for row in columns {
+    for mut row in columns {
+        if maria {
+            row.5 = match row.5.as_str() {
+                "tinyint(4)" => "tinyint",
+                "smallint(6)" => "smallint",
+                "mediumint(9)" => "mediumint",
+                "int(11)" | "integer" => "int",
+                "bigint(20)" => "bigint",
+                "char(1)" => "char",
+                "boolean" => "tinyint(1)",
+                "decimal(10, 0)" | "dec" => "decimal",
+                other => other,
+            }
+            .to_owned();
+            if !matches!(row.9.as_str(), "" | "auto_increment") || row.5.starts_with("timestamp") {
+                return Err(unsupported());
+            }
+        }
         fields.entry(row.0.clone()).or_default().column(row)?;
     }
+    let visibility = if maria {
+        "IF(IGNORED='YES','NO','YES')"
+    } else {
+        "IS_VISIBLE"
+    };
     let keys: Vec<Key> = rows(
         client,
-        "SELECT TABLE_NAME,INDEX_NAME,COLUMN_NAME,IFNULL(COLLATION,''),
-        IFNULL(SUB_PART,-1),SEQ_IN_INDEX,INDEX_TYPE,NON_UNIQUE,IS_VISIBLE,INDEX_COMMENT
+        &format!(
+            "SELECT TABLE_NAME,INDEX_NAME,COLUMN_NAME,IFNULL(COLLATION,''),
+        IFNULL(SUB_PART,-1),SEQ_IN_INDEX,INDEX_TYPE,NON_UNIQUE,{visibility},INDEX_COMMENT
         FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE()
-        ORDER BY TABLE_NAME,INDEX_NAME,SEQ_IN_INDEX LIMIT 16385",
+        ORDER BY TABLE_NAME,INDEX_NAME,SEQ_IN_INDEX LIMIT 16385"
+        ),
     )
     .await?;
     if keys.len() > 16384 {
@@ -356,7 +383,7 @@ pub(super) async fn read(
     let mut metadata = Vec::new();
     for row in tables {
         let table = fields.remove(&row.0).ok_or_else(unsupported)?;
-        metadata.push(table.render(row, &mut dump)?);
+        metadata.push(table.render(row, &mut dump, maria)?);
     }
     if !fields.is_empty() {
         return Err(unsupported());

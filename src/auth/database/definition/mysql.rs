@@ -9,7 +9,33 @@ fn attr<'a>(v: &'a Value, key: &str) -> &'a str {
     v[key].as_str().unwrap_or_default()
 }
 
-fn column(c: &Value, t: &Value) -> Result<String, ConnectError> {
+// MariaDB's COLUMN_DEFAULT contains SQL text. The snapshot stores QUOTE()
+// around that text. Only unwrap plain strings, numbers and NULL.
+fn maria_default(value: &str) -> Result<String, ConnectError> {
+    let inner = value
+        .strip_prefix('\'')
+        .and_then(|v| v.strip_suffix('\''))
+        .ok_or_else(unsupported)?;
+    if let Some(text) = inner
+        .strip_prefix("\\'")
+        .and_then(|v| v.strip_suffix("\\'"))
+        && !text.contains(['\'', '\\', '\n', '\r'])
+    {
+        return Ok(format!("'{text}'"));
+    }
+    let number = inner.strip_prefix('-').unwrap_or(inner);
+    let (integer, fraction) = number.split_once('.').unwrap_or((number, "0"));
+    if inner == "NULL"
+        || [integer, fraction]
+            .iter()
+            .all(|v| !v.is_empty() && v.bytes().all(|c| c.is_ascii_digit()))
+    {
+        return Ok(inner.to_owned());
+    }
+    Err(unsupported())
+}
+
+fn column(c: &Value, t: &Value, maria: bool) -> Result<String, ConnectError> {
     only(
         c,
         &[
@@ -86,6 +112,7 @@ fn column(c: &Value, t: &Value) -> Result<String, ConnectError> {
         "" => {}
         "NULL" if c["nullable"] != true || c.get("generation").is_some() => {}
         "AUTO_INCREMENT" => sql.push_str(" AUTO_INCREMENT"),
+        value if maria => sql.push_str(&format!(" DEFAULT {}", maria_default(value)?)),
         value => sql.push_str(&format!(" DEFAULT {value}")),
     }
     if let Some(comment) = c["comment"].as_str().filter(|s| !s.is_empty()) {
@@ -94,7 +121,7 @@ fn column(c: &Value, t: &Value) -> Result<String, ConnectError> {
     Ok(sql)
 }
 
-fn index(i: &Value) -> Result<String, ConnectError> {
+fn index(i: &Value, maria: bool) -> Result<String, ConnectError> {
     only(
         i,
         &[
@@ -154,6 +181,8 @@ fn index(i: &Value) -> Result<String, ConnectError> {
     };
     let visibility = if i["visible"] == true {
         ""
+    } else if maria {
+        " IGNORED"
     } else {
         " /*!80000 INVISIBLE */"
     };
@@ -268,6 +297,14 @@ fn check_clause(check: &Value) -> Result<String, ConnectError> {
 }
 
 pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectError> {
+    render_table(t, sdl, false)
+}
+
+pub(in crate::auth) fn maria_table(t: &Value) -> Result<String, ConnectError> {
+    render_table(t, false, true)
+}
+
+fn render_table(t: &Value, sdl: bool, maria: bool) -> Result<String, ConnectError> {
     only(
         t,
         &[
@@ -293,7 +330,7 @@ pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectErro
     let id = quote(name(t)?);
     let mut clauses = list(t, "columns")
         .iter()
-        .map(|c| column(c, t))
+        .map(|c| column(c, t, maria))
         .collect::<Result<Vec<_>, _>>()?;
     let mut keys = list(t, "indexes").iter().collect::<Vec<_>>();
     if sdl {
@@ -305,7 +342,7 @@ pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectErro
             .iter()
             .any(|c| attr(c, "name").eq_ignore_ascii_case("my_row_id"));
     for key in keys {
-        clauses.push(index(key)?);
+        clauses.push(index(key, maria)?);
     }
     for key in ["foreignKeys", "checkConstraints"] {
         let mut items = list(t, key).iter().collect::<Vec<_>>();
@@ -323,7 +360,7 @@ pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectErro
     let mut sql = String::new();
     if !sdl {
         sql.push_str(&format!("--\n-- Table structure for {id}\n--\n"));
-        if no_key {
+        if no_key && !maria {
             sql.push_str("/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\n");
         }
     }
@@ -342,7 +379,7 @@ pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectErro
         sql.push_str(&format!(" COMMENT='{comment}'"))
     }
     sql.push_str(";\n\n");
-    if !sdl && no_key {
+    if !sdl && no_key && !maria {
         sql.push_str("/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n");
     }
     Ok(sql)
@@ -406,10 +443,19 @@ mod tests {
     use super::*;
     use serde_json::json;
     #[test]
+    fn maria_synchronized_defaults() {
+        assert_eq!(maria_default("'NULL'").unwrap(), "NULL");
+        assert_eq!(maria_default("'-4.25'").unwrap(), "-4.25");
+        assert_eq!(maria_default(r"'\'hello\''").unwrap(), "'hello'");
+        for invalid in ["'1 + 2'", "'now()'", "'1;'", "'-'"] {
+            assert!(maria_default(invalid).is_err());
+        }
+    }
+    #[test]
     fn secondary_index_comments_are_escaped_before_visibility() {
         let entry = json!({"name":"by_cost","expressions":["cost"],"comment":"it's \\ low"});
         assert_eq!(
-            index(&entry).unwrap(),
+            index(&entry, false).unwrap(),
             r"  KEY `by_cost` (`cost`) COMMENT 'it''s \\ low' /*!80000 INVISIBLE */"
         );
     }

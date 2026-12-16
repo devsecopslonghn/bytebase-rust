@@ -2757,3 +2757,10 @@ in the probes job to balance CI time across existing workers.
 Compare MariaDB column types and plan values against its own Go
 driver. Preserve the editor boundary for table reads, mutations and
 executing plans.
+
+### MariaDB table snapshots
+
+Limit MariaDB table projections to ordinary InnoDB catalogs with
+supported defaults. Reject unsupported constraints before persisting
+changes. Keep the MySQL session directives for invisible primary keys
+out of MariaDB dumps.
