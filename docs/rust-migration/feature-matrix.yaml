@@ -1669,7 +1669,9 @@
         "backend/runner/reviewrun/scheduler.go",
         "backend/api/v1/database_service.go",
         "backend/runner/reviewrun/rule_executor.go",
-        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx"
+        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx",
+        "backend/plugin/db/drivers/engines.go",
+        "proto/v1/v1/project_service.proto"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1728,7 +1730,9 @@
         "Store.GetRelease",
         "SDLMigration",
         "DatabaseService.DiffSchema",
-        "RuleExecutor.review"
+        "RuleExecutor.review",
+        "DatabaseMigrateExecutor.adminDriver",
+        "pgMode"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1779,7 +1783,8 @@
         "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
-        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips."
+        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
+        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1915,7 +1920,9 @@
         "benchmarks/results/m2-mysql-task-defaults-affected.json",
         "benchmarks/results/m2-mysql-key-ranges-affected.json",
         "benchmarks/results/m2-mysql-upserts-affected.json",
-        "benchmarks/results/m2-prior-backup-errors-affected.json"
+        "benchmarks/results/m2-prior-backup-errors-affected.json",
+        "benchmarks/verify_task_pg_commit.py",
+        "benchmarks/results/m2-task-tenant-affected.json"
       ],
       "status": "implementing"
     },
@@ -3578,7 +3585,9 @@
         "backend/store/release.go",
         "backend/runner/reviewrun/rule_executor.go",
         "proto/v1/v1/rollout_service.proto",
-        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx"
+        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx",
+        "backend/plugin/db/drivers/engines.go",
+        "proto/v1/v1/project_service.proto"
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
@@ -3652,7 +3661,9 @@
         "executeLogger.CommandResponse",
         "executeLogger.TransactionControl",
         "RuleExecutor.review",
-        "RolloutService.PreviewTaskRunRollback"
+        "RolloutService.PreviewTaskRunRollback",
+        "DatabaseMigrateExecutor.adminDriver",
+        "pgMode"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3726,7 +3737,8 @@
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
         "PostgreSQL conflict updates in task sheets and versioned releases with rollback, contention, cancellation and recovery.",
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
-        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips."
+        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
+        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB."
       ],
       "dependencies": [
         "metadata",
@@ -3890,7 +3902,8 @@
         "benchmarks/results/m2-task-upserts-affected.json",
         "benchmarks/results/m2-mysql-upserts-affected.json",
         "benchmarks/verify_task_run_cancel.py",
-        "benchmarks/results/m2-prior-backup-errors-affected.json"
+        "benchmarks/results/m2-prior-backup-errors-affected.json",
+        "benchmarks/results/m2-task-tenant-affected.json"
       ],
       "status": "implementing"
     },
@@ -4159,7 +4172,8 @@
         "backend/component/export/sql.go",
         "backend/component/export/csv.go",
         "backend/component/export/json.go",
-        "backend/component/export/xlsx.go"
+        "backend/component/export/xlsx.go",
+        "proto/v1/v1/project_service.proto"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -4203,7 +4217,9 @@
         "RolloutService.PreviewTaskRunRollback",
         "SQLService.Query",
         "SQLService.Export",
-        "doExport"
+        "doExport",
+        "DatabaseMigrateExecutor.adminDriver",
+        "pgMode"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4235,7 +4251,8 @@
         "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
         "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
-        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips."
+        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
+        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4271,7 +4288,8 @@
         "src/auth/rollouts.rs",
         "src/auth/rollouts/runs/rollback/mysql.rs",
         "src/auth/projections.rs",
-        "src/auth/database_target.rs"
+        "src/auth/database_target.rs",
+        "src/auth/rollouts/scheduler/postgres/execute.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -4315,7 +4333,9 @@
         "benchmarks/results/m2-editor-roundtrips-affected.json",
         "benchmarks/results/m2-mysql-upserts-affected.json",
         "benchmarks/verify_task_run_cancel.py",
-        "benchmarks/results/m2-prior-backup-errors-affected.json"
+        "benchmarks/results/m2-prior-backup-errors-affected.json",
+        "benchmarks/verify_task_pg_commit.py",
+        "benchmarks/results/m2-task-tenant-affected.json"
       ],
       "status": "implementing"
     },
@@ -4400,7 +4420,8 @@
         "frontend/src/stores/app/sql.ts",
         "frontend/src/utils/v1/sql.ts",
         "backend/component/export/csv.go",
-        "backend/component/export/xlsx.go"
+        "backend/component/export/xlsx.go",
+        "proto/v1/v1/project_service.proto"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -4459,7 +4480,9 @@
         "RolloutService.PreviewTaskRunRollback",
         "SQLService.Query",
         "SQLService.Export",
-        "doExport"
+        "doExport",
+        "DatabaseMigrateExecutor.adminDriver",
+        "pgMode"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4515,7 +4538,8 @@
         "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
         "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
-        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips."
+        "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
+        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4623,7 +4647,9 @@
         "benchmarks/results/m2-editor-roundtrips-affected.json",
         "benchmarks/results/m2-mysql-upserts-affected.json",
         "benchmarks/verify_task_run_cancel.py",
-        "benchmarks/results/m2-prior-backup-errors-affected.json"
+        "benchmarks/results/m2-prior-backup-errors-affected.json",
+        "benchmarks/verify_task_pg_commit.py",
+        "benchmarks/results/m2-task-tenant-affected.json"
       ],
       "status": "implementing"
     },
@@ -4702,7 +4728,8 @@
         "backend/component/export/sql.go",
         "backend/component/export/csv.go",
         "backend/component/export/json.go",
-        "backend/component/export/xlsx.go"
+        "backend/component/export/xlsx.go",
+        "proto/v1/v1/project_service.proto"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -4730,7 +4757,9 @@
         "isAllDML",
         "SQLService.Query",
         "SQLService.Export",
-        "doExport"
+        "doExport",
+        "DatabaseMigrateExecutor.adminDriver",
+        "pgMode"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4765,7 +4794,8 @@
         "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
         "PostgreSQL conflict updates in task sheets and versioned releases with rollback, contention, cancellation and recovery.",
         "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings.",
-        "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining."
+        "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
+        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4795,7 +4825,8 @@
         "src/auth/review_run/worker/projections.rs",
         "src/auth/rollouts/scheduler/postgres/declarative.rs",
         "src/auth/sql_query/mysql.rs",
-        "src/auth/database_target.rs"
+        "src/auth/database_target.rs",
+        "src/auth/rollouts/scheduler/postgres.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -4854,7 +4885,8 @@
         "benchmarks/results/m2-task-upserts-affected.json",
         "benchmarks/measure_sql_query.py",
         "benchmarks/results/sql-query-pilot.json",
-        "benchmarks/results/m2-editor-roundtrips-affected.json"
+        "benchmarks/results/m2-editor-roundtrips-affected.json",
+        "benchmarks/results/m2-task-tenant-affected.json"
       ],
       "status": "implementing"
     },

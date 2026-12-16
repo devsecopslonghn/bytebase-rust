@@ -3142,16 +3142,22 @@ Repeated the one-client PostgreSQL pilot and preserved both raw datasets. [CI on
 ### 2026-12-17 Redis editor collection windows
 
 Standalone Redis editor reads include bounded LRANGE, ZRANGE, ZREVRANGE,
-ZRANK, ZREVRANK, TYPE, TTL and PTTL. Full CI pending.
+ZRANK, ZREVRANK, TYPE, TTL and PTTL. [CI on 592d96b](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49894865486) passed all seven jobs in 0:33:40.
 
 ### 2026-12-17 MySQL and MariaDB duplicate key updates
 
 Task sheets, versioned files and ReviewRun support bounded ON DUPLICATE
 KEY UPDATE with same-column VALUES assignments. Prior backup and rollback
-preview for these statements remain open. Full CI pending.
+preview for these statements remain open. [CI on 592d96b](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49894865486) passed all seven jobs in 0:33:40.
 
 ### 2026-12-17 MySQL and MariaDB prior backup errors
 
 Duplicate key updates with prior backup now terminate with the reference
 error before mutation. Skipped backups still run the original sheet.
 Full CI pending.
+
+### 2026-12-17 Tenant project execution roles
+
+PostgreSQL tenant tasks support bounded DML without an active backup.
+Tenant DDL, backup and release execution remain open. MySQL and MariaDB
+migrations no longer stall on a PostgreSQL project option. Full CI pending.

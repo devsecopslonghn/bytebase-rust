@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 14,
+    "cases": 19,
     "rust_guards": 1,
     "web_calls": 0,
     "status": "passed",
@@ -391,6 +391,31 @@
           true
         ]
       ]
+    },
+    {
+      "task": 21,
+      "status": "FAILED",
+      "actors": ""
+    },
+    {
+      "task": 22,
+      "status": "DONE",
+      "actors": "2|tenant \"owner"
+    },
+    {
+      "task": 23,
+      "status": "FAILED",
+      "actors": "2|tenant \"owner"
+    },
+    {
+      "task": 24,
+      "status": "DONE",
+      "actors": "2|tenant \"owner\n4|tenant \"owner"
+    },
+    {
+      "task": 25,
+      "status": "DONE",
+      "actors": "2|tenant \"owner\n4|tenant \"owner\n5|task_login"
     }
   ],
   "state": {
@@ -483,6 +508,40 @@
       ],
       [
         20,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        21,
+        "FAILED",
+        {
+          "detail": "failed to get driver connection for instance \"local\": failed to set role to database owner \"tenant \\\"owner\": ERROR: permission denied to set role \"tenant \"owner\" (SQLSTATE 42501)"
+        },
+        true
+      ],
+      [
+        22,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        23,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"tenant_log_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        24,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        25,
         "DONE",
         {},
         true
@@ -602,6 +661,38 @@
         "DONE",
         {
           "taskRun": "projects/alpha/plans/20/rollout/stages/prod/tasks/20/taskRuns/20",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/22/rollout/stages/prod/tasks/22/taskRuns/22",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/23/rollout/stages/prod/tasks/23/taskRuns/23",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/24/rollout/stages/prod/tasks/24/taskRuns/24",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/25/rollout/stages/prod/tasks/25/taskRuns/25",
           "gitCommit": "unknown"
         },
         true
@@ -1523,6 +1614,174 @@
             "type": "COMMIT"
           }
         }
+      ],
+      [
+        22,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        22,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 45
+            }
+          }
+        }
+      ],
+      [
+        22,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        22,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 45
+            }
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 91,
+              "start": 45
+            }
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"tenant_log_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        24,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 61,
+              "start": 16
+            }
+          }
+        }
+      ],
+      [
+        24,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        25,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        25,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 45
+            }
+          }
+        }
+      ],
+      [
+        25,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        25,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
       ]
     ],
     "delivery": [
@@ -1580,6 +1839,26 @@
       ],
       [
         20,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        21,
+        "PIPELINE_FAILED"
+      ],
+      [
+        22,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        23,
+        "PIPELINE_FAILED"
+      ],
+      [
+        24,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        25,
         "PIPELINE_COMPLETED"
       ]
     ],

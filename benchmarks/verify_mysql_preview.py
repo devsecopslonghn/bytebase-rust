@@ -1151,6 +1151,9 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                 states.append(data)
             assert states[0]==states[1],(i,states)
             records.append(dict(name='transaction '+str(i),**states[0]))
+        # A PostgreSQL-only project setting must not block InnoDB tasks.
+        for url in urls:
+            sql(url, """UPDATE project SET setting=setting || '{"postgresDatabaseTenantMode":true}'::jsonb WHERE resource_id='alpha'""")
         for i,stmt,status,expected in [
                 (1,'INSERT INTO accounts (id, balance) VALUES (1, 42);','DONE','1\t42'),
                 (2,'UPDATE accounts SET balance=25 WHERE id BETWEEN 1 AND 2; INSERT INTO accounts (id, balance) VALUES (2, 7);','DONE','1\t25\n2\t7'),

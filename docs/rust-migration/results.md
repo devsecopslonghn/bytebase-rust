@@ -7041,7 +7041,7 @@ took 54 s. The debug build took 56 s. The debug comparison took
 13 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (581 passed, 5 ignored). One release build took 725 s.
 The 5 affected suites took 174 s on that release, with 739 paired
-cases, 200 Connect-Web calls and 87 Rust checks. Full CI pending.
+cases, 200 Connect-Web calls and 87 Rust checks. [CI on 592d96b](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49894865486) passed all seven jobs in 0:33:40.
 
 The first debug fixture lacked permissions for the new read commands.
 The isolated test user received those commands on the same synthetic keys.
@@ -7061,7 +7061,7 @@ took 82 s. The debug build took 88 s. The debug comparison took
 26 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (582 passed, 5 ignored). One release build took 726 s.
 The 8 affected suites took 907 s on that release, with 605 paired
-cases, 24 Connect-Web calls and 29 Rust checks. Full CI pending.
+cases, 24 Connect-Web calls and 29 Rust checks. [CI on 592d96b](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49894865486) passed all seven jobs in 0:33:40.
 
 Compared insert and conflict branches in one statement, rollback after a
 subsequent duplicate insert, cancellation during a row lock wait and a
@@ -7088,3 +7088,22 @@ worker status, backup log details, log reads, audit, webhook delivery, history,
 archive table counts and original rows against Go. Included cancellation
 and interruption after archive commit in the same release suites.
 See benchmarks/results/m2-prior-backup-errors-* for timing and suite totals.
+
+### 2026-12-17 Tenant project execution roles
+
+
+Prior grouped CI pending.
+
+On base 289ca66, incremental check took 4 s and 50 focused tests
+took 11 s. The debug build took 29 s. The debug comparison took
+82 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (582 passed, 5 ignored). One release build took 726 s.
+The 12 affected suites took 787 s on that release, with 305 paired
+cases, 12 Connect-Web calls and 11 Rust checks. Full CI pending.
+
+The first debug assertion expected tabs instead of the psql pipe separator. Reused both binaries after fixing the fixture. The login can write even without membership in the owner role. Compared
+role switch denial, a quoted database owner, membership grant, transactional
+rollback, autocommit and a subsequent non-tenant task. Checked current_user
+in target rows alongside task status, log, audit, history and delivery.
+Both InnoDB DML suites enabled the PostgreSQL project option.
+See benchmarks/results/m2-task-tenant-* for timing and suite totals.

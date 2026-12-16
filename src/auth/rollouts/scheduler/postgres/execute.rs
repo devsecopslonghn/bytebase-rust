@@ -382,6 +382,32 @@ impl Attempt {
         });
     }
 
+    // Use the owner of this live database, never a role named in metadata.
+    // The connection belongs to one attempt and persists across lock retries.
+    async fn enter_tenant(&self, client: &Client) -> Result<(), Error> {
+        let failure = |step: String, error| {
+            Error::Other(format!(
+                "failed to get driver connection for instance {:?}: {step}: {}",
+                self.instance,
+                Error::Database(error)
+            ))
+        };
+        let owner: String = client.query_one(
+            "SELECT r.rolname FROM pg_catalog.pg_roles r JOIN pg_catalog.pg_database d ON d.datdba=r.oid WHERE d.datname=pg_catalog.current_database()",
+            &[],
+        ).await.map_err(|err|failure("failed to get database owner".into(),err))?.get(0);
+        let role = owner.replace('"', "\"\"");
+        client
+            .batch_execute(&format!("SET ROLE \"{role}\";"))
+            .await
+            .map_err(|err| {
+                failure(
+                    format!("failed to set role to database owner {owner:?}"),
+                    err,
+                )
+            })
+    }
+
     pub(super) async fn connect_target(
         &self,
         secret: &str,
@@ -414,6 +440,11 @@ impl Attempt {
             .await
             .map_err(|_| Error::Deadline(false))?
             .map_err(|_| Error::Other("PostgreSQL connection failed".into()))?;
+        if self.tenant {
+            tokio::time::timeout(Duration::from_secs(10), self.enter_tenant(&client))
+                .await
+                .map_err(|_| Error::Deadline(false))??;
+        }
         Ok((client, tls))
     }
 

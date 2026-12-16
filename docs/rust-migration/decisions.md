@@ -3131,3 +3131,11 @@ Match the pinned Omni backup generator for MySQL and MariaDB. Both
 reject a sheet containing ON DUPLICATE KEY UPDATE because its existing rows
 cannot be recovered from a plain insert. Preserve the missing archive error
 first. A persisted skipPriorBackup bypasses this check for the specified run.
+
+### Tenant role for PostgreSQL task execution
+
+Match the PostgreSQL driver option in the pinned Go source. A failed
+role switch must stop execution even if the login could write directly.
+Use the live catalog and quote the role as an identifier. Restrict tenant
+claims to supported DML without an active prior backup. The InnoDB drivers
+do not use this project option.

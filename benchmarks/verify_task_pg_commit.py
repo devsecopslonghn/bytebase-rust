@@ -210,6 +210,49 @@ def inserts(urls, targets, standalone):
 
 
 
+def tenant_tasks(urls, targets):
+    # The login itself can write. A failed role switch must never fall back
+    # to those privileges. Use a quoted owner to exercise identifier handling.
+    for url, (_, managed) in zip(urls, targets):
+        sql(managed, """CREATE ROLE "tenant ""owner";
+            ALTER DATABASE alpha OWNER TO "tenant ""owner";
+            CREATE ROLE task_login LOGIN NOINHERIT PASSWORD 'synthetic-pg-fixture';
+            CREATE TABLE tenant_log(id INT PRIMARY KEY, actor text DEFAULT current_user);
+            GRANT ALL ON tenant_log TO task_login, "tenant ""owner";""")
+        sql(url, """UPDATE project SET setting='{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha';
+            UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"task_login"') WHERE resource_id='local'""")
+    phases=[]
+    for i, statement, status, expected in [
+            (21, 'INSERT INTO public.tenant_log(id) VALUES (1);', 'FAILED', ''),
+            (22, 'INSERT INTO public.tenant_log(id) VALUES (2);', 'DONE', '2|tenant "owner'),
+            (23, 'INSERT INTO public.tenant_log(id) VALUES (3); INSERT INTO public.tenant_log(id) VALUES (2);', 'FAILED', '2|tenant "owner'),
+            (24, '-- txn-mode=off\nINSERT INTO public.tenant_log(id) VALUES (4);', 'DONE', '2|tenant "owner\n4|tenant "owner'),
+            (25, 'INSERT INTO public.tenant_log(id) VALUES (5);', 'DONE', '2|tenant "owner\n4|tenant "owner\n5|task_login')]:
+        for url, (_, managed) in zip(urls,targets):
+            if i==22:
+                sql(managed, 'GRANT "tenant ""owner" TO task_login')
+                sql(url, """UPDATE project SET setting='{"postgres_database_tenant_mode":true}' WHERE resource_id='alpha'""")
+            if i==25:
+                sql(url, "UPDATE project SET setting='{}' WHERE resource_id='alpha'")
+            add(url,i,statement)
+        results=[]
+        for url, (_, managed) in zip(urls,targets):
+            wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+            data=state(url,managed)
+            if url==urls[1]:
+                data['runs'].remove([16,'AVAILABLE',{},False])
+            assert data['runs'][-1][:2]==[i,status],data['runs'][-1]
+            if i==21:
+                assert '42501' in data['runs'][-1][2]['detail'],data
+                assert not any(row[0]==i for row in data['logs']),data
+            assert sql(managed,'SELECT id,actor FROM tenant_log ORDER BY id')==expected,(i,sql(managed,"SELECT id,actor FROM tenant_log ORDER BY id"))
+            assert sql(url,'SELECT count(*) FROM audit_log')=='0'
+            results.append(data)
+        assert results[0]==results[1],(i,[d['runs'][-1] for d in results])
+        phases.append(dict(task=i,status=status,actors=expected))
+    return phases,results[0]
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ('source', 'go-binary', 'binary'):
@@ -230,6 +273,8 @@ def main():
         phases = [] if args.inserts_only else verify(urls, targets)[0]
         additional, result = inserts(urls, targets, args.inserts_only)
         phases.extend(additional)
+        tenants, result = tenant_tasks(urls, targets)
+        phases.extend(tenants)
     summary = dict(source=PIN, cases=len(phases), rust_guards=1, web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/task-pg-commit-cases.json').write_text(
         json.dumps(dict(summary=summary, phases=phases, state=result), indent=2) + '\n')

@@ -41,7 +41,8 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  ARRAY[r.xmin::text,t.xmin::text,p.xmin::text,pl.xmin::text,i.xmin::text,COALESCE(d.xmin::text,''),COALESCE(b.xmin::text,''),COALESCE(v.xmin::text,'')],
  COALESCE(t.payload->>'release',''),v.payload::text,p.workspace,t.type,
  CASE WHEN t.type='DATABASE_CREATE' THEN pl.config::text END, i.environment,
- t.payload->>'specId', v.payload->>'type'
+ t.payload->>'specId', v.payload->>'type',
+ COALESCE(p.setting->'postgresDatabaseTenantMode',p.setting->'postgres_database_tenant_mode','false'::jsonb)::text
  FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
@@ -60,7 +61,7 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  AND (i.project IS NULL OR i.project=t.project)
  AND NOT (t.payload ? 'enablePriorBackup' AND t.payload ? 'enable_prior_backup')
  AND NOT (r.payload ? 'skipPriorBackup' AND r.payload ? 'skip_prior_backup')
- AND COALESCE(p.setting->>'postgresDatabaseTenantMode',p.setting->>'postgres_database_tenant_mode','false')='false'
+ AND NOT (p.setting ? 'postgresDatabaseTenantMode' AND p.setting ? 'postgres_database_tenant_mode')
  AND (r.project,r.id)>($1::text,$2::bigint)
  AND ((COALESCE(t.payload->>'release','')='' AND octet_length(b.content) BETWEEN 1 AND 8192)
    OR ((v.payload->>'type'='VERSIONED' OR
@@ -98,6 +99,7 @@ struct Attempt {
     work: Work,
     source: Value,
     maria: bool,
+    tenant: bool,
     config: Option<Config>,
     retries: u32,
     prior_backup: backup::Plan,
@@ -175,6 +177,15 @@ impl Attempt {
             .iter()
             .find(|s| s["type"] == "ADMIN")?
             .clone();
+        // The project flag only changes PostgreSQL sessions. Never admit
+        // unsupported tenant workloads under the admin role.
+        let tenant = meta["engine"] == "POSTGRES" && row.get::<_, &str>(24).parse::<bool>().ok()?;
+        if tenant
+            && (!matches!(&work, Work::Single(script) if !script.changes_schema)
+                || !matches!(prior_backup, backup::Plan::Disabled))
+        {
+            return None;
+        }
         let database: String = row.get(5);
         let id: i64 = row.get(1);
         let config = if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
@@ -209,6 +220,7 @@ impl Attempt {
             work,
             source,
             maria,
+            tenant,
             config,
         })
     }
