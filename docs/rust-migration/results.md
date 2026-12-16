@@ -7107,3 +7107,21 @@ rollback, autocommit and a subsequent non-tenant task. Checked current_user
 in target rows alongside task status, log, audit, history and delivery.
 Both InnoDB DML suites enabled the PostgreSQL project option.
 See benchmarks/results/m2-task-tenant-* for timing and suite totals.
+
+### 2026-12-17 PostgreSQL tenant migration ownership
+
+
+[CI 49906232625](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49906232625) on 53b3b0c6fc5bc1318e7bf0ca4b157a190c69a660 was pending at local freeze.
+
+On base 53b3b0c, incremental check took 4 s and 50 focused tests
+took 9 s. The debug build took 30 s. The debug comparison took
+88 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (582 passed, 5 ignored). One release build took 725 s.
+The 11 affected suites took 467 s on that release, with 274 paired
+cases, 12 Connect-Web calls and 7 Rust checks. Full CI pending.
+
+Compared role selection errors inside prior backup and the owner of both
+archived and newly created tables. A non-inheriting release login exercises
+partial success, retry and revision skips. Compared task and archive logs,
+rollback previews, changelog, target rows, metadata and delivery.
+See benchmarks/results/m2-tenant-migrations-* for timing and suite totals.

@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 19,
+    "cases": 20,
     "rust_guards": 1,
     "web_calls": 0,
     "status": "passed",
@@ -399,21 +399,26 @@
     },
     {
       "task": 22,
-      "status": "DONE",
-      "actors": "2|tenant \"owner"
+      "status": "FAILED",
+      "actors": ""
     },
     {
       "task": 23,
-      "status": "FAILED",
+      "status": "DONE",
       "actors": "2|tenant \"owner"
     },
     {
       "task": 24,
+      "status": "FAILED",
+      "actors": "2|tenant \"owner"
+    },
+    {
+      "task": 25,
       "status": "DONE",
       "actors": "2|tenant \"owner\n4|tenant \"owner"
     },
     {
-      "task": 25,
+      "task": 26,
       "status": "DONE",
       "actors": "2|tenant \"owner\n4|tenant \"owner\n5|task_login"
     }
@@ -522,12 +527,20 @@
       ],
       [
         22,
+        "FAILED",
+        {
+          "detail": "failed to get database driver: failed to set role to database owner \"tenant \\\"owner\": ERROR: permission denied to set role \"tenant \"owner\" (SQLSTATE 42501)"
+        },
+        true
+      ],
+      [
+        23,
         "DONE",
         {},
         true
       ],
       [
-        23,
+        24,
         "FAILED",
         {
           "detail": "ERROR: duplicate key value violates unique constraint \"tenant_log_pkey\" (SQLSTATE 23505)"
@@ -535,13 +548,13 @@
         true
       ],
       [
-        24,
+        25,
         "DONE",
         {},
         true
       ],
       [
-        25,
+        26,
         "DONE",
         {},
         true
@@ -668,21 +681,13 @@
       [
         "DONE",
         {
-          "taskRun": "projects/alpha/plans/22/rollout/stages/prod/tasks/22/taskRuns/22",
-          "gitCommit": "unknown"
-        },
-        true
-      ],
-      [
-        "FAILED",
-        {
           "taskRun": "projects/alpha/plans/23/rollout/stages/prod/tasks/23/taskRuns/23",
           "gitCommit": "unknown"
         },
         true
       ],
       [
-        "DONE",
+        "FAILED",
         {
           "taskRun": "projects/alpha/plans/24/rollout/stages/prod/tasks/24/taskRuns/24",
           "gitCommit": "unknown"
@@ -693,6 +698,14 @@
         "DONE",
         {
           "taskRun": "projects/alpha/plans/25/rollout/stages/prod/tasks/25/taskRuns/25",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/26/rollout/stages/prod/tasks/26/taskRuns/26",
           "gitCommit": "unknown"
         },
         true
@@ -1618,6 +1631,22 @@
       [
         22,
         {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        22,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "error": "failed to get database driver: failed to set role to database owner \"tenant \\\"owner\": ERROR: permission denied to set role \"tenant \"owner\" (SQLSTATE 42501)"
+          }
+        }
+      ],
+      [
+        23,
+        {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
             "type": "BEGIN"
@@ -1625,7 +1654,7 @@
         }
       ],
       [
-        22,
+        23,
         {
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
@@ -1636,7 +1665,7 @@
         }
       ],
       [
-        22,
+        23,
         {
           "type": "COMMAND_RESPONSE",
           "commandResponse": {
@@ -1648,7 +1677,7 @@
         }
       ],
       [
-        22,
+        23,
         {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
@@ -1657,7 +1686,7 @@
         }
       ],
       [
-        23,
+        24,
         {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
@@ -1666,7 +1695,7 @@
         }
       ],
       [
-        23,
+        24,
         {
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
@@ -1677,7 +1706,7 @@
         }
       ],
       [
-        23,
+        24,
         {
           "type": "COMMAND_RESPONSE",
           "commandResponse": {
@@ -1689,7 +1718,7 @@
         }
       ],
       [
-        23,
+        24,
         {
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
@@ -1701,7 +1730,7 @@
         }
       ],
       [
-        23,
+        24,
         {
           "type": "COMMAND_RESPONSE",
           "commandResponse": {
@@ -1710,7 +1739,7 @@
         }
       ],
       [
-        23,
+        24,
         {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
@@ -1719,7 +1748,7 @@
         }
       ],
       [
-        24,
+        25,
         {
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
@@ -1731,7 +1760,7 @@
         }
       ],
       [
-        24,
+        25,
         {
           "type": "COMMAND_RESPONSE",
           "commandResponse": {
@@ -1743,7 +1772,7 @@
         }
       ],
       [
-        25,
+        26,
         {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
@@ -1752,7 +1781,7 @@
         }
       ],
       [
-        25,
+        26,
         {
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
@@ -1763,7 +1792,7 @@
         }
       ],
       [
-        25,
+        26,
         {
           "type": "COMMAND_RESPONSE",
           "commandResponse": {
@@ -1775,7 +1804,7 @@
         }
       ],
       [
-        25,
+        26,
         {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
@@ -1847,18 +1876,22 @@
       ],
       [
         22,
-        "PIPELINE_COMPLETED"
-      ],
-      [
-        23,
         "PIPELINE_FAILED"
       ],
       [
-        24,
+        23,
         "PIPELINE_COMPLETED"
       ],
       [
+        24,
+        "PIPELINE_FAILED"
+      ],
+      [
         25,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        26,
         "PIPELINE_COMPLETED"
       ]
     ],

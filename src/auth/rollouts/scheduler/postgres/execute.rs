@@ -384,13 +384,26 @@ impl Attempt {
 
     // Use the owner of this live database, never a role named in metadata.
     // The connection belongs to one attempt and persists across lock retries.
-    async fn enter_tenant(&self, client: &Client) -> Result<(), Error> {
+    pub(super) async fn enter_tenant(&self, client: &Client, backup: bool) -> Result<(), Error> {
+        if !self.tenant {
+            return Ok(());
+        }
+        let prefix = if backup {
+            "failed to get database driver".to_owned()
+        } else {
+            format!(
+                "failed to get driver connection for instance {:?}",
+                self.instance
+            )
+        };
+        tokio::time::timeout(Duration::from_secs(10), Self::set_owner(client, &prefix))
+            .await
+            .map_err(|_| Error::Deadline(false))?
+    }
+
+    async fn set_owner(client: &Client, prefix: &str) -> Result<(), Error> {
         let failure = |step: String, error| {
-            Error::Other(format!(
-                "failed to get driver connection for instance {:?}: {step}: {}",
-                self.instance,
-                Error::Database(error)
-            ))
+            Error::Other(format!("{prefix}: {step}: {}", Error::Database(error)))
         };
         let owner: String = client.query_one(
             "SELECT r.rolname FROM pg_catalog.pg_roles r JOIN pg_catalog.pg_database d ON d.datdba=r.oid WHERE d.datname=pg_catalog.current_database()",
@@ -440,11 +453,6 @@ impl Attempt {
             .await
             .map_err(|_| Error::Deadline(false))?
             .map_err(|_| Error::Other("PostgreSQL connection failed".into()))?;
-        if self.tenant {
-            tokio::time::timeout(Duration::from_secs(10), self.enter_tenant(&client))
-                .await
-                .map_err(|_| Error::Deadline(false))??;
-        }
         Ok((client, tls))
     }
 
@@ -490,16 +498,32 @@ impl Attempt {
             }
             change.log_file(self, db).await?;
         }
-        let (mut client, tls) = self.connect_target(secret).await?;
+        // Versioned releases open the changelog before opening the driver.
+        // Standard sheets open it only after backup and role selection.
+        let release_history = if self.tenant && matches!(self.work, super::Work::Versioned(_)) {
+            if !self.owned(db).await? {
+                return Err(Error::Cancelled);
+            }
+            Some(self.history(db).await?)
+        } else {
+            None
+        };
+        let (mut client, mut tls) = self.connect_target(secret).await?;
         if !self.owned(db).await? {
             return Err(Error::Cancelled);
         }
         if !matches!(self.prior_backup, super::backup::Plan::Disabled) {
             self.backup(db, &client, &mut canceled, tls.clone()).await?;
+            if self.tenant {
+                // The backup and execution drivers resolve the owner independently.
+                drop(client);
+                (client, tls) = self.connect_target(secret).await?;
+            }
             if !self.owned(db).await? {
                 return Err(Error::Cancelled);
             }
         }
+        self.enter_tenant(&client, false).await?;
         if matches!(self.work, super::Work::Declarative(_)) {
             // The bounded diff was validated against the live catalog before
             // claim. Keep its events ahead of the pending changelog.
@@ -511,7 +535,10 @@ impl Attempt {
             self.log(db, json!({"type":"COMPUTE_DIFF_END","computeDiffEnd":{}}))
                 .await?;
         }
-        let history = self.history(db).await?;
+        let history = match release_history {
+            Some(history) => history,
+            None => self.history(db).await?,
+        };
         let generated;
         let script = match &self.work {
             super::Work::Create(_) | super::Work::Mysql(_) => {

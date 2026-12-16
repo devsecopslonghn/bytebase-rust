@@ -36,9 +36,11 @@ def snapshot(url, managed, run):
 
 def exercise(urls, ports, targets):
     seed_org(urls)
-    for url, (port, _) in zip(urls, targets):
+    for url, (port, managed) in zip(urls, targets):
         seed(url, port)
-        sql(url, 'DELETE FROM changelog')
+        sql(url, """DELETE FROM changelog;
+            UPDATE project SET setting='{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha'""")
+        sql(managed, 'CREATE ROLE ddl_owner; ALTER DATABASE alpha OWNER TO ddl_owner; GRANT CREATE ON SCHEMA public TO ddl_owner')
     statements = [
         'CREATE TABLE public.accounts(id integer PRIMARY KEY, amount integer NOT NULL);'
         ' INSERT INTO public.accounts(id,amount) VALUES(1,10);',
@@ -168,6 +170,10 @@ def exercise(urls, ports, targets):
         for url, port, (_, managed) in zip(urls, ports, targets):
             wait_for(url, f'SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={plan}', '1')
             data = snapshot(url, managed, run)
+            if plan == 1:
+                data['owner']=sql(managed,"SELECT tableowner FROM pg_tables WHERE schemaname='public' AND tablename='accounts'")
+                assert data['owner']=='ddl_owner',data
+                sql(url,"UPDATE project SET setting='{}' WHERE resource_id='alpha'")
             if plan == 11:
                 data['blocked_drop_checked'] = True
             data['view'] = log_view(url, port, plan, run)

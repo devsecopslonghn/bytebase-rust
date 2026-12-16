@@ -12,6 +12,10 @@ impl Attempt {
         success: bool,
     ) -> Result<(), Error> {
         self.finish_snapshot(db, history, success, async {
+            // Schema synchronization uses the configured login.
+            if self.tenant {
+                client.batch_execute("RESET ROLE").await?;
+            }
             read(client)
                 .await?
                 .ok_or_else(|| Error::Other("unsupported migration schema".into()))

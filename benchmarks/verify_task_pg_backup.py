@@ -133,7 +133,10 @@ def archive_and_restore(urls, ports, targets):
         headers = {'Authorization':'Bearer '+jwt(OWNER)}
         for url, port, (_, managed) in zip(urls, ports, targets):
             if i == 7:
-                sql(managed, 'CREATE SCHEMA bbdataarchive')
+                sql(managed, """CREATE ROLE archive_owner; ALTER DATABASE alpha OWNER TO archive_owner;
+                    CREATE SCHEMA bbdataarchive AUTHORIZATION archive_owner;
+                    GRANT SELECT, UPDATE, DELETE ON saved, removed TO archive_owner""")
+                sql(url, """UPDATE project SET setting='{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha'""")
             sql(url, prepare(i, statement))
             reply = call(port, dict(parent=parent,tasks=[task]), '', METHOD, headers)
             assert reply['status'] == 200, reply
@@ -163,6 +166,8 @@ def archive_and_restore(urls, ports, targets):
                 assert re.fullmatch(f'_[0-9]{{14}}_{table}_public',archive)
                 assert item['startPosition']=={'line':1} and item['endPosition']=={'line':1,'column':len(statement)},item
                 assert sql(managed, f'SELECT * FROM bbdataarchive."{archive}"')=='1|42'
+                observed['owner']=sql(managed,f"SELECT tableowner FROM pg_tables WHERE schemaname='bbdataarchive' AND tablename='{archive}'")
+                assert observed['owner']=='archive_owner',observed
                 comment = sql(managed,f"SELECT obj_description('bbdataarchive.{archive}'::regclass)")
                 assert comment == f'task {i}, source table (public, {table})',comment
                 reply = call(port,dict(name=task+f'/taskRuns/{run[0]}'),'',preview,headers)

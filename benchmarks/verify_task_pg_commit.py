@@ -224,17 +224,23 @@ def tenant_tasks(urls, targets):
     phases=[]
     for i, statement, status, expected in [
             (21, 'INSERT INTO public.tenant_log(id) VALUES (1);', 'FAILED', ''),
-            (22, 'INSERT INTO public.tenant_log(id) VALUES (2);', 'DONE', '2|tenant "owner'),
-            (23, 'INSERT INTO public.tenant_log(id) VALUES (3); INSERT INTO public.tenant_log(id) VALUES (2);', 'FAILED', '2|tenant "owner'),
-            (24, '-- txn-mode=off\nINSERT INTO public.tenant_log(id) VALUES (4);', 'DONE', '2|tenant "owner\n4|tenant "owner'),
-            (25, 'INSERT INTO public.tenant_log(id) VALUES (5);', 'DONE', '2|tenant "owner\n4|tenant "owner\n5|task_login')]:
+            (22, 'INSERT INTO public.tenant_log(id) VALUES (6);', 'FAILED', ''),
+            (23, 'INSERT INTO public.tenant_log(id) VALUES (2);', 'DONE', '2|tenant "owner'),
+            (24, 'INSERT INTO public.tenant_log(id) VALUES (3); INSERT INTO public.tenant_log(id) VALUES (2);', 'FAILED', '2|tenant "owner'),
+            (25, '-- txn-mode=off\nINSERT INTO public.tenant_log(id) VALUES (4);', 'DONE', '2|tenant "owner\n4|tenant "owner'),
+            (26, 'INSERT INTO public.tenant_log(id) VALUES (5);', 'DONE', '2|tenant "owner\n4|tenant "owner\n5|task_login')]:
         for url, (_, managed) in zip(urls,targets):
-            if i==22:
+            if i==23:
                 sql(managed, 'GRANT "tenant ""owner" TO task_login')
                 sql(url, """UPDATE project SET setting='{"postgres_database_tenant_mode":true}' WHERE resource_id='alpha'""")
-            if i==25:
+            if i==26:
                 sql(url, "UPDATE project SET setting='{}' WHERE resource_id='alpha'")
-            add(url,i,statement)
+            if i==22:
+                sql(url,task_sql(i,statement)+"""
+                    UPDATE task SET payload=payload||'{"enablePriorBackup":true}' WHERE id=22;
+                    INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',22,22,0,'AVAILABLE')""")
+            else:
+                add(url,i,statement)
         results=[]
         for url, (_, managed) in zip(urls,targets):
             wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
@@ -242,6 +248,12 @@ def tenant_tasks(urls, targets):
             if url==urls[1]:
                 data['runs'].remove([16,'AVAILABLE',{},False])
             assert data['runs'][-1][:2]==[i,status],data['runs'][-1]
+            if i==22:
+                logs=[entry for task,entry in data['logs'] if task==i]
+                assert [entry['type'] for entry in logs]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],logs
+                detail=data['runs'][-1][2]['detail']
+                assert detail.startswith('failed to get database driver:') and '42501' in detail,detail
+                assert logs[-1]['priorBackupEnd']['error']==detail
             if i==21:
                 assert '42501' in data['runs'][-1][2]['detail'],data
                 assert not any(row[0]==i for row in data['logs']),data

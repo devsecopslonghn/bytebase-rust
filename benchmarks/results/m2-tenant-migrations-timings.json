@@ -1,0 +1,165 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-17T04:15:20+07:00",
+      "end": "2026-12-17T04:15:24+07:00",
+      "outcome": "pass",
+      "seconds": 4
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-17T04:15:24+07:00",
+      "end": "2026-12-17T04:15:33+07:00",
+      "outcome": "pass",
+      "seconds": 9
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-17T04:15:33+07:00",
+      "end": "2026-12-17T04:16:03+07:00",
+      "outcome": "pass",
+      "seconds": 30
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-17T04:17:36+07:00",
+      "end": "2026-12-17T04:17:36+07:00",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-17T04:17:36+07:00",
+      "end": "2026-12-17T04:17:37+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-17T04:17:37+07:00",
+      "end": "2026-12-17T04:17:38+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-17T04:17:38+07:00",
+      "end": "2026-12-17T04:17:49+07:00",
+      "outcome": "pass",
+      "seconds": 11
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-17T04:17:49+07:00",
+      "end": "2026-12-17T04:18:54+07:00",
+      "outcome": "pass",
+      "seconds": 65
+    },
+    {
+      "name": "release",
+      "start": "2026-12-17T04:18:54+07:00",
+      "end": "2026-12-17T04:30:59+07:00",
+      "outcome": "pass",
+      "seconds": 725
+    }
+  ],
+  "debug": [
+    {
+      "name": "insert_commit",
+      "start": "2026-12-17T04:16:05+07:00",
+      "end": "2026-12-17T04:17:33+07:00",
+      "outcome": "pass",
+      "seconds": 88
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "task_pg_commit",
+      "start": "2026-12-17T04:31:00+07:00",
+      "end": "2026-12-17T04:32:47+07:00",
+      "outcome": "pass",
+      "seconds": 107
+    },
+    {
+      "name": "task_pg_backup",
+      "start": "2026-12-17T04:32:47+07:00",
+      "end": "2026-12-17T04:33:04+07:00",
+      "outcome": "pass",
+      "seconds": 17
+    },
+    {
+      "name": "task_ddl",
+      "start": "2026-12-17T04:33:04+07:00",
+      "end": "2026-12-17T04:33:39+07:00",
+      "outcome": "pass",
+      "seconds": 35
+    },
+    {
+      "name": "task_versioned",
+      "start": "2026-12-17T04:33:39+07:00",
+      "end": "2026-12-17T04:34:33+07:00",
+      "outcome": "pass",
+      "seconds": 54
+    },
+    {
+      "name": "task_baseline",
+      "start": "2026-12-17T04:34:33+07:00",
+      "end": "2026-12-17T04:35:17+07:00",
+      "outcome": "pass",
+      "seconds": 44
+    },
+    {
+      "name": "task_pg_retry",
+      "start": "2026-12-17T04:35:17+07:00",
+      "end": "2026-12-17T04:35:36+07:00",
+      "outcome": "pass",
+      "seconds": 19
+    },
+    {
+      "name": "task_pg_concurrent",
+      "start": "2026-12-17T04:35:36+07:00",
+      "end": "2026-12-17T04:36:03+07:00",
+      "outcome": "pass",
+      "seconds": 27
+    },
+    {
+      "name": "task_pg_recovery",
+      "start": "2026-12-17T04:36:03+07:00",
+      "end": "2026-12-17T04:37:11+07:00",
+      "outcome": "pass",
+      "seconds": 68
+    },
+    {
+      "name": "task_rollback",
+      "start": "2026-12-17T04:37:11+07:00",
+      "end": "2026-12-17T04:37:23+07:00",
+      "outcome": "pass",
+      "seconds": 12
+    },
+    {
+      "name": "task_executor",
+      "start": "2026-12-17T04:37:23+07:00",
+      "end": "2026-12-17T04:38:41+07:00",
+      "outcome": "pass",
+      "seconds": 78
+    },
+    {
+      "name": "task_run_cancel",
+      "start": "2026-12-17T04:38:41+07:00",
+      "end": "2026-12-17T04:38:47+07:00",
+      "outcome": "pass",
+      "seconds": 6
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 846,
+    "debug": 88,
+    "release_verifiers": 467
+  },
+  "binaries": {
+    "bytebase-rust": "02cffe049d75bf7796db258ae3301f84aacd40419949f9b6a911db35d7d5f516",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "lock_observation": "Sampled at 1 s intervals. Observed waits are lower bounds included in elapsed time. Missing values indicate no complete wait observed."
+}

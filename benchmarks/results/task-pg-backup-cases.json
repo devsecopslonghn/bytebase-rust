@@ -631,6 +631,7 @@
           "PIPELINE_COMPLETED"
         ]
       ],
+      "owner": "archive_owner",
       "preview": {
         "status": 200,
         "body": {
@@ -799,6 +800,7 @@
           "PIPELINE_COMPLETED"
         ]
       ],
+      "owner": "archive_owner",
       "preview": {
         "status": 200,
         "body": {
@@ -840,7 +842,7 @@
               ],
               "dataSize": "8192",
               "comment": "task 8, source table (public, removed)",
-              "owner": "preview"
+              "owner": "archive_owner"
             },
             {
               "name": "_TIME_saved_public",
@@ -860,10 +862,10 @@
               ],
               "dataSize": "8192",
               "comment": "task 7, source table (public, saved)",
-              "owner": "preview"
+              "owner": "archive_owner"
             }
           ],
-          "owner": "preview"
+          "owner": "archive_owner"
         },
         {
           "name": "public",
@@ -874,7 +876,8 @@
                 {
                   "name": "id",
                   "position": 1,
-                  "type": "integer"
+                  "type": "integer",
+                  "notNullConstraintName": "absent_id_not_null"
                 },
                 {
                   "name": "balance",
@@ -915,7 +918,8 @@
                 {
                   "name": "id",
                   "position": 1,
-                  "type": "integer"
+                  "type": "integer",
+                  "notNullConstraintName": "accounts_id_not_null"
                 },
                 {
                   "name": "balance",
@@ -962,7 +966,8 @@
                 {
                   "name": "id",
                   "position": 1,
-                  "type": "integer"
+                  "type": "integer",
+                  "notNullConstraintName": "removed_id_not_null"
                 },
                 {
                   "name": "balance",
@@ -1003,7 +1008,8 @@
                 {
                   "name": "id",
                   "position": 1,
-                  "type": "integer"
+                  "type": "integer",
+                  "notNullConstraintName": "saved_id_not_null"
                 },
                 {
                   "name": "balance",
@@ -1045,7 +1051,7 @@
       ],
       "characterSet": "UTF8",
       "collation": "C",
-      "owner": "preview",
+      "owner": "archive_owner",
       "searchPath": "\"$user\", public"
     },
     "dump": "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"absent\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"absent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"absent\" ADD CONSTRAINT \"absent_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"removed\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"removed\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"removed\" ADD CONSTRAINT \"removed_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"saved\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"saved\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"saved\" ADD CONSTRAINT \"saved_pkey\" PRIMARY KEY (id);\n\n"

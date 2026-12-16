@@ -145,6 +145,7 @@ impl Attempt {
         client: &Client,
         context: &mut String,
     ) -> Result<Value, Error> {
+        self.enter_tenant(client, true).await?;
         // The Go generator resolves metadata even for an INSERT-only sheet.
         if db
             .query_opt(

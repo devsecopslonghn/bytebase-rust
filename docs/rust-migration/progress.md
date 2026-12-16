@@ -3161,3 +3161,9 @@ Full CI pending.
 PostgreSQL tenant tasks support bounded DML without an active backup.
 Tenant DDL, backup and release execution remain open. MySQL and MariaDB
 migrations no longer stall on a PostgreSQL project option. Full CI pending.
+
+### 2026-12-17 PostgreSQL tenant migration ownership
+
+PostgreSQL tenant execution includes bounded DDL, prior backup and
+versioned releases. Declarative releases and database creation with tenant
+mode remain open. Full CI pending.

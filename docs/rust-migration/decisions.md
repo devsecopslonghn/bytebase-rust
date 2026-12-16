@@ -3139,3 +3139,10 @@ role switch must stop execution even if the login could write directly.
 Use the live catalog and quote the role as an identifier. Restrict tenant
 claims to supported DML without an active prior backup. The InnoDB drivers
 do not use this project option.
+
+### PostgreSQL tenant migration ownership
+
+A tenant backup opens its driver inside the backup log interval. A role
+failure ends the backup before migration history. A versioned release opens
+its changelog before the driver and records revisions for successful files.
+Tenant database creation and declarative changes remain outside this path.

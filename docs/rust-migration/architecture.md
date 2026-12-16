@@ -2865,3 +2865,9 @@ Each eligible PostgreSQL tenant attempt queries the owner on its own
 target connection. SET ROLE runs before history creation and applies to
 transactional statements, retries and autocommit on that connection.
 The existing project version check covers the setting during baseline sync.
+
+### PostgreSQL tenant migration ownership
+
+Baseline inspection uses the configured login. Tenant archive copies and
+migration execution select the live database owner on separate connections.
+Post-migration schema reads reset the role before taking a snapshot.

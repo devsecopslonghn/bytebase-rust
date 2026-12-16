@@ -103,6 +103,14 @@ def exercise(urls, ports, targets):
     seed_org(urls)
     for url, (port, managed) in zip(urls, targets):
         prepare(url, port, managed)
+        # Only the database owner can write through this non-inheriting login.
+        sql(managed, """CREATE ROLE release_owner;
+            ALTER DATABASE alpha OWNER TO release_owner;
+            ALTER TABLE accounts OWNER TO release_owner;
+            CREATE ROLE release_login NOINHERIT LOGIN PASSWORD 'synthetic-pg-fixture';
+            GRANT release_owner TO release_login""")
+        sql(url, """UPDATE project SET setting='{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha';
+            UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"release_login"') WHERE resource_id='local'""")
     denied = []
     for url, port in zip(urls, ports):
         reply = schedule(port, 1, USER)
@@ -145,6 +153,8 @@ def exercise(urls, ports, targets):
         assert logged == [['001', '002'], ['002', '003'], []][i-1]
         cases.append(go)
     for url in urls:
+        sql(url, """UPDATE project SET setting='{}' WHERE resource_id='alpha';
+            UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"preview"') WHERE resource_id='local'""")
         assert sql(url,"""INSERT INTO sheet_blob_ref(project,sha256)
             SELECT 'alpha',decode(payload->>'sheetSha256','hex') FROM revision
             WHERE version='001' AND deleted_at IS NULL AND db_name='alpha' RETURNING 1""")=='1'

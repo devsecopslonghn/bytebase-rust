@@ -180,10 +180,7 @@ impl Attempt {
         // The project flag only changes PostgreSQL sessions. Never admit
         // unsupported tenant workloads under the admin role.
         let tenant = meta["engine"] == "POSTGRES" && row.get::<_, &str>(24).parse::<bool>().ok()?;
-        if tenant
-            && (!matches!(&work, Work::Single(script) if !script.changes_schema)
-                || !matches!(prior_backup, backup::Plan::Disabled))
-        {
+        if tenant && !matches!(work, Work::Single(_) | Work::Versioned(_)) {
             return None;
         }
         let database: String = row.get(5);
