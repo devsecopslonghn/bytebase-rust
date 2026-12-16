@@ -397,7 +397,7 @@ impl Attempt {
         db: &mut Client,
         secret: &str,
         mut canceled: oneshot::Receiver<()>,
-        snapshot: Option<crate::store::schema_history::Snapshot>,
+        snapshot: Option<Result<crate::store::schema_history::Snapshot, Error>>,
     ) -> Result<(), Error> {
         if let super::Work::Create(create) = &self.work {
             return create.run(self, db, secret, canceled).await;
@@ -406,7 +406,7 @@ impl Attempt {
             if !self.owned(db).await? {
                 return Err(Error::Cancelled);
             }
-            self.baseline(db, &snapshot).await?;
+            self.baseline(db, snapshot).await?;
         }
         if let super::Work::Mysql(script) = &self.work {
             return script.run(self, db, secret, canceled).await;

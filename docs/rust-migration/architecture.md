@@ -2595,3 +2595,16 @@ MySQL and MariaDB build rustls options from stored source bytes.
 An explicit CA replaces built-in roots. Client certificate and key are
 validated together before opening a connection. Discovery and SQL queries
 share this configuration.
+
+### InnoDB release columns
+
+MySQL 8 schema inspection keeps statement eligibility separate from
+snapshot completeness. A denied InnoDB lookup fails a first baseline
+after claim. For an existing baseline the task can still apply DDL.
+A failed final inspection leaves the history link empty and schedules a
+refresh of the live schema. MariaDB skips this MySQL 8 query.
+
+The release executor tracks each integer column introduced by CREATE
+TABLE and ALTER TABLE in file order. A later statement can reference
+these columns before the next schema sync. A retry uses existing catalog
+definitions when earlier revisions have already committed.

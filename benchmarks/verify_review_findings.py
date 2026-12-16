@@ -198,6 +198,9 @@ def verify(root, urls, ports, source, preview_only=False):
         run(extended,dict(attempt=str(len(cases)),postedCount=1),1,targets)
         run(extended+'\nALTER TABLE ledger ADD PRIMARY KEY (id);',
             dict(attempt=str(len(cases)),supersededCount=1),0,targets)
+        create='CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL, tax INT NOT NULL DEFAULT 0, points BIGINT NOT NULL DEFAULT 0) ENGINE=InnoDB;'
+        insert='INSERT INTO credits (points, id, amount) VALUES (7, 1, 42);'
+        run(create+'\n'+insert,dict(attempt=str(len(cases))),0,targets)
         mysql_policy(urls)
         expression='UPDATE accounts SET amount=amount - 3 WHERE id=1 AND amount=NULL OR NULL<>id;'
         run(expression,dict(attempt=str(len(cases)),postedCount=2),2,targets)

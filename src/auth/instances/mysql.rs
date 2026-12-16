@@ -290,13 +290,102 @@ SET SQL_MODE=@OLD_SQL_MODE;
 
 // A missing or unsupported object must not replace a stored projection
 // with an empty one. Take the timestamp before reading the managed catalog.
+type Snapshot = crate::store::schema_history::Snapshot;
+
+// Use the same catalog lookup and placeholder as the MySQL 8 driver. Its
+// error is visible in DATABASE_SYNC_END. Never forward arbitrary server
+// messages (including user names or credentials) to task history.
+const TABLESPACES: &str = "
+		SELECT t.NAME
+		FROM information_schema.INNODB_TABLES t
+		LEFT JOIN information_schema.INNODB_TABLESPACES ts ON t.SPACE = ts.SPACE
+		WHERE t.NAME LIKE CONCAT(?, '/%') AND (ts.SPACE_TYPE IS NULL OR ts.SPACE_TYPE <> 'Single')";
+const PROCESS_DENIED: &str =
+    "Access denied; you need (at least one of) the PROCESS privilege(s) for this operation";
+
+fn filename(name: &str) -> Option<String> {
+    use std::fmt::Write;
+    if !name.is_ascii() {
+        return None;
+    }
+    let mut encoded = String::new();
+    for c in name.bytes() {
+        if c.is_ascii_alphanumeric() || c == b'_' {
+            encoded.push(char::from(c));
+        } else {
+            write!(encoded, "@{c:04x}").unwrap();
+        }
+    }
+    Some(encoded)
+}
+
+async fn tablespace_check(client: &mut Conn, name: &str) -> Result<Option<String>, ConnectError> {
+    let Some(encoded) = filename(name) else {
+        return Ok(None);
+    };
+    let rows: Vec<String> = match client.exec(TABLESPACES, (&encoded,)).await {
+        Ok(rows) => rows,
+        Err(mysql_async::Error::Server(e))
+            if e.code == 1227 && e.state == "42000" && e.message == PROCESS_DENIED =>
+        {
+            return Ok(Some(format!(
+                "failed to sync database schema for database {name:?}: failed to execute query {TABLESPACES:?}: Error 1227 (42000): {PROCESS_DENIED}"
+            )));
+        }
+        Err(e) => return Err(sync_error(e)),
+    };
+    let prefix = format!("{encoded}/").to_ascii_lowercase();
+    if rows
+        .iter()
+        .any(|row| row.to_ascii_lowercase().starts_with(&prefix))
+    {
+        return Err(ConnectError::unimplemented(
+            "unsupported shared MySQL tablespace",
+        ));
+    }
+    Ok(None)
+}
+
+// Column metadata is sufficient to check statement eligibility. A denied
+// tablespace lookup must still fail the baseline after claim, or fail the
+// history write after SQL commits. Never persist this partial snapshot.
+pub(in crate::auth) struct Inspection {
+    snapshot: Snapshot,
+    denied: Option<String>,
+}
+
+impl Inspection {
+    pub(in crate::auth) fn metadata(&self) -> &str {
+        &self.snapshot.metadata
+    }
+    pub(in crate::auth) fn complete(self) -> Result<Snapshot, String> {
+        match self.denied {
+            None => Ok(self.snapshot),
+            Some(error) => Err(error),
+        }
+    }
+}
+
 pub(in crate::auth) async fn read_schema_for_engine(
     maria: bool,
     source: &Value,
     secret: &str,
     name: &str,
     backup_available: bool,
-) -> Result<crate::store::schema_history::Snapshot, ConnectError> {
+) -> Result<Snapshot, ConnectError> {
+    inspect_schema(maria, source, secret, name, backup_available)
+        .await?
+        .complete()
+        .map_err(ConnectError::unknown)
+}
+
+pub(in crate::auth) async fn inspect_schema(
+    maria: bool,
+    source: &Value,
+    secret: &str,
+    name: &str,
+    backup_available: bool,
+) -> Result<Inspection, ConnectError> {
     let opts = options(source, secret)?.db_name(Some(name));
     let mut client = Conn::new(opts).await.map_err(sync_error)?;
     let read_at = std::time::SystemTime::now();
@@ -316,6 +405,11 @@ pub(in crate::auth) async fn read_schema_for_engine(
         .map_err(sync_error)?;
     let (charset, collation, constraints) =
         row.ok_or_else(|| ConnectError::unimplemented("unsupported MySQL schema"))?;
+    let denied = if maria {
+        None
+    } else {
+        tablespace_check(&mut client, name).await?
+    };
     let (schema, body) = if maria {
         let raw: String = client
             .query_first("SELECT VERSION()")
@@ -335,11 +429,14 @@ pub(in crate::auth) async fn read_schema_for_engine(
     };
     let _ = client.disconnect().await;
     let metadata = serde_json::json!({"name":name,"schemas":[schema],"characterSet":charset,"collation":collation});
-    Ok(crate::store::schema_history::Snapshot {
-        read_at,
-        backup_available,
-        metadata: metadata.to_string(),
-        dump: format!("{HEADER}{body}{FOOTER}"),
+    Ok(Inspection {
+        denied,
+        snapshot: Snapshot {
+            read_at,
+            backup_available,
+            metadata: metadata.to_string(),
+            dump: format!("{HEADER}{body}{FOOTER}"),
+        },
     })
 }
 
@@ -347,6 +444,14 @@ pub(in crate::auth) async fn read_schema_for_engine(
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn tablespace_filename_tracks_mysql_ascii_encoding() {
+        assert_eq!(
+            filename("test_10-Db.%").as_deref(),
+            Some("test_10@002dDb@002e@0025")
+        );
+        assert!(filename("hồ").is_none());
+    }
     #[test]
     fn catalog_versions_are_engine_specific() {
         let maria = "10.11.19-MariaDB-1";

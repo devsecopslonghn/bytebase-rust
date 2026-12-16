@@ -95,6 +95,11 @@ GRANT SELECT, CREATE ON durable.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON waiting.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE, ALTER, INDEX, INSERT, UPDATE, DELETE, REFERENCES ON alpha.* TO 'preview'@'127.0.0.1';
 """)
+        if dml:
+            with init.open('a') as out:
+                print("CREATE USER 'limitedcert'@'127.0.0.1' IDENTIFIED BY 'synthetic-pg-fixture' REQUIRE X509;",file=out)
+                print("GRANT SHOW DATABASES ON *.* TO 'limitedcert'@'127.0.0.1';",file=out)
+                print("GRANT SELECT, ALTER, INSERT, CREATE ON alpha.* TO 'limitedcert'@'127.0.0.1';",file=out)
         if restore_password:
             # Only the dump importer may set sql_generate_invisible_primary_key.
             assert len(restore_password)==48 and restore_password.isalnum()
@@ -400,7 +405,81 @@ def editor(urls, ports):
     return records
 
 
-def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True,cancel_only=False):
+def sync_denial(root,prefix,go,rust,ports,targets):
+    """Fail the first baseline, then fail sync after DDL, then restart with PROCESS."""
+    from contextlib import ExitStack
+    from verify_login import sql
+    from verify_logout import app
+    from verify_org_read import seed
+    from verify_task_pg import admin_metadata,add,wait_for
+    from verify_task_versioned import log_view
+    meta=root/'denial'
+    meta.mkdir()
+    records=[]
+    def managed(port,statement):
+        cmd=[prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1','-P'+port,
+             '-upreview','--batch','-N','alpha','-e',statement]
+        return subprocess.check_output(cmd,text=True,timeout=10,
+            env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),MYSQL_PWD='synthetic-pg-fixture')).strip()
+    def run(urls,api,i,field):
+        for url in urls:
+            add(url,i,f'ALTER TABLE sync_test ADD COLUMN {field} INT NOT NULL DEFAULT 0;')
+        states=[]
+        for url,port,server in zip(urls,ports,api,strict=True):
+            wait_for(url,f'SELECT status FROM task_run WHERE id={i}','FAILED' if i==1 else 'DONE')
+            state=json.loads(sql(url,f"""SELECT json_build_object(
+                'run',(SELECT json_build_array(status,result) FROM task_run WHERE id={i}),
+                'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid)
+                        FROM task_run_log WHERE task_run_id={i}),
+                'history',(SELECT json_agg(json_build_array(status,payload,sync_history IS NULL) ORDER BY created_at) FROM changelog),
+                'schema',(SELECT json_build_array(metadata,raw_dump) FROM db_schema WHERE db_name='alpha'),
+                'audit',(SELECT count(*) FROM audit_log),
+                'delivery',(SELECT count(*) FROM plan_webhook_delivery))"""))
+            state['columns']=managed(port,"SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='alpha' AND TABLE_NAME='sync_test' ORDER BY ORDINAL_POSITION")
+            assert state['columns']==['id','id\napplied','id\napplied\nrecovered'][i-1],state
+            errors=[entry['databaseSyncEnd'].get('error','') for entry in state['logs'] if entry['type']=='DATABASE_SYNC_END']
+            assert len(errors)==1 and ('PROCESS privilege' in errors[0] if i<3 else not errors[0]),state
+            state['view']=log_view(url,server,i,i)
+            assert [e['databaseSync'].get('error','') for e in state['view']['entries']
+                    if e['type']=='DATABASE_SYNC']==errors,state
+            if i==1:
+                assert not state['history'] and 'baseline' in state['run'][1]['detail'],state
+            else:
+                assert [row[2] for row in state['history']]==([True,True] if i==2 else [True,True,False]),state
+            if i<3:
+                assert not state['schema'],state
+            else:
+                assert '`applied`' in state['schema'][1] and '`recovered`' in state['schema'][1],state
+            assert '-----BEGIN' not in json.dumps(state)
+            states.append(state)
+        assert states[0]==states[1],states
+        records.append(dict(name='MySQL sync '+field,**states[0]))
+    def restart(urls):
+        switch_worker_tls(urls,targets)
+        with ExitStack() as stack:
+            api=[]
+            for index,binary in enumerate([go,rust]):
+                api.append(stack.enter_context(app(binary,urls[index],meta,go=index==0,go_args=['--ha'],prefix='mysql-denial',logsuffix='-restart')))
+            run(urls,api,3,'recovered')
+    with servers(meta,go,rust,prefix='mysql-denial',after_stop=restart) as (urls,*api):
+        seed(urls)
+        for url,port in zip(urls,ports,strict=True):
+            managed(port,'CREATE TABLE sync_test (id INT PRIMARY KEY) ENGINE=InnoDB')
+            config=json.loads(admin_metadata(port))
+            config['engine']='MYSQL'
+            sql(url,f"""DELETE FROM audit_log;
+                INSERT INTO instance(workspace,resource_id,environment,metadata)
+                    VALUES ('ws-a','local','prod',$m${json.dumps(config)}$m$);
+                INSERT INTO db(instance,project,name) VALUES ('local','alpha','alpha')""")
+        switch_worker_tls(urls,targets,username='limitedcert')
+        run(urls,api,1,'blocked')
+        for url in urls:
+            sql(url,"INSERT INTO changelog(instance,db_name,status) VALUES ('local','alpha','DONE')")
+        run(urls,api,2,'applied')
+    return records
+
+
+def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True,cancel_only=False,denial_only=False):
     """Use one disposable MySQL per implementation, with separate metadata per workflow."""
     from contextlib import ExitStack
     records=[]
@@ -410,12 +489,17 @@ def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True,cancel_only=F
             path=root/side
             path.mkdir()
             ports.append(stack.enter_context(target(path,prefix,dml=dml,tls=dml)))
+        targets=[root/'mysql-go',root/'mysql-rust']
+        if denial_only:
+            return sync_denial(root,prefix,go,rust,ports,targets)
         if create:
             records.extend(create_databases(root,prefix,go,rust,ports))
         if dml:
-            records.extend(transactions(root,prefix,go,rust,ports,[root/'mysql-go',root/'mysql-rust']))
+            records.extend(transactions(root,prefix,go,rust,ports,targets))
         if backup:
             records.extend(backups(root,prefix,go,rust,ports,cancel_only))
+        if dml:
+            records.extend(sync_denial(root,prefix,go,rust,ports,targets))
     return records
 
 
@@ -925,7 +1009,7 @@ def dml_summary(cases):
                 services_cleaned=True,mutual_tls=[c['name'] for c in recovery if c['mutual_tls']])
 
 
-def switch_worker_tls(urls,targets):
+def switch_worker_tls(urls,targets,*,username='clientcert'):
     # Switch the stored identity while both servers are stopped. A new
     # connection as clientcert is rejected unless it presents the matching
     # client certificate from the target's own disposable CA.
@@ -937,7 +1021,7 @@ def switch_worker_tls(urls,targets):
         def store(name):
             raw=(target/'trusted'/name).read_bytes()
             return base64.b64encode(bytes(b^key[i%len(key)] for i,b in enumerate(raw))).decode()
-        patch=dict(username='clientcert',useSsl=True,verifyTlsCertificate=True,
+        patch=dict(username=username,useSsl=True,verifyTlsCertificate=True,
                    obfuscatedSslCa=store('ca.pem'),obfuscatedSslKey=store('client.key'),
                    obfuscatedSslCert=store('client.crt'))
         assert sql(url,f"""UPDATE instance SET metadata=jsonb_set(metadata,'{{dataSources,0}}',
@@ -1114,9 +1198,9 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
         for url in urls:
             files=[]
             for version,statement in [
-                    ('000a','CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;'),
+                    ('000a','CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL, tax INT NOT NULL DEFAULT 0, points BIGINT NOT NULL DEFAULT 0) ENGINE=InnoDB;'),
                     ('000b','ALTER TABLE credits ADD COLUMN fee INT NOT NULL DEFAULT 0;'),
-                    ('000c','INSERT INTO credits (id, amount) VALUES (1, 4); UPDATE credits SET fee=1 WHERE id=1; INSERT INTO credits (fee, id, amount) VALUES (-5,2,12), (8,3,22);'),
+                    ('000c','INSERT INTO credits (id, amount) VALUES (1, 4); UPDATE credits SET fee=1, tax=3 WHERE id=1; INSERT INTO credits (fee, id, amount, points) VALUES (-5,2,12,55), (8,3,22,77);'),
                     ('001','UPDATE ledger SET amount=amount - 2 WHERE id=1;'),
                     ('002','INSERT INTO ledger (id, amount, fee) VALUES (3, 8, -2), (2, 2, 5);'),
                     ('003','ALTER TABLE ledger ADD INDEX by_amount (amount);')]:
@@ -1165,7 +1249,7 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                 data['fees']=execute('SELECT id,fee FROM ledger ORDER BY id')
                 assert data['fees']==('1\t0\n2\t0' if number==18 else '1\t0\n2\t5\n3\t-2'),data
                 data['credits']=execute('SELECT * FROM credits ORDER BY id')
-                assert data['credits']=='1\t4\t1\n2\t12\t-5\n3\t22\t8',data
+                assert data['credits']=='1\t4\t3\t0\t1\n2\t12\t0\t55\t-5\n3\t22\t0\t77\t8',data
                 assert not execute('SHOW TABLES FROM bbdataarchive')
                 results.append(data)
             assert results[0]==results[1],results
@@ -1180,6 +1264,7 @@ def main():
     parser.add_argument('--cancel-backup-only',action='store_true')
     parser.add_argument('--backup-only',action='store_true')
     parser.add_argument('--editor-only',action='store_true')
+    parser.add_argument('--sync-denial-only',action='store_true')
     parser.add_argument('--dml-only',action='store_true')
     parser.add_argument('--create-only',action='store_true')
     parser.add_argument('--prefix',type=Path,default=Path('/usr'))
@@ -1194,9 +1279,15 @@ def main():
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,dml=False,cancel_only=args.cancel_backup_only)
             print(dict(source=PIN,scope='cancel-backup-only' if args.cancel_backup_only else 'backup-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
             return
+        if args.sync_denial_only:
+            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),denial_only=True)
+            assert len(cases)==3
+            print(dict(source=PIN,scope='sync-denial-only',cases=3,web_calls=0,status='passed',services_cleaned=True))
+            return
         if args.dml_only:
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,backup=False)
-            print(dml_summary(cases))
+            assert len(cases)==27
+            print(dict(dml_summary(cases[:-3]),cases=len(cases),sync_denial=3))
             return
         if args.create_only:
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),dml=False,backup=False)

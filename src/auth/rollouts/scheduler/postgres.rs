@@ -396,7 +396,7 @@ impl AuthService {
             let inspect = async {
                 if job.config.is_none() {
                     let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
-                    let Ok(snapshot) = crate::auth::instances::mysql::read_schema_for_engine(
+                    let Ok(snapshot) = crate::auth::instances::mysql::inspect_schema(
                         job.maria,
                         &job.source,
                         &self.secret,
@@ -408,14 +408,14 @@ impl AuthService {
                         return Ok(None);
                     };
                     let supported = match &job.work {
-                        Work::Mysql(script) => script.supports(&snapshot.metadata),
-                        Work::Versioned(release) => release.supports_mysql(&snapshot.metadata),
+                        Work::Mysql(script) => script.supports(snapshot.metadata()),
+                        Work::Versioned(release) => release.supports_mysql(snapshot.metadata()),
                         _ => false,
                     };
-                    return Ok(supported.then_some(snapshot));
+                    return Ok(supported.then(|| snapshot.complete().map_err(Error::Other)));
                 }
                 let (mut managed, _) = job.connect_target(&self.secret).await?;
-                baseline::read(&mut managed).await
+                baseline::read(&mut managed).await.map(|s| s.map(Ok))
             };
             let Ok(Ok(Some(snapshot))) =
                 tokio::time::timeout(Duration::from_secs(10), inspect).await

@@ -6303,3 +6303,26 @@ error 1227 on INNODB_TABLES after successful DDL. The comparison stopped
 before examining Rust. The passing fixture uses PROCESS like the original
 worker. Behavior without that privilege still needs a paired test.
 See benchmarks/results/m2-mysql-worker-tls.json. Full CI pending.
+
+### 2026-12-16 InnoDB release columns
+
+[CI 49739113989](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49739113989) passed all seven jobs on
+38c68e29c34c3d16d35e462730dc7a331d55d1ef in 33 min 5 s.
+
+[CI 49744256230](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49744256230) on 7de34d683f0b4ed642bf1eb5c8c2df42da173047 was pending at local freeze.
+
+On base 7de34d6, incremental check took 10 s and 81 focused tests
+took 55 s. The debug build took 64 s. The debug comparison took
+53 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (549 passed, 5 ignored). One release build took 705 s.
+The 9 affected suites took 631 s on that release, with 374 paired
+cases, 20 Connect-Web calls and 24 Rust checks. Full CI pending.
+
+Compared the order of CREATE, ALTER, inserts in a different column
+order, defaults, failed revisions and retry. The MySQL and MariaDB runs
+used --dml-only. MySQL additionally compared a denied baseline,
+a committed ALTER with an inaccessible InnoDB catalog and a successful
+migration after restarting with PROCESS. Checked GetTaskRunLog, persisted task logs, audit,
+delivery, managed columns and missing history links. Review findings include the corresponding multi-column
+CREATE and INSERT on both engines. General DDL remains incomplete.
+See benchmarks/results/m2-mysql-release-columns-* for timing and suite totals.

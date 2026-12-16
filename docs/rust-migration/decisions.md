@@ -2871,3 +2871,12 @@ Require certificate verification and a supplied CA on TLS-enabled
 MySQL and MariaDB loopback connections. Reject partial identities and
 unexpected TLS material on plaintext configurations. System trust and
 external hosts need separate coverage.
+
+### InnoDB release columns
+
+Only propagate the known MySQL PROCESS denial to task logs, keeping
+other server messages private. Shared tablespace definitions remain
+unsupported. Limit the InnoDB CREATE path to an integer id primary key and up to
+15 additional distinct INT or BIGINT NOT NULL columns with an optional
+zero default. This matches the existing 16-column INSERT limit. Reject
+unsupported definitions before claiming work.

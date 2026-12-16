@@ -2973,3 +2973,8 @@ worker coverage remain open. Full CI pending.
 ### 2026-12-16 Worker recovery with mutual TLS
 
 MySQL and MariaDB worker recovery now covers a switch to mutual TLS before the last two crash scenarios. Grouped CI pending.
+
+### 2026-12-16 InnoDB release columns
+
+Versioned releases can now use multiple integer columns from an earlier
+InnoDB CREATE statement. MySQL reports PROCESS denial during baseline and final sync. Full CI pending.

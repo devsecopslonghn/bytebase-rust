@@ -1618,7 +1618,8 @@
         "backend/plugin/parser/transaction_mode.go",
         "backend/plugin/db/drivers/execute.go",
         "backend/runner/reviewrun/rule_review.go",
-        "backend/plugin/parser/engines_test.go"
+        "backend/plugin/parser/engines_test.go",
+        "backend/runner/schemasync/syncer.go"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1666,7 +1667,10 @@
         "DatabaseMigrateExecutor.backupData",
         "RolloutService.GetTaskRunSession",
         "RolloutService.PreviewTaskRunRollback",
-        "backupItemDatabases"
+        "backupItemDatabases",
+        "DatabaseMigrateExecutor.ensureBaselineChangelog",
+        "DatabaseMigrateExecutor.dumpSchemaToHistory",
+        "DatabaseMigrateExecutor.runVersionedRelease"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1706,7 +1710,9 @@
         "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
         "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
         "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
-        "Detect unsupported rollback engines before validating backup tables and preserve task session error ordering."
+        "Detect unsupported rollback engines before validating backup tables and preserve task session error ordering.",
+        "MySQL 8 PROCESS denial blocks a first migration but leaves committed DDL intact when final sync fails.",
+        "Track each declared integer column for later files in an ordered versioned release on InnoDB."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1827,7 +1833,8 @@
         "benchmarks/results/m2-mariadb-create-affected.json",
         "benchmarks/results/m2-mariadb-dml-affected.json",
         "benchmarks/results/m2-mariadb-archive-affected.json",
-        "benchmarks/results/m2-rollout-capabilities-affected.json"
+        "benchmarks/results/m2-rollout-capabilities-affected.json",
+        "benchmarks/results/m2-mysql-release-columns-affected.json"
       ],
       "status": "implementing"
     },
@@ -3860,7 +3867,8 @@
         "PreviewTaskRunRollback",
         "DatabaseMigrateExecutor.ensureBaselineChangelog",
         "GetTLSConfig",
-        "InstanceService.ListInstanceDatabase"
+        "InstanceService.ListInstanceDatabase",
+        "DatabaseMigrateExecutor.runVersionedRelease"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3877,7 +3885,8 @@
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
         "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
         "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
-        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials."
+        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials.",
+        "Track each declared integer column for later files in an ordered versioned release on InnoDB."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3907,7 +3916,8 @@
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
         "src/auth/rollouts/scheduler/executor.rs",
         "src/auth/rollouts/runs/rollback.rs",
-        "src/auth/cleaner.rs"
+        "src/auth/cleaner.rs",
+        "src/auth/rollouts/scheduler/postgres/release.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -3933,7 +3943,8 @@
         "benchmarks/verify_task_executor.py",
         "benchmarks/results/m2-task-prerequisites-affected.json",
         "benchmarks/verify_pg_tls.py",
-        "benchmarks/results/m2-mysql-tls-affected.json"
+        "benchmarks/results/m2-mysql-tls-affected.json",
+        "benchmarks/results/m2-mysql-release-columns-affected.json"
       ],
       "status": "implementing"
     },
@@ -4053,7 +4064,10 @@
         "getSingleFileSDL",
         "getMultiFileSDL",
         "GetTLSConfig",
-        "InstanceService.ListInstanceDatabase"
+        "InstanceService.ListInstanceDatabase",
+        "DatabaseMigrateExecutor.ensureBaselineChangelog",
+        "DatabaseMigrateExecutor.dumpSchemaToHistory",
+        "DatabaseMigrateExecutor.runVersionedRelease"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4095,7 +4109,9 @@
         "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization.",
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
-        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials."
+        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials.",
+        "MySQL 8 PROCESS denial blocks a first migration but leaves committed DDL intact when final sync fails.",
+        "Track each declared integer column for later files in an ordered versioned release on InnoDB."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4186,7 +4202,8 @@
         "benchmarks/results/m2-mysql-sync-constraints-affected.json",
         "benchmarks/verify_pg_tls.py",
         "benchmarks/verify_mariadb_preview.py",
-        "benchmarks/results/m2-mysql-tls-affected.json"
+        "benchmarks/results/m2-mysql-tls-affected.json",
+        "benchmarks/results/m2-mysql-release-columns-affected.json"
       ],
       "status": "implementing"
     },

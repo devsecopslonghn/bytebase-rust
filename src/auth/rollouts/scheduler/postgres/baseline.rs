@@ -83,7 +83,11 @@ impl Attempt {
         Ok(())
     }
 
-    pub(super) async fn baseline(&self, db: &mut Client, snapshot: &Snapshot) -> Result<(), Error> {
+    pub(super) async fn baseline(
+        &self,
+        db: &mut Client,
+        snapshot: Result<Snapshot, Error>,
+    ) -> Result<(), Error> {
         self.log(
             db,
             json!({"type":"DATABASE_SYNC_START","databaseSyncStart":{}}),
@@ -96,7 +100,7 @@ impl Attempt {
         };
         let mut synced = false;
         let result = async {
-            let history = target.record(db, snapshot).await?;
+            let history = target.record(db, &snapshot?).await?;
             synced = true;
             if !self.owned(db).await? {
                 return Err(Error::Cancelled);

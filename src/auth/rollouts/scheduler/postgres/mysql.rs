@@ -34,7 +34,7 @@ pub(super) struct Script {
     has_bom: bool,
     body_position: (u64, u64),
     kind: Kind,
-    added_column: Option<String>,
+    added_columns: Vec<String>,
     autocommit: bool,
     isolation: Option<mysql_async::IsolationLevel>,
 }
@@ -63,27 +63,40 @@ enum Kind {
     Alter,
 }
 
-fn schema_change(sql: &str) -> Option<(Kind, &str, Option<&str>)> {
+fn schema_change(sql: &str) -> Option<(Kind, &str, Vec<String>)> {
     static CREATE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(
-        r"\ACREATE TABLE ([a-z_][a-z_0-9]{0,62}) \(id (?:INT|BIGINT) PRIMARY KEY, ([a-z_][a-z_0-9]{0,62}) (?:INT|BIGINT) NOT NULL(?: DEFAULT 0)?\) ENGINE=InnoDB;\z"
-    ).unwrap()
+        Regex::new(r"\ACREATE TABLE ([a-z_][a-z_0-9]{0,62}) \(id (?:INT|BIGINT) PRIMARY KEY, (.+)\) ENGINE=InnoDB;\z").unwrap()
+    });
+    static COLUMN: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\A([a-z_][a-z_0-9]{0,62}) (?:INT|BIGINT) NOT NULL(?: DEFAULT 0)?\z").unwrap()
     });
     if let Some(parts) = CREATE.captures(sql) {
         let name = parts.get(1)?.as_str();
-        let column = parts.get(2)?.as_str();
-        return (identifier(name) && identifier(column) && column != "id").then_some((
-            Kind::Create,
-            name,
-            Some(column),
-        ));
+        if !identifier(name) {
+            return None;
+        }
+        // Keep the entire definition within the same 16-column bound as
+        // INSERT. Later release files see every declared column in order.
+        let mut columns = Vec::new();
+        for field in parts.get(2)?.as_str().split(", ") {
+            if columns.len() >= 15 {
+                return None;
+            }
+            let column = COLUMN.captures(field)?.get(1)?.as_str();
+            if !identifier(column) || column == "id" || columns.iter().any(|c| c == column) {
+                return None;
+            }
+            columns.push(column.to_owned());
+        }
+        return Some((Kind::Create, name, columns));
     }
     let add = crate::auth::rollouts::mysql_addition(sql.strip_suffix(';')?)?;
-    Some((
-        Kind::Alter,
-        add.table,
-        add.index.is_none().then_some(add.column),
-    ))
+    let columns = if add.index.is_some() {
+        Vec::new()
+    } else {
+        vec![add.column.to_owned()]
+    };
+    Some((Kind::Alter, add.table, columns))
 }
 
 struct Batch<'a> {
@@ -115,10 +128,10 @@ impl Script {
         let mut commands = Vec::new();
         let mut tables = BTreeMap::<String, Vec<String>>::new();
         let sql_body = sheet.body.trim_ascii_end();
-        if let Some((kind, name, column)) = schema_change(sql_body) {
+        if let Some((kind, name, added_columns)) = schema_change(sql_body) {
             return Some(Self {
                 kind,
-                added_column: column.map(str::to_owned),
+                added_columns,
                 tables: BTreeMap::from([(name.to_owned(), Vec::new())]),
                 commands: vec![Command {
                     sql: sql_body.to_owned(),
@@ -170,7 +183,7 @@ impl Script {
         Some(Self {
             tables,
             kind: Kind::Data,
-            added_column: None,
+            added_columns: Vec::new(),
             commands,
             offset: sheet.offset,
             body_position,
@@ -223,7 +236,7 @@ impl Script {
                 if script.kind == Kind::Create {
                     if existing.is_none() && extra.is_empty() {
                         extra.push("id");
-                        extra.extend(script.added_column.as_deref());
+                        extra.extend(script.added_columns.iter().map(String::as_str));
                     }
                     continue;
                 }
@@ -236,7 +249,7 @@ impl Script {
                 if !supported {
                     return false;
                 }
-                extra.extend(script.added_column.as_deref());
+                extra.extend(script.added_columns.iter().map(String::as_str));
             }
         }
         true
@@ -375,7 +388,7 @@ impl Script {
     ) -> Result<crate::store::schema_history::Snapshot, Error> {
         tokio::time::timeout(
             Duration::from_secs(10),
-            crate::auth::instances::mysql::read_schema_for_engine(
+            crate::auth::instances::mysql::inspect_schema(
                 job.maria,
                 &job.source,
                 secret,
@@ -385,7 +398,9 @@ impl Script {
         )
         .await
         .map_err(|_| Error::Deadline(false))?
-        .map_err(|_| Error::Other("failed to sync MySQL schema".into()))
+        .map_err(|_| Error::Other("failed to sync MySQL schema".into()))?
+        .complete()
+        .map_err(Error::Other)
     }
 
     async fn transact(
@@ -550,6 +565,39 @@ mod tests {
                 Some(Plan::NoRows)
             ));
         }
+    }
+
+    #[test]
+    fn release_tracks_each_created_column_without_replacing_an_existing_table() {
+        let create = |fields: &str| {
+            Script::parse(&format!(
+                "CREATE TABLE credits (id BIGINT PRIMARY KEY, {fields}) ENGINE=InnoDB;"
+            ))
+        };
+        let ddl = create(
+            "amount BIGINT NOT NULL, tax INT NOT NULL DEFAULT 0, points BIGINT NOT NULL DEFAULT 0",
+        )
+        .unwrap();
+        let write = Script::parse("INSERT INTO credits (points, id, amount) VALUES (7, 1, 42); UPDATE credits SET tax=1 WHERE id=1;").unwrap();
+        assert!(Script::supports_sequence("{}", [&ddl, &write]));
+        assert!(!Script::supports_sequence("{}", [&write, &ddl]));
+        let stale = create("amount BIGINT NOT NULL").unwrap();
+        assert!(!Script::supports_sequence("{}", [&stale, &ddl, &write]));
+        for invalid in [
+            "id INT NOT NULL",
+            "amount INT NOT NULL, amount INT NOT NULL",
+            "amount INT NOT NULL, fee BIGINT DEFAULT 0",
+            "amount BIGINT NOT NULL, fee INT NOT NULL DEFAULT (7)",
+            "amount BIGINT NOT NULL, PRIMARY KEY (amount)",
+            "amount INT NOT NULL); DELETE FROM credits; CREATE TABLE more (a INT NOT NULL",
+        ] {
+            assert!(create(invalid).is_none(), "{invalid}");
+        }
+        let fields = (1..=16)
+            .map(|i| format!("value_{i} INT NOT NULL"))
+            .collect::<Vec<_>>();
+        assert!(create(&fields[..15].join(", ")).is_some());
+        assert!(create(&fields.join(", ")).is_none());
     }
 
     #[test]
