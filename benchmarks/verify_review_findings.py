@@ -97,7 +97,9 @@ def preview_policy(urls):
 def accounts_catalog(urls):
     catalog=dict(name='app',schemas=[dict(name='public',tables=[dict(name='accounts',columns=[
         dict(name='id',position=1,type='integer'),
-        dict(name='amount',position=2,type='bigint',nullable=True)])])])
+        dict(name='amount',position=2,type='bigint',nullable=True),
+        dict(name='label',position=3,type='text',nullable=True)]),
+        dict(name='flags',columns=[dict(name='enabled',position=1,type='boolean',nullable=True)])])])
     for url in urls:
         sql(url,f"""DELETE FROM policy WHERE type='REVIEW_RULE' AND resource='projects/alpha';
             UPDATE db_schema SET metadata='{json.dumps(catalog)}' WHERE instance='pg' AND db_name='app'""")
@@ -373,6 +375,24 @@ def verify(root, urls, ports, source, scope=None):
         check(DELETE+'\n'+update,2,postedCount=2)
         check(clean+'\n'+update,1,keptCount=1,supersededCount=1)
         check(clean+'\n'+update[:-1]+' WHERE amount IS NOT NULL;',0,supersededCount=1)
+        text="UPDATE public.accounts SET label='O''Brien';"
+        flag="UPDATE public.flags SET enabled=TRUE;"
+        check(text,1,postedCount=1)
+        check(text[:-1]+" WHERE label = NULL;",1,postedCount=1,supersededCount=1)
+        check(text[:-1]+" WHERE label IS NULL;",0,supersededCount=1)
+        check(flag,1,postedCount=1)
+        check(flag[:-1]+" WHERE enabled = FALSE;",0,supersededCount=1)
+        check(text+'\n'+flag,2,postedCount=2)
+        check(text[:-1]+" WHERE label = 'active';\n"+flag,1,keptCount=1,supersededCount=1)
+        check(clean+"\nDELETE FROM public.flags WHERE enabled = TRUE;",0,supersededCount=1)
+        amount="UPDATE public.accounts SET amount=amount + 5;"
+        suffix="UPDATE public.accounts SET label=label || ' and more';"
+        check(amount,1,postedCount=1)
+        check(amount[:-1]+" WHERE id = 1;",0,supersededCount=1)
+        check(suffix,1,postedCount=1)
+        check(suffix[:-1]+" WHERE label IS NOT NULL;",0,supersededCount=1)
+        check(amount[:-1]+" WHERE amount <> NULL;",1,postedCount=1)
+        check("UPDATE public.accounts SET amount=amount / 5 WHERE amount IS NOT NULL;",0,supersededCount=1)
         for url in urls:
             sql(url,"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
                 VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,'{"rules":[1,2,5,6]}')""")

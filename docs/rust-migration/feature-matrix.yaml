@@ -2733,7 +2733,8 @@
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
-        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target."
+        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
+        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2769,7 +2770,8 @@
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
         "benchmarks/results/m2-default-review-affected.json",
-        "benchmarks/results/m2-default-review-writes-affected.json"
+        "benchmarks/results/m2-default-review-writes-affected.json",
+        "benchmarks/results/m2-review-typed-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -3236,7 +3238,8 @@
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
-        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target."
+        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
+        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review."
       ],
       "dependencies": [
         "metadata"
@@ -3324,7 +3327,8 @@
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
         "benchmarks/results/m2-default-review-affected.json",
-        "benchmarks/results/m2-default-review-writes-affected.json"
+        "benchmarks/results/m2-default-review-writes-affected.json",
+        "benchmarks/results/m2-review-typed-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -4568,7 +4572,8 @@
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
-        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target."
+        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
+        "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4640,7 +4645,8 @@
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
         "benchmarks/results/m2-default-review-affected.json",
-        "benchmarks/results/m2-default-review-writes-affected.json"
+        "benchmarks/results/m2-default-review-writes-affected.json",
+        "benchmarks/results/m2-review-typed-writes-affected.json"
       ],
       "status": "implementing"
     },

@@ -3012,3 +3012,11 @@ certificate contents at unchanged paths. The Go file watcher uses fsnotify
 and supports broader changes. Relative paths, cross-database switches,
 other pgx modes, multi-host TLS and cloud authentication
 remain outside this implementation.
+
+### Typed PostgreSQL write reviews
+
+Admit integer, bigint, text and boolean columns with matching literals.
+Allow same-column integer arithmetic and text concatenation. Exclude zero divisors.
+Keep the schema fixed across DML. Defer missing, ambiguous or generated columns,
+mixed DDL, cross-column expressions and implicit casts. Bound the inspection to 64 statements,
+256 tables per public schema and 128 columns per referenced relation.

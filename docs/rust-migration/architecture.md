@@ -2739,3 +2739,9 @@ the contents once per second. It probes a candidate pool and rechecks the file
 before switching new acquisitions and reconnecting LISTEN. Each in-flight
 request retains its original pool and cancellation transport until cleanup.
 Managed databases retain their own policies.
+
+### Typed PostgreSQL write reviews
+
+ReviewRun collects column references by public relation for each supported
+PostgreSQL write. It resolves names and scalar types against all sampled
+catalogs before evaluating the complete sheet and reconciling comments.

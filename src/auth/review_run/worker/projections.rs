@@ -229,18 +229,21 @@ fn fresh_preview(sql: &str, engines: &[String], schemas: &[String]) -> bool {
     })
 }
 
-// The full policy can simulate missing tables, invalid columns and type
-// errors. Only admit writes whose integer references resolve on every
-// synchronized target. The existing rule evaluator checks SQL separately.
+// Resolve every write against each synchronized target before handing a
+// complete sheet to the rules. DML does not mutate the schema between lines.
 fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
     use crate::auth::postgres_types::preview_identifier;
     use serde_json::Value;
-    use std::sync::LazyLock;
+    use std::{collections::HashMap, sync::LazyLock};
     static WRITE: LazyLock<regex::Regex> = LazyLock::new(|| {
-        regex::Regex::new(concat!(
-            r"\A(DELETE FROM|UPDATE) public\.([a-z_][a-z_0-9]{0,62})",
-            r"(?: SET ([a-z_][a-z_0-9]{0,62}) *= *-?[0-9]{1,9})?",
-            r"(?: WHERE ([a-z_][a-z_0-9]{0,62}) (?:IS (?:NOT )?NULL|(?:=|<>|!=) (?:-?[0-9]{1,9}|NULL)))?;\z"
+        let id = r"[a-z_][a-z_0-9]{0,62}";
+        let text = crate::auth::rollouts::POSTGRES_TEXT;
+        let scalar = format!(r"(?:-?[0-9]{{1,9}}|TRUE|FALSE|{text})");
+        let assigned = format!(
+            r"(?:{scalar}|{id} [*+-] [0-9]{{1,9}}|{id} / [1-9][0-9]{{0,8}}|{id} \|\| {text})"
+        );
+        regex::Regex::new(&format!(
+            r"\A(DELETE FROM|UPDATE) public\.({id})(?: SET ({id}) *= *({assigned}))?(?: WHERE ({id}) (?:IS (?:NOT )?NULL|(?:=|<>|!=) ({scalar}|NULL)))?;\z"
         )).unwrap()
     });
     if engines.is_empty()
@@ -249,8 +252,7 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
     {
         return false;
     }
-    let mut relation = None;
-    let mut columns = std::collections::HashSet::new();
+    let mut writes = HashMap::new();
     for (index, line) in sql.lines().enumerate() {
         let Some(parts) = WRITE.captures(line) else {
             return false;
@@ -258,69 +260,110 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
         let name = parts.get(2).unwrap().as_str();
         if index >= 64
             || !preview_identifier(name)
-            || relation.replace(name).is_some_and(|old| old != name)
             || (&parts[1] == "UPDATE") != parts.get(3).is_some()
         {
             return false;
         }
-        for field in [parts.get(3), parts.get(4)].into_iter().flatten() {
-            if !preview_identifier(field.as_str()) {
-                return false;
+        let fields = writes.entry(name).or_insert_with(Vec::new);
+        for i in [3, 5] {
+            if let Some(column) = parts.get(i) {
+                if !preview_identifier(column.as_str()) {
+                    return false;
+                }
+                fields.push((
+                    column.as_str(),
+                    parts.get(i + 1).map_or("NULL", |v| v.as_str()),
+                ));
             }
-            columns.insert(field.as_str());
         }
     }
-    let Some(relation) = relation else {
+    !writes.is_empty()
+        && schemas.iter().all(|raw| {
+            let Ok(db) = serde_json::from_str::<Value>(raw) else {
+                return false;
+            };
+            let Some([schema]) = db["schemas"].as_array().map(Vec::as_slice) else {
+                return false;
+            };
+            let Some(tables) = schema["tables"].as_array() else {
+                return false;
+            };
+            if schema["name"] != "public"
+                || tables.len() > 256
+                || db.get("eventTriggers").is_some()
+                || db.get("event_triggers").is_some()
+            {
+                return false;
+            }
+            writes
+                .iter()
+                .all(|(relation, columns)| write_table(tables, relation, columns))
+        })
+}
+
+fn write_table(tables: &[serde_json::Value], relation: &str, columns: &[(&str, &str)]) -> bool {
+    let mut matches = tables
+        .iter()
+        .filter(|table| table["name"].as_str() == Some(relation));
+    let Some(table) = matches.next() else {
         return false;
     };
-    schemas.iter().all(|raw| {
-        let Ok(db) = serde_json::from_str::<Value>(raw) else {
-            return false;
-        };
-        let Some([schema]) = db["schemas"].as_array().map(Vec::as_slice) else {
-            return false;
-        };
-        let Some([table]) = schema["tables"].as_array().map(Vec::as_slice) else {
-            return false;
-        };
-        let Some(fields) = table["columns"].as_array() else {
-            return false;
-        };
-        if schema["name"] != "public"
-            || table["name"] != relation
-            || fields.is_empty()
-            || fields.len() > 128
-            || db.get("eventTriggers").is_some()
-            || db.get("event_triggers").is_some()
-            || table.as_object().is_none_or(|m| {
-                m.keys().any(|k| {
-                    !matches!(
-                        k.as_str(),
-                        "name"
-                            | "columns"
-                            | "owner"
-                            | "rowCount"
-                            | "dataSize"
-                            | "indexSize"
-                            | "indexes"
-                    )
-                })
+    let Some(fields) = table["columns"].as_array() else {
+        return false;
+    };
+    if matches.next().is_some()
+        || fields.is_empty()
+        || fields.len() > 128
+        || table.as_object().is_none_or(|m| {
+            m.keys().any(|k| {
+                !matches!(
+                    k.as_str(),
+                    "name"
+                        | "columns"
+                        | "owner"
+                        | "rowCount"
+                        | "dataSize"
+                        | "indexSize"
+                        | "indexes"
+                )
             })
+        })
+    {
+        return false;
+    }
+    columns.iter().all(|&(name, literal)| {
+        let mut found = fields
+            .iter()
+            .filter(|col| col["name"].as_str() == Some(name));
+        let Some(col) = found.next() else {
+            return false;
+        };
+        if found.next().is_some()
+            || col.get("generation").is_some()
+            || col.get("identityGeneration").is_some()
+            || col.get("identity_generation").is_some()
         {
             return false;
         }
-        columns.iter().all(|name| {
-            let mut found = fields
-                .iter()
-                .filter(|col| col["name"].as_str() == Some(*name));
-            let Some(col) = found.next() else {
-                return false;
-            };
-            found.next().is_none()
-                && matches!(col["type"].as_str(), Some("integer" | "bigint"))
-                && col.get("generation").is_none()
-                && col.get("identityGeneration").is_none()
-        })
+        // The expression grammar permits one source column. Restrict it
+        // to the destination to avoid guessing casts between different types.
+        let operation = literal
+            .strip_prefix(name)
+            .and_then(|rest| rest.strip_prefix(' '));
+        match col["type"].as_str() {
+            Some("integer" | "bigint") => {
+                literal == "NULL"
+                    || literal.parse::<i32>().is_ok()
+                    || operation.is_some_and(|v| v.starts_with(['+', '-', '*', '/']))
+            }
+            Some("boolean") => matches!(literal, "TRUE" | "FALSE" | "NULL"),
+            Some("text") => {
+                literal == "NULL"
+                    || literal.starts_with('\'')
+                    || operation.is_some_and(|v| v.starts_with("|| "))
+            }
+            _ => false,
+        }
     })
 }
 
@@ -553,6 +596,39 @@ fn creation_targets(
 #[cfg(test)]
 mod tests {
     #[test]
+    fn typed_writes_check_all_relations_and_columns() {
+        let db = r#"{"schemas":[{"name":"public","tables":[{"name":"items","columns":[{"name":"label","type":"text"}]},{"name":"flags","columns":[{"name":"enabled","type":"boolean"}]}]}]}"#;
+        let sheet = "UPDATE public.items SET label='O''Brien' WHERE label IS NULL;\nDELETE FROM public.flags WHERE enabled = FALSE;";
+        let valid = |sql: &str, catalog: &str| {
+            super::known_writes(
+                sql,
+                &["POSTGRES".into(), "POSTGRES".into()],
+                &[db.into(), catalog.into()],
+            )
+        };
+        assert!(valid(sheet, db));
+        assert!(!valid(sheet, &db.replace("boolean", "text")));
+        assert!(!valid(sheet, &db.replace("flags", "items")));
+        assert!(!valid(&sheet.replace("FALSE", "1"), db));
+        assert!(!valid(
+            sheet,
+            &db.replace(r#""type":"text""#, r#""type":"text","generation":{}"#)
+        ));
+        assert!(!valid(
+            "DELETE FROM public.items;",
+            &db.replace("flags", "items")
+        ));
+        assert!(!valid("UPDATE public.items SET label=FALSE;", db));
+        assert!(!valid("UPDATE public.flags SET enabled='TRUE';", db));
+        assert!(valid(
+            "UPDATE public.items SET label='a; WHERE b = NULL';",
+            db
+        ));
+        assert!(!valid(&sheet.replace("label=", "enabled="), db));
+        assert!(!valid(&sheet.replace("O''Brien", "broken'"), db));
+    }
+
+    #[test]
     fn full_policy_writes_resolve_on_every_target() {
         let db = r#"{"schemas":[{"name":"public","tables":[{"name":"items","columns":[{"name":"id","type":"integer"}]}]}]}"#;
         let sql = "UPDATE public.items SET id=1 WHERE id = NULL;";
@@ -563,6 +639,12 @@ mod tests {
                 &[db.into(), raw.into()],
             )
         };
+        assert!(check("UPDATE public.items SET id=id + 2;", db));
+        assert!(check("UPDATE public.items SET id=id / 2;", db));
+        assert!(!check("UPDATE public.items SET id=id / 0;", db));
+        assert!(!check("UPDATE public.items SET id=id - -1;", db));
+        assert!(!check("UPDATE public.items SET id=other + 2;", db));
+        assert!(!check("UPDATE public.items SET id=id || 'x';", db));
         assert!(check(sql, db));
         assert!(!check(sql, &db.replace("integer", "text")));
         assert!(!check(sql, &db.replace("items", "other")));

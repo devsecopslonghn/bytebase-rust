@@ -3067,3 +3067,8 @@ The metadata pool and dedicated worker connections support verified TLS
 and optional client credentials. Absolute URL files can rotate credentials for
 the same target. Changing only the contents of referenced PEM files needs restart.
 Full CI pending.
+
+### 2026-12-16 Typed PostgreSQL write reviews
+
+Default PostgreSQL review accepts typed writes across bounded public relations.
+Full CI pending.

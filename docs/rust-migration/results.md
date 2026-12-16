@@ -6714,3 +6714,26 @@ lock survived the new pool installation, and the new credentials worked on resta
 These timings cover the final iteration. Earlier debug passes on TLS and cancellation
 preceded the integrated credential rotation check.
 See benchmarks/results/m2-metadata-tls-* for timing and suite totals.
+
+### 2026-12-16 Typed PostgreSQL write reviews
+
+
+[CI 49817035039](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49817035039) on 069098927e2255024bbb8cab53f45c5fc025a8f5 was pending at local freeze.
+
+On base 0690989, incremental check took 2 s and 31 focused tests
+took 29 s. The debug build took 34 s. The debug comparison took
+11 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (566 passed, 5 ignored). One release build took 723 s.
+The 6 affected suites took 274 s on that release, with 431 paired
+cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+
+Compared text with an escaped quote, a boolean update, NULL equality and
+mixed-table corrections, arithmetic and concatenation under the default review policy. Matched persisted
+review comments, open threads, identity retention and supersession against Go.
+
+Run 49802263751 took 1266 s for identity, 1196 s for rollout, 1010 s for
+catalog and 966 s for probes. Shifted metadata startup and instance sync
+to catalog and PostgreSQL task recovery to probes. Compared all workflow
+run commands as a multiset. All 173 verifier invocations remain. The
+effect on total duration requires measurement on the new CI revision.
+See benchmarks/results/m2-review-typed-writes-* for timing and suite totals.
