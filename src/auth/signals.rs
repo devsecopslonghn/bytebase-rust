@@ -1,11 +1,12 @@
 //! Each replica listens independently of the connections that persist task results.
+use crate::store::metadata_connection::Pool;
 use std::{
     collections::HashMap,
     sync::{Mutex, MutexGuard},
     time::Duration,
 };
 use tokio::sync::oneshot;
-use tokio_postgres::{AsyncMessage, Config, NoTls};
+use tokio_postgres::AsyncMessage;
 
 #[derive(Hash, Eq, PartialEq)]
 enum Key {
@@ -91,9 +92,13 @@ impl Signals {
         }
     }
 
-    pub(super) async fn listen(&self, config: &Config) {
+    pub(super) async fn listen(&self, pool: &Pool) {
+        let mut generations = pool.subscribe();
         loop {
-            if let Ok((client, mut conn)) = config.connect(NoTls).await {
+            let Some(config) = generations.borrow_and_update().config.clone() else {
+                return;
+            };
+            if let Ok((client, mut conn)) = config.connect().await {
                 let subscribe = async {
                     if client.batch_execute("LISTEN bytebase_signal").await.is_ok() {
                         self.state().ready = true;
@@ -111,6 +116,7 @@ impl Signals {
                 tokio::select! {
                     _ = subscribe => {},
                     _ = receive => {},
+                    _ = generations.changed() => { self.state().ready = false; continue; },
                 }
             }
             // Preserve registered runs across reconnects. A missing

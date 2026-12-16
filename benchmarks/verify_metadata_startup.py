@@ -8,11 +8,13 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 from verify_login import PIN, call
 from verify_logout import app
 from verify_sessions import sql, pg_tool
 from verify_signup import METHOD, ORIGIN
 from verify_task_pg import wait_for
+from verify_pg_preview import target
 
 VERSIONS = '3.24.2,3.25.0,3.25.1,3.25.2,3.25.3'
 
@@ -52,9 +54,11 @@ def server(root,binary,url,is_go,label):
     return app(binary,url,root,go=is_go,go_args=['--ha'],prefix='startup-'+label)
 
 
-def fresh(root,binary,url,is_go):
+def fresh(root,binary,url,is_go,check_transport=None):
     credentials=dict(email='signup@example.com',password='first-fixture')
     with server(root,binary,url,is_go,'fresh') as port:
+        if check_transport:
+            check_transport(url,is_go)
         assert history(url)=='3.25.3'
         assert sql(url,'SELECT count(*) FROM workspace')=='0'
         secret=sql(url,"SELECT payload->>'authSecret' FROM server_config")
@@ -337,15 +341,127 @@ def verify(root,latest,binaries):
     return cases
 
 
+def encrypted_sessions(url,is_go,mutual):
+    sessions = ''' FROM pg_stat_activity a JOIN pg_stat_ssl s USING(pid)
+                   WHERE a.datname=current_database() AND a.pid<>pg_backend_pid()
+                   AND a.backend_type='client backend' '''
+    condition = 'ssl AND client_dn IS NOT NULL' if mutual else 'ssl'
+    secure = f'SELECT count(*)>0 AND bool_and({condition})' + sessions
+    wait_for(url,secure,'t')
+    if not is_go:
+        listener = sessions + " AND query='LISTEN bytebase_signal' AND state='idle'"
+        wait_for(url,'SELECT count(*)'+listener,'1')
+        old = int(sql(url,'SELECT pid'+listener))
+        assert sql(url,'SELECT pg_terminate_backend(pid)'+listener+f' AND pid={old}')=='t'
+        wait_for(url,'SELECT count(*)'+listener+f' AND pid<>{old}','1')
+        assert sql(url,secure)=='t'
+
+
+def verify_tls(root,binaries):
+    cases=[]
+    for mutual in (False,True):
+        label='mtls' if mutual else 'tls'
+        directory=root/label
+        directory.mkdir()
+        with target(directory,tls=True,client_cert=mutual) as number:
+            pg=directory/'target'
+            prefix=f'postgresql://preview:synthetic-pg-fixture@127.0.0.1:{number}/'
+            params=f'?sslmode=verify-full&sslrootcert={pg}/ca.pem'
+            if mutual:
+                failure(directory,binaries[1],prefix+'zulu'+params,False,'client-required','certificate')
+                params+=f'&sslcert={pg}/client.crt&sslkey={pg}/client.key'
+            else:
+                failure(directory,binaries[1],prefix.replace('127.0.0.1','localhost')+'zulu'+params,
+                        False,'wrong-name','NotValidForName')
+                failure(directory,binaries[1],prefix+'zulu'+params.replace('ca.pem','client.crt'),
+                        False,'untrusted','UnknownIssuer')
+            assert sql(prefix+'zulu'+params,"SELECT to_regclass('principal') IS NULL")=='t'
+            states=[]
+            for i,(binary,name) in enumerate(zip(binaries,('alpha','zulu'),strict=True)):
+                states.append(fresh(directory,binary,prefix+name+params,i==0,
+                                    lambda url,go: encrypted_sessions(url,go,mutual)))
+            assert states[0]==states[1],states
+            cases.append(dict(states[0],name=label+' signup, audit and login across restart',
+                              encrypted=True,rust_listener_reconnected=True))
+    return cases
+
+
+def rotation(root,binaries):
+    # Each replica sees its own role password and mTLS credentials. Inspect
+    # activity from the local fixture socket, independently of the rotated URL.
+    results=[]
+    for i,binary in enumerate(binaries):
+        directory=root/f'rotate-{i}'
+        directory.mkdir()
+        with target(directory,tls=True,client_cert=True) as number:
+            pg=directory/'target'
+            local=f'postgresql://preview@/alpha?host={directory}&port={number}'
+            initial=(f'postgresql://preview:synthetic-pg-fixture@127.0.0.1:{number}/alpha'
+                     f'?sslmode=verify-full&sslrootcert={pg}/ca.pem'
+                     f'&sslcert={pg}/client.crt&sslkey={pg}/client.key&application_name=before')
+            file=directory/'url'
+            file.write_text(initial+'\n')
+            file.chmod(0o600)
+            credentials=dict(email='rotate@example.com',password='fixture-login')
+            sessions=""" FROM pg_stat_activity a JOIN pg_stat_ssl s USING(pid)
+                      WHERE datname=current_database() AND ssl AND client_dn IS NOT NULL """
+            with server(directory,binary,str(file),i==0,'rotation') as port:
+                created=call(port,dict(**credentials,title='Rotation'),ORIGIN,METHOD)
+                assert created['status']==200
+                workspace=created['body']['user']['workspace']
+                wait_for(local,'SELECT count(*)>0'+sessions+" AND application_name='before'",'t')
+                file.write_text(initial.replace('synthetic-pg-fixture','invalid-fixture'))
+                time.sleep(1.5)
+                assert call(port,dict(**credentials,web=True),ORIGIN)['status']==200
+                # Hold a login across the swap to exercise the old pool drain.
+                with subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',local],
+                        stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as lock, ThreadPoolExecutor(max_workers=1) as executor:
+                    lock.stdin.write('BEGIN; LOCK TABLE principal IN ACCESS EXCLUSIVE MODE; SELECT pg_backend_pid();\n')
+                    lock.stdin.flush()
+                    pid=int(lock.stdout.readline().strip())
+                    try:
+                        pending=executor.submit(call,port,dict(**credentials,web=True),ORIGIN)
+                        wait_for(local,'SELECT count(*)>0'+sessions+f" AND {pid}=ANY(pg_blocking_pids(a.pid))",'t')
+                        sql(local,"ALTER ROLE preview PASSWORD 'rotated-fixture'")
+                        rotated=initial.replace('synthetic-pg-fixture','rotated-fixture').replace('=before','=after')
+                        file.write_text(rotated+'\n')
+                        wait_for(local,'SELECT count(*)>0'+sessions+" AND application_name='after'",'t')
+                        if i:
+                            wait_for(local,'SELECT count(*)'+sessions+
+                                     " AND application_name='after' AND query='LISTEN bytebase_signal'",'1')
+                    finally:
+                        lock.communicate('ROLLBACK;\n',timeout=5)
+                    assert pending.result(timeout=5)['status']==200
+                reply=call(port,dict(**credentials,web=True),ORIGIN)
+                assert reply['status']==200 and reply['body']['user']['workspace']==workspace
+            with server(directory,binary,str(file),i==0,'rotated-restart') as port:
+                reply=call(port,dict(**credentials,web=True),ORIGIN)
+                assert reply['status']==200 and reply['body']['user']['workspace']==workspace
+                audit=sql(local,"SELECT payload->>'method' FROM audit_log ORDER BY created_at").splitlines()
+                results.append(dict(name='mutual TLS metadata credential rotation',audit=audit,
+                                    tokens=int(sql(local,'SELECT count(*) FROM web_refresh_token')),
+                                    versions=history(local)))
+    assert results[0]==results[1],results
+    return results[0]
+
+
 def main():
     parser=argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
         parser.add_argument('--'+key,required=True,type=Path)
+    scope=parser.add_mutually_exclusive_group()
+    scope.add_argument('--transport-only',action='store_true')
+    scope.add_argument('--rotation-only',action='store_true')
     args=parser.parse_args()
     latest=source_check(args.source.resolve())
     with tempfile.TemporaryDirectory(prefix='bb-startup-') as tmp:
-        cases=verify(Path(tmp),latest,[args.go_binary.resolve(),args.binary.resolve()])
-    summary=dict(source=PIN,cases=len(cases),web_calls=0,rust_guards=2,status='passed',services_cleaned=True)
+        binaries=[args.go_binary.resolve(),args.binary.resolve()]
+        cases=[] if args.rotation_only else verify_tls(Path(tmp),binaries)
+
+        cases.append(rotation(Path(tmp),binaries))
+        if not (args.transport_only or args.rotation_only):
+            cases.extend(verify(Path(tmp),latest,binaries))
+    summary=dict(source=PIN,cases=len(cases),web_calls=0,rust_guards=0 if args.rotation_only else 3 if args.transport_only else 5,status='passed',services_cleaned=True)
     Path('benchmarks/results/metadata-startup-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases),indent=2)+'\n')
     print(summary)
 

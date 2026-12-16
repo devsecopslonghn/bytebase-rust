@@ -6659,7 +6659,7 @@ took 39 s. The debug build took 40 s. The debug comparison took
 7 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (561 passed, 5 ignored). One release build took 707 s.
 The 6 affected suites took 250 s on that release, with 403 paired
-cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 88 Rust checks. [CI on e5a7c0f](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49809970843) passed all seven jobs in 0:30:48.
 
 Compared default policy, repeated findings, an inline primary key
 correction, inherited workspace rules, a syntax-disabled override and
@@ -6678,7 +6678,7 @@ took 40 s. The debug build took 48 s. The debug comparison took
 7 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (562 passed, 5 ignored). One release build took 706 s.
 The 6 affected suites took 271 s on that release, with 417 paired
-cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 88 Rust checks. [CI on e5a7c0f](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49809970843) passed all seven jobs in 0:30:48.
 
 Grouped with 47de99a for CI. Compared missing WHERE and NULL comparison findings, mixed writes,
 partial correction, repeated findings, project rules and recovery after
@@ -6688,3 +6688,29 @@ issue update comment was inserted. The verifier now waits for that event and com
 the entire history. Only that suite was retried with unchanged binary hashes. Timings
 include the passing attempt.
 See benchmarks/results/m2-default-review-writes-* for timing and suite totals.
+
+### 2026-12-16 PostgreSQL metadata TLS and mutual TLS
+
+
+[CI 49809970843](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49809970843) passed all seven jobs on
+e5a7c0f2dd3d50dccfb4f439e2e3b622bc4dbe4c in 30 min 48 s.
+
+On base e5a7c0f, incremental check took 15 s and 76 focused tests
+took 77 s. The debug build took 85 s. The debug comparison took
+60 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (565 passed, 5 ignored). One release build took 729 s.
+The 10 affected suites took 496 s on that release, with 383 paired
+cases, 64 Connect-Web calls and 81 Rust checks. Full CI pending.
+
+Compared fresh startup, signup, workspace IAM, audit and login after restart on
+isolated hostssl databases against pinned Go. Checked pg_stat_ssl on live
+sessions, terminated the Rust LISTEN session and verified encrypted resubscription.
+Wrong server name, untrusted CA and missing client credentials must fail before migration.
+The executor also recovered a precommit crash on mutual TLS metadata, retaining the
+original managed row and marking the abandoned attempt failed. A blocked refresh
+request timed out under mutual TLS and released its query without spending the token.
+During rotation a failed credential probe left login available. A login under a table
+lock survived the new pool installation, and the new credentials worked on restart.
+These timings cover the final iteration. Earlier debug passes on TLS and cancellation
+preceded the integrated credential rotation check.
+See benchmarks/results/m2-metadata-tls-* for timing and suite totals.

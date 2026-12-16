@@ -1,0 +1,86 @@
+{
+  "metadata_startup": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 9,
+    "web_calls": 0,
+    "rust_guards": 5,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "login": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 79,
+    "oracle": "full Go app --ha",
+    "rust": "release Connect server",
+    "rest_cases": 31,
+    "rest_audit_agent_difference": "internal grpc-go vs original HTTP client",
+    "web_flows": 4,
+    "web_calls": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "refresh": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 113,
+    "oracle": "full Go app --ha (cold metadata reads)",
+    "connect_web_calls": 12,
+    "parser_diagnostics_matched": 12,
+    "parser_diagnostic_differences": 0,
+    "services_cleaned": true,
+    "status": "passed",
+    "web_calls": 12
+  },
+  "instance_sync": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "web_calls": 8,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_sync": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 35,
+    "web_calls": 8,
+    "rust_guards": 4,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pg_recovery": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 8,
+    "web_calls": 0,
+    "rust_guards": 2,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_executor": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 51,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_run_cancel": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "review_restart": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 18,
+    "rust_guards": 62,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_automatic": {
+    "rust_guards": 8,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 28,
+    "status": "passed",
+    "services_cleaned": true
+  }
+}

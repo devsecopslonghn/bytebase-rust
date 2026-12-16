@@ -1,13 +1,73 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 6,
+    "cases": 8,
     "web_calls": 0,
     "rust_guards": 2,
     "status": "passed",
     "services_cleaned": true
   },
   "cases": [
+    {
+      "runs": [
+        [
+          1,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ]
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        [
+          1,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          1,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 65
+              }
+            }
+          }
+        ]
+      ],
+      "delivery": null,
+      "balance": "42",
+      "note": "initial",
+      "writes": [],
+      "metadata_transport": "mutual TLS"
+    },
+    {
+      "metadata_transport": "mutual TLS",
+      "deadline_status": 500,
+      "blocked_query_released": true,
+      "session_preserved": true
+    },
     {
       "runs": [
         [

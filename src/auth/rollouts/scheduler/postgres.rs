@@ -289,17 +289,16 @@ impl Attempt {
 }
 
 impl AuthService {
-    pub async fn run_postgres_tasks(self, config: Config, stopping: watch::Receiver<bool>) {
+    pub async fn run_postgres_tasks(self, stopping: watch::Receiver<bool>) {
         let signals = self.signals.clone();
         tokio::select! {
-            _ = signals.listen(&config) => {},
-            _ = self.dispatch_postgres(&config, &signals, &stopping) => {},
+            _ = signals.listen(&self.pool) => {},
+            _ = self.dispatch_postgres(&signals, &stopping) => {},
         }
     }
 
     async fn dispatch_postgres(
         &self,
-        config: &Config,
         signals: &signals::Signals,
         stopping: &watch::Receiver<bool>,
     ) {
@@ -342,7 +341,7 @@ impl AuthService {
             }
             while running.len() < CAPACITY {
                 match self
-                    .postgres_once(config, signals, stopping, &mut cursor, &mut running)
+                    .postgres_once(signals, stopping, &mut cursor, &mut running)
                     .await
                 {
                     Ok(true) => continue,
@@ -358,13 +357,17 @@ impl AuthService {
 
     async fn postgres_once(
         &self,
-        config: &Config,
         signals: &signals::Signals,
         stopping: &watch::Receiver<bool>,
         cursor: &mut (String, i64),
         running: &mut JoinSet<Result<(), Error>>,
     ) -> Result<bool, Error> {
-        let (mut db, conn) = config.connect(NoTls).await?;
+        let (mut db, conn) = self
+            .pool
+            .connection()
+            .map_err(|e| Error::Other(e.to_owned()))?
+            .connect()
+            .await?;
         tokio::spawn(conn);
         let mut tx = db.transaction().await?;
         let previous = cursor.clone();

@@ -1,5 +1,5 @@
+use crate::store::metadata_connection::Pool;
 use crate::{auth::iam_condition, store::metadata_json};
-use deadpool_postgres::Pool;
 use prost_reflect::DynamicMessage;
 use serde::Serialize;
 use std::{
@@ -22,8 +22,8 @@ pub struct WorkspaceStore {
     pub(super) pool: Pool,
 }
 impl WorkspaceStore {
-    pub fn new(pool: Pool) -> Self {
-        Self { pool }
+    pub fn new(pool: impl Into<Pool>) -> Self {
+        Self { pool: pool.into() }
     }
 
     pub async fn find(

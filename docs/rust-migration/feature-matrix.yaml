@@ -2565,16 +2565,45 @@
       "source_paths": [
         "backend/migrator/migration/LATEST.sql",
         "backend/migrator",
-        "backend/store"
+        "backend/store",
+        "backend/store/db_connection.go"
       ],
-      "source_symbols": ["MigrateSchema", "withMigrationGuard", "runSchemaMigration", "executeMigration", "AcquireAdvisoryXactLock", "migrate3_13_21", "convertUserIDToEmail", "migrate3_21_1", "findMigration3_21_1Candidates"],
+      "source_symbols": [
+        "MigrateSchema",
+        "withMigrationGuard",
+        "runSchemaMigration",
+        "executeMigration",
+        "AcquireAdvisoryXactLock",
+        "migrate3_13_21",
+        "convertUserIDToEmail",
+        "migrate3_21_1",
+        "findMigration3_21_1Candidates",
+        "NewDBConnectionManager",
+        "createConnectionWithTracer",
+        "readURLFromFile",
+        "watchFile",
+        "reloadConnection"
+      ],
       "contracts": [
-        "Fresh install, upgrades, transactions, camelCase JSONB, workspace/project key isolation"
+        "Fresh install, upgrades, transactions, camelCase JSONB, workspace/project key isolation",
+        "Explicit local disable or single TCP host with verify-full, dedicated CA and optional client certificate. Reconnect metadata workers with the same policy. Probe rotated credentials for the same database before replacing live sessions."
       ],
       "dependencies": [
         "PostgreSQL"
       ],
-      "rust_paths": ["src/main.rs", "src/migrator.rs", "src/migrator/drafts.rs", "src/migrator/audit.rs", "src/migrator/steps.rs", "resources/migrations"],
+      "rust_paths": [
+        "src/main.rs",
+        "src/migrator.rs",
+        "src/migrator/drafts.rs",
+        "src/migrator/audit.rs",
+        "src/migrator/steps.rs",
+        "resources/migrations",
+        "src/store/metadata_connection.rs",
+        "src/store/request.rs",
+        "src/auth/signals.rs",
+        "src/auth/instances/periodic.rs",
+        "src/auth/rollouts/scheduler/postgres.rs"
+      ],
       "checks": [
         "benchmarks/verify_metadata_startup.py",
         "benchmarks/results/metadata-startup-cases.json",
@@ -2587,7 +2616,10 @@
         "benchmarks/results/metadata-startup-pilot.json",
         "Historical 3.5.14 through 3.25.3 with credential and workspace preservation, missing end user and resume.",
         "Historical 3.13.20 through 3.25.3 with interruption and resume during the audit identity backfill.",
-        "Fresh public schema, signup, restart, cross-language contention, reconstructed 3.24.2 and historical 3.21.0 upgrades. Draft backfill includes high-water capture, plan locks and batch recovery. Earlier versions and search tokenization parity remain open."
+        "Fresh public schema, signup, restart, cross-language contention, reconstructed 3.24.2 and historical 3.21.0 upgrades. Draft backfill includes high-water capture, plan locks and batch recovery. Earlier versions and search tokenization parity remain open.",
+        "benchmarks/verify_task_pg_recovery.py",
+        "benchmarks/results/m2-metadata-tls-affected.json",
+        "benchmarks/results/m2-metadata-tls-timings.json"
       ],
       "status": "implementing"
     },

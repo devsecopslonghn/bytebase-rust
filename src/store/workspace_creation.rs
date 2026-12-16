@@ -3,7 +3,7 @@ use super::{
     request::{Error, RequestDb},
     workspaces::Workspace,
 };
-use deadpool_postgres::Pool;
+use crate::store::metadata_connection::Pool;
 use prost_reflect::{DynamicMessage, ReflectMessage};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -46,7 +46,7 @@ pub struct WorkspaceCreator {
     db: RequestDb,
 }
 impl WorkspaceCreator {
-    pub fn new(pool: Pool) -> Self {
+    pub fn new(pool: impl Into<Pool>) -> Self {
         Self {
             db: RequestDb::new(pool, None),
         }

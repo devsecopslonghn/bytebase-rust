@@ -3054,9 +3054,16 @@ Overlapping DML and mixed reviewer availability have affected coverage.
 ### 2026-12-16 PostgreSQL default review policy resolution
 
 Fresh PostgreSQL table previews have affected coverage for default
-and inherited review rules. Full CI pending.
+and inherited review rules. [CI on e5a7c0f](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49809970843) passed all seven jobs in 0:30:48.
 
 ### 2026-12-16 PostgreSQL writes under default review rules
 
 Default PostgreSQL policies cover bounded integer writes on known
-synchronized targets. Full CI pending.
+synchronized targets. [CI on e5a7c0f](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49809970843) passed all seven jobs in 0:30:48.
+
+### 2026-12-16 PostgreSQL metadata TLS and mutual TLS
+
+The metadata pool and dedicated worker connections support verified TLS
+and optional client credentials. Absolute URL files can rotate credentials for
+the same target. Changing only the contents of referenced PEM files needs restart.
+Full CI pending.

@@ -1,4 +1,5 @@
 //! Authenticated workspace bootstrap for the browser.
+use crate::store::metadata_connection::Pool;
 use crate::{
     auth::{
         login_policy::LoginPolicy,
@@ -10,7 +11,6 @@ use crate::{
 };
 use buffa_types::google::protobuf::Timestamp;
 use connectrpc::ConnectError;
-use deadpool_postgres::Pool;
 use prost_reflect::DynamicMessage;
 use std::{
     collections::VecDeque,

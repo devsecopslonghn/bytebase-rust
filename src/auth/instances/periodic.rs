@@ -8,7 +8,6 @@ use std::{
     collections::HashMap,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
-use tokio_postgres::{Config, NoTls};
 
 const PERIOD: Duration = Duration::from_secs(15 * 60);
 
@@ -36,29 +35,26 @@ fn due(meta: &DynamicMessage, interval: i64, now: i128) -> bool {
 }
 
 impl AuthService {
-    pub async fn run_instance_syncs(self, config: Config) {
+    pub async fn run_instance_syncs(self) {
         let mut ticker = tokio::time::interval(PERIOD);
         ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         ticker.tick().await;
         loop {
             ticker.tick().await;
-            if self.scan_instance_syncs(&config).await.is_err() {
+            if self.scan_instance_syncs().await.is_err() {
                 eprintln!("periodic instance discovery failed");
             }
         }
     }
 
-    async fn scan_instance_syncs(
-        &self,
-        config: &Config,
-    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    async fn scan_instance_syncs(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         let db = RequestDb::new(self.pool.clone(), None);
         if !self.can_scan_runs(&db).await {
             return Ok(());
         }
         // One dedicated lock connection per scan keeps the metadata pool
         // available during managed I/O. Dropping it rolls the lock back.
-        let (mut client, conn) = config.connect(NoTls).await?;
+        let (mut client, conn) = self.pool.connection()?.connect().await?;
         tokio::spawn(conn);
         let tx = client.transaction().await?;
         tx.batch_execute("SET LOCAL idle_in_transaction_session_timeout = 0")

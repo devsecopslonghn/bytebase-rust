@@ -2728,3 +2728,14 @@ For PostgreSQL UPDATE and DELETE reviews under the default rules,
 the worker resolves one relation and its referenced integer columns on
 each synchronized target before passing the complete SQL to the rule
 evaluator. ReviewRun uses the existing atomic result reconciliation.
+
+### PostgreSQL metadata transport
+
+A shared PostgreSQL metadata configuration supplies the
+migration and API pool, notification listener, periodic discovery lock and
+task executor sessions. Verified connections require TLS and validate both
+the chain and the requested host. For absolute URL files a watcher checks
+the contents once per second. It probes a candidate pool and rechecks the file
+before switching new acquisitions and reconnecting LISTEN. Each in-flight
+request retains its original pool and cancellation transport until cleanup.
+Managed databases retain their own policies.

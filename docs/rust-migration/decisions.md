@@ -3001,3 +3001,14 @@ Keep the default-policy DML path bounded to one public table,
 integer assignments and simple integer or NULL predicates. Defer
 unsupported shapes and backup-enabled sheets. A claim must not be
 based on a partial match across targets.
+
+### PostgreSQL metadata transport
+
+Support explicit local disable and single-host verify-full with PEM roots.
+Require a matching certificate and private key for client authentication.
+Keep the user, database, connection target, options, channel binding and
+TLS mode fixed on reload. Direct URLs remain static. Restart for changes to
+certificate contents at unchanged paths. The Go file watcher uses fsnotify
+and supports broader changes. Relative paths, cross-database switches,
+other pgx modes, multi-host TLS and cloud authentication
+remain outside this implementation.

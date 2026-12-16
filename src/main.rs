@@ -22,27 +22,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let mut heartbeat = None;
     let (stop_targets, _) = tokio::sync::watch::channel(false);
     let app = if let Ok(url) = env::var("BYTEBASE_METADATA_URL") {
-        let config: tokio_postgres::Config = url.parse()?;
-        if !matches!(
-            config.get_ssl_mode(),
-            tokio_postgres::config::SslMode::Disable
-        ) {
-            return Err("metadata TLS is not configured yet; this slice requires explicit sslmode=disable on disposable/local metadata".into());
-        }
-        let pool = deadpool_postgres::Pool::builder(deadpool_postgres::Manager::new(
-            config.clone(),
-            tokio_postgres::NoTls,
-        ))
-        .max_size(4)
-        .runtime(deadpool_postgres::Runtime::Tokio1)
-        .wait_timeout(Some(Duration::from_secs(10)))
-        .create_timeout(Some(Duration::from_secs(5)))
-        .build()?;
+        let (pool, file) = bytebase_rust::store::metadata_connection::Pool::open(&url)?;
         migrator::migrate(&pool).await?;
-        let auth = bytebase_rust::auth::service::AuthService::load(pool, saas, mode)
+        let auth = bytebase_rust::auth::service::AuthService::load(pool.clone(), saas, mode)
             .await?
             .with_rollout_checks(&mut workers)
             .with_approval_checks(&mut workers);
+        if let Some(file) = file {
+            workers.spawn(file.watch(pool));
+        }
         let (stop, shutdown_rx) = tokio::sync::oneshot::channel();
         heartbeat = Some((
             stop,
@@ -50,13 +38,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
         ));
         workers.spawn(auth.clone().run_cleaner());
         workers.spawn(auth.clone().run_database_syncs());
-        workers.spawn(auth.clone().run_instance_syncs(config.clone()));
+        workers.spawn(auth.clone().run_instance_syncs());
         workers.spawn(auth.clone().run_pending_tasks());
         workers.spawn(auth.clone().run_available_tasks());
-        workers.spawn(
-            auth.clone()
-                .run_postgres_tasks(config, stop_targets.subscribe()),
-        );
+        workers.spawn(auth.clone().run_postgres_tasks(stop_targets.subscribe()));
         workers.spawn(auth.clone().run_plan_check_worker(mode));
         workers.spawn(auth.clone().run_review_worker());
         bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)

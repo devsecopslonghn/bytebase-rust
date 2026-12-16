@@ -1,9 +1,9 @@
+use crate::store::metadata_connection::Pool;
 use crate::store::metadata_json;
 use base64::{
     Engine, alphabet,
     engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig},
 };
-use deadpool_postgres::Pool;
 use prost_reflect::{DynamicMessage, Value as ProtoValue};
 use ring::signature;
 use serde::Serialize;
@@ -250,9 +250,9 @@ pub struct SessionPolicy {
     pub(super) deadline: Option<std::time::Instant>,
 }
 impl SessionPolicy {
-    pub fn new(pool: Pool, verifier: LicenseVerifier) -> Self {
+    pub fn new(pool: impl Into<Pool>, verifier: LicenseVerifier) -> Self {
         Self {
-            pool,
+            pool: pool.into(),
             verifier,
             deadline: None,
         }

@@ -1,4 +1,5 @@
-use deadpool_postgres::{Pool, PoolError};
+use crate::store::metadata_connection::Pool;
+use deadpool_postgres::PoolError;
 use std::{error::Error, fmt, time::SystemTime};
 use tokio_postgres::Row;
 
@@ -46,8 +47,8 @@ pub struct WebRefreshTokens {
 }
 impl WebRefreshTokens {
     /// Pool/TLS configuration belongs to the metadata owner; these methods never create or migrate tables.
-    pub fn new(pool: Pool) -> Self {
-        Self { pool }
+    pub fn new(pool: impl Into<Pool>) -> Self {
+        Self { pool: pool.into() }
     }
 
     /// The database assigns created_at, matching the source store's ignored create field.

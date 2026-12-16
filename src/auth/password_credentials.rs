@@ -1,12 +1,12 @@
 use super::principal::{Principal, PrincipalResolver};
 use crate::store::login_attempts::{AttemptKind, LoginAttempts};
+use crate::store::metadata_connection::Pool;
 use base64::{
     Engine,
     alphabet::Alphabet,
     engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig},
 };
 use connectrpc::ConnectError;
-use deadpool_postgres::Pool;
 use std::sync::{Arc, LazyLock};
 use subtle::ConstantTimeEq;
 use tokio::sync::Semaphore;
@@ -102,8 +102,8 @@ pub struct PasswordCredentials {
     pool: Pool,
 }
 impl PasswordCredentials {
-    pub fn new(pool: Pool) -> Self {
-        Self { pool }
+    pub fn new(pool: impl Into<Pool>) -> Self {
+        Self { pool: pool.into() }
     }
     /// This is the credential stage, before web/type, workspace, restrictions, MFA and session issuance.
     pub async fn verify(&self, email: &str, password: &[u8]) -> Result<Principal, ConnectError> {

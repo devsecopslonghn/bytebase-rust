@@ -1,5 +1,5 @@
 use super::request::{Error, RequestDb};
-use deadpool_postgres::Pool;
+use crate::store::metadata_connection::Pool;
 use std::time::Instant;
 use tokio_postgres::GenericClient;
 
@@ -26,7 +26,7 @@ pub struct LoginAttempts {
     db: RequestDb,
 }
 impl LoginAttempts {
-    pub fn new(pool: Pool, deadline: Option<Instant>) -> Self {
+    pub fn new(pool: impl Into<Pool>, deadline: Option<Instant>) -> Self {
         Self {
             db: RequestDb::new(pool, deadline),
         }

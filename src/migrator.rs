@@ -3,7 +3,7 @@
 mod audit;
 mod drafts;
 mod steps;
-use deadpool_postgres::Pool;
+use bytebase_rust::store::metadata_connection::Pool;
 use std::error::Error;
 use steps::STEPS;
 use tokio_postgres::Client;

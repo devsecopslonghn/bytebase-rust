@@ -1,7 +1,7 @@
-use deadpool_postgres::Pool;
+use crate::store::metadata_connection::Pool;
 use std::{fmt, future::Future, pin::Pin, time::Instant};
 use tokio::sync::oneshot;
-use tokio_postgres::{NoTls, Row, types::ToSql};
+use tokio_postgres::{Row, types::ToSql};
 
 pub type Parameters = Vec<Box<dyn ToSql + Sync + Send>>;
 #[derive(Debug)]
@@ -46,8 +46,11 @@ pub struct RequestDb {
     pub deadline: Option<Instant>,
 }
 impl RequestDb {
-    pub fn new(pool: Pool, deadline: Option<Instant>) -> Self {
-        Self { pool, deadline }
+    pub fn new(pool: impl Into<Pool>, deadline: Option<Instant>) -> Self {
+        Self {
+            pool: pool.into(),
+            deadline,
+        }
     }
     pub async fn run<T, F>(&self, operation: F) -> Result<T, Error>
     where
@@ -59,12 +62,14 @@ impl RequestDb {
             + Send
             + 'static,
     {
+        // Keep cancellation paired with the credentials used to acquire the session.
+        let pool = self.pool.snapshot();
         let mut client = if let Some(deadline) = self.deadline {
-            tokio::time::timeout_at(deadline.into(), self.pool.get())
+            tokio::time::timeout_at(deadline.into(), pool.get())
                 .await
                 .map_err(|_| Error::Deadline(false))?
         } else {
-            self.pool.get().await
+            pool.get().await
         }
         .map_err(|e| Error::Other(e.to_string()))?;
         if self.deadline.is_some_and(|d| Instant::now() >= d) {
@@ -97,7 +102,7 @@ impl RequestDb {
                     let _ = send.send(Err(error));
                     // pgx reports context errors before asynchronous CancelRequest/connection cleanup finishes.
                     let cleanup = async {
-                        let _ = client.cancel_token().cancel_query(NoTls).await;
+                        pool.cancel(client.cancel_token()).await;
                         let _ = client.simple_query("").await;
                     };
                     let _ = tokio::time::timeout(std::time::Duration::from_secs(15), cleanup).await;

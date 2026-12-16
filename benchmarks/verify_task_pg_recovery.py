@@ -2,6 +2,10 @@
 """Stop the two fixture servers on either side of target commit, then restart."""
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import time
+import verify_refresh as refresh
 from contextlib import ExitStack
 import json
 from pathlib import Path
@@ -209,10 +213,35 @@ def concurrent_stop(root,urls,targets,binaries,first):
         return results[0]
 
 
+def cancel_metadata(root,binaries,urls):
+    token='deadline-fixture'
+    digest=base64.urlsafe_b64encode(hashlib.sha256(token.encode()).digest()).decode().rstrip('=')
+    answers=[]
+    for i,(binary,url) in enumerate(zip(binaries,urls,strict=True)):
+        sql(url,f"""TRUNCATE web_refresh_token;
+            INSERT INTO web_refresh_token(token_hash,user_email,expires_at)
+            VALUES ('{digest}','a@example.com',to_timestamp({refresh.EXPIRY}))""")
+        headers={'Cookie':'access-token='+refresh.jwt(expiry=int(time.time())-60)+'; refresh-token='+token,
+                 'Connect-Timeout-Ms':'750'}
+        with app(binary,url,root,go=i==0,go_args=['--ha'],prefix='metadata-cancel') as port:
+            with refresh.hold_session(url,digest) as pid,ThreadPoolExecutor(max_workers=1) as executor:
+                future=executor.submit(refresh.call,port,headers)
+                assert refresh.blocked(url,pid)==1
+                result=future.result(timeout=5)
+                assert result['status']==500
+                refresh.settled_cancellation(url,pid)
+            assert refresh.rows(url)==[dict(hash=digest,email='a@example.com',expires_us=refresh.EXPIRY*1000000)]
+            answers.append({k:result[k] for k in ('status','content_type','encoding','body','cookies')})
+    assert answers[0]==answers[1],answers
+    return dict(metadata_transport='mutual TLS',deadline_status=answers[0]['status'],
+                blocked_query_released=True,session_preserved=True)
+
+
 def main():
     parser=argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
         parser.add_argument('--'+key,required=True,type=Path)
+    parser.add_argument('--metadata-tls-only',action='store_true')
     args=parser.parse_args()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=args.source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=args.source,check=True)
@@ -238,6 +267,26 @@ def main():
             seed_org(urls)
             for url,port in zip(urls,numbers):
                 seed(url,port)
+            # Copy only the synthetic bootstrap into a separate hostssl cluster.
+            # The precommit crash must leave the managed rows intact for phase 1.
+            directory=root/'metadata'
+            directory.mkdir()
+            with target(directory,tls=True,client_cert=True) as port:
+                pg=directory/'target'
+                secure=[]
+                for url,db in zip(urls,('alpha','zulu'),strict=True):
+                    dest=(f'postgresql://preview:synthetic-pg-fixture@127.0.0.1:{port}/{db}'
+                          f'?sslmode=verify-full&sslrootcert={pg}/ca.pem'
+                          f'&sslcert={pg}/client.crt&sslkey={pg}/client.key')
+                    dump=subprocess.check_output([pg_tool('pg_dump'),'-Fp','--no-owner','--no-acl',url])
+                    subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',dest],
+                                   input=dump,check=True,stdout=subprocess.DEVNULL)
+                    secure.append(dest)
+                recovered=run_phase(directory,secure,targets,binaries,1)
+                cases.append(dict(recovered,metadata_transport='mutual TLS'))
+                cases.append(cancel_metadata(directory,binaries,secure))
+            if args.metadata_tls_only:
+                return
             for phase in [1,2,3]:
                 cases.append(run_phase(root,urls,targets,binaries,phase))
             for first in (4,6,8):
@@ -247,7 +296,7 @@ def main():
                 cases.append(concurrent_stop(root,urls,targets,binaries,first))
         with servers(root,*binaries,prefix='task-pg-init',after_stop=exercise):
             pass
-    summary=dict(source=PIN,cases=len(cases),web_calls=0,rust_guards=2,status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=len(cases),web_calls=0,rust_guards=0 if args.metadata_tls_only else 2,status='passed',services_cleaned=True)
     Path('benchmarks/results/task-pg-recovery-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases),indent=2)+'\n')
     print(summary)
 

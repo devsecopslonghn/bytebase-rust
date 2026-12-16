@@ -3,6 +3,7 @@ use super::{
     principal::{Principal, PrincipalKind, PrincipalResolver},
     tokens,
 };
+use crate::store::metadata_connection::Pool;
 use crate::store::{metadata_json, web_refresh_tokens::WebRefreshTokens};
 use axum::{
     extract::{ConnectInfo, Request},
@@ -12,7 +13,6 @@ use axum::{
 };
 use buffa_types::google::protobuf::Empty;
 use connectrpc::{ConnectError, RequestContext, Response, Router, ServiceResult, handler_fn};
-use deadpool_postgres::Pool;
 use serde_json::json;
 use std::{net::SocketAddr, sync::Arc, time::Instant};
 
@@ -65,10 +65,11 @@ pub(super) fn caller_ip(ctx: &RequestContext) -> String {
 }
 impl AuthService {
     pub async fn load(
-        pool: Pool,
+        pool: impl Into<Pool>,
         saas: bool,
         mode: super::session_policy::LicenseMode,
     ) -> Result<Self, Box<dyn std::error::Error>> {
+        let pool: Pool = pool.into();
         let row = pool
             .get()
             .await?

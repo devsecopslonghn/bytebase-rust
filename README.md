@@ -94,11 +94,17 @@ curl -i http://127.0.0.1:8080/healthz
 
 Defaults: loopback port 8080, self-hosted headers. BYTEBASE_SAAS accepts true/false.
 SIGINT/SIGTERM drains for up to 10 seconds. Optional BYTEBASE_METADATA_URL enables
-these routes against dedicated disposable PostgreSQL with explicit
+these routes against dedicated PostgreSQL. For verified TLS use a single TCP host in a
+PostgreSQL URL with `sslmode=verify-full&sslrootcert=/path/ca.pem`. For mutual TLS
+add both `sslcert` and `sslkey` PEM paths. For live credential rotation, set
+BYTEBASE_METADATA_URL to the absolute path of a file containing the URL.
+Keep the same host, port, database, user and TLS mode. The server probes a changed
+URL before switching pools. Restart for certificate changes at unchanged paths.
+For local disposable metadata explicitly set
 `sslmode=disable`. Startup creates an empty metadata schema or automatically
 applies the [pinned metadata migrations](resources/migrations/README.md)
 from 3.5.14 through 3.25.3. Use a snapshot for recovery before an upgrade.
-Other versions, metadata TLS, source CLI/config compatibility, development CORS,
+Other versions, cross-database metadata switching, source CLI/config compatibility, development CORS,
 embedded frontend assets and remaining protocol/config behavior are unfinished.
 BYTEBASE_RELEASE_MODE selects pinned license verification keys (`dev`, the default,
 or `prod`); it is a startup setting, never a request parameter.

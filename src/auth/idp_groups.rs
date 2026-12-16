@@ -1,6 +1,6 @@
 //! The provider owns only local group memberships, never SCIM-managed groups.
+use crate::store::metadata_connection::Pool;
 use crate::store::{metadata_json, request::RequestDb};
-use deadpool_postgres::Pool;
 use serde_json::{Value, json};
 
 pub(super) async fn sync(

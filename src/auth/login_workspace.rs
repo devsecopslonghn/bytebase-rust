@@ -9,8 +9,8 @@ use super::{
     password_credentials::lowercase_email,
     principal::{Principal, PrincipalKind},
 };
+use crate::store::metadata_connection::Pool;
 use crate::store::{request::RequestDb, workspaces::WorkspaceStore};
-use deadpool_postgres::Pool;
 
 #[derive(Clone)]
 pub struct LoginWorkspaceResolver {
@@ -18,8 +18,11 @@ pub struct LoginWorkspaceResolver {
     saas: bool,
 }
 impl LoginWorkspaceResolver {
-    pub fn new(pool: Pool, saas: bool) -> Self {
-        Self { pool, saas }
+    pub fn new(pool: impl Into<Pool>, saas: bool) -> Self {
+        Self {
+            pool: pool.into(),
+            saas,
+        }
     }
     /// Selects an existing workspace. Use for_login for the subsequent provisioning step.
     pub async fn resolve(&self, user: &Principal, preferred: &str) -> Result<String, String> {

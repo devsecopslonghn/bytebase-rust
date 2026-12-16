@@ -10,6 +10,7 @@ pub mod identity_provider;
 pub(crate) mod issue_comment_filter;
 pub(crate) mod issue_filter;
 pub mod login_attempts;
+pub mod metadata_connection;
 pub mod metadata_json;
 pub mod pagination;
 pub(crate) mod plan_filter;

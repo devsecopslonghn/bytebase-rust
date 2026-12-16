@@ -1,13 +1,63 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 6,
+    "cases": 9,
     "web_calls": 0,
-    "rust_guards": 2,
+    "rust_guards": 5,
     "status": "passed",
     "services_cleaned": true
   },
   "cases": [
+    {
+      "name": "tls signup, audit and login across restart",
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/signup@example.com"
+            ]
+          }
+        ]
+      },
+      "audit": [
+        "/bytebase.v1.AuthService/Signup",
+        "/bytebase.v1.AuthService/Login"
+      ],
+      "encrypted": true,
+      "rust_listener_reconnected": true
+    },
+    {
+      "name": "mtls signup, audit and login across restart",
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/signup@example.com"
+            ]
+          }
+        ]
+      },
+      "audit": [
+        "/bytebase.v1.AuthService/Signup",
+        "/bytebase.v1.AuthService/Login"
+      ],
+      "encrypted": true,
+      "rust_listener_reconnected": true
+    },
+    {
+      "name": "mutual TLS metadata credential rotation",
+      "audit": [
+        "/bytebase.v1.AuthService/Signup",
+        "/bytebase.v1.AuthService/Login",
+        "/bytebase.v1.AuthService/Login",
+        "/bytebase.v1.AuthService/Login",
+        "/bytebase.v1.AuthService/Login"
+      ],
+      "tokens": 5,
+      "versions": "3.25.3"
+    },
     {
       "name": "first signup and login across restart",
       "iam": {
@@ -24,7 +74,7 @@
         "/bytebase.v1.AuthService/Signup",
         "/bytebase.v1.AuthService/Login"
       ],
-      "schema_sha256": "c94cd2de2f1380cb26eb90ca251d53a77011266aca963f107926befdf45b1461"
+      "schema_sha256": "2949b819145cf49f519ba1b4bd7fa4497b101ff9a840888374d910840ffd0ba2"
     },
     {
       "name": "rollback version record and resume",
@@ -107,7 +157,7 @@
           true
         ]
       },
-      "schema_sha256": "c94cd2de2f1380cb26eb90ca251d53a77011266aca963f107926befdf45b1461"
+      "schema_sha256": "2949b819145cf49f519ba1b4bd7fa4497b101ff9a840888374d910840ffd0ba2"
     },
     {
       "name": "3.21.0 upgrade with interrupted second batch",
@@ -1730,7 +1780,7 @@
         "3.25.2",
         "3.25.3"
       ],
-      "schema_sha256": "ec29ee4ab0c99289732ab259316bcd8fe79139bd48f237275b160a8189ce9c8b"
+      "schema_sha256": "d0c501d36683c0394a2a89ad665c9ab753c40c86c4752bf9dfbb292e6de20d78"
     },
     {
       "name": "3.13.20 audit identity upgrade with second batch rollback",
@@ -1867,7 +1917,7 @@
         "3.25.2",
         "3.25.3"
       ],
-      "schema_sha256": "de083e88ed2074b9bfd82708a9e8cc5a1121ac24f6bc9e059daa8ddda1c9feaa"
+      "schema_sha256": "ac691fb2c0d7d31ed4c777ed75a5962d99a541cc882d81f9144916658e07b763"
     },
     {
       "name": "legacy settings and schema upgrade from 3.5.14",
@@ -2108,7 +2158,7 @@
         "3.25.2",
         "3.25.3"
       ],
-      "schema_sha256": "0fb170b0debd292217ea4623522c6f7d0c8ba58805d87a2601f908830b8c72e1"
+      "schema_sha256": "0948a3ccf86c4118e9d56729d2649b53f3e2aeb4030fbf04bb29553ff0d1702a"
     },
     {
       "name": "Go and Rust cold start under shared lock",

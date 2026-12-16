@@ -1,5 +1,5 @@
+use crate::store::metadata_connection::Pool;
 use crate::store::metadata_json;
-use deadpool_postgres::Pool;
 use prost_reflect::DynamicMessage;
 use serde::Serialize;
 use serde_json::Value;
@@ -95,8 +95,8 @@ pub struct PrincipalResolver {
     pub(super) pool: Pool,
 }
 impl PrincipalResolver {
-    pub fn new(pool: Pool) -> Self {
-        Self { pool }
+    pub fn new(pool: impl Into<Pool>) -> Self {
+        Self { pool: pool.into() }
     }
     pub async fn resolve(
         &self,

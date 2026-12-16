@@ -2,13 +2,13 @@ use super::{
     principal::{Principal, PrincipalResolver},
     tokens,
 };
+use crate::store::metadata_connection::Pool;
 use crate::store::{
     login_attempts::{AttemptKind, LoginAttempts},
     metadata_json,
 };
 use connectrpc::ConnectError;
 use data_encoding::{Encoding, Specification};
-use deadpool_postgres::Pool;
 use prost_reflect::Value;
 use ring::hmac;
 use std::{
@@ -105,8 +105,8 @@ pub struct MfaCredentials {
     pool: Pool,
 }
 impl MfaCredentials {
-    pub fn new(pool: Pool) -> Self {
-        Self { pool }
+    pub fn new(pool: impl Into<Pool>) -> Self {
+        Self { pool: pool.into() }
     }
     /// Completes the credential challenge; workspace and final Login admission are still required.
     pub async fn complete(

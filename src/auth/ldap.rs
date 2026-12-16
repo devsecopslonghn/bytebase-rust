@@ -1,8 +1,8 @@
 //! Directory Login performs a service bind, a subtree search, then a user bind.
 use super::{idp_login::UserInfo, wire::bytebase::v1::LoginRequest};
 use crate::store::login_attempts::{AttemptKind, LoginAttempts};
+use crate::store::metadata_connection::Pool;
 use connectrpc::ConnectError;
-use deadpool_postgres::Pool;
 use ldap3::{LdapConnAsync, LdapConnSettings, LdapResult, Scope, SearchEntry, ldap_escape};
 use serde::Deserialize;
 use std::time::Duration;

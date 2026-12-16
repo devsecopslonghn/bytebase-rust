@@ -3,7 +3,7 @@ use super::{
     metadata_json,
     request::{Error, Parameters, RequestDb},
 };
-use deadpool_postgres::Pool;
+use crate::store::metadata_connection::Pool;
 use prost_reflect::{DynamicMessage, ReflectMessage};
 use tokio_postgres::Row;
 
@@ -75,7 +75,7 @@ pub struct IdentityProviders {
     db: RequestDb,
 }
 impl IdentityProviders {
-    pub fn new(pool: Pool) -> Self {
+    pub fn new(pool: impl Into<Pool>) -> Self {
         Self {
             db: RequestDb::new(pool, None),
         }
