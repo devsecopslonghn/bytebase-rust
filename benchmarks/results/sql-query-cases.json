@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 269,
+    "cases": 285,
     "web_calls": 60,
     "rust_guards": 26,
     "status": "passed",
@@ -1936,6 +1936,792 @@
           "request": {
             "name": "instances/shared/databases/alpha",
             "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+            "format": "XLSX"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "scaled",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "whole",
+                "millis",
+                "transition",
+                "clock_value"
+              ],
+              "columnTypeNames": [
+                "TIMESTAMP",
+                "TIMESTAMP",
+                "TIMESTAMPTZ",
+                "TIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59Z"
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2024-02-29T12:34:56.120Z",
+                        "accuracy": 3
+                      }
+                    },
+                    {
+                      "timestampTzValue": {
+                        "googleTimestamp": "2025-11-02T06:00:00Z",
+                        "zone": "EST",
+                        "offset": -18000,
+                        "accuracy": 2
+                      }
+                    },
+                    {
+                      "stringValue": "01:02:03.800000"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2025-01-01T00:00:00Z",
+                        "accuracy": 3
+                      }
+                    },
+                    {
+                      "timestampTzValue": {
+                        "googleTimestamp": "2025-11-02T05:30:00Z",
+                        "zone": "EDT",
+                        "offset": -14400,
+                        "accuracy": 2
+                      }
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "whole",
+                  "millis",
+                  "transition",
+                  "clock_value"
+                ],
+                "columnTypeNames": [
+                  "TIMESTAMP",
+                  "TIMESTAMP",
+                  "TIMESTAMPTZ",
+                  "TIME"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "scaled REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "whole",
+                "millis",
+                "transition",
+                "clock_value"
+              ],
+              "columnTypeNames": [
+                "TIMESTAMP",
+                "TIMESTAMP",
+                "TIMESTAMPTZ",
+                "TIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59Z"
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2024-02-29T12:34:56.120Z",
+                        "accuracy": 3
+                      }
+                    },
+                    {
+                      "timestampTzValue": {
+                        "googleTimestamp": "2025-11-02T06:00:00Z",
+                        "zone": "EST",
+                        "offset": -18000,
+                        "accuracy": 2
+                      }
+                    },
+                    {
+                      "stringValue": "01:02:03.800000"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1) LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "whole",
+                  "millis",
+                  "transition",
+                  "clock_value"
+                ],
+                "columnTypeNames": [
+                  "TIMESTAMP",
+                  "TIMESTAMP",
+                  "TIMESTAMPTZ",
+                  "TIME"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1) LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV scaled",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "whole,millis,transition,clock_value\n\"1969-12-31 23:59:59.000000\",\"2024-02-29 12:34:56.120000\",\"2025-11-02T01:00:00-05:00\",\"01:02:03.800000\"\n,\"2025-01-01 00:00:00.000000\",\"2025-11-02T01:30:00-04:00\","
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON scaled",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"clock_value\": \"01:02:03.800000\",\n    \"millis\": \"2024-02-29 12:34:56.120000\",\n    \"transition\": \"2025-11-02T01:00:00-05:00\",\n    \"whole\": \"1969-12-31 23:59:59.000000\"\n  },\n  {\n    \"clock_value\": null,\n    \"millis\": \"2025-01-01 00:00:00.000000\",\n    \"transition\": \"2025-11-02T01:30:00-04:00\",\n    \"whole\": null\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL scaled",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"whole\",\"millis\",\"transition\",\"clock_value\") VALUES ('1969-12-31 23:59:59.000000','2024-02-29 12:34:56.120000','2025-11-02T01:00:00-05:00','01:02:03.800000');\nINSERT INTO \"<table_name>\" (\"whole\",\"millis\",\"transition\",\"clock_value\") VALUES (NULL,'2025-01-01 00:00:00.000000','2025-11-02T01:30:00-04:00',NULL);"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+            "format": "SQL"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX scaled",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "whole"
+                ],
+                [
+                  "B1",
+                  "millis"
+                ],
+                [
+                  "C1",
+                  "transition"
+                ],
+                [
+                  "D1",
+                  "clock_value"
+                ],
+                [
+                  "A2",
+                  "1969-12-31 23:59:59.000000"
+                ],
+                [
+                  "B2",
+                  "2024-02-29 12:34:56.120000"
+                ],
+                [
+                  "C2",
+                  "2025-11-02T01:00:00-05:00"
+                ],
+                [
+                  "D2",
+                  "01:02:03.800000"
+                ],
+                [
+                  "A3",
+                  ""
+                ],
+                [
+                  "B3",
+                  "2025-01-01 00:00:00.000000"
+                ],
+                [
+                  "C3",
+                  "2025-11-02T01:30:00-04:00"
+                ],
+                [
+                  "D3",
+                  ""
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, '2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), '2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);",
+            "format": "XLSX"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "mixed precision",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "ts"
+              ],
+              "columnTypeNames": [
+                "TIMESTAMP"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2000-01-01T01:23:45.600Z",
+                        "accuracy": 6
+                      }
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2000-01-01T01:23:45.678900Z",
+                        "accuracy": 6
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "ts"
+                ],
+                "columnTypeNames": [
+                  "TIMESTAMP"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "mixed precision REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "ts"
+              ],
+              "columnTypeNames": [
+                "TIMESTAMP"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2000-01-01T01:23:45.600Z",
+                        "accuracy": 6
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4) LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "ts"
+                ],
+                "columnTypeNames": [
+                  "TIMESTAMP"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4) LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV mixed precision",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "ts\n\"2000-01-01 01:23:45.600000\"\n\"2000-01-01 01:23:45.678900\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON mixed precision",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"ts\": \"2000-01-01 01:23:45.600000\"\n  },\n  {\n    \"ts\": \"2000-01-01 01:23:45.678900\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL mixed precision",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"ts\") VALUES ('2000-01-01 01:23:45.600000');\nINSERT INTO \"<table_name>\" (\"ts\") VALUES ('2000-01-01 01:23:45.678900');"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+            "format": "SQL"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX mixed precision",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "ts"
+                ],
+                [
+                  "A2",
+                  "2000-01-01 01:23:45.600000"
+                ],
+                [
+                  "A3",
+                  "2000-01-01 01:23:45.678900"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);",
             "format": "XLSX"
           },
           "resource": "instances/shared/databases/alpha",
@@ -11832,6 +12618,234 @@
       ]
     },
     {
+      "label": "precision read",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "stamp"
+              ],
+              "columnTypeNames": [
+                "TIMESTAMPTZ"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampTzValue": {
+                        "googleTimestamp": "2025-11-02T06:00:00Z",
+                        "zone": "EST",
+                        "offset": -18000,
+                        "accuracy": 3
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(3) with time zone AS stamp;"
+            }
+          ],
+          "appliedAccessGrant": "projects/alpha/accessGrants/viewer-precision"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(3) with time zone AS stamp;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(3) with time zone AS stamp;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "stamp"
+                ],
+                "columnTypeNames": [
+                  "TIMESTAMPTZ"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(3) with time zone AS stamp;"
+              }
+            ],
+            "appliedAccessGrant": "projects/alpha/accessGrants/viewer-precision"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export precision export",
+      "reply": {
+        "status": 200,
+        "body": {
+          "appliedAccessGrant": "projects/alpha/accessGrants/viewer-precision",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(3) with time zone AS stamp;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "stamp\n\"2025-11-02T01:00:00-05:00\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(3) with time zone AS stamp;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(3) with time zone AS stamp;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "appliedAccessGrant": "projects/alpha/accessGrants/viewer-precision"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "changed scale",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+              "statement": "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(6) with time zone AS stamp;",
+              "permissionDenied": {
+                "requiredPermissions": [
+                  "bb.sql.select"
+                ],
+                "resources": [
+                  "instances/shared/databases/alpha"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(6) with time zone AS stamp;",
+          "QUERY",
+          {
+            "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+            "duration": "0s"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(6) with time zone AS stamp;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+                "statement": "SELECT '2025-11-02T05:59:59.999999Z'::timestamp(6) with time zone AS stamp;",
+                "permissionDenied": {
+                  "requiredPermissions": [
+                    "bb.sql.select"
+                  ],
+                  "resources": [
+                    "instances/shared/databases/alpha"
+                  ]
+                }
+              }
+            ]
+          },
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "changed instant",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: instances/shared/databases/alpha"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T06:59:59.999999Z'::timestamp(3) with time zone AS stamp;",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+            "duration": "0s"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: instances/shared/databases/alpha"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T06:59:59.999999Z'::timestamp(3) with time zone AS stamp;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
       "label": "structured read",
       "reply": {
         "status": 200,
@@ -17175,7 +18189,9 @@
         "BYTEA",
         "VARBIT",
         "BYTEA",
-        "TIMESTAMPTZ"
+        "TIMESTAMPTZ",
+        "TIMESTAMPTZ",
+        "TIMESTAMP"
       ]
     },
     {
@@ -17335,7 +18351,9 @@
         "BYTEA",
         "VARBIT",
         "BYTEA",
-        "TIMESTAMPTZ"
+        "TIMESTAMPTZ",
+        "TIMESTAMPTZ",
+        "TIMESTAMP"
       ]
     },
     {
@@ -17495,7 +18513,9 @@
         "BYTEA",
         "VARBIT",
         "BYTEA",
-        "TIMESTAMPTZ"
+        "TIMESTAMPTZ",
+        "TIMESTAMPTZ",
+        "TIMESTAMP"
       ]
     },
     {
@@ -17655,7 +18675,9 @@
         "BYTEA",
         "VARBIT",
         "BYTEA",
-        "TIMESTAMPTZ"
+        "TIMESTAMPTZ",
+        "TIMESTAMPTZ",
+        "TIMESTAMP"
       ]
     },
     {

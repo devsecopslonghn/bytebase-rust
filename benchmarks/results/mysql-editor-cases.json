@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 20,
+    "rust_guards": 22,
     "web_calls": 44,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 120,
+    "cases": 128,
     "status": "passed",
     "services_cleaned": true,
     "scope": "editor-only"
@@ -9863,6 +9863,632 @@
       ]
     },
     {
+      "name": "timestamp precision",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "seconds_only",
+                "millis",
+                "clock_value",
+                "short_time",
+                "missing"
+              ],
+              "columnTypeNames": [
+                "DATETIME",
+                "DATETIME",
+                "TIME",
+                "TIME",
+                "DATETIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59Z"
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2000-02-29T01:02:03.120Z",
+                        "accuracy": 3
+                      }
+                    },
+                    {
+                      "stringValue": "01:02:03"
+                    },
+                    {
+                      "stringValue": "12:34:56.79"
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "seconds_only",
+                  "millis",
+                  "clock_value",
+                  "short_time",
+                  "missing"
+                ],
+                "columnTypeNames": [
+                  "DATETIME",
+                  "DATETIME",
+                  "TIME",
+                  "TIME",
+                  "DATETIME"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "timestamp member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "seconds_only",
+                "millis",
+                "clock_value",
+                "short_time",
+                "missing"
+              ],
+              "columnTypeNames": [
+                "DATETIME",
+                "DATETIME",
+                "TIME",
+                "TIME",
+                "DATETIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59Z"
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2000-02-29T01:02:03.120Z",
+                        "accuracy": 3
+                      }
+                    },
+                    {
+                      "stringValue": "01:02:03"
+                    },
+                    {
+                      "stringValue": "12:34:56.79"
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "seconds_only",
+                  "millis",
+                  "clock_value",
+                  "short_time",
+                  "missing"
+                ],
+                "columnTypeNames": [
+                  "DATETIME",
+                  "DATETIME",
+                  "TIME",
+                  "TIME",
+                  "DATETIME"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rounding",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6"
+              ],
+              "columnTypeNames": [
+                "DATETIME",
+                "DATETIME",
+                "DATETIME",
+                "DATETIME",
+                "DATETIME",
+                "DATETIME",
+                "DATETIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2025-01-01T00:00:00Z"
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2025-01-01T00:00:00Z",
+                        "accuracy": 1
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2025-01-01T00:00:00Z",
+                        "accuracy": 2
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2025-01-01T00:00:00Z",
+                        "accuracy": 3
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2025-01-01T00:00:00Z",
+                        "accuracy": 4
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2025-01-01T00:00:00Z",
+                        "accuracy": 5
+                      }
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "2024-12-31T23:59:59.999999Z",
+                        "accuracy": 6
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT CAST('2024-12-31 23:59:59.999999' AS DATETIME(0)) AS d0, CAST('2024-12-31 23:59:59.999999' AS DATETIME(1)) AS d1, CAST('2024-12-31 23:59:59.999999' AS DATETIME(2)) AS d2, CAST('2024-12-31 23:59:59.999999' AS DATETIME(3)) AS d3, CAST('2024-12-31 23:59:59.999999' AS DATETIME(4)) AS d4, CAST('2024-12-31 23:59:59.999999' AS DATETIME(5)) AS d5, CAST('2024-12-31 23:59:59.999999' AS DATETIME(6)) AS d6;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST('2024-12-31 23:59:59.999999' AS DATETIME(0)) AS d0, CAST('2024-12-31 23:59:59.999999' AS DATETIME(1)) AS d1, CAST('2024-12-31 23:59:59.999999' AS DATETIME(2)) AS d2, CAST('2024-12-31 23:59:59.999999' AS DATETIME(3)) AS d3, CAST('2024-12-31 23:59:59.999999' AS DATETIME(4)) AS d4, CAST('2024-12-31 23:59:59.999999' AS DATETIME(5)) AS d5, CAST('2024-12-31 23:59:59.999999' AS DATETIME(6)) AS d6;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST('2024-12-31 23:59:59.999999' AS DATETIME(0)) AS d0, CAST('2024-12-31 23:59:59.999999' AS DATETIME(1)) AS d1, CAST('2024-12-31 23:59:59.999999' AS DATETIME(2)) AS d2, CAST('2024-12-31 23:59:59.999999' AS DATETIME(3)) AS d3, CAST('2024-12-31 23:59:59.999999' AS DATETIME(4)) AS d4, CAST('2024-12-31 23:59:59.999999' AS DATETIME(5)) AS d5, CAST('2024-12-31 23:59:59.999999' AS DATETIME(6)) AS d6;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "d0",
+                  "d1",
+                  "d2",
+                  "d3",
+                  "d4",
+                  "d5",
+                  "d6"
+                ],
+                "columnTypeNames": [
+                  "DATETIME",
+                  "DATETIME",
+                  "DATETIME",
+                  "DATETIME",
+                  "DATETIME",
+                  "DATETIME",
+                  "DATETIME"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT CAST('2024-12-31 23:59:59.999999' AS DATETIME(0)) AS d0, CAST('2024-12-31 23:59:59.999999' AS DATETIME(1)) AS d1, CAST('2024-12-31 23:59:59.999999' AS DATETIME(2)) AS d2, CAST('2024-12-31 23:59:59.999999' AS DATETIME(3)) AS d3, CAST('2024-12-31 23:59:59.999999' AS DATETIME(4)) AS d4, CAST('2024-12-31 23:59:59.999999' AS DATETIME(5)) AS d5, CAST('2024-12-31 23:59:59.999999' AS DATETIME(6)) AS d6;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "mixed scales",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "ts"
+              ],
+              "columnTypeNames": [
+                "DATETIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1970-01-01T00:00:00Z",
+                        "accuracy": 4
+                      }
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1970-01-01T00:00:00.123400Z",
+                        "accuracy": 4
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT CAST('1970-01-01 00:00:00' AS DATETIME(0)) AS ts UNION ALL SELECT CAST('1970-01-01 00:00:00.1234' AS DATETIME(4)) ORDER BY 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST('1970-01-01 00:00:00' AS DATETIME(0)) AS ts UNION ALL SELECT CAST('1970-01-01 00:00:00.1234' AS DATETIME(4)) ORDER BY 1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST('1970-01-01 00:00:00' AS DATETIME(0)) AS ts UNION ALL SELECT CAST('1970-01-01 00:00:00.1234' AS DATETIME(4)) ORDER BY 1;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "ts"
+                ],
+                "columnTypeNames": [
+                  "DATETIME"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT CAST('1970-01-01 00:00:00' AS DATETIME(0)) AS ts UNION ALL SELECT CAST('1970-01-01 00:00:00.1234' AS DATETIME(4)) ORDER BY 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV temporal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+            ],
+            [
+              "local/alpha/statement-1.result.csv",
+              "seconds_only,millis,clock_value,short_time,missing\n\"1969-12-31 23:59:59.000000\",\"2000-02-29 01:02:03.120000\",\"01:02:03\",\"12:34:56.79\","
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON temporal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+            ],
+            [
+              "local/alpha/statement-1.result.json",
+              "[\n  {\n    \"clock_value\": \"01:02:03\",\n    \"millis\": \"2000-02-29 01:02:03.120000\",\n    \"missing\": null,\n    \"seconds_only\": \"1969-12-31 23:59:59.000000\",\n    \"short_time\": \"12:34:56.79\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL temporal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+            ],
+            [
+              "local/alpha/statement-1.result.sql",
+              "INSERT INTO `<table_name>` (`seconds_only`,`millis`,`clock_value`,`short_time`,`missing`) VALUES ('1969-12-31 23:59:59.000000','2000-02-29 01:02:03.120000','01:02:03','12:34:56.79',NULL);"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+            "format": "SQL"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX temporal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;"
+            ],
+            [
+              "local/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "seconds_only"
+                ],
+                [
+                  "B1",
+                  "millis"
+                ],
+                [
+                  "C1",
+                  "clock_value"
+                ],
+                [
+                  "D1",
+                  "short_time"
+                ],
+                [
+                  "E1",
+                  "missing"
+                ],
+                [
+                  "A2",
+                  "1969-12-31 23:59:59.000000"
+                ],
+                [
+                  "B2",
+                  "2000-02-29 01:02:03.120000"
+                ],
+                [
+                  "C2",
+                  "01:02:03"
+                ],
+                [
+                  "D2",
+                  "12:34:56.79"
+                ],
+                [
+                  "E2",
+                  ""
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, CAST(NULL AS DATETIME(0)) AS missing;",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "name": "binary bytes",
       "reply": {
         "status": 200,
@@ -12132,7 +12758,9 @@
       "types": [
         "UNSIGNED BIGINT",
         "DATETIME",
-        "DECIMAL"
+        "DECIMAL",
+        "DATETIME",
+        "DATETIME"
       ],
       "amount": "-4.2000"
     },
@@ -12237,7 +12865,9 @@
       "types": [
         "UNSIGNED BIGINT",
         "DATETIME",
-        "DECIMAL"
+        "DECIMAL",
+        "DATETIME",
+        "DATETIME"
       ],
       "amount": "-4.2000"
     },
@@ -12342,7 +12972,9 @@
       "types": [
         "UNSIGNED BIGINT",
         "DATETIME",
-        "DECIMAL"
+        "DECIMAL",
+        "DATETIME",
+        "DATETIME"
       ],
       "amount": "-4.2000"
     },
@@ -12447,7 +13079,9 @@
       "types": [
         "UNSIGNED BIGINT",
         "DATETIME",
-        "DECIMAL"
+        "DECIMAL",
+        "DATETIME",
+        "DATETIME"
       ],
       "amount": "-4.2000"
     },

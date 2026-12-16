@@ -438,6 +438,12 @@ def grant_cases(urls,ports,reader):
     check('bytes export','viewer-octets',subject=USER,statement=octets,export=True)
     denied('changed bytes',statement=octets.replace('00ff','00fe'))
     denied('changed bytes export',statement=octets.replace('00ff','01ff'),export=True)
+    temporal="SELECT '2025-11-02T05:59:59.999999Z'::timestamp(3) with time zone AS stamp;"
+    grant('viewer-precision',creator=USER,statement=temporal,export=True)
+    check('precision read','viewer-precision',subject=USER,statement=temporal)
+    check('precision export','viewer-precision',subject=USER,statement=temporal,export=True)
+    denied('changed scale',statement=temporal.replace('(3)','(6)'))
+    denied('changed instant',statement=temporal.replace('05:59','06:59'),export=True)
     grant('viewer-structured',creator=USER,statement=structured,export=True)
     check('structured read','viewer-structured',subject=USER,statement=structured)
     check('structured export','viewer-structured',subject=USER,statement=structured,export=True)
@@ -489,9 +495,18 @@ ZONED = ("SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL:
          "UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;")
 
 
+SCALED = ("SELECT '1969-12-31 23:59:59'::timestamp(0) without time zone AS whole, '2024-02-29 12:34:56.12'::timestamp(3) AS millis, "
+          "'2025-11-02T05:59:59.999999Z'::timestamp(2) WITH TIME ZONE AS transition, '01:02:03.789'::time(1) without time zone AS clock_value "
+          "UNION ALL SELECT NULL::timestamp(0), '2024-12-31 23:59:59.999999'::timestamp(3), "
+          "'2025-11-02T05:30:00Z'::timestamp(2) WITH TIME ZONE, NULL::time(1);")
+MIXED_SCALES = ("SELECT '2000-01-01 01:23:45.6'::timestamp(1) AS ts "
+                "UNION ALL SELECT '2000-01-01 01:23:45.6789'::timestamp(4);")
+
+
 def structured_cases(urls,ports):
     records=[]
-    for label,statement in [('documents',DOCUMENTS),('addresses',ADDRESSES),('octets',OCTETS),('bit strings',BITS),('zoned',ZONED)]:
+    for label,statement in [('documents',DOCUMENTS),('addresses',ADDRESSES),('octets',OCTETS),('bit strings',BITS),('zoned',ZONED),
+                            ('scaled',SCALED),('mixed precision',MIXED_SCALES)]:
         for rest in (False,True):
             opts=dict(statement=statement,name=SCOPED if rest else NAME,rest=rest,limit=int(rest))
             answers=[checked(invoke(url,port,**opts),1 if rest else 2) for url,port in zip(urls,ports)]

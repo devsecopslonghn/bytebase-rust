@@ -3101,14 +3101,19 @@ non-key columns through review, execution and rollback preview. [CI on b21e231](
 ### 2026-12-17 MySQL and MariaDB primary key ranges
 
 Bounded primary key ranges now flow through MySQL and MariaDB migration
-tasks, archive and rollback preview. Full CI pending.
+tasks, archive and rollback preview. [CI on 4e0ded4](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49863886777) passed all seven jobs in 0:31:32.
 
 ### 2026-12-17 Compound filters under full review policies
 
 ReviewRun validates bounded compound write filters against every synchronized
-target before claiming a full-policy run. Full CI pending.
+target before claiming a full-policy run. [CI on 4e0ded4](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49863886777) passed all seven jobs in 0:31:32.
 
 ### 2026-12-17 MySQL and MariaDB binary projections
 
 MySQL and MariaDB editor projections preserve binary values through
 query and export. Full CI pending.
+
+### 2026-12-17 SQL editor timestamp precision
+
+PostgreSQL, MySQL and MariaDB support bounded temporal precision in editor
+queries and exports. Full CI pending.

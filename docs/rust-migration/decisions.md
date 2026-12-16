@@ -3081,3 +3081,10 @@ Restrict binary casts to quoted text and NULL with an optional width
 from 1 through 255. Accept complete hexadecimal byte pairs and bit literals
 of at most 64 digits in constant projections. Keep binary UNION arms
 separate from ordinary string arms and reject arbitrary expressions.
+
+### SQL editor timestamp precision
+
+Allow a single precision digit from zero through six in temporal literal
+casts. Support explicit PostgreSQL timestamp zone clauses. Keep existing date, time and explicit zone checks. PostgreSQL defaults
+to six fractional digits when the result has no type modifier. Each target
+applies its own rounding rules. Exports retain the Go formatter's fixed width.

@@ -27,9 +27,9 @@ fn mysql_cast(value: &str, ty: &str) -> Option<&'static str> {
     match ty.to_ascii_uppercase().as_str() {
         "SIGNED" if null || value.parse::<i64>().is_ok() => Some("number"),
         "UNSIGNED" if null || value.parse::<u64>().is_ok() => Some("unsigned"),
-        "DATETIME(6)" => cast_class(value, "timestamp"),
+        dt if dt == "DATETIME" || dt.starts_with("DATETIME(") => cast_class(value, "timestamp"),
         "DATE" => cast_class(value, "date"),
-        "TIME(6)" => cast_class(value, "time"),
+        t if t == "TIME" || t.starts_with("TIME(") => cast_class(value, "time"),
         "CHAR" => cast_class(value, "text"),
         "BINARY" if null || value.starts_with('\'') => Some("binary"),
         binary if binary.starts_with("BINARY(") && (null || value.starts_with('\'')) => {
@@ -84,8 +84,21 @@ fn cast_class(value: &str, ty: &str) -> Option<&'static str> {
             && s.as_bytes()[0].is_ascii_digit()
             && chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok_and(|d| d.to_string() == s)
     };
+    // Only the validated temporal spellings can carry a zone clause.
+    let ty = match ty.split_once(' ') {
+        Some((_, zone)) if zone.eq_ignore_ascii_case("with time zone") => "timestamptz",
+        Some((base, zone)) if zone.eq_ignore_ascii_case("without time zone") => base,
+        _ => ty,
+    };
     if let Some((kind, args)) = ty.split_once('(') {
         let args = args.strip_suffix(')')?;
+        if matches!(
+            kind.to_ascii_lowercase().as_str(),
+            "time" | "timestamp" | "timestamptz"
+        ) {
+            // The grammar already bounded precision to a single digit in 0..=6.
+            return cast_class(value, kind);
+        }
         if kind.eq_ignore_ascii_case("varchar") {
             return (null || quoted.is_some()).then_some("text");
         }
@@ -188,7 +201,7 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
 
 fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
     static MYSQL_COLUMN: LazyLock<Regex> = LazyLock::new(|| {
-        let ty = r"(?i-u:SIGNED|UNSIGNED|DATE|DATETIME\(6\)|TIME\(6\)|CHAR|BINARY(?:\([1-9][0-9]{0,2}\))?|DECIMAL\((?:[1-9]|1[0-8]), ?[0-9]\))";
+        let ty = r"(?i-u:SIGNED|UNSIGNED|DATE|(?:DATETIME|TIME)(?:\([0-6]\))?|CHAR|BINARY(?:\([1-9][0-9]{0,2}\))?|DECIMAL\((?:[1-9]|1[0-8]), ?[0-9]\))";
         let binary = r"(?:[xX]'(?:[0-9a-fA-F]{2})*'|[bB]'[01]{1,64}')";
         let cast = format!(r"(?i-u:CAST)\(({LITERAL})[ \t]+(?i-u:AS)[ \t]+({ty})\)");
         Regex::new(&format!(
@@ -200,8 +213,9 @@ fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
     });
     static COLUMN: LazyLock<Regex> = LazyLock::new(|| {
         let sized = super::postgres_types::SIZED;
+        let temporal = r"(?:timestamptz(?:\([0-6]\))?|timestamp(?:\([0-6]\))?(?: with(?:out)? time zone)?|time(?:\([0-6]\))?(?: without time zone)?)";
         let alias = r#"(?:(?i-u:[a-z_][a-z_0-9]{0,62})|"(?:[^"\\\x00-\x1f]|"")+")"#;
-        Regex::new(&format!(r"\A({LITERAL}|'\\x(?:[0-9a-fA-F]{{2}})*')(?:[ \t]*::[ \t]*((?i-u:{sized}|timestamptz|[a-z][a-z0-9]{{0,8}})))?(?:[ \t]+(?i-u:AS)[ \t]+{alias})?")).unwrap()
+        Regex::new(&format!(r"\A({LITERAL}|'\\x(?:[0-9a-fA-F]{{2}})*')(?:[ \t]*::[ \t]*((?i-u:{sized}|{temporal}|[a-z][a-z0-9]{{0,8}})))?(?:[ \t]+(?i-u:AS)[ \t]+{alias})?")).unwrap()
     });
     static SELECT: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"\A(?i-u:SELECT)[ \t\r\n]+").unwrap());
@@ -357,6 +371,39 @@ fn visit<'a>(sql: &'a str, select: &Regex, mut accept: impl FnMut(&'a str) -> bo
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn temporal_modifiers_are_dialect_specific_and_bounded() {
+        for digits in 0..=6 {
+            let pg = format!(
+                "SELECT '2000-02-29 12:34:56'::timestamp({digits}), NULL::timestamptz({digits}), '00:00:00'::time({digits})"
+            );
+            let mysql = format!(
+                "SELECT CAST('2000-02-29 12:34:56' AS DATETIME({digits})), CAST(NULL AS TIME({digits}))"
+            );
+            assert!(projection_statements(&pg).is_some());
+            assert!(super::mysql_projections(&mysql).is_some());
+            assert!(!super::constant_projections(&pg));
+        }
+        assert!(projection_statements("SELECT '2024-01-01T03:00:00Z'::TIMESTAMP(3) WITH TIME ZONE, '01:00:00'::time without time zone").is_some());
+        assert!(
+            projection_statements("SELECT '2024-01-01 03:00:00'::timestamp with time zone")
+                .is_none()
+        );
+        assert!(projection_statements("SELECT NULL::time with time zone").is_none());
+        for bad in ["7", "01", "-1", "", "now()", "1+1"] {
+            assert!(
+                projection_statements(&format!("SELECT 1; SELECT NULL::timestamp({bad})"))
+                    .is_none()
+            );
+            assert!(
+                super::mysql_projections(&format!("SELECT 1; SELECT CAST(NULL AS TIME({bad}))"))
+                    .is_none()
+            );
+        }
+        assert!(projection_statements("SELECT '2025-01-01 00:00:00'::timestamptz(0)").is_none());
+        assert!(super::mysql_projections("SELECT CAST('24:01:00' AS TIME)").is_none());
+    }
+
     #[test]
     fn zoned_timestamps_require_an_explicit_offset() {
         for value in ["2024-02-29T23:59:59.000001Z", "2025-03-01 00:00:00+05:45"] {

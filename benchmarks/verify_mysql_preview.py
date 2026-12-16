@@ -367,6 +367,24 @@ def editor(urls, ports):
         row=compare_export(fmt+' cast',urls,ports,name=SCOPED,statement=cast+';',format=fmt,rest=fmt=='JSON')
         assert row['reply']['status']==200,row
         records.append(row)
+    temporal=("SELECT CAST('1969-12-31 23:59:59' AS DATETIME) AS seconds_only, "
+              "CAST('2000-02-29 01:02:03.120' AS DATETIME(3)) AS millis, "
+              "CAST('01:02:03' AS TIME) AS clock_value, CAST('12:34:56.789123' AS TIME(2)) AS short_time, "
+              "CAST(NULL AS DATETIME(0)) AS missing")
+    all_scales='SELECT '+', '.join(f"CAST('2024-12-31 23:59:59.999999' AS DATETIME({i})) AS d{i}" for i in range(7))
+    for label,statement,count,options in [
+            ('timestamp precision',temporal+';',1,{}),
+            ('timestamp member',temporal+';',1,dict(subject=USER)),
+            ('rounding',all_scales+';',1,dict(rest=True)),
+            ('mixed scales',"SELECT CAST('1970-01-01 00:00:00' AS DATETIME(0)) AS ts UNION ALL "
+                            "SELECT CAST('1970-01-01 00:00:00.1234' AS DATETIME(4)) ORDER BY 1;",2,{})]:
+        pair=[checked(invoke(url,port,name=SCOPED,statement=statement,**options),count) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==200,(label,pair)
+        records.append(dict(name=label,**pair[0]))
+    for fmt in ('CSV','JSON','SQL','XLSX'):
+        row=compare_export(fmt+' temporal',urls,ports,name=SCOPED,statement=temporal+';',format=fmt,rest=fmt=='JSON')
+        assert row['reply']['status']==200,row
+        records.append(row)
     binary=("SELECT X'00ff' AS raw_data, B'10000001' AS flags, CAST('Hi' AS BINARY(5)) AS padded, "
             "CAST('雪' AS BINARY(2)) AS truncated, CAST(NULL AS BINARY) AS absent")
     for label,statement,count,options in [
@@ -384,7 +402,8 @@ def editor(urls, ports):
             output=row['reply']['body']['files'][1][1]
             assert "X'00ff'" in output and "X'4869000000'" in output,output
         records.append(row)
-    for invalid in ("SELECT X'0'", "SELECT B'201'", "SELECT CAST('a' AS BINARY(256))",
+    for invalid in ("SELECT CAST(NULL AS DATETIME(7))", "SELECT CAST(NULL AS TIME(2+2))",
+                    "SELECT X'0'", "SELECT B'201'", "SELECT CAST('a' AS BINARY(256))",
                     "SELECT CAST(NOW() AS DATETIME(6))", "SELECT CAST('2023-02-29' AS DATE)",
                     "SELECT CAST(1 AS SIGNED) FROM orders", "SELECT CAST(-3 AS UNSIGNED)"):
         guard=invoke(urls[1],ports[1],name=SCOPED,statement='SELECT 1; '+invalid)
@@ -1337,7 +1356,7 @@ def main():
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))
         if not args.editor_only:
             records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
-    summary=dict(rust_guards=20,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(rust_guards=22,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     output=Path('benchmarks/results/mysql-preview-cases.json')
     if args.editor_only:
         summary['scope']='editor-only'

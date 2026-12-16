@@ -6850,7 +6850,7 @@ took 50 s. The debug build took 55 s. The debug comparison took
 37 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (574 passed, 5 ignored). One release build took 729 s.
 The 8 affected suites took 875 s on that release, with 582 paired
-cases, 24 Connect-Web calls and 29 Rust checks. Full CI pending.
+cases, 24 Connect-Web calls and 29 Rust checks. [CI on 4e0ded4](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49863886777) passed all seven jobs in 0:31:32.
 
 Compared overlapping updates, sparse deletes, rollback previews and replay
 in a rolled back transaction. Compared blocked backup cancellation and
@@ -6868,7 +6868,7 @@ took 41 s. The debug build took 44 s. The debug comparison took
 16 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (575 passed, 5 ignored). One release build took 723 s.
 The 6 affected suites took 273 s on that release, with 469 paired
-cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 88 Rust checks. [CI on 4e0ded4](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49863886777) passed all seven jobs in 0:31:32.
 
 Compared full-policy PostgreSQL and shared MySQL and MariaDB reviews for
 integer intervals, lists, quoted connectors, and corrections from ordinary
@@ -6893,3 +6893,21 @@ non-UTF-8 bytes, history, audit, REST, Connect-Web and all four export formats.
 The first check revealed an ambiguous SQL export error type. The timed run
 followed an explicit ConnectError annotation. The MySQL verifier ran with --editor-only and MariaDB with --schema-only.
 See benchmarks/results/m2-mysql-binary-* for timing and suite totals.
+
+### 2026-12-17 SQL editor timestamp precision
+
+
+Prior grouped CI pending.
+
+On base 54f31b2, incremental check took 4 s and 23 focused tests
+took 44 s. The debug build took 47 s. The debug comparison took
+70 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (577 passed, 5 ignored). One release build took 730 s.
+The 7 affected suites took 183 s on that release, with 751 paired
+cases, 204 Connect-Web calls and 82 Rust checks. Full CI pending.
+
+Compared explicit precision, omitted fractional seconds, NULL, mixed UNION
+scales, rounding across a DST transition, audit, history, REST, Connect-Web
+and CSV, JSON, SQL and XLSX output on isolated targets. MySQL ran with
+--editor-only and MariaDB with --schema-only.
+See benchmarks/results/m2-editor-precision-* for timing and suite totals.

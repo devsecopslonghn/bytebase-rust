@@ -2225,7 +2225,8 @@
         "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering.",
         "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching.",
         "Query and export PostgreSQL BYTEA, BIT, VARBIT and TIMESTAMPTZ literals with typed nulls and exact grant matching.",
-        "Compare MySQL and MariaDB binary literals and casts through Query and four export formats."
+        "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
+        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2278,7 +2279,8 @@
         "benchmarks/results/m2-redis-export-affected.json",
         "benchmarks/results/m2-editor-json-network-affected.json",
         "benchmarks/results/m2-editor-binary-affected.json",
-        "benchmarks/results/m2-mysql-binary-affected.json"
+        "benchmarks/results/m2-mysql-binary-affected.json",
+        "benchmarks/results/m2-editor-precision-affected.json"
       ],
       "status": "implementing"
     },
@@ -4201,7 +4203,8 @@
         "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
         "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
-        "Compare MySQL and MariaDB binary literals and casts through Query and four export formats."
+        "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
+        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4274,7 +4277,9 @@
         "benchmarks/results/m2-mysql-task-defaults-affected.json",
         "benchmarks/results/m2-mysql-key-ranges-affected.json",
         "benchmarks/results/m2-review-filters-affected.json",
-        "benchmarks/results/m2-mysql-binary-affected.json"
+        "benchmarks/results/m2-mysql-binary-affected.json",
+        "benchmarks/verify_sql_query.py",
+        "benchmarks/results/m2-editor-precision-affected.json"
       ],
       "status": "implementing"
     },
@@ -4470,7 +4475,8 @@
         "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry.",
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
         "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
-        "Compare MySQL and MariaDB binary literals and casts through Query and four export formats."
+        "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
+        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4572,7 +4578,8 @@
         "benchmarks/results/m2-mysql-task-defaults-affected.json",
         "benchmarks/results/m2-mysql-key-ranges-affected.json",
         "benchmarks/results/m2-review-filters-affected.json",
-        "benchmarks/results/m2-mysql-binary-affected.json"
+        "benchmarks/results/m2-mysql-binary-affected.json",
+        "benchmarks/results/m2-editor-precision-affected.json"
       ],
       "status": "implementing"
     },
@@ -4710,7 +4717,8 @@
         "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback.",
         "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching.",
         "Query and export PostgreSQL BYTEA, BIT, VARBIT and TIMESTAMPTZ literals with typed nulls and exact grant matching.",
-        "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim."
+        "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
+        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4738,7 +4746,8 @@
         "src/auth/database/diff.rs",
         "src/auth/review_run/worker/findings.rs",
         "src/auth/review_run/worker/projections.rs",
-        "src/auth/rollouts/scheduler/postgres/declarative.rs"
+        "src/auth/rollouts/scheduler/postgres/declarative.rs",
+        "src/auth/sql_query/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -4789,7 +4798,10 @@
         "benchmarks/results/m2-task-inserts-affected.json",
         "benchmarks/results/m2-editor-json-network-affected.json",
         "benchmarks/results/m2-editor-binary-affected.json",
-        "benchmarks/results/m2-review-filters-affected.json"
+        "benchmarks/results/m2-review-filters-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/results/m2-editor-precision-affected.json"
       ],
       "status": "implementing"
     },

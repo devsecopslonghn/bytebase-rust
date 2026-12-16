@@ -66,9 +66,10 @@ for(const binary of [false,true]){
       const raw=bytes.rows[0].values.map(({kind})=>[kind.case,Array.from(kind.value)]);
       assert.deepEqual(raw,[["bytesValue",[0,255]],["bytesValue",[65,0,0]]]);
       records.push({backend,binary,raw,types:bytes.columnTypeNames});
-      const castSQL="SELECT CAST(9007199254740993 AS UNSIGNED), CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)), CAST(-4.20 AS DECIMAL(12,4));";
+      const castSQL="SELECT CAST(9007199254740993 AS UNSIGNED), CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)), CAST(-4.20 AS DECIMAL(12,4)), CAST('2000-02-29 01:02:03.120' AS DATETIME(3)), CAST('1970-01-01 00:00:00' AS DATETIME);";
       const [cast]=(await client.query({name,statement:castSQL},opts)).results;
-      const [id,stamp,amount]=cast.rows[0].values;
+      const [id,stamp,amount,millis,whole]=cast.rows[0].values;
+      assert.deepEqual([millis.kind.value.accuracy,millis.kind.value.googleTimestamp.nanos,whole.kind.value.accuracy],[3,120000000,0]);
       assert.equal(id.kind.case,"uint64Value");
       assert.equal(id.kind.value,9007199254740993n);
       assert.equal(stamp.kind.value.accuracy,6);
@@ -141,7 +142,10 @@ for(const binary of [false,true]){
     assert.equal(set.rows[1].values[1].kind.value,"two");
     records.push({backend,binary,columns:set.columnNames,types:set.columnTypeNames,sql:set.statement});
     const [octets]=(await client.query({name:"instances/shared/databases/alpha",
-      statement:"SELECT '\\x00ff'::bytea AS payload, '101'::varbit AS flags, NULL::bytea AS missing, '2025-11-02T05:30:00Z'::timestamptz AS stamp;"},opts)).results;
+      statement:"SELECT '\\x00ff'::bytea AS payload, '101'::varbit AS flags, NULL::bytea AS missing, '2025-11-02T05:30:00Z'::timestamptz AS stamp, '2025-11-02T05:59:59.999999Z'::timestamptz(3) AS rounded, '1970-01-01 00:00:00'::timestamp(0) AS whole;"},opts)).results;
+    const rounded=octets.rows[0].values[4].kind.value;
+    assert.deepEqual([rounded.accuracy,rounded.zone,rounded.googleTimestamp.nanos],[3,"EST",0]);
+    assert.equal(octets.rows[0].values[5].kind.value.accuracy,0);
     const stamp=octets.rows[0].values[3].kind;
     assert.deepEqual([stamp.case,stamp.value.offset,stamp.value.zone,stamp.value.accuracy],["timestampTzValue",-14400,"EDT",6]);
     const data=octets.rows[0].values.slice(0,3).map(({kind})=>[kind.case,kind.case==="bytesValue"?Array.from(kind.value):kind.value]);

@@ -323,10 +323,10 @@ def main():
             records.extend(table_sync(args.prefix.resolve(), number, urls, [go,rust]))
 
         if args.schema_only:
-            print(dict(cases=len(records),web_calls=len(web),rust_guards=20,scope='schema-only',status='passed',source=PIN,services_cleaned=True))
+            print(dict(cases=len(records),web_calls=len(web),rust_guards=22,scope='schema-only',status='passed',source=PIN,services_cleaned=True))
             return
         records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
-    summary = dict(rust_guards=20,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary = dict(rust_guards=22,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     output = Path('benchmarks/results/mariadb-preview-cases.json')
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')

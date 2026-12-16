@@ -565,10 +565,10 @@ async fn read(
     }
     // Match Omni's session zone for display, but read the instant in UTC.
     // Every accepted input carries its own explicit offset.
-    let zone = if statements
-        .iter()
-        .any(|s| s.to_ascii_lowercase().contains("timestamptz"))
-    {
+    let zone = if statements.iter().any(|s| {
+        let lower = s.to_ascii_lowercase();
+        lower.contains("timestamptz") || lower.contains(" with time zone")
+    }) {
         let name: String = tx
             .query_one("SHOW TimeZone", &[])
             .await
@@ -650,9 +650,11 @@ async fn read(
                         // Like pgx, encode wall-clock fields without applying
                         // a client or host time-zone offset.
                         let (date, time) = text.split_once(' ').ok_or_else(unsupported)?;
-                        json!({"timestampValue":{"googleTimestamp":format!("{date}T{time}Z"),"accuracy":6}})
+                        json!({"timestampValue":{"googleTimestamp":format!("{date}T{time}Z"),"accuracy":pg_accuracy(column.type_modifier())}})
                     }
-                    (&Type::TIMESTAMPTZ, Some(text)) => zoned_timestamp(text, zone)?,
+                    (&Type::TIMESTAMPTZ, Some(text)) => {
+                        zoned_timestamp(text, zone, pg_accuracy(column.type_modifier()))?
+                    }
                     (&Type::BYTEA, Some(text)) => {
                         let hex = text.strip_prefix(r"\x").ok_or_else(unsupported)?;
                         let bytes = data_encoding::HEXLOWER
@@ -707,7 +709,13 @@ fn binary_text(bytes: &[u8]) -> String {
     STANDARD.encode(bytes)
 }
 
-fn zoned_timestamp(text: &str, zone: chrono_tz::Tz) -> Result<Value, ConnectError> {
+// UNION can discard the declared scale. pgx reports microseconds for
+// unspecified precision, even when the text protocol omits trailing zeroes.
+fn pg_accuracy(modifier: i32) -> i32 {
+    if modifier == -1 { 6 } else { modifier }
+}
+
+fn zoned_timestamp(text: &str, zone: chrono_tz::Tz, accuracy: i32) -> Result<Value, ConnectError> {
     use chrono::Offset;
     let instant = chrono::NaiveDateTime::parse_from_str(
         text.strip_suffix("+00").ok_or_else(unsupported)?,
@@ -720,7 +728,7 @@ fn zoned_timestamp(text: &str, zone: chrono_tz::Tz) -> Result<Value, ConnectErro
         "googleTimestamp":instant.to_rfc3339_opts(chrono::SecondsFormat::AutoSi,true),
         "zone":local.offset().to_string(),
         "offset":local.offset().fix().local_minus_utc(),
-        "accuracy":6
+        "accuracy":accuracy
     }}))
 }
 
@@ -735,11 +743,12 @@ mod tests {
             ("2025-11-02 05:30:00.0123+00", "EDT", -14400),
             ("2025-11-02 06:30:00+00", "EST", -18000),
         ] {
-            let row = super::zoned_timestamp(text, zone).unwrap();
+            let row = super::zoned_timestamp(text, zone, 4).unwrap();
+            assert_eq!(row["timestampTzValue"]["accuracy"], 4);
             assert_eq!(row["timestampTzValue"]["zone"], name);
             assert_eq!(row["timestampTzValue"]["offset"], east);
         }
-        assert!(super::zoned_timestamp("2025-11-02 06:30:00-05", zone).is_err());
+        assert!(super::zoned_timestamp("2025-11-02 06:30:00-05", zone, 0).is_err());
     }
     #[test]
     fn reject_the_entire_batch_before_opening_a_connection() {

@@ -33,7 +33,7 @@ fn kind(ty: ColumnType, unsigned: bool, charset: u16) -> Result<&'static str, Co
     })
 }
 
-fn value(ty: &str, cell: &Cell) -> Result<Value, ConnectError> {
+fn value(ty: &str, scale: u8, cell: &Cell) -> Result<Value, ConnectError> {
     match cell {
         Cell::NULL => Ok(json!({"nullValue":null})),
         Cell::Bytes(bytes) if matches!(ty, "BINARY" | "VARBINARY") => {
@@ -42,10 +42,9 @@ fn value(ty: &str, cell: &Cell) -> Result<Value, ConnectError> {
         Cell::Bytes(bytes) => {
             let text = std::str::from_utf8(bytes).map_err(internal)?;
             if ty == "DATETIME" {
-                // The bounded CAST grammar admits only DATETIME(6).
                 let (date, time) = text.split_once(' ').ok_or_else(unsupported)?;
                 Ok(
-                    json!({"timestampValue":{"googleTimestamp":format!("{date}T{time}Z"),"accuracy":6}}),
+                    json!({"timestampValue":{"googleTimestamp":format!("{date}T{time}Z"),"accuracy":scale}}),
                 )
             } else if matches!(ty, "UNSIGNED INT" | "UNSIGNED BIGINT") {
                 Ok(json!({"uint64Value":text.parse::<u64>().map_err(internal)?.to_string()}))
@@ -107,7 +106,13 @@ pub(super) async fn read(
             let values = types
                 .iter()
                 .enumerate()
-                .map(|(i, t)| value(t, row.as_ref(i).ok_or_else(unsupported)?))
+                .map(|(i, t)| {
+                    value(
+                        t,
+                        row.columns_ref()[i].decimals(),
+                        row.as_ref(i).ok_or_else(unsupported)?,
+                    )
+                })
                 .collect::<Result<Vec<_>, _>>()?;
             rows.push(json!({"values":values}));
         }
@@ -188,7 +193,7 @@ mod tests {
             let ty = kind(column, false, 63).unwrap();
             assert_eq!(ty, expected);
             assert_eq!(
-                value(ty, &Cell::Bytes(vec![0, 255])).unwrap()["bytesValue"],
+                value(ty, 0, &Cell::Bytes(vec![0, 255])).unwrap()["bytesValue"],
                 "AP8="
             );
         }
@@ -227,7 +232,7 @@ mod tests {
         assert!(kind(MYSQL_TYPE_MEDIUM_BLOB, false, 63).is_err());
         let id = kind(MYSQL_TYPE_LONGLONG, true, 63).unwrap();
         assert_eq!(
-            value(id, &Cell::Bytes(u64::MAX.to_string().into_bytes())).unwrap()["uint64Value"],
+            value(id, 0, &Cell::Bytes(u64::MAX.to_string().into_bytes())).unwrap()["uint64Value"],
             u64::MAX.to_string()
         );
     }

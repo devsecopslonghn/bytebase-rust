@@ -2807,3 +2807,10 @@ before decoding a cell. Binary strings with character set 63 keep raw bytes,
 including embedded zeroes, padding and truncated multibyte characters.
 The archive writer emits MySQL hex literals for SQL downloads and reuses
 the CSV, JSON and XLSX encodings of the binary RowValue.
+
+### SQL editor timestamp precision
+
+The SQL editor obtains timestamp accuracy from PostgreSQL column type
+modifiers and MySQL or MariaDB column decimals. This preserves the output
+scale chosen by UNION and trailing zeros omitted by the text protocol.
+PostgreSQL zone conversion uses the rounded instant returned by the server.
