@@ -13,7 +13,8 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
      JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
      WHERE jsonb_array_length(sample.targets)<=16 AND t.target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
      ORDER BY t.ord),
- CASE WHEN (b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %' OR b.content LIKE '% DROP COLUMN %') AND jsonb_array_length(sample.targets) <= 16
+ CASE WHEN (b.content LIKE 'DELETE FROM public.%' OR b.content LIKE 'UPDATE public.%'
+     OR b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %' OR b.content LIKE '% DROP COLUMN %') AND jsonb_array_length(sample.targets) <= 16
  THEN ARRAY(SELECT CASE WHEN octet_length(ds.metadata::text) <= 65536 THEN ds.metadata::text ELSE 'null' END
      FROM jsonb_array_elements_text(sample.targets) WITH ORDINALITY AS t(target,ord)
      JOIN db d ON d.project=r.project AND NOT d.deleted
@@ -228,6 +229,101 @@ fn fresh_preview(sql: &str, engines: &[String], schemas: &[String]) -> bool {
     })
 }
 
+// The full policy can simulate missing tables, invalid columns and type
+// errors. Only admit writes whose integer references resolve on every
+// synchronized target. The existing rule evaluator checks SQL separately.
+fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
+    use crate::auth::postgres_types::preview_identifier;
+    use serde_json::Value;
+    use std::sync::LazyLock;
+    static WRITE: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(concat!(
+            r"\A(DELETE FROM|UPDATE) public\.([a-z_][a-z_0-9]{0,62})",
+            r"(?: SET ([a-z_][a-z_0-9]{0,62}) *= *-?[0-9]{1,9})?",
+            r"(?: WHERE ([a-z_][a-z_0-9]{0,62}) (?:IS (?:NOT )?NULL|(?:=|<>|!=) (?:-?[0-9]{1,9}|NULL)))?;\z"
+        )).unwrap()
+    });
+    if engines.is_empty()
+        || engines.len() != schemas.len()
+        || engines.iter().any(|e| e != "POSTGRES")
+    {
+        return false;
+    }
+    let mut relation = None;
+    let mut columns = std::collections::HashSet::new();
+    for (index, line) in sql.lines().enumerate() {
+        let Some(parts) = WRITE.captures(line) else {
+            return false;
+        };
+        let name = parts.get(2).unwrap().as_str();
+        if index >= 64
+            || !preview_identifier(name)
+            || relation.replace(name).is_some_and(|old| old != name)
+            || (&parts[1] == "UPDATE") != parts.get(3).is_some()
+        {
+            return false;
+        }
+        for field in [parts.get(3), parts.get(4)].into_iter().flatten() {
+            if !preview_identifier(field.as_str()) {
+                return false;
+            }
+            columns.insert(field.as_str());
+        }
+    }
+    let Some(relation) = relation else {
+        return false;
+    };
+    schemas.iter().all(|raw| {
+        let Ok(db) = serde_json::from_str::<Value>(raw) else {
+            return false;
+        };
+        let Some([schema]) = db["schemas"].as_array().map(Vec::as_slice) else {
+            return false;
+        };
+        let Some([table]) = schema["tables"].as_array().map(Vec::as_slice) else {
+            return false;
+        };
+        let Some(fields) = table["columns"].as_array() else {
+            return false;
+        };
+        if schema["name"] != "public"
+            || table["name"] != relation
+            || fields.is_empty()
+            || fields.len() > 128
+            || db.get("eventTriggers").is_some()
+            || db.get("event_triggers").is_some()
+            || table.as_object().is_none_or(|m| {
+                m.keys().any(|k| {
+                    !matches!(
+                        k.as_str(),
+                        "name"
+                            | "columns"
+                            | "owner"
+                            | "rowCount"
+                            | "dataSize"
+                            | "indexSize"
+                            | "indexes"
+                    )
+                })
+            })
+        {
+            return false;
+        }
+        columns.iter().all(|name| {
+            let mut found = fields
+                .iter()
+                .filter(|col| col["name"].as_str() == Some(*name));
+            let Some(col) = found.next() else {
+                return false;
+            };
+            found.next().is_none()
+                && matches!(col["type"].as_str(), Some("integer" | "bigint"))
+                && col.get("generation").is_none()
+                && col.get("identityGeneration").is_none()
+        })
+    })
+}
+
 fn evaluate_specs(rows: &[tokio_postgres::Row]) -> Option<Vec<serde_json::Value>> {
     if rows.len() != rows.first()?.get::<_, i32>(10) as usize {
         return None;
@@ -267,10 +363,14 @@ fn evaluate_specs(rows: &[tokio_postgres::Row]) -> Option<Vec<serde_json::Value>
         }
         let engines: Vec<String> = row.get(8);
         let schemas: Option<Vec<String>> = row.get(9);
-        if !row.get::<_, bool>(6)
-            && (!row.get::<_, bool>(11) || !fresh_preview(sql, &engines, schemas.as_deref()?))
-        {
-            return None;
+        if !row.get::<_, bool>(6) {
+            let catalogs = schemas.as_deref()?;
+            if !row.get::<_, bool>(11)
+                || !(fresh_preview(sql, &engines, catalogs)
+                    || known_writes(sql, &engines, catalogs))
+            {
+                return None;
+            }
         }
         // GetDefaultReviewRulePolicy enables the eleven standard rules.
         // An explicit empty or syntax-disabled policy is handled by CLAIM.
@@ -452,6 +552,28 @@ fn creation_targets(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn full_policy_writes_resolve_on_every_target() {
+        let db = r#"{"schemas":[{"name":"public","tables":[{"name":"items","columns":[{"name":"id","type":"integer"}]}]}]}"#;
+        let sql = "UPDATE public.items SET id=1 WHERE id = NULL;";
+        let check = |stmt: &str, raw: &str| {
+            super::known_writes(
+                stmt,
+                &["POSTGRES".into(), "POSTGRES".into()],
+                &[db.into(), raw.into()],
+            )
+        };
+        assert!(check(sql, db));
+        assert!(!check(sql, &db.replace("integer", "text")));
+        assert!(!check(sql, &db.replace("items", "other")));
+        assert!(!check(sql, "{}"));
+        assert!(!check("DELETE FROM public.items WHERE missing = 1;", db));
+        assert!(!check(
+            "UPDATE public.items SET id=1;\nDROP TABLE public.items;",
+            db
+        ));
+    }
+
     #[test]
     fn full_policy_needs_a_known_empty_schema_and_complete_preview() {
         let ddl = "CREATE TABLE \"public\".\"entries\" (\n    \"id\" integer NOT NULL\n)";

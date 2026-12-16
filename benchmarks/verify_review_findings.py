@@ -94,7 +94,16 @@ def preview_policy(urls):
                      WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
 
 
-def verify(root, urls, ports, source, preview_only=False, mixed_only=False, specs_only=False, targets_only=False, default_only=False):
+def accounts_catalog(urls):
+    catalog=dict(name='app',schemas=[dict(name='public',tables=[dict(name='accounts',columns=[
+        dict(name='id',position=1,type='integer'),
+        dict(name='amount',position=2,type='bigint',nullable=True)])])])
+    for url in urls:
+        sql(url,f"""DELETE FROM policy WHERE type='REVIEW_RULE' AND resource='projects/alpha';
+            UPDATE db_schema SET metadata='{json.dumps(catalog)}' WHERE instance='pg' AND db_name='app'""")
+
+
+def verify(root, urls, ports, source, scope=None):
     prepare(urls)
     synced_targets(urls, 'syntax')
     enable_rule(urls)
@@ -347,6 +356,29 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
         check([('mixed',DELETE,[columnar,pg,cache])],1,postedCount=1)
         check([('mixed',fixed,[columnar,pg,cache])],0,supersededCount=1)
 
+    def default_writes():
+        accounts_catalog(urls)
+        def check(stmt,opened,**counts):
+            if cases:
+                counts['attempt']=str(len(cases))
+            run(stmt,counts,opened)
+        check(DELETE,1,postedCount=1)
+        check(DELETE,1,keptCount=1)
+        clean='DELETE FROM public.accounts WHERE id = 1;'
+        check(clean,0,supersededCount=1)
+        update='UPDATE public.accounts SET amount=1;'
+        check(update,1,postedCount=1)
+        check(update[:-1]+' WHERE id = NULL;',1,postedCount=1,supersededCount=1)
+        check(update[:-1]+' WHERE id IS NULL;',0,supersededCount=1)
+        check(DELETE+'\n'+update,2,postedCount=2)
+        check(clean+'\n'+update,1,keptCount=1,supersededCount=1)
+        check(clean+'\n'+update[:-1]+' WHERE amount IS NOT NULL;',0,supersededCount=1)
+        for url in urls:
+            sql(url,"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
+                VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,'{"rules":[1,2,5,6]}')""")
+        check(DELETE,1,postedCount=1)
+        check(clean,0,supersededCount=1)
+
     def default_rules():
         for url in urls:
             sql(url,"""DELETE FROM policy WHERE type='REVIEW_RULE' AND resource='projects/alpha';
@@ -550,21 +582,24 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
         mysql_policy(urls)
         correction(304, 'mysql', MYSQL_FILTER, MYSQL_FIX)
 
-    if default_only:
+    if scope=='writes-only':
+        default_writes()
+        return cases,[],history
+    if scope=='default-only':
         default_rules()
         return cases,[],history
-    if targets_only:
+    if scope=='targets-only':
         review_targets()
         return cases,[],history
-    if specs_only:
+    if scope=='specs-only':
         maria_target(urls)
         multiple_specs()
         return cases,[],history
-    if mixed_only:
+    if scope=='mixed-only':
         maria_target(urls)
         mixed_engines()
         return cases,[],history
-    if preview_only:
+    if scope=='preview-only':
         preview_policy(urls)
         preview_cases(['instances/pg/databases/app'])
         mysql_keys()
@@ -860,6 +895,7 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
     multiple_specs()
     review_targets()
     default_rules()
+    default_writes()
     # Keep issue 302 attempts together before corrections for other issues.
     column_drops()
 
@@ -875,33 +911,21 @@ def main():
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
     scope=parser.add_mutually_exclusive_group()
-    scope.add_argument('--preview-only', action='store_true')
-    scope.add_argument('--mixed-only', action='store_true')
-    scope.add_argument('--specs-only', action='store_true')
-    scope.add_argument('--targets-only', action='store_true')
-    scope.add_argument('--default-only', action='store_true')
+    for name in ('preview','mixed','specs','targets','default','writes'):
+        scope.add_argument(f'--{name}-only',action='store_const',dest='subset',const=f'{name}-only')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     with tempfile.TemporaryDirectory(prefix='bb-finding-') as tmp:
         root = Path(tmp)
         with servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='review-findings') as (urls, g, r):
-            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only, args.mixed_only, args.specs_only, args.targets_only, args.default_only)
+            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.subset)
     # Each correction initially leaves a thread open. An expected hold
     # must not be reported as a failed background rollout check.
     log=Path('benchmarks/results/review-findings-rust.log').read_text()
     assert 'failed to check rollout after rollout request' not in log
-    if args.default_only:
-        print(dict(scope='default-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
-        return
-    if args.targets_only:
-        print(dict(scope='targets-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
-        return
-    if args.specs_only:
-        print(dict(scope='specs-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
-        return
-    if args.preview_only or args.mixed_only:
-        print(dict(scope='preview-only' if args.preview_only else 'mixed-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
+    if args.subset:
+        print(dict(scope=args.subset,source=PIN,cases=len(cases),status='passed',services_cleaned=True))
         return
     binaries = [args.go_binary.resolve(), args.binary.resolve()]
 
@@ -957,6 +981,11 @@ def main():
         mysql_policy(urls)
         set_sheet(urls, MYSQL_FILTER, 301, ['instances/maria/databases/app'])
 
+    def default_crash(urls):
+        accounts_catalog(urls)
+        set_sheet(urls,'UPDATE public.accounts SET amount=1 WHERE id = NULL;',301)
+
+    crash_round(default_crash,'NU101')
     crash_round(prepare_maria_crash, 'NU101')
     crash_round(prepare_mysql_crash, 'NU101')
     crash_round(prepare_preview_crash, 'PK101')

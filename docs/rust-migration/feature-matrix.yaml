@@ -2700,7 +2700,8 @@
         "Group sampled direct ReviewRun targets by engine and preserve independent MySQL and MariaDB finding identities.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
-        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies."
+        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
+        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2735,7 +2736,8 @@
         "benchmarks/verify_review_restart.py",
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
-        "benchmarks/results/m2-default-review-affected.json"
+        "benchmarks/results/m2-default-review-affected.json",
+        "benchmarks/results/m2-default-review-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -3201,7 +3203,8 @@
         "Group sampled direct ReviewRun targets by engine and preserve independent MySQL and MariaDB finding identities.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
-        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies."
+        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
+        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target."
       ],
       "dependencies": [
         "metadata"
@@ -3288,7 +3291,8 @@
         "benchmarks/results/m2-mixed-review-affected.json",
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
-        "benchmarks/results/m2-default-review-affected.json"
+        "benchmarks/results/m2-default-review-affected.json",
+        "benchmarks/results/m2-default-review-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -4531,7 +4535,8 @@
         "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
-        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies."
+        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
+        "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4602,7 +4607,8 @@
         "benchmarks/verify_review_restart.py",
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
-        "benchmarks/results/m2-default-review-affected.json"
+        "benchmarks/results/m2-default-review-affected.json",
+        "benchmarks/results/m2-default-review-writes-affected.json"
       ],
       "status": "implementing"
     },

@@ -2994,3 +2994,10 @@ a complete typed preview or a simple integer primary key declaration,
 and disabled prior backup. Other catalogs and unsupported statements
 remain deferred. An enforced project policy without syntax suppresses
 inherited review. Turning off enforcement restores inheritance.
+
+### Default PostgreSQL write review
+
+Keep the default-policy DML path bounded to one public table,
+integer assignments and simple integer or NULL predicates. Defer
+unsupported shapes and backup-enabled sheets. A claim must not be
+based on a partial match across targets.

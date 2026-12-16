@@ -3043,15 +3043,20 @@ specification. [CI on 93faa5c](https://github.com/devsecopslonghn/bytebase-rust/
 ### 2026-12-16 Independent multi-spec ReviewRun claims
 
 ReviewRun accepts independent direct change specifications with
-bounded per-plan and sampled target counts. Full CI pending.
+bounded per-plan and sampled target counts. [CI on 455cac1](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49802263751) passed all seven jobs in 0:34:18.
 
 ### 2026-12-16 ReviewRun eligibility and shared DML targets
 
 ReviewRun distinguishes SQL changes from release and creation specs.
 Overlapping DML and mixed reviewer availability have affected coverage.
-Full CI pending.
+[CI on 455cac1](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49802263751) passed all seven jobs in 0:34:18.
 
 ### 2026-12-16 PostgreSQL default review policy resolution
 
 Fresh PostgreSQL table previews have affected coverage for default
 and inherited review rules. Full CI pending.
+
+### 2026-12-16 PostgreSQL writes under default review rules
+
+Default PostgreSQL policies cover bounded integer writes on known
+synchronized targets. Full CI pending.

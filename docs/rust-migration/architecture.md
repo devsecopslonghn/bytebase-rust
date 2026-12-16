@@ -2721,3 +2721,10 @@ When no enforced project or workspace review policy exists, the worker
 applies the eleven pinned Go defaults to supported fresh PostgreSQL
 table previews. The requested key correction follows the same finding
 reconciliation as an explicit project rule.
+
+### Default PostgreSQL write review
+
+For PostgreSQL UPDATE and DELETE reviews under the default rules,
+the worker resolves one relation and its referenced integer columns on
+each synchronized target before passing the complete SQL to the rule
+evaluator. ReviewRun uses the existing atomic result reconciliation.

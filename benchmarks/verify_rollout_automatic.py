@@ -200,7 +200,11 @@ def direct_submission(urls,ports):
         deadline=time.monotonic()+20
         while True:
             completed=snapshot(url,220)
-            if completed['issue'][0]=='DONE' and len(completed['comments'])>=2:
+            # Status and its comment are separate writes. Wait for the terminal
+            # event before comparing the full ordered history on both servers.
+            if completed['issue'][0]=='DONE' and any(
+                    payload.get('issueUpdate',{}).get('toStatus')=='DONE'
+                    for _,payload in completed['comments']):
                 break
             assert time.monotonic()<deadline,completed
             time.sleep(.1)

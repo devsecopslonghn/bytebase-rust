@@ -6614,7 +6614,7 @@ took 8 s. The debug build took 45 s. The debug comparison took
 8 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (559 passed, 5 ignored). One release build took 708 s.
 The 6 affected suites took 253 s on that release, with 384 paired
-cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 88 Rust checks. [CI on 455cac1](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49802263751) passed all seven jobs in 0:34:18.
 
 The full verifier initially counted later corrections on other issues as
 attempts on issue 302. Kept its cases together before those corrections
@@ -6637,7 +6637,7 @@ took 11 s. The debug build took 10 s. The debug comparison took
 11 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (560 passed, 5 ignored). One release build took 713 s.
 The 6 affected suites took 254 s on that release, with 396 paired
-cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 88 Rust checks. [CI on 455cac1](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49802263751) passed all seven jobs in 0:34:18.
 
 Grouped with 02cef80 for CI. The mixed creation and release fixture initially remained AVAILABLE.
 Qualified the JSON column in the per-plan spec count to avoid binding
@@ -6666,3 +6666,25 @@ correction, inherited workspace rules, a syntax-disabled override and
 restored inheritance. Checked completion counts, statement anchors,
 thread states, audit and the issue comment API.
 See benchmarks/results/m2-default-review-* for timing and suite totals.
+
+### 2026-12-16 PostgreSQL writes under default review rules
+
+
+[CI 49802263751](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49802263751) passed all seven jobs on
+455cac1246e1eb7e46a08c205ee26d559101f1dc in 34 min 18 s.
+
+On base 47de99a, incremental check took 3 s and 30 focused tests
+took 40 s. The debug build took 48 s. The debug comparison took
+7 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (562 passed, 5 ignored). One release build took 706 s.
+The 6 affected suites took 271 s on that release, with 417 paired
+cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+
+Grouped with 47de99a for CI. Compared missing WHERE and NULL comparison findings, mixed writes,
+partial correction, repeated findings, project rules and recovery after
+a review interruption. Checked thread identity, supersession, completion
+counts, audit and API reads. The first automatic rollout check observed DONE before the
+issue update comment was inserted. The verifier now waits for that event and compares
+the entire history. Only that suite was retried with unchanged binary hashes. Timings
+include the passing attempt.
+See benchmarks/results/m2-default-review-writes-* for timing and suite totals.
