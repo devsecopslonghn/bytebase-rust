@@ -3,7 +3,7 @@
     "rust_guards": 3,
     "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 78,
+    "cases": 79,
     "status": "passed",
     "services_cleaned": true
   },
@@ -844,6 +844,16 @@
         "status": 200,
         "body": {
           "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=1 WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql default update",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=DEFAULT WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
         },
         "cookies": []
       }

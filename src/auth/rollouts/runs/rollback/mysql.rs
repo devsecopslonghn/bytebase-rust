@@ -30,7 +30,7 @@ fn changes<'a>(
         let name = r"(?:[a-z_][a-z_0-9]{0,63}|`[a-z_][a-z_0-9]{0,63}`)";
         let value = r"(?:-?[0-9]{1,18}(?:\.[0-9]{1,9})?|NULL|TRUE|FALSE|'(?:[a-z0-9 _.,-]|'')*')";
         let ids = crate::auth::rollouts::mysql_id_list();
-        let pair = format!(r"{name}\s*=\s*(?:{value}|{name} [+-] -?[0-9]{{1,9}})");
+        let pair = format!(r"{name}\s*=\s*(?:DEFAULT|{value}|{name} [+-] -?[0-9]{{1,9}})");
         let op = format!(
             r"(?:UPDATE\s+((?:{name}\.)?{name})\s+SET\s+({pair}(?:\s*,\s*{pair})*)|DELETE\s+FROM\s+((?:{name}\.)?{name}))"
         );

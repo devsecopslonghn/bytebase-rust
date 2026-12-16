@@ -6820,3 +6820,22 @@ The MySQL comparison covers the editor only. The first incremental check
 found a scalar conversion type error, fixed before the timed successful run.
 Focused tests include about 68 seconds waiting for the shared build lock.
 See benchmarks/results/m2-editor-binary-* for timing and suite totals.
+
+### 2026-12-16 MySQL and MariaDB column defaults in migration sheets
+
+
+[CI 49846325104](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49846325104) on 76fa502e380ba22f305ea0f7c107c506b0cc5316 was pending at local freeze.
+
+On base 76fa502, incremental check took 4 s and 88 focused tests
+took 44 s. The debug build took 44 s. The debug comparison took
+39 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (573 passed, 5 ignored). One release build took 726 s.
+The 8 affected suites took 854 s on that release, with 572 paired
+cases, 24 Connect-Web calls and 29 Rust checks. Full CI pending.
+
+Compared review findings, rollback preview, prior backup, lock contention,
+cancellation, restart and release retry with pinned Go on isolated targets.
+Both preview verifiers ran separately with --backup-only and --dml-only.
+Key-only rows inherit both non-key defaults. A duplicate primary key fails the multirow insert. A defaulted update
+changes the row and the rollback script reproduces its original values.
+See benchmarks/results/m2-mysql-task-defaults-* for timing and suite totals.

@@ -3092,3 +3092,8 @@ Query and Export accept bounded PostgreSQL JSON and network literals.
 
 Query and Export accept bounded PostgreSQL binary and zoned timestamp literals.
 Full CI pending.
+
+### 2026-12-16 MySQL and MariaDB column defaults in migration sheets
+
+Shared MySQL and MariaDB integer writes accept explicit DEFAULT for
+non-key columns through review, execution and rollback preview. Full CI pending.

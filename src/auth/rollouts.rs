@@ -21,7 +21,7 @@ pub(super) fn mysql_update(head: &str) -> Option<(&str, Vec<&str>)> {
     static TABLE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"\A[a-z_][a-z_0-9]{0,62}\z").unwrap());
     static SET: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"\A([a-z_][a-z_0-9]{0,62}) *= *(?:([a-z_][a-z_0-9]{0,62}) [+-] )?-?(?:0|[1-9][0-9]{0,8})\z").unwrap()
+        Regex::new(r"\A([a-z_][a-z_0-9]{0,62}) *= *(?:DEFAULT|(?:([a-z_][a-z_0-9]{0,62}) [+-] )?-?(?:0|[1-9][0-9]{0,8}))\z").unwrap()
     });
     let (name, assignments) = head.strip_prefix("UPDATE ")?.split_once(" SET ")?;
     if !TABLE.is_match(name) || !mysql_identifier(name) {
@@ -54,7 +54,7 @@ pub(super) fn mysql_insert(body: &str) -> Option<(&str, Vec<&str>)> {
     static HEADER: LazyLock<Regex> = LazyLock::new(|| {
         let field = r"[a-z_][a-z_0-9]{0,62}";
         Regex::new(&format!(
-            r"\AINSERT INTO ({field}) \(({field}(?:, ?{field}){{1,15}})\) VALUES "
+            r"\AINSERT INTO ({field}) \(({field}(?:, ?{field}){{0,15}})\) VALUES "
         ))
         .unwrap()
     });
@@ -84,9 +84,15 @@ pub(super) fn mysql_insert(body: &str) -> Option<(&str, Vec<&str>)> {
         }
         let row = row.strip_prefix(' ').unwrap_or(row).strip_prefix('(')?;
         let mut values = row.split(',');
-        for _ in &columns {
+        for &column in &columns {
             let value = values.next()?;
-            if !INTEGER.is_match(value.strip_prefix(' ').unwrap_or(value)) {
+            let value = value.strip_prefix(' ').unwrap_or(value);
+            // Keep the key explicit. DEFAULT never substitutes for a key,
+            // even when a release lists id after the other columns.
+            if column != "id" && value == "DEFAULT" {
+                continue;
+            }
+            if !INTEGER.is_match(value) {
                 return None;
             }
         }

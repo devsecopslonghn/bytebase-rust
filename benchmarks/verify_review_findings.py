@@ -233,7 +233,15 @@ def verify(root, urls, ports, source, scope=None):
         create='CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL, tax INT NOT NULL DEFAULT 0, points BIGINT NOT NULL DEFAULT 0) ENGINE=InnoDB;'
         insert='INSERT INTO credits (points, id, amount) VALUES (7, 1, 42);'
         run(create+'\n'+insert,dict(attempt=str(len(cases))),0,targets)
+        run(missing+'\nINSERT INTO ledger (id) VALUES (1),(2);',dict(attempt=str(len(cases)),postedCount=1),1,targets)
+        run(missing.replace('id INT,','id INT PRIMARY KEY,')+'\nINSERT INTO ledger (id) VALUES (1),(2);',
+            dict(attempt=str(len(cases)),supersededCount=1),0,targets)
+        defaults='INSERT INTO credits (points, id, amount) VALUES (DEFAULT, 2, 27), (9, 3, 8);'
+        run(create+'\n'+defaults,dict(attempt=str(len(cases))),0,targets)
         mysql_policy(urls)
+        reset='UPDATE credits SET points=DEFAULT'
+        run(reset+';',dict(attempt=str(len(cases)),postedCount=1),1,targets)
+        run(reset+' WHERE id=2;',dict(attempt=str(len(cases)),supersededCount=1),0,targets)
         expression='UPDATE accounts SET amount=amount - 3 WHERE id=1 AND amount=NULL OR NULL<>id;'
         run(expression,dict(attempt=str(len(cases)),postedCount=2),2,targets)
         run(expression,dict(attempt=str(len(cases)),keptCount=2),2,targets)

@@ -609,7 +609,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
             def execute(statement,cmd=command,environ=env):
                 return subprocess.check_output(cmd+['-e',statement],env=environ,text=True,timeout=10).strip()
             execute('CREATE DATABASE IF NOT EXISTS bbdataarchive; CREATE TABLE savings(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO savings VALUES (1,42),(2,7)')
-            execute('CREATE TABLE charges(id INT PRIMARY KEY, amount BIGINT NOT NULL, fee INT NOT NULL) ENGINE=InnoDB; INSERT INTO charges VALUES (1,42,3),(2,7,5)')
+            execute('CREATE TABLE charges(id INT PRIMARY KEY, amount BIGINT NOT NULL DEFAULT 9, fee INT NOT NULL DEFAULT 11) ENGINE=InnoDB; INSERT INTO charges VALUES (1,42,3),(2,7,5)')
             execute('CREATE TABLE durable(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO durable VALUES (1,42),(2,7)')
             execute("CREATE TABLE held(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO held VALUES (1,42)")
             for table in ('reservefund','retained','deposits'):
@@ -643,8 +643,10 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                 (16,'INSERT INTO savings (id, amount) VALUES (1, 5),(2,-4), (3, 6);','DONE','1\t5\n2\t-4\n3\t6',None),
                 (17,'INSERT INTO savings (id, amount) VALUES (4, 5), (3, 6);','FAILED','1\t5\n2\t-4\n3\t6',None),
                 (18,'INSERT INTO savings (id, amount) VALUES (4, 7),(5, 1); INSERT INTO savings (id, amount) VALUES (6, 2),(1, 3);','FAILED','1\t5\n2\t-4\n3\t6',None),
-                (26,'UPDATE charges SET fee=fee + 2, amount=amount - 2 WHERE id IN (1,2); UPDATE charges SET amount=12,fee=1 WHERE id=2;','DONE','1\t40\t5\n2\t12\t1','1\t42\t3\n2\t7\t5')]:
-            source='computed' if i in (12,13) else 'charges' if i==26 else 'savings'
+                (27,'INSERT INTO charges (fee, id, amount) VALUES (DEFAULT,3,21),(4,1,50);','FAILED','1\t42\t3\n2\t7\t5',None),
+                (26,'UPDATE charges SET fee=fee + 2, amount=amount - 2 WHERE id IN (1,2); UPDATE charges SET amount=12,fee=DEFAULT WHERE id=2;','DONE','1\t40\t5\n2\t12\t11','1\t42\t3\n2\t7\t5'),
+                (28,'INSERT INTO charges (id) VALUES (3), (4);','DONE','1\t40\t5\n2\t12\t11\n3\t9\t11\n4\t9\t11',None)]:
+            source='computed' if i in (12,13) else 'charges' if i in (26,27,28) else 'savings'
             read=f'SELECT * FROM {source} ORDER BY id'
             if cancel_only:
                 break
@@ -674,7 +676,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                     assert 'mixed DML' in state['run'][1]['detail'],state
                     assert [entry['type'] for entry in state['logs']]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],state
                 tables=execute('SHOW TABLES FROM bbdataarchive').splitlines()
-                assert len(tables)==min(4,max(0,i-3))+min(4,max(0,i-11))+int(i==26),state
+                assert len(tables)==min(4,max(0,i-3))+min(4,max(0,i-11))+int(i in (26,28)),state
                 if archived is not None:
                     event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
                     item,=event['priorBackupEnd']['priorBackupDetail']['items']
@@ -1201,6 +1203,7 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                     ('000a','CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL, tax INT NOT NULL DEFAULT 0, points BIGINT NOT NULL DEFAULT 0) ENGINE=InnoDB;'),
                     ('000b','ALTER TABLE credits ADD COLUMN fee INT NOT NULL DEFAULT 0;'),
                     ('000c','INSERT INTO credits (id, amount) VALUES (1, 4); UPDATE credits SET fee=1, tax=3 WHERE id=1; INSERT INTO credits (fee, id, amount, points) VALUES (-5,2,12,55), (8,3,22,77);'),
+                    ('000d','INSERT INTO credits (tax, id, amount, fee) VALUES (DEFAULT,4,24,DEFAULT),(5,5,17,8); UPDATE credits SET fee=DEFAULT, points=12 WHERE id=5;'),
                     ('001','UPDATE ledger SET amount=amount - 2 WHERE id=1;'),
                     ('002','INSERT INTO ledger (id, amount, fee) VALUES (3, 8, -2), (2, 2, 5);'),
                     ('003','ALTER TABLE ledger ADD INDEX by_amount (amount);')]:
@@ -1216,7 +1219,7 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                 INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
                     SELECT 'alpha',n,n,'local','prod','alpha','DATABASE_MIGRATE','{{"release":"{RELEASE}","enablePriorBackup":true}}'
                     FROM generate_series(18,20) n""")
-        for number,status,versions in [(18,'FAILED',['000a','000b','000c','001','002']),(19,'DONE',['002','003']),(20,'DONE',[])]:
+        for number,status,versions in [(18,'FAILED',['000a','000b','000c','000d','001','002']),(19,'DONE',['002','003']),(20,'DONE',[])]:
             for url,(_,execute,*_) in zip(urls,managed):
                 if number==18:
                     execute('INSERT INTO ledger (id,amount) VALUES (2,99)')
@@ -1226,7 +1229,7 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                         AND sha256 IN (SELECT decode(payload->>'sheetSha256','hex') FROM revision
                         WHERE instance='local' AND db_name='alpha' AND deleted_at IS NULL)
                         RETURNING 1""")
-                    assert removed.splitlines()==['1']*4,removed
+                    assert removed.splitlines()==['1']*5,removed
                 sql(url,f"INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',{number},{number},0,'AVAILABLE')")
             compare(number,status,'1\t20\n2\t5')
             current=records[-1]
@@ -1245,11 +1248,11 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                 assert data['rows']==('1\t40\n2\t99' if number==18 else '1\t40\n2\t2\n3\t8'),data
                 assert ('by_amount' in data['ddl'])==(number!=18),data
                 assert data['release']==(None if number==18 else RELEASE),data
-                assert len(data['versions'])==(4 if number==18 else 6),data
+                assert len(data['versions'])==(5 if number==18 else 7),data
                 data['fees']=execute('SELECT id,fee FROM ledger ORDER BY id')
                 assert data['fees']==('1\t0\n2\t0' if number==18 else '1\t0\n2\t5\n3\t-2'),data
                 data['credits']=execute('SELECT * FROM credits ORDER BY id')
-                assert data['credits']=='1\t4\t3\t0\t1\n2\t12\t0\t55\t-5\n3\t22\t0\t77\t8',data
+                assert data['credits']=='1\t4\t3\t0\t1\n2\t12\t0\t55\t-5\n3\t22\t0\t77\t8\n4\t24\t0\t0\t0\n5\t17\t5\t12\t0',data
                 assert not execute('SHOW TABLES FROM bbdataarchive')
                 results.append(data)
             assert results[0]==results[1],results

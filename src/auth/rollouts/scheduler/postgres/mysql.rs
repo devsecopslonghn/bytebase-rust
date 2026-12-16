@@ -717,6 +717,32 @@ mod tests {
     }
 
     #[test]
+    fn default_values_keep_the_key_and_column_checks() {
+        let sql = "INSERT INTO ledger (fee, id, amount) VALUES (DEFAULT,1,4),(3,2,DEFAULT); UPDATE ledger SET fee=DEFAULT, amount=amount - 1 WHERE id=2;";
+        let changes = Script::parse(sql).unwrap();
+        let keys = Script::parse("INSERT INTO ledger (id) VALUES (4), (5);").unwrap();
+        assert!(keys.tables["ledger"].is_empty());
+        let create=Script::parse("CREATE TABLE ledger (id INT PRIMARY KEY, amount BIGINT NOT NULL DEFAULT 0) ENGINE=InnoDB;").unwrap();
+        let alter =
+            Script::parse("ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;").unwrap();
+        assert!(Script::supports_sequence("{}", [&create, &keys]));
+        assert!(!Script::supports_sequence("{}", [&create, &changes]));
+        assert!(Script::supports_sequence("{}", [&create, &alter, &changes]));
+        for bad in [
+            "INSERT INTO ledger (id) VALUES (1), (DEFAULT);",
+            "INSERT INTO ledger (amount) VALUES (DEFAULT);",
+            "INSERT INTO ledger (fee, id) VALUES (1,2),(1,DEFAULT);",
+            "INSERT INTO ledger (id, fee) VALUES (1,DEFAULT(fee));",
+            "UPDATE ledger SET id=DEFAULT WHERE id=1;",
+            "UPDATE ledger SET fee=DEFAULT + 1 WHERE id=1;",
+            "UPDATE ledger SET fee=DEFAULT, fee=1 WHERE id=2;",
+            "UPDATE ledger SET fee=DEFAULT WHERE id=DEFAULT;",
+        ] {
+            assert!(Script::parse(&format!("{sql} {bad}")).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
     fn keyed_updates_validate_every_destination_before_claim() {
         let sql = "UPDATE ledger SET fee=fee + 1, amount = amount - 2 WHERE id IN (1,2);";
         let change = Script::parse(sql).unwrap();

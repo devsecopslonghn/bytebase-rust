@@ -3052,3 +3052,10 @@ with standard-conforming strings enabled locally. Require an explicit UTC
 or numeric offset for TIMESTAMPTZ literals from 1970 through 2099. Unknown
 zone names fall back to UTC. Differences between Go and Rust zone database
 versions outside the fixtures remain unverified.
+
+### MySQL and MariaDB column defaults in migration sheets
+
+Allow key-only inserts to take defaults for all omitted fields. Keep an explicit integer id for every inserted row in both MySQL and
+MariaDB. Reject DEFAULT in the key, duplicate assignments, expressions such
+as DEFAULT(column), and upserts in this path. The target database determines
+the outcome when an otherwise eligible column lacks a usable default.

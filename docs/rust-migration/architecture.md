@@ -2775,3 +2775,11 @@ For explicitly offset TIMESTAMPTZ values the editor reads the session zone
 and retrieves instants in UTC. The existing locked chrono-tz version provides
 the display abbreviation and offset at each instant, including DST changes.
 Export formats the local time and offset with RFC3339 fractional precision.
+
+### MySQL and MariaDB column defaults in migration sheets
+
+ReviewRun and Task Executor share the MySQL integer write parser. A bare
+DEFAULT in a non-key column preserves the original statement so each InnoDB
+target evaluates its own schema default. The backup path records update keys.
+Rollback preview restores the affected columns from archived rows and skips
+plain inserts while retaining their positions in the sheet.

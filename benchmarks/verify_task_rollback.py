@@ -256,6 +256,10 @@ def verify(urls,ports,managed,web_check):
     catalog(primary)
     first='UPDATE `demo`.`users` SET `balance`=1 WHERE id=1;'
     last="UPDATE users SET memo='paid, ok',balance=2.50 WHERE id=2;"
+    reset='UPDATE users SET balance=DEFAULT WHERE id=1;'
+    sheet('INSERT INTO users (balance, id) VALUES (DEFAULT,5);'+reset)
+    restored=check('mysql default update',rest=True)['body']['statement']
+    assert reset in restored and 'INSERT INTO users' not in restored and '`balance` = VALUES(`balance`)' in restored,restored
     sheet(first+'UPDATE audit SET balance=1;'+last)
     preview=check('mysql grouped updates')['body']['statement']
     assert 'UPDATE audit' not in preview and first in preview and last in preview

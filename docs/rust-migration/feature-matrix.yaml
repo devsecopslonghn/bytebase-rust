@@ -1665,7 +1665,9 @@
         "backend/runner/schemasync/syncer.go",
         "backend/runner/taskrun/rollout_creator.go",
         "backend/runner/reviewrun/scheduler.go",
-        "backend/api/v1/database_service.go"
+        "backend/api/v1/database_service.go",
+        "backend/runner/reviewrun/rule_executor.go",
+        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1723,7 +1725,8 @@
         "GetProjectReleaseID",
         "Store.GetRelease",
         "SDLMigration",
-        "DatabaseService.DiffSchema"
+        "DatabaseService.DiffSchema",
+        "RuleExecutor.review"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1770,7 +1773,8 @@
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
         "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
-        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1902,7 +1906,8 @@
         "benchmarks/results/m2-declarative-postgres-affected.json",
         "benchmarks/results/m2-declarative-baseline-affected.json",
         "benchmarks/verify_database_metadata.py",
-        "benchmarks/results/m2-sdl-preview-affected.json"
+        "benchmarks/results/m2-sdl-preview-affected.json",
+        "benchmarks/results/m2-mysql-task-defaults-affected.json"
       ],
       "status": "implementing"
     },
@@ -2700,7 +2705,10 @@
         "backend/runner/plancheck/derive.go",
         "proto/store/store/project.proto",
         "backend/runner/reviewrun/rule_executor.go",
-        "backend/store/policy.go"
+        "backend/store/policy.go",
+        "backend/api/v1/rollout_service.go",
+        "proto/v1/v1/rollout_service.proto",
+        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx"
       ],
       "source_symbols": [
         "groupReviewUnits",
@@ -2719,7 +2727,9 @@
         "markOtherSpecs",
         "ReviewsEngine",
         "GetEffectiveReviewRulePolicy",
-        "GetDefaultReviewRulePolicy"
+        "GetDefaultReviewRulePolicy",
+        "DatabaseMigrateExecutor.runVersionedRelease",
+        "RolloutService.PreviewTaskRunRollback"
       ],
       "contracts": [
         "Per-engine AST/diff/review fidelity and golden fixtures",
@@ -2741,7 +2751,8 @@
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
         "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
-        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies."
+        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2754,7 +2765,8 @@
         "src/auth/review_run/worker/projections.rs",
         "src/auth/review_run/worker/rules/constraints.rs",
         "src/auth/postgres_types.rs",
-        "src/auth/rollouts/scheduler/postgres/execute.rs"
+        "src/auth/rollouts/scheduler/postgres/execute.rs",
+        "src/auth/rollouts/runs/rollback/mysql.rs"
       ],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
@@ -2779,7 +2791,10 @@
         "benchmarks/results/m2-default-review-affected.json",
         "benchmarks/results/m2-default-review-writes-affected.json",
         "benchmarks/results/m2-review-typed-writes-affected.json",
-        "benchmarks/results/m2-review-mysql-writes-affected.json"
+        "benchmarks/results/m2-review-mysql-writes-affected.json",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/verify_task_rollback.py",
+        "benchmarks/results/m2-mysql-task-defaults-affected.json"
       ],
       "status": "implementing"
     },
@@ -3164,7 +3179,10 @@
         "proto/store/store/project.proto",
         "backend/runner/taskrun/rollout_creator.go",
         "backend/runner/reviewrun/scheduler.go",
-        "backend/store/policy.go"
+        "backend/store/policy.go",
+        "backend/api/v1/rollout_service.go",
+        "proto/v1/v1/rollout_service.proto",
+        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx"
       ],
       "source_symbols": [
         "Scheduler.scheduleReviewRuns",
@@ -3201,7 +3219,9 @@
         "SDLMigration",
         "markOtherSpecs",
         "GetEffectiveReviewRulePolicy",
-        "GetDefaultReviewRulePolicy"
+        "GetDefaultReviewRulePolicy",
+        "DatabaseMigrateExecutor.runVersionedRelease",
+        "RolloutService.PreviewTaskRunRollback"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -3248,7 +3268,8 @@
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
         "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
-        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies."
+        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
       ],
       "dependencies": [
         "metadata"
@@ -3277,7 +3298,8 @@
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/plans/worker/reports.rs",
         "src/auth/rollouts/create/automatic.rs",
-        "src/auth/rollouts/create/write.rs"
+        "src/auth/rollouts/create/write.rs",
+        "src/auth/rollouts/runs/rollback/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -3338,7 +3360,9 @@
         "benchmarks/results/m2-default-review-affected.json",
         "benchmarks/results/m2-default-review-writes-affected.json",
         "benchmarks/results/m2-review-typed-writes-affected.json",
-        "benchmarks/results/m2-review-mysql-writes-affected.json"
+        "benchmarks/results/m2-review-mysql-writes-affected.json",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/results/m2-mysql-task-defaults-affected.json"
       ],
       "status": "implementing"
     },
@@ -3514,7 +3538,10 @@
         "backend/component/dbfactory/dbfactory.go",
         "backend/plugin/parser/engines_test.go",
         "backend/common/resource_name.go",
-        "backend/store/release.go"
+        "backend/store/release.go",
+        "backend/runner/reviewrun/rule_executor.go",
+        "proto/v1/v1/rollout_service.proto",
+        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx"
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
@@ -3586,7 +3613,9 @@
         "SDLMigration",
         "DatabaseService.DiffSchema",
         "executeLogger.CommandResponse",
-        "executeLogger.TransactionControl"
+        "executeLogger.TransactionControl",
+        "RuleExecutor.review",
+        "RolloutService.PreviewTaskRunRollback"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3655,7 +3684,8 @@
         "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
         "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
         "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset.",
-        "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback."
+        "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback.",
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
       ],
       "dependencies": [
         "metadata",
@@ -3813,7 +3843,8 @@
         "benchmarks/results/m2-declarative-baseline-affected.json",
         "benchmarks/results/m2-sdl-preview-affected.json",
         "benchmarks/results/m2-preview-review-affected.json",
-        "benchmarks/results/m2-task-inserts-affected.json"
+        "benchmarks/results/m2-task-inserts-affected.json",
+        "benchmarks/results/m2-mysql-task-defaults-affected.json"
       ],
       "status": "implementing"
     },
@@ -4071,7 +4102,9 @@
         "backend/component/dbfactory/dbfactory.go",
         "backend/plugin/parser/engines_test.go",
         "backend/runner/plancheck/derive.go",
-        "backend/store/policy.go"
+        "backend/store/policy.go",
+        "proto/v1/v1/rollout_service.proto",
+        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -4111,7 +4144,8 @@
         "DeriveCheckTargets",
         "markOtherSpecs",
         "GetEffectiveReviewRulePolicy",
-        "GetDefaultReviewRulePolicy"
+        "GetDefaultReviewRulePolicy",
+        "RolloutService.PreviewTaskRunRollback"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4135,7 +4169,8 @@
         "Group sampled direct ReviewRun targets by engine and preserve independent MySQL and MariaDB finding identities.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
-        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies."
+        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4167,7 +4202,9 @@
         "src/auth/rollouts/runs/rollback.rs",
         "src/auth/cleaner.rs",
         "src/auth/rollouts/scheduler/postgres/release.rs",
-        "src/auth/review_run/worker/rules.rs"
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/rollouts.rs",
+        "src/auth/rollouts/runs/rollback/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -4201,7 +4238,8 @@
         "benchmarks/verify_review_restart.py",
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
-        "benchmarks/results/m2-review-mysql-writes-affected.json"
+        "benchmarks/results/m2-review-mysql-writes-affected.json",
+        "benchmarks/results/m2-mysql-task-defaults-affected.json"
       ],
       "status": "implementing"
     },
@@ -4279,7 +4317,9 @@
         "backend/plugin/db/drivers/network.go",
         "backend/runner/reviewrun/rule_executor.go",
         "backend/runner/plancheck/derive.go",
-        "backend/store/policy.go"
+        "backend/store/policy.go",
+        "proto/v1/v1/rollout_service.proto",
+        "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -4333,7 +4373,9 @@
         "markOtherSpecs",
         "ReviewsEngine",
         "GetEffectiveReviewRulePolicy",
-        "GetDefaultReviewRulePolicy"
+        "GetDefaultReviewRulePolicy",
+        "DatabaseMigrateExecutor.RunOnce",
+        "RolloutService.PreviewTaskRunRollback"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4381,7 +4423,8 @@
         "Group sampled direct ReviewRun targets by engine and preserve independent MySQL and MariaDB finding identities.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
         "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
-        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies."
+        "Validate typed InnoDB writes against every sampled MySQL and MariaDB target under default and enforced policies.",
+        "Review and run MySQL and MariaDB explicit DEFAULT assignments outside the primary key. Keep before images for rollback preview and skip applied release files on retry."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4479,7 +4522,8 @@
         "benchmarks/verify_review_restart.py",
         "benchmarks/results/m2-multi-spec-review-affected.json",
         "benchmarks/results/m2-review-targets-affected.json",
-        "benchmarks/results/m2-review-mysql-writes-affected.json"
+        "benchmarks/results/m2-review-mysql-writes-affected.json",
+        "benchmarks/results/m2-mysql-task-defaults-affected.json"
       ],
       "status": "implementing"
     },
