@@ -2777,3 +2777,9 @@ changing a snapshot.
 Keep migration tasks outside the MariaDB creation path. Check collation
 support before claiming a task. Test a crash between the target commit
 and the projection using separate disposable servers for Go and Rust.
+
+### MariaDB rule review
+
+Limit MariaDB findings to the supported syntax, primary key, WHERE
+and NULL predicate cases. Keep executable ANALYZE and dialect-specific
+DROP forms outside the common path.

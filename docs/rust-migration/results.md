@@ -5945,3 +5945,23 @@ for 18 min 9 s, while identity took 12 min 26 s. Move the user lifecycle
 checks and database sync to identity. All verifier commands and artifact
 steps are retained. The new schedule still needs measurement.
 See benchmarks/results/m2-mariadb-create-* for timing and suite totals.
+
+### 2026-12-16 MariaDB rule review
+
+[CI 49686721799](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49686721799) passed all seven jobs on
+e9aa43794134e477983f85eb2bfe48e806b3516d in 30 min 0 s.
+
+[CI 49691540368](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49691540368) on 3fa12447c0e7957362cb579b77737400669c0f75 was pending at local freeze.
+
+On base 3fa1244, incremental check took 3 s and 24 focused tests
+took 27 s. The debug build took 32 s. The debug comparison took
+15 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (538 passed, 5 ignored). One release build took 700 s.
+The 6 affected suites took 244 s on that release, with 327 paired
+cases, 20 Connect-Web calls and 72 Rust checks. Full CI pending.
+
+The first comparison exposed a fingerprint mismatch. Hash the original
+engine even when sharing the MySQL parser. Compared primary key and DML findings, issue comments, audits,
+retained and superseded threads. Included a crash and restart on
+MariaDB review metadata with a nested NULL predicate.
+See benchmarks/results/m2-mariadb-review-* for timing and suite totals.

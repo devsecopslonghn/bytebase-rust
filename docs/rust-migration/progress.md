@@ -2893,3 +2893,8 @@ remain open. Full CI pending.
 
 The task executor supports bounded MariaDB creation. General DDL,
 DML and versioned releases on MariaDB remain open. Full CI pending.
+
+### 2026-12-16 MariaDB rule review
+
+ReviewRun handles bounded MariaDB create and additive changes and
+DML predicates. Full dialect coverage remains open. Full CI pending.

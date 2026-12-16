@@ -74,6 +74,13 @@ PG_REMOVE = 'ALTER TABLE public.orders DROP CONSTRAINT orders_pkey;'
 PG_RESTORE = PG_REMOVE+'\nALTER TABLE public.orders ADD CONSTRAINT next_pk PRIMARY KEY (tenant, id);'
 
 
+def maria_target(urls):
+    for url in urls:
+        sql(url, """INSERT INTO instance(workspace,resource_id,metadata) VALUES ('ws-a','maria','{"engine":"MARIADB"}');
+            INSERT INTO db(instance,project,name) VALUES ('maria','alpha','app');
+            INSERT INTO db_schema(instance,db_name) VALUES ('maria','app')""")
+
+
 def mysql_policy(urls):
     for url in urls:
         sql(url, """UPDATE policy SET payload='{"rules":[1,5,6]}'
@@ -162,8 +169,8 @@ def verify(root, urls, ports, source, preview_only=False):
         run(PREVIEW_CREATE+';',dict(attempt=str(first+1),keptCount=1),1,targets)
         run(PREVIEW_EDIT,dict(attempt=str(first+2),supersededCount=1),0,targets)
 
-    def mysql_keys():
-        targets=['instances/mysql/databases/app']
+    def mysql_keys(instance='mysql'):
+        targets=[f'instances/{instance}/databases/app']
         statement='CREATE TABLE entries (id BIGINT UNSIGNED, tenant VARCHAR(16), amount DECIMAL(10, 2), created DATETIME);'
         first=len(cases)
         run(statement,dict(attempt=str(first),postedCount=1),1,targets)
@@ -211,6 +218,15 @@ def verify(root, urls, ports, source, preview_only=False):
 
         run(add+'\nDELETE FROM ledger;',dict(attempt=str(len(cases)),postedCount=1),1,targets)
         run(add+'\nDELETE FROM ledger WHERE id=1;',dict(attempt=str(len(cases)),supersededCount=1),0,targets)
+
+    def maria_findings():
+        maria_target(urls)
+        preview_policy(urls)
+        mysql_keys('maria')
+        targets=['instances/maria/databases/app']
+        run(MYSQL_FILTER,dict(attempt=str(len(cases)),postedCount=1),1,targets)
+        run(MYSQL_FILTER,dict(attempt=str(len(cases)),keptCount=1),1,targets)
+        run(MYSQL_FIX,dict(attempt=str(len(cases)),supersededCount=1),0,targets)
 
     def nested_conditions():
         for targets, statement, corrected in [
@@ -300,6 +316,7 @@ def verify(root, urls, ports, source, preview_only=False):
         preview_cases(['instances/pg/databases/app'])
         mysql_keys()
         nested_conditions()
+        maria_findings()
         mysql_correction()
         return cases,[],history
 
@@ -583,6 +600,7 @@ def verify(root, urls, ports, source, preview_only=False):
     preview_cases(both)
     mysql_keys()
     nested_conditions()
+    maria_findings()
 
     enable_rule(urls)
 
@@ -655,6 +673,12 @@ def main():
         mysql_policy(urls)
         set_sheet(urls, MYSQL_FILTER, 301, ['instances/mysql/databases/app'])
 
+    def prepare_maria_crash(urls):
+        maria_target(urls)
+        mysql_policy(urls)
+        set_sheet(urls, MYSQL_FILTER, 301, ['instances/maria/databases/app'])
+
+    crash_round(prepare_maria_crash, 'NU101')
     crash_round(prepare_mysql_crash, 'NU101')
     crash_round(prepare_preview_crash, 'PK101')
     crash_round(prepare_replacement_crash, 'DC101')

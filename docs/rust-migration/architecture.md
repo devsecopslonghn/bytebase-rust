@@ -2497,3 +2497,9 @@ GetSchemaString emit them inline and keep named table checks separate.
 The scheduler admits MariaDB for DATABASE_CREATE. The worker verifies
 the plan and sheet before claiming the run and uses the MariaDB schema
 reader after executing the managed statement.
+
+### MariaDB rule review
+
+The review worker resolves the target engine set before selecting the
+common MySQL and MariaDB rule subset. The MariaDB path checks every
+statement before the worker claims the review.

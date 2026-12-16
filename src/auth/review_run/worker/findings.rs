@@ -1,4 +1,4 @@
-//! Evaluate complete, bounded PostgreSQL and MySQL sheets. Defer the entire review
+//! Evaluate complete, bounded PostgreSQL, MySQL and MariaDB sheets. Defer the entire review
 //! if even one line falls outside this grammar.
 use super::rules::{Violation, classify, creations, filtered};
 use serde_json::{Value, json};
@@ -20,9 +20,11 @@ pub(super) fn evaluate(
     sha: &str,
     mut targets: Vec<String>,
     policy: &str,
-    engine: &str,
+    target_engine: &str,
     schemas: Option<&[String]>,
 ) -> Option<Vec<Value>> {
+    // Go includes the original engine in the durable comment identity.
+    let engine = super::projections::review_dialect(target_engine, sql)?;
     let enabled: Vec<Value> = serde_json::from_str(policy).ok()?;
     use super::rules::constraints::{Resolution, mysql_keys, resolve};
     let (mut named_drop, lost_key, replaced) = match resolve(sql, engine, &mut targets, schemas)? {
@@ -182,7 +184,7 @@ pub(super) fn evaluate(
                 return None;
             }
             let range = format!("{}-{end}", v.start);
-            let fields = [spec, engine, v.rule, v.code, body, &range];
+            let fields = [spec, target_engine, v.rule, v.code, body, &range];
             let key = hash_fields(fields.into_iter().chain(targets.iter().map(String::as_str)));
             let count = counts.entry(key.clone()).or_insert(0usize);
             *count += 1;

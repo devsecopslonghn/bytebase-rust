@@ -55,12 +55,32 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
         SELECT FROM instance ins JOIN db d ON d.instance=ins.resource_id
         JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
         WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT d.deleted
-        AND ins.metadata->>'engine' IN ('POSTGRES','MYSQL')
+        AND ins.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')
         AND d.project=r.project AND (ins.project IS NULL OR ins.project=d.project)
         AND target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
     )
  )
  ORDER BY r.project,r.issue_id LIMIT 8 FOR UPDATE OF r SKIP LOCKED"#;
+
+pub(super) fn review_dialect<'a>(engine: &'a str, sql: &str) -> Option<&'a str> {
+    if engine != "MARIADB" {
+        return Some(engine);
+    }
+    // Do not admit dialect-specific ALTER/DROP forms or executable ANALYZE.
+    sql.lines()
+        .filter(|line| !line.trim().is_empty())
+        .all(|line| {
+            let line = line.trim_start();
+            ["CREATE TABLE ", "INSERT INTO ", "UPDATE ", "DELETE FROM "]
+                .iter()
+                .any(|prefix| line.starts_with(prefix))
+                || (line.starts_with("ALTER TABLE ")
+                    && [" ADD PRIMARY KEY ", " ADD INDEX ", " ADD COLUMN "]
+                        .iter()
+                        .any(|form| line.contains(form)))
+        })
+        .then_some("MYSQL")
+}
 
 #[derive(Default)]
 pub(super) struct Cursor(String, i64);
@@ -87,10 +107,13 @@ impl Cursor {
                     let [engine]=engines.as_slice() else {continue};
                     let mut targets:Vec<String>=row.get(5);
                     let sql:&str=row.get(2);
+                    // Keep the target engine distinct until the entire sheet is
+                    // known to use the common MariaDB and MySQL rule subset.
+                    let Some(dialect)=review_dialect(engine,sql) else {continue};
                     let mut absent=false;
                     let schemas=row.get::<_,Option<Vec<String>>>(9);
                     if let Some(schemas)=schemas.as_ref().filter(|_|sql.contains("CREATE TABLE ")) {
-                        let Some(eligible)=creation_targets(sql,engine,&targets,schemas) else {continue};
+                        let Some(eligible)=creation_targets(sql,dialect,&targets,schemas) else {continue};
                         absent=eligible.is_empty();
                         if !absent {targets=eligible;}
                     }
@@ -196,6 +219,20 @@ fn creation_targets(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn maria_review_does_not_claim_dialect_specific_batches() {
+        assert_eq!(
+            super::review_dialect("MARIADB", "DELETE FROM accounts;"),
+            Some("MYSQL")
+        );
+        for sql in [
+            "ANALYZE DELETE FROM accounts;",
+            "DROP SEQUENCE seq;",
+            "UPDATE t SET v=1;\nALTER TABLE t DROP PRIMARY KEY;",
+        ] {
+            assert_eq!(super::review_dialect("MARIADB", sql), None);
+        }
+    }
     use super::creation_targets;
 
     #[test]
