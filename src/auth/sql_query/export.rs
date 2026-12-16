@@ -2,7 +2,7 @@
 mod workbook;
 use super::*;
 use crate::auth::wire::bytebase::v1::{
-    __buffa::oneof::row_value::Kind, ExportRequest, ExportResponse, RowValue,
+    __buffa::oneof::row_value::Kind, ExportRequest, ExportResponse, QueryRow, RowValue,
 };
 use std::{
     collections::BTreeMap,
@@ -145,13 +145,33 @@ fn archive(
         };
         zip.start_file(format!("{prefix}.result.{ext}"), opts)
             .map_err(internal)?;
+        if format == 3 {
+            let sql = inserts(
+                &result.column_names,
+                &result.rows,
+                matches!(engine, Engine::MySql),
+            )?;
+            zip.write_all(sql.as_bytes()).map_err(internal)?;
+            continue;
+        }
         let rows = result
             .rows
             .iter()
-            .map(|row| row.values.iter().map(cell).collect::<Result<Vec<_>, _>>())
+            .map(|row| {
+                row.values
+                    .iter()
+                    .map(|v| match &v.kind {
+                        Some(Kind::BytesValue(bytes)) if format == 1 => Ok(json!(format!(
+                            "0x{}",
+                            data_encoding::HEXLOWER.encode(bytes)
+                        ))),
+                        Some(Kind::BytesValue(bytes)) => Ok(json!(binary_text(bytes))),
+                        _ => cell(v),
+                    })
+                    .collect::<Result<Vec<_>, _>>()
+            })
             .collect::<Result<Vec<_>, _>>()?;
         let data = match format {
-            3 => inserts(&result.column_names, &rows, matches!(engine, Engine::MySql)).into_bytes(),
             4 => workbook::encode(&result.column_names, &rows)?,
             _ => format_rows(&result.column_names, &rows, format)?.into_bytes(),
         };
@@ -167,6 +187,27 @@ fn archive(
 // Decode just the scalar representations produced by the projection reader.
 fn cell(value: &RowValue) -> Result<Value, ConnectError> {
     match value.kind.as_ref() {
+        Some(Kind::TimestampTzValue(timestamp)) => {
+            let t = timestamp
+                .google_timestamp
+                .as_option()
+                .ok_or_else(unsupported)?;
+            let zone = chrono::FixedOffset::east_opt(timestamp.offset).ok_or_else(unsupported)?;
+            let time = chrono::DateTime::from_timestamp(t.seconds, t.nanos as u32)
+                .ok_or_else(unsupported)?
+                .with_timezone(&zone);
+            // Go RFC3339Nano trims all trailing fractional zeroes.
+            let mut text = time.format("%Y-%m-%dT%H:%M:%S").to_string();
+            if t.nanos != 0 {
+                text.push_str(format!(".{:09}", t.nanos).trim_end_matches('0'));
+            }
+            if timestamp.offset == 0 {
+                text.push('Z')
+            } else {
+                text.push_str(&time.format("%:z").to_string())
+            }
+            Ok(json!(text))
+        }
         Some(Kind::TimestampValue(timestamp)) => {
             let t = timestamp
                 .google_timestamp
@@ -221,7 +262,7 @@ impl serde::Serialize for JsonCell<'_> {
     }
 }
 
-fn inserts(names: &[String], rows: &[Vec<Value>], is_mysql: bool) -> String {
+fn inserts(names: &[String], rows: &[QueryRow], is_mysql: bool) -> Result<String, ConnectError> {
     let quote = if is_mysql { '`' } else { '"' };
     let identifier = |name: &str| {
         format!(
@@ -238,27 +279,40 @@ fn inserts(names: &[String], rows: &[Vec<Value>], is_mysql: bool) -> String {
         "INSERT INTO {} ({columns}) VALUES (",
         identifier("<table_name>")
     );
-    rows.iter()
+    Ok(rows
+        .iter()
         .map(|row| {
             let cells = row
+                .values
                 .iter()
-                .map(|v| match v {
-                    Value::Null => "NULL".to_owned(),
-                    Value::String(s) => {
-                        let text = s.replace('\'', "''");
-                        if text.contains('\\') {
-                            format!("E'{}'", text.replace('\\', "\\\\"))
-                        } else {
-                            format!("'{text}'")
+                .map(|v| {
+                    if let Some(Kind::BytesValue(bytes)) = &v.kind {
+                        if is_mysql {
+                            return Err(unsupported());
                         }
+                        return Ok(format!(
+                            "decode('{}', 'hex')",
+                            data_encoding::HEXLOWER.encode(bytes)
+                        ));
                     }
-                    _ => scalar_text(v),
+                    Ok(match &cell(v)? {
+                        Value::Null => "NULL".to_owned(),
+                        Value::String(s) => {
+                            let text = s.replace('\'', "''");
+                            if text.contains('\\') {
+                                format!("E'{}'", text.replace('\\', "\\\\"))
+                            } else {
+                                format!("'{text}'")
+                            }
+                        }
+                        scalar => scalar_text(scalar),
+                    })
                 })
-                .collect::<Vec<_>>();
-            format!("{prefix}{});", cells.join(","))
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(format!("{prefix}{});", cells.join(",")))
         })
-        .collect::<Vec<_>>()
-        .join("\n")
+        .collect::<Result<Vec<_>, ConnectError>>()?
+        .join("\n"))
 }
 
 fn format_rows(names: &[String], rows: &[Vec<Value>], format: i32) -> Result<String, ConnectError> {

@@ -2765,3 +2765,13 @@ The editor validates each structured literal before starting a read-only
 transaction. PostgreSQL formats values using its own type output functions.
 The response and exporters preserve their text form and distinguish JSON null
 from SQL NULL. Existing access grants continue to bind the full statement.
+
+### Binary data and zoned timestamps in the PostgreSQL editor
+
+PostgreSQL emits hex BYTEA and text bit strings in a read-only transaction.
+Query returns bytes in the RowValue oneof. CSV uses quoted hex with a 0x
+prefix, SQL uses decode with hex, and JSON and XLSX use base64.
+For explicitly offset TIMESTAMPTZ values the editor reads the session zone
+and retrieves instants in UTC. The existing locked chrono-tz version provides
+the display abbreviation and offset at each instant, including DST changes.
+Export formats the local time and offset with RFC3339 fractional precision.

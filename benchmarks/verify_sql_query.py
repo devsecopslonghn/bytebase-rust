@@ -432,6 +432,12 @@ def grant_cases(urls,ports,reader):
         records.append(dict(label=label,**value))
 
     structured="""SELECT '{"key":1}'::jsonb AS doc, '192.0.2.5'::inet AS addr;"""
+    octets=r"SELECT '\x00ff'::bytea AS payload;"
+    grant('viewer-octets',creator=USER,statement=octets,export=True)
+    check('bytes read','viewer-octets',subject=USER,statement=octets)
+    check('bytes export','viewer-octets',subject=USER,statement=octets,export=True)
+    denied('changed bytes',statement=octets.replace('00ff','00fe'))
+    denied('changed bytes export',statement=octets.replace('00ff','01ff'),export=True)
     grant('viewer-structured',creator=USER,statement=structured,export=True)
     check('structured read','viewer-structured',subject=USER,statement=structured)
     check('structured export','viewer-structured',subject=USER,statement=structured,export=True)
@@ -473,9 +479,19 @@ ADDRESSES = ("SELECT '192.0.2.18/24'::inet AS host_ip, '2001:db8::/32'::cidr AS 
              "'192.0.2.0/24'::cidr, NULL::macaddr ORDER BY 1;")
 
 
+OCTETS = (r"SELECT '\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt "
+          "UNION ALL SELECT NULL::bytea, '雪'::bytea, NULL::bytea;")
+BITS = ("SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing "
+        "UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;")
+
+
+ZONED = ("SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time "
+         "UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;")
+
+
 def structured_cases(urls,ports):
     records=[]
-    for label,statement in [('documents',DOCUMENTS),('addresses',ADDRESSES)]:
+    for label,statement in [('documents',DOCUMENTS),('addresses',ADDRESSES),('octets',OCTETS),('bit strings',BITS),('zoned',ZONED)]:
         for rest in (False,True):
             opts=dict(statement=statement,name=SCOPED if rest else NAME,rest=rest,limit=int(rest))
             answers=[checked(invoke(url,port,**opts),1 if rest else 2) for url,port in zip(urls,ports)]
@@ -495,11 +511,23 @@ def exercise(root, go, rust, source,structured_only=False):
             path = root / side
             path.mkdir()
             numbers.append(stack.enter_context(target(path)))
+            sql(f'postgresql://preview@/alpha?host={path}&port={numbers[-1]}',
+                "ALTER DATABASE alpha SET timezone='America/New_York'")
         urls, g, r = stack.enter_context(servers(root, go, rust, prefix='sql-query'))
         prepare(urls,numbers)
         for url in urls:
             seed_policy(url,'FREE')
         records = structured_cases(urls,[g,r])
+        files={row['label']:row['reply']['body']['files'][1][1] for row in records if row['label'].startswith('export ')}
+        times=json.loads(files['export JSON zoned'])
+        assert [v['local_time'] for v in times]==['2025-11-02T01:30:00.0123-04:00','2025-11-02T01:30:00-05:00'],times
+        output=sql(f'postgresql://preview@/alpha?host={root}/candidate&port={numbers[1]}',f"""BEGIN;
+            CREATE TEMP TABLE "<table_name>" (payload bytea,empty_bytes bytea,txt bytea);
+            {files['export SQL octets']}
+            SELECT json_agg(json_build_array(encode(payload,'hex'),encode(empty_bytes,'hex'),convert_from(txt,'UTF8'))
+                ORDER BY payload NULLS LAST) FROM "<table_name>";
+            ROLLBACK;""")
+        assert json.loads(output)==[['00ff4127','',"O'Brien"],[None,'雪'.encode().hex(),None]],output
         if structured_only:
             return records,[]
         records.extend(compare_export(label,urls,[g,r],**opts) for label,opts in export_cases())
@@ -565,6 +593,10 @@ def exercise(root, go, rust, source,structured_only=False):
                                  ('cast batch',"SELECT 1; SELECT 't'::regclass;"),
                                  ('cast expression','SELECT 1::integer + 1;'),
                                  ('invalid document batch',"SELECT 1; SELECT '{oops}'::jsonb;"),
+                                 ('odd hex',r"SELECT 1; SELECT '\x1'::bytea;"),
+                                 ('binary escape in text',r"SELECT '\x11'::text;"),
+                                 ('ambiguous timestamp',"SELECT '2025-11-02 01:30:00'::timestamptz;"),
+                                 ('invalid bits',"SELECT '2011'::varbit;"),
                                  ('invalid network',"SELECT '192.0.2.1/24'::cidr;"),
                                  ('invalid hardware address',"SELECT 'bad'::macaddr;"),
                                  ('invalid plain JSON sort',"SELECT '{}'::json ORDER BY 1;"),
@@ -607,7 +639,7 @@ def exercise(root, go, rust, source,structured_only=False):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==56
+        assert len(web)==60
         return records,web
 
 
@@ -698,6 +730,8 @@ def licensed_routes(root, source):
             path=root/side
             path.mkdir()
             numbers.append(stack.enter_context(target(path)))
+            sql(f'postgresql://preview@/alpha?host={path}&port={numbers[-1]}',
+                "ALTER DATABASE alpha SET timezone='America/New_York'")
         for plan in ('TEAM','ENTERPRISE'):
             path=root/plan
             path.mkdir()
@@ -748,7 +782,7 @@ def main():
         licensed = Path(tmp)/'licensed'
         licensed.mkdir()
         cases_run.extend(licensed_routes(licensed,args.source.resolve()))
-    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=22,status='passed',services_cleaned=True)
+    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=26,status='passed',services_cleaned=True)
     Path('benchmarks/results/sql-query-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=cases_run,web=web),indent=2)+'\n')
     print(summary)

@@ -560,9 +560,27 @@ async fn read(
     // Resolve the editor's fixed set of cast names against built-ins even
     // when the target role places an application schema before pg_catalog.
     if statements.iter().any(|s| s.contains("::")) {
-        tx.batch_execute("SET LOCAL search_path = pg_catalog, pg_temp; SET LOCAL DateStyle = 'ISO, YMD'; SET LOCAL extra_float_digits = 3")
+        tx.batch_execute("SET LOCAL search_path = pg_catalog, pg_temp; SET LOCAL DateStyle = 'ISO, YMD'; SET LOCAL extra_float_digits = 3; SET LOCAL standard_conforming_strings = on; SET LOCAL bytea_output = hex")
             .await.map_err(internal)?;
     }
+    // Match Omni's session zone for display, but read the instant in UTC.
+    // Every accepted input carries its own explicit offset.
+    let zone = if statements
+        .iter()
+        .any(|s| s.to_ascii_lowercase().contains("timestamptz"))
+    {
+        let name: String = tx
+            .query_one("SHOW TimeZone", &[])
+            .await
+            .map_err(internal)?
+            .get(0);
+        tx.batch_execute("SET LOCAL TIME ZONE 'UTC'")
+            .await
+            .map_err(internal)?;
+        name.parse::<chrono_tz::Tz>().unwrap_or(chrono_tz::UTC)
+    } else {
+        chrono_tz::UTC
+    };
     let mut results = Vec::with_capacity(statements.len());
     for statement in statements {
         let sql = match explain {
@@ -634,6 +652,18 @@ async fn read(
                         let (date, time) = text.split_once(' ').ok_or_else(unsupported)?;
                         json!({"timestampValue":{"googleTimestamp":format!("{date}T{time}Z"),"accuracy":6}})
                     }
+                    (&Type::TIMESTAMPTZ, Some(text)) => zoned_timestamp(text, zone)?,
+                    (&Type::BYTEA, Some(text)) => {
+                        let hex = text.strip_prefix(r"\x").ok_or_else(unsupported)?;
+                        let bytes = data_encoding::HEXLOWER
+                            .decode(hex.as_bytes())
+                            .map_err(internal)?;
+                        json!({"bytesValue":binary_text(&bytes)})
+                    }
+                    // The pinned pgx SQL driver scans bit strings into their text bytes.
+                    (&Type::BIT | &Type::VARBIT, Some(text)) => {
+                        json!({"bytesValue":binary_text(text.as_bytes())})
+                    }
                     (&Type::BOOL, Some(flag)) => json!({"boolValue":flag=="t"}),
                     (
                         &Type::VARCHAR
@@ -672,9 +702,45 @@ async fn read(
     serde_json::from_value(json!({"results":results})).map_err(internal)
 }
 
+fn binary_text(bytes: &[u8]) -> String {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    STANDARD.encode(bytes)
+}
+
+fn zoned_timestamp(text: &str, zone: chrono_tz::Tz) -> Result<Value, ConnectError> {
+    use chrono::Offset;
+    let instant = chrono::NaiveDateTime::parse_from_str(
+        text.strip_suffix("+00").ok_or_else(unsupported)?,
+        "%Y-%m-%d %H:%M:%S%.f",
+    )
+    .map_err(internal)?
+    .and_utc();
+    let local = instant.with_timezone(&zone);
+    Ok(json!({"timestampTzValue":{
+        "googleTimestamp":instant.to_rfc3339_opts(chrono::SecondsFormat::AutoSi,true),
+        "zone":local.offset().to_string(),
+        "offset":local.offset().fix().local_minus_utc(),
+        "accuracy":6
+    }}))
+}
+
 #[cfg(test)]
 mod tests {
     use super::projection_statements;
+
+    #[test]
+    fn session_zone_tracks_each_instant() {
+        let zone = chrono_tz::America::New_York;
+        for (text, name, east) in [
+            ("2025-11-02 05:30:00.0123+00", "EDT", -14400),
+            ("2025-11-02 06:30:00+00", "EST", -18000),
+        ] {
+            let row = super::zoned_timestamp(text, zone).unwrap();
+            assert_eq!(row["timestampTzValue"]["zone"], name);
+            assert_eq!(row["timestampTzValue"]["offset"], east);
+        }
+        assert!(super::zoned_timestamp("2025-11-02 06:30:00-05", zone).is_err());
+    }
     #[test]
     fn reject_the_entire_batch_before_opening_a_connection() {
         assert_eq!(

@@ -6792,9 +6792,31 @@ tests passed (569 passed, 5 ignored). One release build took 729 s.
 The 5 affected suites took 1213 s on that release, with 507 paired
 cases, 132 Connect-Web calls and 43 Rust checks. This elapsed time
 includes approximately 1036 s from dispatch to lock acquisition for 4 suites
-observed at one-second intervals. Full CI pending.
+observed at one-second intervals. [CI on cc44584](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49838938474) passed all seven jobs in 0:29:46.
 
 Compared structured projections, REST limits, binary and JSON Connect-Web,
 query history, audit redaction and exact access grants. Compared CSV, JSON, SQL
 and XLSX exports against pinned Go. The MySQL comparison covers the editor only.
 See benchmarks/results/m2-editor-json-network-* for timing and suite totals.
+
+### 2026-12-16 Binary data and zoned timestamps in the PostgreSQL editor
+
+
+[CI 49838938474](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49838938474) passed all seven jobs on
+cc445842253a8ab1f7122c430b8aac23209b4193 in 29 min 46 s.
+
+On base cc44584, incremental check took 18 s and 21 focused tests
+took 169 s. The debug build took 107 s. The debug comparison took
+15 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (572 passed, 5 ignored). One release build took 729 s.
+The 6 affected suites took 159 s on that release, with 598 paired
+cases, 156 Connect-Web calls and 55 Rust checks. Full CI pending.
+
+Compared BYTEA, BIT, VARBIT and TIMESTAMPTZ, REST limits, binary and JSON Connect-Web,
+query history, audit redaction and exact access grants. Compared CSV, JSON, SQL
+and XLSX exports against pinned Go. Replayed the binary SQL export in a temporary
+table and rolled back. Checked both sides of the New York DST fallback.
+The MySQL comparison covers the editor only. The first incremental check
+found a scalar conversion type error, fixed before the timed successful run.
+Focused tests include about 68 seconds waiting for the shared build lock.
+See benchmarks/results/m2-editor-binary-* for timing and suite totals.

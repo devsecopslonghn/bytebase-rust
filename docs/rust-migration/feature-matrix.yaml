@@ -2161,7 +2161,9 @@
         "backend/store/access_grant.go",
         "backend/component/export/sql.go",
         "backend/component/export/export.go",
-        "backend/plugin/db/drivers/engines.go"
+        "backend/plugin/db/drivers/engines.go",
+        "frontend/src/utils/v1/sql.ts",
+        "backend/component/export/xlsx.go"
       ],
       "source_symbols": [
         "SQLService",
@@ -2214,7 +2216,8 @@
         "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
         "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
         "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering.",
-        "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching."
+        "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching.",
+        "Query and export PostgreSQL BYTEA, BIT, VARBIT and TIMESTAMPTZ literals with typed nulls and exact grant matching."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2265,7 +2268,8 @@
         "benchmarks/results/m2-redis-editor-affected.json",
         "benchmarks/results/m2-redis-collections-affected.json",
         "benchmarks/results/m2-redis-export-affected.json",
-        "benchmarks/results/m2-editor-json-network-affected.json"
+        "benchmarks/results/m2-editor-json-network-affected.json",
+        "benchmarks/results/m2-editor-binary-affected.json"
       ],
       "status": "implementing"
     },
@@ -4548,7 +4552,13 @@
         "backend/store/policy.go",
         "backend/api/v1/sql_service.go",
         "backend/api/v1/sql_service_export.go",
-        "frontend/src/stores/app/sql.ts"
+        "frontend/src/stores/app/sql.ts",
+        "frontend/src/utils/v1/sql.ts",
+        "backend/component/export/export.go",
+        "backend/component/export/sql.go",
+        "backend/component/export/csv.go",
+        "backend/component/export/json.go",
+        "backend/component/export/xlsx.go"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -4605,7 +4615,8 @@
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
         "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
         "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback.",
-        "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching."
+        "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching.",
+        "Query and export PostgreSQL BYTEA, BIT, VARBIT and TIMESTAMPTZ literals with typed nulls and exact grant matching."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4682,7 +4693,8 @@
         "benchmarks/verify_task_pg_commit.py",
         "benchmarks/results/task-pg-commit-cases.json",
         "benchmarks/results/m2-task-inserts-affected.json",
-        "benchmarks/results/m2-editor-json-network-affected.json"
+        "benchmarks/results/m2-editor-json-network-affected.json",
+        "benchmarks/results/m2-editor-binary-affected.json"
       ],
       "status": "implementing"
     },

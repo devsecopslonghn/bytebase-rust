@@ -136,6 +136,13 @@ for(const binary of [false,true]){
     assert.equal(set.rows[1].values[0].kind.value,9007199254740993n);
     assert.equal(set.rows[1].values[1].kind.value,"two");
     records.push({backend,binary,columns:set.columnNames,types:set.columnTypeNames,sql:set.statement});
+    const [octets]=(await client.query({name:"instances/shared/databases/alpha",
+      statement:"SELECT '\\x00ff'::bytea AS payload, '101'::varbit AS flags, NULL::bytea AS missing, '2025-11-02T05:30:00Z'::timestamptz AS stamp;"},opts)).results;
+    const stamp=octets.rows[0].values[3].kind;
+    assert.deepEqual([stamp.case,stamp.value.offset,stamp.value.zone,stamp.value.accuracy],["timestampTzValue",-14400,"EDT",6]);
+    const data=octets.rows[0].values.slice(0,3).map(({kind})=>[kind.case,kind.case==="bytesValue"?Array.from(kind.value):kind.value]);
+    assert.deepEqual(data,[["bytesValue",[0,255]],["bytesValue",[49,48,49]],["nullValue",0]]);
+    records.push({backend,binary,data,zone:stamp.value.zone,types:octets.columnTypeNames});
     const [structured]=(await client.query({name:"instances/shared/databases/alpha",
       statement:`SELECT '{"k":true}'::jsonb AS doc, '192.0.2.5'::inet AS addr, NULL::jsonb AS missing;`},opts)).results;
     const cells=structured.rows[0].values.map(v=>[v.kind.case,v.kind.value]);

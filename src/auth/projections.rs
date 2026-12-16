@@ -118,6 +118,10 @@ fn cast_class(value: &str, ty: &str) -> Option<&'static str> {
             Some("bool")
         }
         "text" | "varchar" if null || quoted.is_some() => Some("text"),
+        "bytea" if null || quoted.is_some() => Some("bytea"),
+        "bit" | "varbit" if null || quoted.is_some_and(|s| s.bytes().all(|b| matches!(b,b'0'|b'1'))) => {
+            Some(if ty.eq_ignore_ascii_case("bit") {"bit"} else {"varbit"})
+        }
         "json" | "jsonb"
             if null
                 || quoted.is_some_and(|s| {
@@ -145,6 +149,14 @@ fn cast_class(value: &str, ty: &str) -> Option<&'static str> {
         }
         "uuid" if null || quoted.is_some_and(|s| UUID.is_match(s)) => Some("uuid"),
         "time" if null || quoted.is_some_and(|s| TIME.is_match(s)) => Some("time"),
+        "timestamptz" if null || quoted.is_some_and(|s| {
+            // Explicit offsets keep interpretation independent of the session
+            // zone, including repeated wall-clock times at DST transitions.
+            static ZONED: LazyLock<Regex> = LazyLock::new(||Regex::new(
+                r"\A(?:19[7-9][0-9]|20[0-9]{2})-[0-9]{2}-[0-9]{2}[T ](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,6})?(?:Z|[+-](?:0[0-9]|1[0-4]):[0-5][0-9])\z"
+            ).unwrap());
+            ZONED.is_match(s) && chrono::DateTime::parse_from_rfc3339(s).is_ok()
+        }) => Some("timestamptz"),
         "timestamp"
             if null
                 || quoted.is_some_and(|s| {
@@ -179,7 +191,7 @@ fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
     static COLUMN: LazyLock<Regex> = LazyLock::new(|| {
         let sized = super::postgres_types::SIZED;
         let alias = r#"(?:(?i-u:[a-z_][a-z_0-9]{0,62})|"(?:[^"\\\x00-\x1f]|"")+")"#;
-        Regex::new(&format!(r"\A({LITERAL})(?:[ \t]*::[ \t]*((?i-u:{sized}|[a-z][a-z0-9]{{0,8}})))?(?:[ \t]+(?i-u:AS)[ \t]+{alias})?")).unwrap()
+        Regex::new(&format!(r"\A({LITERAL}|'\\x(?:[0-9a-fA-F]{{2}})*')(?:[ \t]*::[ \t]*((?i-u:{sized}|timestamptz|[a-z][a-z0-9]{{0,8}})))?(?:[ \t]+(?i-u:AS)[ \t]+{alias})?")).unwrap()
     });
     static SELECT: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"\A(?i-u:SELECT)[ \t\r\n]+").unwrap());
@@ -214,6 +226,14 @@ fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
             loop {
                 let col = column.captures(rest)?;
                 let value = col.get(1).or_else(|| col.get(3))?.as_str();
+                // Only accept a backslash in an explicitly typed bytea hex literal.
+                if value.contains('\\')
+                    && !col
+                        .get(2)
+                        .is_some_and(|ty| ty.as_str().eq_ignore_ascii_case("bytea"))
+                {
+                    return None;
+                }
                 // PostgreSQL resolves chained UNIONs left to right. Two
                 // leading untyped NULLs resolve to text before the next arm.
                 let class = if let Some(ty) = col.get(2) {
@@ -325,6 +345,44 @@ fn visit<'a>(sql: &'a str, select: &Regex, mut accept: impl FnMut(&'a str) -> bo
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn zoned_timestamps_require_an_explicit_offset() {
+        for value in ["2024-02-29T23:59:59.000001Z", "2025-03-01 00:00:00+05:45"] {
+            assert!(projection_statements(&format!("SELECT '{value}'::timestamptz;")).is_some());
+        }
+        for value in [
+            "2025-02-29T00:00:00Z",
+            "2025-03-01 00:00:00",
+            "now",
+            "2025-03-01 00:00:00+24:00",
+        ] {
+            assert!(projection_statements(&format!("SELECT '{value}'::timestamptz;")).is_none());
+        }
+    }
+
+    #[test]
+    fn binary_casts_are_restricted_to_editor_literals() {
+        for sql in [
+            r"SELECT '\x00FF'::bytea, '10'::varbit, '1'::bit;",
+            "SELECT ''::bytea UNION ALL SELECT NULL::BYTEA;",
+        ] {
+            assert!(projection_statements(sql).is_some());
+            assert!(mysql_projections(sql).is_none());
+            assert!(!constant_projections(sql));
+        }
+        for sql in [
+            r"SELECT '\xF'::bytea;",
+            r"SELECT '\x20';",
+            r"SELECT '\x41'::text;",
+            r"SELECT '\123'::bytea;",
+            "SELECT '102'::varbit;",
+            "SELECT 1::bytea;",
+            "SELECT NULL::bit UNION ALL SELECT NULL::bytea;",
+        ] {
+            assert!(projection_statements(sql).is_none(), "{sql}");
+        }
+    }
+
     #[test]
     fn validate_json_and_network_literals_before_execution() {
         for sql in [

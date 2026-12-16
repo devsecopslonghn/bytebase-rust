@@ -3086,4 +3086,9 @@ MySQL and MariaDB reviews resolve bounded writes on synchronized InnoDB tables.
 ### 2026-12-16 Structured PostgreSQL editor values
 
 Query and Export accept bounded PostgreSQL JSON and network literals.
+[CI on cc44584](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49838938474) passed all seven jobs in 0:29:46.
+
+### 2026-12-16 Binary data and zoned timestamps in the PostgreSQL editor
+
+Query and Export accept bounded PostgreSQL binary and zoned timestamp literals.
 Full CI pending.

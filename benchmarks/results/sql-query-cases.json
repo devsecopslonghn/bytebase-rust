@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 247,
-    "web_calls": 56,
-    "rust_guards": 22,
+    "cases": 269,
+    "web_calls": 60,
+    "rust_guards": 26,
     "status": "passed",
     "services_cleaned": true
   },
@@ -778,6 +778,1164 @@
           "request": {
             "name": "instances/shared/databases/alpha",
             "statement": "SELECT '192.0.2.18/24'::inet AS host_ip, '2001:db8::/32'::cidr AS subnet, '02:AA:bb:00:11:FF'::macaddr AS mac UNION ALL SELECT '2001:db8::1'::inet, '192.0.2.0/24'::cidr, NULL::macaddr ORDER BY 1;",
+            "format": "XLSX"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "octets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "payload",
+                "empty_bytes",
+                "txt"
+              ],
+              "columnTypeNames": [
+                "BYTEA",
+                "BYTEA",
+                "BYTEA"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "bytesValue": "AP9BJw=="
+                    },
+                    {
+                      "bytesValue": ""
+                    },
+                    {
+                      "bytesValue": "TydCcmllbg=="
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "bytesValue": "6Zuq"
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "payload",
+                  "empty_bytes",
+                  "txt"
+                ],
+                "columnTypeNames": [
+                  "BYTEA",
+                  "BYTEA",
+                  "BYTEA"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "octets REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "payload",
+                "empty_bytes",
+                "txt"
+              ],
+              "columnTypeNames": [
+                "BYTEA",
+                "BYTEA",
+                "BYTEA"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "bytesValue": "AP9BJw=="
+                    },
+                    {
+                      "bytesValue": ""
+                    },
+                    {
+                      "bytesValue": "TydCcmllbg=="
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "payload",
+                  "empty_bytes",
+                  "txt"
+                ],
+                "columnTypeNames": [
+                  "BYTEA",
+                  "BYTEA",
+                  "BYTEA"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV octets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "payload,empty_bytes,txt\n\"0x00ff4127\",\"0x\",\"0x4f27427269656e\"\n,\"0xe99baa\","
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON octets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"empty_bytes\": \"\",\n    \"payload\": \"AP9BJw==\",\n    \"txt\": \"TydCcmllbg==\"\n  },\n  {\n    \"empty_bytes\": \"6Zuq\",\n    \"payload\": null,\n    \"txt\": null\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL octets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"payload\",\"empty_bytes\",\"txt\") VALUES (decode('00ff4127', 'hex'),decode('', 'hex'),decode('4f27427269656e', 'hex'));\nINSERT INTO \"<table_name>\" (\"payload\",\"empty_bytes\",\"txt\") VALUES (NULL,decode('e99baa', 'hex'),NULL);"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+            "format": "SQL"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX octets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "payload"
+                ],
+                [
+                  "B1",
+                  "empty_bytes"
+                ],
+                [
+                  "C1",
+                  "txt"
+                ],
+                [
+                  "A2",
+                  "AP9BJw=="
+                ],
+                [
+                  "B2",
+                  ""
+                ],
+                [
+                  "C2",
+                  "TydCcmllbg=="
+                ],
+                [
+                  "A3",
+                  ""
+                ],
+                [
+                  "B3",
+                  "6Zuq"
+                ],
+                [
+                  "C3",
+                  ""
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x00ff4127'::bytea AS payload, ''::bytea AS empty_bytes, 'O''Brien'::bytea AS txt UNION ALL SELECT NULL::bytea, '\u96ea'::bytea, NULL::bytea;",
+            "format": "XLSX"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "bit strings",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "flags",
+                "active",
+                "missing"
+              ],
+              "columnTypeNames": [
+                "VARBIT",
+                "BIT",
+                "VARBIT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "bytesValue": "MTAxMTA="
+                    },
+                    {
+                      "bytesValue": "MQ=="
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "bytesValue": "MDE="
+                    },
+                    {
+                      "bytesValue": "MA=="
+                    },
+                    {
+                      "bytesValue": "MTEx"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "flags",
+                  "active",
+                  "missing"
+                ],
+                "columnTypeNames": [
+                  "VARBIT",
+                  "BIT",
+                  "VARBIT"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "bit strings REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "flags",
+                "active",
+                "missing"
+              ],
+              "columnTypeNames": [
+                "VARBIT",
+                "BIT",
+                "VARBIT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "bytesValue": "MTAxMTA="
+                    },
+                    {
+                      "bytesValue": "MQ=="
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "flags",
+                  "active",
+                  "missing"
+                ],
+                "columnTypeNames": [
+                  "VARBIT",
+                  "BIT",
+                  "VARBIT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV bit strings",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "flags,active,missing\n\"0x3130313130\",\"0x31\",\n\"0x3031\",\"0x30\",\"0x313131\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON bit strings",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"active\": \"MQ==\",\n    \"flags\": \"MTAxMTA=\",\n    \"missing\": null\n  },\n  {\n    \"active\": \"MA==\",\n    \"flags\": \"MDE=\",\n    \"missing\": \"MTEx\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL bit strings",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"flags\",\"active\",\"missing\") VALUES (decode('3130313130', 'hex'),decode('31', 'hex'),NULL);\nINSERT INTO \"<table_name>\" (\"flags\",\"active\",\"missing\") VALUES (decode('3031', 'hex'),decode('30', 'hex'),decode('313131', 'hex'));"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+            "format": "SQL"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX bit strings",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "flags"
+                ],
+                [
+                  "B1",
+                  "active"
+                ],
+                [
+                  "C1",
+                  "missing"
+                ],
+                [
+                  "A2",
+                  "MTAxMTA="
+                ],
+                [
+                  "B2",
+                  "MQ=="
+                ],
+                [
+                  "C2",
+                  ""
+                ],
+                [
+                  "A3",
+                  "MDE="
+                ],
+                [
+                  "B3",
+                  "MA=="
+                ],
+                [
+                  "C3",
+                  "MTEx"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '10110'::varbit AS flags, '1'::bit AS active, NULL::varbit AS missing UNION ALL SELECT '01'::varbit, '0'::bit, '111'::varbit;",
+            "format": "XLSX"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "zoned",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "local_time",
+                "optional_time"
+              ],
+              "columnTypeNames": [
+                "TIMESTAMPTZ",
+                "TIMESTAMPTZ"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampTzValue": {
+                        "googleTimestamp": "2025-11-02T05:30:00.012300Z",
+                        "zone": "EDT",
+                        "offset": -14400,
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "timestampTzValue": {
+                        "googleTimestamp": "2025-11-02T06:30:00Z",
+                        "zone": "EST",
+                        "offset": -18000,
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "timestampTzValue": {
+                        "googleTimestamp": "2025-02-27T18:15:00Z",
+                        "zone": "EST",
+                        "offset": -18000,
+                        "accuracy": 6
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "local_time",
+                  "optional_time"
+                ],
+                "columnTypeNames": [
+                  "TIMESTAMPTZ",
+                  "TIMESTAMPTZ"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "zoned REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "local_time",
+                "optional_time"
+              ],
+              "columnTypeNames": [
+                "TIMESTAMPTZ",
+                "TIMESTAMPTZ"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "timestampTzValue": {
+                        "googleTimestamp": "2025-11-02T05:30:00.012300Z",
+                        "zone": "EDT",
+                        "offset": -14400,
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "local_time",
+                  "optional_time"
+                ],
+                "columnTypeNames": [
+                  "TIMESTAMPTZ",
+                  "TIMESTAMPTZ"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV zoned",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "local_time,optional_time\n\"2025-11-02T01:30:00.0123-04:00\",\n\"2025-11-02T01:30:00-05:00\",\"2025-02-27T13:15:00-05:00\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON zoned",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"local_time\": \"2025-11-02T01:30:00.0123-04:00\",\n    \"optional_time\": null\n  },\n  {\n    \"local_time\": \"2025-11-02T01:30:00-05:00\",\n    \"optional_time\": \"2025-02-27T13:15:00-05:00\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL zoned",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"local_time\",\"optional_time\") VALUES ('2025-11-02T01:30:00.0123-04:00',NULL);\nINSERT INTO \"<table_name>\" (\"local_time\",\"optional_time\") VALUES ('2025-11-02T01:30:00-05:00','2025-02-27T13:15:00-05:00');"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+            "format": "SQL"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX zoned",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "local_time"
+                ],
+                [
+                  "B1",
+                  "optional_time"
+                ],
+                [
+                  "A2",
+                  "2025-11-02T01:30:00.0123-04:00"
+                ],
+                [
+                  "B2",
+                  ""
+                ],
+                [
+                  "A3",
+                  "2025-11-02T01:30:00-05:00"
+                ],
+                [
+                  "B3",
+                  "2025-02-27T13:15:00-05:00"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '2025-11-02T05:30:00.012300Z'::timestamptz AS local_time, NULL::timestamptz AS optional_time UNION ALL SELECT '2025-11-02 01:30:00-05:00'::timestamptz, '2025-02-28T00:00:00+05:45'::timestamptz;",
             "format": "XLSX"
           },
           "resource": "instances/shared/databases/alpha",
@@ -10451,6 +11609,229 @@
       ]
     },
     {
+      "label": "bytes read",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "payload"
+              ],
+              "columnTypeNames": [
+                "BYTEA"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "bytesValue": "AP8="
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT '\\x00ff'::bytea AS payload;"
+            }
+          ],
+          "appliedAccessGrant": "projects/alpha/accessGrants/viewer-octets"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x00ff'::bytea AS payload;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x00ff'::bytea AS payload;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "payload"
+                ],
+                "columnTypeNames": [
+                  "BYTEA"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT '\\x00ff'::bytea AS payload;"
+              }
+            ],
+            "appliedAccessGrant": "projects/alpha/accessGrants/viewer-octets"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export bytes export",
+      "reply": {
+        "status": 200,
+        "body": {
+          "appliedAccessGrant": "projects/alpha/accessGrants/viewer-octets",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT '\\x00ff'::bytea AS payload;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "payload\n\"0x00ff\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x00ff'::bytea AS payload;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x00ff'::bytea AS payload;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "appliedAccessGrant": "projects/alpha/accessGrants/viewer-octets"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "changed bytes",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+              "statement": "SELECT '\\x00fe'::bytea AS payload;",
+              "permissionDenied": {
+                "requiredPermissions": [
+                  "bb.sql.select"
+                ],
+                "resources": [
+                  "instances/shared/databases/alpha"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x00fe'::bytea AS payload;",
+          "QUERY",
+          {
+            "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+            "duration": "0s"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x00fe'::bytea AS payload;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+                "statement": "SELECT '\\x00fe'::bytea AS payload;",
+                "permissionDenied": {
+                  "requiredPermissions": [
+                    "bb.sql.select"
+                  ],
+                  "resources": [
+                    "instances/shared/databases/alpha"
+                  ]
+                }
+              }
+            ]
+          },
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "changed bytes export",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: instances/shared/databases/alpha"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT '\\x01ff'::bytea AS payload;",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+            "duration": "0s"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: instances/shared/databases/alpha"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT '\\x01ff'::bytea AS payload;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
       "label": "structured read",
       "reply": {
         "status": 200,
@@ -15768,6 +17149,38 @@
     {
       "backend": "go",
       "binary": false,
+      "data": [
+        [
+          "bytesValue",
+          [
+            0,
+            255
+          ]
+        ],
+        [
+          "bytesValue",
+          [
+            49,
+            48,
+            49
+          ]
+        ],
+        [
+          "nullValue",
+          0
+        ]
+      ],
+      "zone": "EDT",
+      "types": [
+        "BYTEA",
+        "VARBIT",
+        "BYTEA",
+        "TIMESTAMPTZ"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "cells": [
         [
           "stringValue",
@@ -15896,6 +17309,38 @@
     {
       "backend": "rust",
       "binary": false,
+      "data": [
+        [
+          "bytesValue",
+          [
+            0,
+            255
+          ]
+        ],
+        [
+          "bytesValue",
+          [
+            49,
+            48,
+            49
+          ]
+        ],
+        [
+          "nullValue",
+          0
+        ]
+      ],
+      "zone": "EDT",
+      "types": [
+        "BYTEA",
+        "VARBIT",
+        "BYTEA",
+        "TIMESTAMPTZ"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "cells": [
         [
           "stringValue",
@@ -16024,6 +17469,38 @@
     {
       "backend": "go",
       "binary": true,
+      "data": [
+        [
+          "bytesValue",
+          [
+            0,
+            255
+          ]
+        ],
+        [
+          "bytesValue",
+          [
+            49,
+            48,
+            49
+          ]
+        ],
+        [
+          "nullValue",
+          0
+        ]
+      ],
+      "zone": "EDT",
+      "types": [
+        "BYTEA",
+        "VARBIT",
+        "BYTEA",
+        "TIMESTAMPTZ"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "cells": [
         [
           "stringValue",
@@ -16148,6 +17625,38 @@
         "TEXT"
       ],
       "sql": "SELECT 1 AS id, 'one' AS label UNION ALL SELECT 9007199254740993, 'two' UNION ALL SELECT 3, NULL LIMIT 2;"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "data": [
+        [
+          "bytesValue",
+          [
+            0,
+            255
+          ]
+        ],
+        [
+          "bytesValue",
+          [
+            49,
+            48,
+            49
+          ]
+        ],
+        [
+          "nullValue",
+          0
+        ]
+      ],
+      "zone": "EDT",
+      "types": [
+        "BYTEA",
+        "VARBIT",
+        "BYTEA",
+        "TIMESTAMPTZ"
+      ]
     },
     {
       "backend": "rust",

@@ -3043,3 +3043,12 @@ Allow bounded literal projections with JSON, JSONB, INET, CIDR and MACADDR.
 Reject backslash escapes, invalid documents, CIDR inputs containing host bits
 and ordering by plain JSON. Keep table access, expressions and arbitrary
 type names outside the constant projection path.
+
+### Binary data and zoned timestamps in the PostgreSQL editor
+
+Keep ordinary SQL strings free of backslash escapes. Allow a single
+hex prefix and complete byte pairs only under an explicit BYTEA cast,
+with standard-conforming strings enabled locally. Require an explicit UTC
+or numeric offset for TIMESTAMPTZ literals from 1970 through 2099. Unknown
+zone names fall back to UTC. Differences between Go and Rust zone database
+versions outside the fixtures remain unverified.
