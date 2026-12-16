@@ -37,6 +37,9 @@ for(const binary of [false,true]){
       assert.deepEqual(fields.rows.map(r=>r.values[1].kind.case),["stringValue","nullValue","stringValue","stringValue"]);
       assert.deepEqual(fields.rows.map(r=>r.values[1].kind.value),["Đà Nẵng",0,"","Đà Nẵng"]);
       records.push({backend,binary,name,columns:fields.columnNames,types:fields.columnTypeNames,fields:4});
+      const download=await client.export({name,statement:"HMGET hash city absent empty",format:2},opts);
+      assert.ok(Buffer.from(download.content).includes("local/1/statement-1.result.json"));
+      records.push({backend,binary,name,json:true});
       continue;
     }
     if(engine==="MYSQL" || engine==="MARIADB"){

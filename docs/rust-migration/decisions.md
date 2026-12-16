@@ -2903,3 +2903,10 @@ scores and counts. Keep the existing eight command and sixteen argument
 limits. Do not accept scans, mutations, arbitrary key lists or connection
 state changes. Recognize the specific wrong-type reply without relaying
 other server text.
+
+### Redis SQL Editor downloads
+
+Process export errors in statement order. For Redis SQL downloads,
+an earlier command failure wins over the missing SQL literal writer.
+A successful first command reports the unsupported SQL format even if
+a later command failed. Never generate PostgreSQL INSERTs for Redis.

@@ -2630,3 +2630,11 @@ Standalone Redis editor queries validate the whole batch before
 selecting the authorized database. HMGET numbers fields in request order,
 including duplicates, nulls and empty strings. A WRONGTYPE result stops
 later commands and keeps prior rows. Audit excludes result rows.
+
+### Redis SQL Editor downloads
+
+Redis Query and Export share command validation, database selection and
+typed protobuf rows. Bulk replies move directly into string cells. The
+download path checks export permissions and grants, records history and
+omits archive bytes and passwords from audit. CSV, JSON and XLSX retain
+the integer row index and the value column.

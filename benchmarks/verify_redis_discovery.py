@@ -2,6 +2,7 @@
 """Compare Redis standalone discovery and schema projections on isolated loopback targets."""
 import argparse
 import base64
+import hashlib
 from contextlib import contextmanager
 import json
 import os
@@ -47,7 +48,7 @@ user preview on >synthetic-cache +ping +client|setname +info +config|get +select
 user limited on >synthetic-cache +ping +client|setname +info +select
 user no_ping on >synthetic-cache +client|setname +info +select
 user unnamed on >synthetic-cache +ping +info +select
-user seed on >synthetic-cache +ping +select +set +hset +rpush +sadd +zadd ~fixture ~hash ~queue ~members ~scores
+user seed on >synthetic-cache +ping +select +get +set +hset +rpush +sadd +zadd ~fixture ~hash ~queue ~members ~scores
 ''')
     with (root/'target.log').open('w') as log:
         proc = subprocess.Popen([server,config],cwd=root,env=env,stdout=log,stderr=log)
@@ -146,8 +147,51 @@ def verify(root, source, urls, ports, number, run):
     return records,web
 
 
+
+def export_grants(urls,ports,name):
+    from verify_sql_query import compare_export
+    def mutate(stmt):
+        for url in urls:
+            sql(url,stmt)
+    statement='HGET hash city'
+    payload=dict(query=statement,queryHash=hashlib.sha256(statement.encode()).hexdigest(),
+                 targets=[name+'1'],export=False)
+    mutate("""UPDATE policy SET payload=jsonb_set(payload,'{bindings,0,role}','"roles/projectViewer"')
+                 WHERE resource='projects/alpha' AND type='IAM';
+              UPDATE project SET setting=jsonb_set(setting,'{allowJustInTimeAccess}','true')
+                 WHERE resource_id='alpha' AND workspace='ws-a'""")
+    mutate(f"""INSERT INTO access_grant(id,project,creator,status,expire_time,created_at,payload)
+               VALUES ('redis-viewer','alpha','{USER}','ACTIVE','2099-01-01','2025-01-01',
+                       $g${json.dumps(payload)}$g$)""")
+    records=[]
+    def check(label,n='1',query=statement,allowed=False):
+        obs=compare_export(label,urls,ports,name=name+n,statement=query,subject=USER)
+        assert len(obs['audit'])==len(obs['history'])==1,obs
+        if allowed:
+            assert obs['reply']['status']==200,obs
+            grant='projects/alpha/accessGrants/redis-viewer'
+            assert obs['reply']['body']['appliedAccessGrant']==grant
+            assert obs['audit'][0]['response']['appliedAccessGrant']==grant
+        else:
+            assert obs['reply']['status']==403 and obs['audit'][0]['severity']=='WARNING',obs
+        records.append(obs)
+    check('read-only grant')
+    mutate("""UPDATE access_grant SET payload=jsonb_set(payload,'{export}','true')
+              WHERE id='redis-viewer'""")
+    check('export enabled',allowed=True)
+    check('other database',n='3')
+    check('other field',query='HGET hash empty')
+    mutate("UPDATE access_grant SET status='REVOKED' WHERE id='redis-viewer'")
+    check('revoked')
+    mutate("""UPDATE policy SET payload=jsonb_set(payload,'{bindings,0,role}','"roles/projectOwner"')
+                 WHERE resource='projects/alpha' AND type='IAM';
+              UPDATE project SET setting=setting-'allowJustInTimeAccess'
+                 WHERE resource_id='alpha' AND workspace='ws-a'""")
+    return records
+
+
 def editor(ports,urls,desc,run):
-    from verify_sql_query import checked, invoke
+    from verify_sql_query import checked, invoke, compare_export
     assert run('-n','3','SET','fixture','database-three')=='OK'
     assert run('-n','1','HSET','hash','city','Đà Nẵng','empty','')=='2'
     assert run('-n','1','RPUSH','queue','one','two')=='2'
@@ -186,6 +230,34 @@ def editor(ports,urls,desc,run):
         if label=='REST other database':
             assert pair[0]['reply']['body']['results'][0]['rows'][0]['values'][1]==dict(stringValue='database-three')
         records.append(dict(name=label,**pair[0]))
+    for label,n,statement,fmt,status,options in [
+        ('fields','1','HMGET hash city absent empty city','JSON',200,dict(limit=1)),
+        ('batch','1','GET fixture\nLINDEX queue -1\nZSCORE scores one','CSV',200,{}),
+        ('workbook','1','HMGET hash city absent empty','XLSX',200,{}),
+        ('REST','3','GET fixture','CSV',200,dict(rest=True)),
+        ('anonymous','1','GET fixture','CSV',401,dict(subject=None)),
+        ('member','1','HGET hash city','JSON',200,dict(subject=USER)),
+        ('wrong type','1','GET fixture\nGET hash','CSV',500,dict(password='fixture-only')),
+        ('SQL unsupported','1','GET fixture\nGET hash','SQL',500,{}),
+        ('command before format','1','GET hash','SQL',500,{}),
+    ]:
+        obs=compare_export(label,urls,ports,name=name+n,statement=statement,format=fmt,**options)
+        assert obs['reply']['status']==status,obs
+        if status==200:
+            files=obs['reply']['body']['files']
+            assert len(files)==2*len(statement.splitlines())
+            assert all(path.startswith('local/'+n+'/') for path,_ in files)
+            if label=='fields':
+                values=json.loads(files[1][1])
+                assert [row['Value'] for row in values]==['Đà Nẵng',None,'','Đà Nẵng']
+            if label=='REST':
+                assert 'database-three' in files[1][1]
+        records.append(obs)
+    records.extend(export_grants(urls,ports,name))
+    denied=invoke(urls[1],ports[1],name=name+'1',statement='GET fixture\nSET fixture changed',
+                  export=True,format='CSV')
+    assert denied['reply']['status']==501 and not denied['history'],denied
+    assert run('-n','1','GET','fixture')=='synthetic'
     for statement in ['HGET hash city\nHSET hash city changed','HMGET hash','LINDEX queue 01',
                       'SMEMBERS members','GET fixture\nSET fixture changed','SELECT 3\nGET fixture','GET fixture; GET absent']:
         denied=invoke(urls[1],ports[1],name=name+'1',statement=statement)
@@ -386,7 +458,7 @@ def main():
                     pair.append(observation)
                 assert pair[0]==pair[1]
                 cases.append(dict(name='mutual TLS hash',**pair[0]))
-    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=7,status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=8,status='passed',services_cleaned=True)
     Path('benchmarks/results/redis-discovery-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases,web=web),indent=2)+'\n')
     print(summary)
 

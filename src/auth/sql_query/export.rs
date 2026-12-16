@@ -9,6 +9,12 @@ use std::{
     io::{Cursor, Write},
 };
 
+pub(super) enum Engine {
+    Postgres,
+    MySql,
+    Redis,
+}
+
 impl AuthService {
     pub(in crate::auth) async fn sql_export(
         &self,
@@ -44,8 +50,8 @@ impl AuthService {
             };
             let instance = target.instance.clone();
             let database = target.database.clone();
-            self.project_constants(&ctx, &target, &query, EXPORT, move |response, is_mysql| {
-                archive(&instance, &database, format, &response, &password, is_mysql)
+            self.project_constants(&ctx, &target, &query, EXPORT, move |response, engine| {
+                archive(&instance, &database, format, &response, &password, engine)
             })
             .await
         };
@@ -99,14 +105,8 @@ fn archive(
     format: i32,
     response: &QueryResponse,
     password: &str,
-    is_mysql: bool,
+    engine: Engine,
 ) -> Result<ExportResponse, ConnectError> {
-    if let Some(result) = response.results.iter().find(|r| !r.error.is_empty()) {
-        return Err(ConnectError::internal(format!(
-            "failed to exec the SQL with error: {}",
-            result.error
-        )));
-    }
     // Streaming keeps every entry on AE-2, including files of 20 bytes or
     // more for which a seekable writer would switch to AE-1 with a CRC.
     let mut zip = zip::ZipWriter::new_stream(Vec::new());
@@ -118,6 +118,19 @@ fn archive(
         opts.with_aes_encryption(zip::AesMode::Aes256, password)
     };
     for (index, result) in response.results.iter().enumerate() {
+        // Go formats each result in order. A format error on the first
+        // statement takes precedence over errors in later statements.
+        if !result.error.is_empty() {
+            return Err(ConnectError::internal(format!(
+                "failed to exec the SQL with error: {}",
+                result.error
+            )));
+        }
+        if format == 3 && matches!(engine, Engine::Redis) {
+            return Err(ConnectError::internal(
+                "failed to write formatted result: unsupported engine REDIS for exporting as SQL",
+            ));
+        }
         let prefix = format!("{instance}/{database}/statement-{}", index + 1);
         zip.start_file(format!("{prefix}.sql"), opts)
             .map_err(internal)?;
@@ -138,7 +151,7 @@ fn archive(
             .map(|row| row.values.iter().map(cell).collect::<Result<Vec<_>, _>>())
             .collect::<Result<Vec<_>, _>>()?;
         let data = match format {
-            3 => inserts(&result.column_names, &rows, is_mysql).into_bytes(),
+            3 => inserts(&result.column_names, &rows, matches!(engine, Engine::MySql)).into_bytes(),
             4 => workbook::encode(&result.column_names, &rows)?,
             _ => format_rows(&result.column_names, &rows, format)?.into_bytes(),
         };
@@ -165,6 +178,7 @@ fn cell(value: &RowValue) -> Result<Value, ConnectError> {
         }
         Some(Kind::DoubleValue(number)) if number.is_finite() => Ok(json!(number)),
         Some(Kind::Uint64Value(integer)) => Ok(json!(integer)),
+        Some(Kind::Int32Value(integer)) => Ok(json!(integer)),
         Some(Kind::Int64Value(integer)) => Ok(json!(integer)),
         Some(Kind::StringValue(text)) => Ok(json!(text)),
         Some(Kind::BoolValue(flag)) => Ok(json!(flag)),
@@ -313,6 +327,37 @@ mod tests {
     }
 
     #[test]
+    fn redis_export_preserves_row_numbers_and_first_failure() {
+        let mut response: QueryResponse = serde_json::from_value(json!({
+            "results":[
+                {"statement":"GET fixture","columnNames":["#", "Value"],
+                 "rows":[{"values":[{"int32Value":1},{"stringValue":"001"}]}]},
+                {"statement":"GET hash","error":"WRONGTYPE"}
+            ]
+        }))
+        .unwrap();
+        let failure = |fmt, response: &QueryResponse| {
+            archive("local", "1", fmt, response, "", Engine::Redis)
+                .unwrap_err()
+                .message
+                .unwrap()
+        };
+        assert_eq!(
+            failure(1, &response),
+            "failed to exec the SQL with error: WRONGTYPE"
+        );
+        assert!(failure(3, &response).contains("unsupported engine REDIS"));
+        let values = &response.results[0].rows[0].values;
+        assert_eq!(cell(&values[0]).unwrap(), json!(1));
+        assert_eq!(cell(&values[1]).unwrap(), json!("001"));
+        response.results.reverse();
+        assert_eq!(
+            failure(3, &response),
+            "failed to exec the SQL with error: WRONGTYPE"
+        );
+    }
+
+    #[test]
     fn every_download_entry_uses_fresh_encryption() {
         use std::io::Read;
         let statement = "SELECT 7 AS synthetic_column;";
@@ -321,7 +366,7 @@ mod tests {
         }))
         .unwrap();
         let download = || {
-            archive("local", "sample", 1, &response, "fixture", false)
+            archive("local", "sample", 1, &response, "fixture", Engine::Postgres)
                 .unwrap()
                 .content
         };

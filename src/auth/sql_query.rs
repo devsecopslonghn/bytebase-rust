@@ -269,7 +269,7 @@ impl AuthService {
         target: &DatabaseTarget,
         req: &QueryRequest,
         method: &'static str,
-        finish: impl FnOnce(QueryResponse, bool) -> Result<T, ConnectError> + Send + 'static,
+        finish: impl FnOnce(QueryResponse, export::Engine) -> Result<T, ConnectError> + Send + 'static,
     ) -> Result<T, ConnectError> {
         if req.statement.len() > 65536
             || req.container.as_deref().is_some_and(|s| !s.is_empty())
@@ -303,11 +303,15 @@ impl AuthService {
             .unwrap_or_default();
         let is_mysql = matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB"));
         let is_redis = meta["engine"] == "REDIS";
+        let engine = if is_redis {
+            export::Engine::Redis
+        } else if is_mysql {
+            export::Engine::MySql
+        } else {
+            export::Engine::Postgres
+        };
         let statements = if is_redis {
-            if method != QUERY
-                || req.explain
-                || req.schema.as_deref().is_some_and(|v| !v.is_empty())
-            {
+            if req.explain || req.schema.as_deref().is_some_and(|v| !v.is_empty()) {
                 return Err(unsupported());
             }
             editor::statements(&req.statement)
@@ -431,7 +435,7 @@ impl AuthService {
                 if let Some(grant) = grant {
                     response.applied_access_grant = grant.name;
                 }
-                return finish(response, is_mysql);
+                return finish(response, engine);
             }
         }
         if is_redis && masking {
@@ -487,13 +491,13 @@ impl AuthService {
                 let permit = ARCHIVES.acquire().await.map_err(internal)?;
                 tokio::task::spawn_blocking(move || {
                     let _permit = permit;
-                    finish(response, is_mysql)
+                    finish(response, engine)
                 })
                 .await
                 .map_err(internal)
                 .and_then(|r| r)
             }
-            other => other.and_then(|response| finish(response, is_mysql)),
+            other => other.and_then(|response| finish(response, engine)),
         };
         let mut payload = json!({"duration":duration(started.elapsed())});
         if let Err(error) = &outcome {

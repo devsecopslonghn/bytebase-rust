@@ -1370,7 +1370,9 @@
         "backend/api/v1/acl.go",
         "frontend/src/modules/sql-editor/store/queryHistory.ts",
         "backend/api/v1/sql_service.go",
-        "backend/plugin/db/drivers/engines.go"
+        "backend/plugin/db/drivers/engines.go",
+        "backend/component/export/sql.go",
+        "backend/component/export/json.go"
       ],
       "source_symbols": [
         "QueryHistoryService",
@@ -1378,14 +1380,18 @@
         "ListQueryHistories",
         "GetQueryHistory",
         "SQLService.Query",
-        "redisTopology"
+        "redisTopology",
+        "SQLService.Export",
+        "buildExportFiles",
+        "SQLStatementPrefix"
       ],
       "contracts": [
         "Scope Get and Search to the creator, with concrete parents for Search",
         "Check bb.queryHistories.list at project or workspace scope for List and filter by creator",
         "Preserve timestamp and resource ordering, page tokens, typed filters and literal whitespace-normalized statement search",
         "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
-        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch."
+        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
+        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1399,7 +1405,8 @@
         "src/auth/gateway.rs",
         "src/auth/instances/redis/editor.rs",
         "src/auth/instances/redis.rs",
-        "src/auth/sql_query.rs"
+        "src/auth/sql_query.rs",
+        "src/auth/sql_query/export.rs"
       ],
       "checks": [
         "benchmarks/verify_history.py",
@@ -1408,7 +1415,8 @@
         "benchmarks/verify_redis_discovery.py",
         "benchmarks/results/m2-redis-editor-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
-        "benchmarks/results/m2-redis-collections-affected.json"
+        "benchmarks/results/m2-redis-collections-affected.json",
+        "benchmarks/results/m2-redis-export-affected.json"
       ],
       "status": "implementing"
     },
@@ -2135,7 +2143,8 @@
         "UpdateInstance",
         "UpdateDataSource",
         "SQLService.Query",
-        "redisTopology"
+        "redisTopology",
+        "SQLService.Export"
       ],
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
@@ -2154,7 +2163,8 @@
         "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports.",
         "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
         "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
-        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch."
+        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
+        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2203,7 +2213,8 @@
         "benchmarks/results/m2-mariadb-editor-affected.json",
         "benchmarks/verify_redis_discovery.py",
         "benchmarks/results/m2-redis-editor-affected.json",
-        "benchmarks/results/m2-redis-collections-affected.json"
+        "benchmarks/results/m2-redis-collections-affected.json",
+        "benchmarks/results/m2-redis-export-affected.json"
       ],
       "status": "implementing"
     },
@@ -4423,7 +4434,9 @@
         "backend/api/v1/instance_service_converter.go",
         "backend/api/v1/sql_service.go",
         "backend/runner/taskrun/database_migrate_executor.go",
-        "backend/runner/taskrun/running_scheduler.go"
+        "backend/runner/taskrun/running_scheduler.go",
+        "backend/component/export/sql.go",
+        "backend/component/export/json.go"
       ],
       "source_symbols": [
         "storepb.Engine_REDIS",
@@ -4436,7 +4449,10 @@
         "convertV1RedisType",
         "SQLService.Query",
         "DatabaseMigrateExecutor.RunOnce",
-        "DatabaseMigrateExecutor.ensureBaselineChangelog"
+        "DatabaseMigrateExecutor.ensureBaselineChangelog",
+        "SQLService.Export",
+        "buildExportFiles",
+        "SQLStatementPrefix"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4444,7 +4460,8 @@
         "Validate and persist standalone Redis connections while preserving masked credentials.",
         "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
         "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
-        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch."
+        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
+        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4462,7 +4479,8 @@
         "src/auth/instances/redis/editor.rs",
         "src/auth/sql_query.rs",
         "src/auth/rollouts/scheduler/executor.rs",
-        "src/auth/cleaner.rs"
+        "src/auth/cleaner.rs",
+        "src/auth/sql_query/export.rs"
       ],
       "checks": [
         "benchmarks/verify_redis_discovery.py",
@@ -4472,7 +4490,8 @@
         "benchmarks/verify_task_executor.py",
         "benchmarks/results/m2-task-prerequisites-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
-        "benchmarks/results/m2-redis-collections-affected.json"
+        "benchmarks/results/m2-redis-collections-affected.json",
+        "benchmarks/results/m2-redis-export-affected.json"
       ],
       "status": "implementing"
     },

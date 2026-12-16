@@ -6392,3 +6392,27 @@ audit, history, authentication, mutual TLS and Connect-Web. Other Redis
 topologies, arbitrary binary values and unbounded scans remain outside
 this comparison.
 See benchmarks/results/m2-redis-collections-* for timing and suite totals.
+
+### 2026-12-16 Redis SQL Editor downloads
+
+[CI 49754945905](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49754945905) on 4cead6534ef73b49c10e2bfec092742d49ce93f4 was pending at local freeze.
+
+The Redis collections commit ba5ebb5 and this export change share one pending CI run at the integration tip.
+
+On base ba5ebb5, incremental check took 10 s and 17 focused tests
+took 63 s. The debug build took 63 s. The debug comparison took
+11 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (552 passed, 5 ignored). One release build took 714 s.
+The 5 affected suites took 166 s on that release, with 633 paired
+cases, 140 Connect-Web calls and 47 Rust checks. Full CI pending.
+
+The first debug run reached the post-denial value check with a write-only
+seed account. Added GET to that disposable seed account and reused both
+debug binaries. Application permissions were unchanged.
+
+Compared archive paths, statements, CSV and JSON contents and XLSX cells
+against Go. Covered database selection, read-only grants, export grants,
+revocation, changed targets and fields, error ordering, history and audit.
+Connect-Web decoded archives in both transport modes. Binary data, cluster
+routing and unrestricted command execution remain out of scope.
+See benchmarks/results/m2-redis-export-* for timing and suite totals.

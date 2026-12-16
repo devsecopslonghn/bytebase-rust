@@ -2993,3 +2993,8 @@ restart and the transaction guard remain active. Full CI pending.
 
 Redis editor reads include bounded collection lookups and partial batch
 results on wrong types. Full CI pending.
+
+### 2026-12-16 Redis SQL Editor downloads
+
+Standalone Redis reads support CSV, JSON and XLSX downloads with
+statement-scoped export checks. Full CI pending.

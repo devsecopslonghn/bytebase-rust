@@ -1,9 +1,11 @@
 //! Parse every line before borrowing a connection. The editor accepts only
 //! bounded, read-only commands on literal keys in the authorized database.
 use super::{Operation, Session, bulk, command, database_session, failed, line};
-use crate::auth::wire::bytebase::v1::QueryResponse;
+use crate::auth::wire::bytebase::v1::{
+    __buffa::oneof::row_value::Kind, QueryResponse, QueryResult, QueryRow, RowValue,
+};
 use connectrpc::ConnectError;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::time::Instant;
 
 #[derive(Clone, Copy)]
@@ -55,6 +57,7 @@ pub(in crate::auth) fn statements(script: &str) -> Option<Vec<&str>> {
         .lines()
         .map(str::trim)
         .filter(|s| !s.is_empty())
+        .take(9)
         .collect();
     if !(1..=8).contains(&lines.len()) {
         return None;
@@ -66,17 +69,29 @@ pub(in crate::auth) fn statements(script: &str) -> Option<Vec<&str>> {
     (keys <= 16).then_some(lines)
 }
 
-async fn scalar(stream: &mut Session, header: &str, integer: bool) -> Result<Value, ConnectError> {
+async fn scalar(stream: &mut Session, header: &str, integer: bool) -> Result<Kind, ConnectError> {
     if integer {
         let n = header
             .strip_prefix(':')
             .and_then(|s| s.parse::<u64>().ok())
             .ok_or_else(failed)?;
-        Ok(json!({"stringValue": n.to_string()}))
+        Ok(Kind::StringValue(n.to_string()))
     } else if header == "$-1" {
-        Ok(json!({"nullValue":null}))
+        Ok(Kind::NullValue(Default::default()))
     } else {
-        Ok(json!({"stringValue":bulk(stream,header).await?}))
+        Ok(Kind::StringValue(bulk(stream, header).await?))
+    }
+}
+
+// Move bulk strings directly into the response shared by Query and Export.
+fn row(index: i32, value: Kind) -> QueryRow {
+    let cell = |kind| RowValue {
+        kind: Some(kind),
+        ..Default::default()
+    };
+    QueryRow {
+        values: vec![cell(Kind::Int32Value(index)), cell(value)],
+        ..Default::default()
     }
 }
 
@@ -87,21 +102,25 @@ pub(in crate::auth) async fn read(
     statements: Vec<&str>,
 ) -> Result<QueryResponse, ConnectError> {
     let mut stream = database_session(source, secret, Operation::Query, database).await?;
-    let mut results = Vec::new();
+    let mut results = Vec::with_capacity(statements.len());
     for statement in statements {
         let (args, reply) = parse(statement).ok_or_else(failed)?;
         let started = Instant::now();
         command(&mut stream, &args).await?;
         let header = line(&mut stream).await?;
-        let mut rows = Vec::new();
-        let mut result = json!({"statement":statement,"columnNames":["#","Value"],"columnTypeNames":["INT","TEXT"]});
+        let mut result = QueryResult {
+            statement: statement.to_owned(),
+            column_names: vec!["#".into(), "Value".into()],
+            column_type_names: vec!["INT".into(), "TEXT".into()],
+            ..Default::default()
+        };
         // A Redis command error preserves prior results but stops the batch.
         // Only forward this fixed diagnostic, never arbitrary server text.
         const WRONG_TYPE: &str =
             "WRONGTYPE Operation against a key holding the wrong kind of value";
         let rejected = header.strip_prefix('-') == Some(WRONG_TYPE);
         if rejected {
-            result["error"] = json!(WRONG_TYPE);
+            result.error = WRONG_TYPE.to_owned();
         } else if let Reply::Array(count) = reply {
             if header != format!("*{count}") {
                 return Err(failed());
@@ -109,26 +128,23 @@ pub(in crate::auth) async fn read(
             for i in 1..=count {
                 let header = line(&mut stream).await?;
                 let value = scalar(&mut stream, &header, false).await?;
-                rows.push(json!({"values":[{"int32Value":i},value]}));
+                result.rows.push(row(i as i32, value));
             }
         } else {
             let value = scalar(&mut stream, &header, matches!(reply, Reply::Integer)).await?;
-            rows.push(json!({"values":[{"int32Value":1},value]}));
+            result.rows.push(row(1, value));
         }
-        let elapsed = started.elapsed();
-        result["rowsCount"] = json!(rows.len().to_string());
-        result["rows"] = Value::Array(rows);
-        result["latency"] = json!(format!(
-            "{}.{:09}s",
-            elapsed.as_secs(),
-            elapsed.subsec_nanos()
-        ));
+        result.rows_count = result.rows.len() as i64;
+        result.latency = buffa::MessageField::some(started.elapsed().into());
         results.push(result);
         if rejected {
             break;
         }
     }
-    serde_json::from_value(json!({"results":results})).map_err(|_| failed())
+    Ok(QueryResponse {
+        results,
+        ..Default::default()
+    })
 }
 
 #[cfg(test)]
