@@ -107,7 +107,20 @@ impl AuthService {
                 Some("MYSQL" | "MARIADB") => {
                     mysql::preview(&db, instance, sql, item, row.get(7)).await?
                 }
-                _ => {
+                // The pinned BackupGenerator capability check precedes
+                // even the validation of individual backup table names.
+                Some(
+                    engine @ ("BIGQUERY" | "CASSANDRA" | "CLICKHOUSE" | "COCKROACHDB" | "COSMOSDB"
+                    | "DATABRICKS" | "DORIS" | "DYNAMODB" | "ELASTICSEARCH" | "HIVE"
+                    | "MONGODB" | "OCEANBASE" | "REDIS" | "REDSHIFT" | "SNOWFLAKE"
+                    | "SPANNER" | "STARROCKS" | "TRINO"),
+                ) => {
+                    return Err(failure(format!("engine {engine} is not supported")));
+                }
+                other => {
+                    if matches!(other, Some("MSSQL" | "ORACLE" | "TIDB")) {
+                        databases(item)?;
+                    }
                     return Err(ConnectError::unimplemented(
                         "rollback preview for this engine is pending",
                     ));

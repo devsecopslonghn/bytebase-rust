@@ -3,7 +3,7 @@
     "rust_guards": 3,
     "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 57,
+    "cases": 78,
     "status": "passed",
     "services_cleaned": true
   },
@@ -154,6 +154,237 @@
     },
     {
       "name": "missing source",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item source table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "BIGQUERY backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine BIGQUERY is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "CASSANDRA backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine CASSANDRA is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "CLICKHOUSE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine CLICKHOUSE is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "COCKROACHDB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine COCKROACHDB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "COSMOSDB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine COSMOSDB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DATABRICKS backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine DATABRICKS is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DORIS backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine DORIS is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DYNAMODB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine DYNAMODB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "ELASTICSEARCH backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine ELASTICSEARCH is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "HIVE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine HIVE is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MONGODB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine MONGODB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "OCEANBASE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine OCEANBASE is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REDIS backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": 13,
+          "message": "failed to generate restore sql: engine REDIS is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REDSHIFT backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine REDSHIFT is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "SNOWFLAKE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine SNOWFLAKE is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "SPANNER backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine SPANNER is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "STARROCKS backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine STARROCKS is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "TRINO backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine TRINO is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MSSQL backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item source table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "ORACLE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item source table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "TIDB backup capability",
       "reply": {
         "status": 500,
         "body": {

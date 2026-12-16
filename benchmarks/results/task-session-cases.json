@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 13,
+    "cases": 25,
     "status": "passed",
     "services_cleaned": true
   },
@@ -117,6 +117,138 @@
         "body": {
           "code": "internal",
           "message": "failed to get driver: admin data source not found for instance \"local\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REDIS unsupported Connect",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REDIS unsupported REST",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": 13,
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL missing username",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: user must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL missing host",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: host must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL missing port",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: port must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL unsupported Connect",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL unsupported REST",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": 13,
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB missing username",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: user must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB missing host",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: host must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB missing port",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: port must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB unsupported Connect",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB unsupported REST",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": 13,
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
         },
         "cookies": []
       }

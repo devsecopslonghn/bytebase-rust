@@ -76,6 +76,16 @@ def verify(urls,ports,managed,web_check):
     check('empty backup')
     log([dict(item,sourceTable=None)])
     check('missing source')
+    # Engines without a backup generator fail before reading the backup table.
+    unsupported=('BIGQUERY CASSANDRA CLICKHOUSE COCKROACHDB COSMOSDB DATABRICKS DORIS '
+                 'DYNAMODB ELASTICSEARCH HIVE MONGODB OCEANBASE REDIS REDSHIFT SNOWFLAKE '
+                 'SPANNER STARROCKS TRINO').split()
+    for engine in unsupported+['MSSQL','ORACLE','TIDB']:
+        both(f"UPDATE instance SET metadata=jsonb_set(metadata,'{{engine}}',to_jsonb('{engine}'::text)) WHERE resource_id='local'")
+        result=check(engine+' backup capability',rest=engine=='REDIS')
+        expected='engine '+engine+' is not supported' if engine in unsupported else 'backup item source table is nil'
+        assert result['status']==500 and expected in result['body']['message'],result
+    both("UPDATE instance SET metadata=jsonb_set(metadata,'{engine}',to_jsonb('POSTGRES'::text)) WHERE resource_id='local'")
     log([dict(item,targetTable=None)])
     check('missing target')
     log([dict(item,endPosition=dict(line=1,column=3))])

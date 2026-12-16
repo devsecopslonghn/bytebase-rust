@@ -2952,3 +2952,8 @@ The checks do not establish live driver or SQL dialect parity. Full CI pending.
 ### 2026-12-16 Descriptor generator cache reuse
 
 Descriptor generation now reuses executable cache entries across temporary directories. Logout matched in all 42 cases. AuthInfo retained one documented TLS difference out of 80 cases. Full CI pending.
+
+### 2026-12-16 Rollout capability errors
+
+Rollout reads now distinguish missing engine capabilities from malformed
+backup inputs. Full CI pending.

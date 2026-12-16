@@ -96,6 +96,24 @@ def verify(urls,ports,targets):
     for url in urls:
         sql(url,"UPDATE task SET type='DATABASE_MIGRATE' WHERE project='alpha' AND id=1")
     check('missing admin')
+    for engine in ['REDIS','MYSQL','MARIADB']:
+        config=dict(engine=engine,dataSources=[dict(type='ADMIN',id='admin',host='127.0.0.1',port='1')])
+        def configure(value):
+            for url in urls:
+                sql(url,"UPDATE instance SET metadata=$v$"+json.dumps(value)+"$v$::jsonb WHERE resource_id='local'")
+        if engine!='REDIS':
+            config['dataSources'][0]['username']='preview'
+            for field in ('username','host','port'):
+                item=config['dataSources'][0].copy()
+                del item[field]
+                configure(dict(engine=engine,dataSources=[item]))
+                failed=check(engine+' missing '+field)
+                expected='user' if field=='username' else field
+                assert failed['status']==500 and expected+' must be set' in failed['body']['message'],failed
+        configure(config)
+        for rest in (False,True):
+            result=check(engine+' unsupported '+('REST' if rest else 'Connect'),rest=rest)
+            assert result['status']==500 and 'only supported for PostgreSQL and CockroachDB' in result['body']['message'],result
     for url,(port,_,_) in zip(urls,targets):
         secret=base64.b64encode(bytes(b^SECRET.encode()[i%len(SECRET)] for i,b in enumerate(b'synthetic-pg-fixture'))).decode()
         admin=dict(id='admin',type='ADMIN',host='127.0.0.1',port=port,username='preview',obfuscatedPassword=secret)

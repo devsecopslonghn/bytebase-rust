@@ -1589,7 +1589,8 @@
         "backend/runner/taskrun/database_migrate_executor.go",
         "backend/plugin/parser/transaction_mode.go",
         "backend/plugin/db/drivers/execute.go",
-        "backend/runner/reviewrun/rule_review.go"
+        "backend/runner/reviewrun/rule_review.go",
+        "backend/plugin/parser/engines_test.go"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1634,7 +1635,10 @@
         "REQUIRE_IS_NULL",
         "DatabaseCreateExecutor.RunOnce",
         "DatabaseMigrateExecutor.RunOnce",
-        "DatabaseMigrateExecutor.backupData"
+        "DatabaseMigrateExecutor.backupData",
+        "RolloutService.GetTaskRunSession",
+        "RolloutService.PreviewTaskRunRollback",
+        "backupItemDatabases"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1673,7 +1677,8 @@
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
         "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
-        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them."
+        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
+        "Detect unsupported rollback engines before validating backup tables and preserve task session error ordering."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1793,7 +1798,8 @@
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-mariadb-create-affected.json",
         "benchmarks/results/m2-mariadb-dml-affected.json",
-        "benchmarks/results/m2-mariadb-archive-affected.json"
+        "benchmarks/results/m2-mariadb-archive-affected.json",
+        "benchmarks/results/m2-rollout-capabilities-affected.json"
       ],
       "status": "implementing"
     },

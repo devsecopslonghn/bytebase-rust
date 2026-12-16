@@ -6218,3 +6218,21 @@ synthetic attempts. The Rust backend still implements fewer features.
 | p99_us | 1,774.00 | 1,672.00 | 5.75% |
 
 The negative throughput delta means Rust served more requests per second.
+
+### 2026-12-16 Rollout capability errors
+
+[CI 49730346149](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49730346149) on 18f35ae29fcadf2cad78480b69288f35b14f6d61 was pending at local freeze.
+
+Descriptor and pilot CI had not started at local freeze.
+
+On base c39da62, incremental check took 2 s and 63 focused tests
+took 40 s. The debug build took 43 s. The debug comparison took
+24 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (546 passed, 5 ignored). One release build took 705 s.
+The 4 affected suites took 45 s on that release, with 160 paired
+cases, 24 Connect-Web calls and 4 Rust checks. Full CI pending.
+
+Compared unsupported engine responses for rollback preview, invalid backup
+references and session monitoring. Checked response ordering, REST, Connect
+and audit counts. Restore generation on additional engines remains open.
+See benchmarks/results/m2-rollout-capabilities-* for timing and suite totals.

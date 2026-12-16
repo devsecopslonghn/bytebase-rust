@@ -137,6 +137,56 @@ impl AuthService {
                     "failed to get driver: admin data source not found for instance {id:?}"
                 ))
             })?;
+        // The Go driver opens these password connections lazily and checks
+        // ActivityReader before any session lookup.
+        if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB" | "REDIS"))
+            && source["useSsl"] != true
+            && matches!(
+                source["authenticationType"].as_str(),
+                None | Some("PASSWORD")
+            )
+            && source.as_object().is_some_and(|fields| {
+                fields.keys().all(|k| {
+                    matches!(
+                        k.as_str(),
+                        "id" | "type"
+                            | "host"
+                            | "port"
+                            | "username"
+                            | "obfuscatedPassword"
+                            | "authenticationType"
+                            | "useSsl"
+                    )
+                })
+            })
+        {
+            if meta["engine"] != "REDIS" {
+                let host = source["host"].as_str().unwrap_or_default().trim();
+                let missing = if source["username"].as_str().is_none_or(str::is_empty) {
+                    Some("user")
+                } else if host.is_empty() {
+                    Some("host")
+                } else if !host.starts_with('/')
+                    && source["port"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .trim()
+                        .is_empty()
+                {
+                    Some("port")
+                } else {
+                    None
+                };
+                if let Some(field) = missing {
+                    return Err(ConnectError::internal(format!(
+                        "failed to get driver: {field} must be set"
+                    )));
+                }
+            }
+            return Err(ConnectError::internal(
+                "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB",
+            ));
+        }
         if meta["engine"] != "POSTGRES" {
             return Err(ConnectError::unimplemented(
                 "session driver unavailable for this engine",

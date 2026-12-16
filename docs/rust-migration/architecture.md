@@ -2572,3 +2572,9 @@ and publishes the failure through GetPlanCheckRun.
 ### 2026-12-16 Descriptor generator cache reuse
 
 The three Go descriptor generators use -trimpath to keep disposable directory names out of their compiled outputs. Web fixtures also key their per-batch cache by this option. The production server has no new dependency.
+
+### Rollout capability errors
+
+Rollback preview determines backup generator support before validating
+backup table references. Session monitoring resolves the plan, task and
+admin source before checking whether the driver can read activity.
