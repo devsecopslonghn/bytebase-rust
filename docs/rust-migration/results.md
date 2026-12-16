@@ -5898,3 +5898,26 @@ a separate database, compared SHOW CREATE TABLE and synchronized after
 dropping an index. An unsupported constraint leaves the projection
 intact. The local MySQL comparison uses --editor-only.
 See benchmarks/results/m2-mariadb-tables-* for timing and suite totals.
+
+### 2026-12-16 MariaDB constraints and DDL
+
+[CI 49680215566](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49680215566) passed all seven jobs on
+19111b19f2b3ab09e142f924c42b40ebbf34566d in 30 min 6 s.
+
+The MariaDB tables parent 0a1c2a9 has local evidence. Its changes are included in the combined constraint integration.
+
+On base 0a1c2a9, incremental check took 10 s and 24 focused tests
+took 58 s. The debug build took 65 s. The debug comparison took
+20 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (536 passed, 5 ignored). One release build took 701 s.
+The 7 affected suites took 213 s on that release, with 400 paired
+cases, 132 Connect-Web calls and 43 Rust checks. Full CI pending.
+
+A first debug assertion incorrectly expected DROP FOREIGN KEY to
+remove the supporting index. Both implementations preserved that index.
+Checked the absence of the constraint and presence of the index on
+the same binaries. Compared composite references, column and table checks, stored
+metadata, DDL reads, SDL errors and four restored tables. Repeated sync
+after dropping a key and a check, then tested snapshot preservation on
+a non-InnoDB table. The local MySQL comparison uses --editor-only.
+See benchmarks/results/m2-mariadb-constraints-* for timing and suite totals.

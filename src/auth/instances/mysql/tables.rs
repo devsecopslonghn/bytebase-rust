@@ -221,6 +221,7 @@ async fn constraints(
     client: &mut Conn,
     fields: &mut HashMap<String, Fields>,
     expected: u64,
+    maria: bool,
 ) -> Result<(), ConnectError> {
     if expected == 0 {
         return Ok(());
@@ -266,11 +267,18 @@ async fn constraints(
     }
     let checks: Vec<(String, String, String, String)> = rows(
         client,
-        "SELECT tc.TABLE_NAME,cc.CONSTRAINT_NAME,cc.CHECK_CLAUSE,tc.ENFORCED
+        if maria {
+            "SELECT TABLE_NAME,CONSTRAINT_NAME,CHECK_CLAUSE,'YES'
+            FROM information_schema.CHECK_CONSTRAINTS
+            WHERE CONSTRAINT_SCHEMA=DATABASE()
+            ORDER BY TABLE_NAME,CONSTRAINT_NAME LIMIT 16385"
+        } else {
+            "SELECT tc.TABLE_NAME,cc.CONSTRAINT_NAME,cc.CHECK_CLAUSE,tc.ENFORCED
         FROM information_schema.TABLE_CONSTRAINTS tc JOIN information_schema.CHECK_CONSTRAINTS cc
           ON cc.CONSTRAINT_SCHEMA=tc.CONSTRAINT_SCHEMA AND cc.CONSTRAINT_NAME=tc.CONSTRAINT_NAME
         WHERE tc.TABLE_SCHEMA=DATABASE() AND tc.CONSTRAINT_TYPE='CHECK'
-        ORDER BY tc.TABLE_NAME,cc.CONSTRAINT_NAME LIMIT 16385",
+        ORDER BY tc.TABLE_NAME,cc.CONSTRAINT_NAME LIMIT 16385"
+        },
     )
     .await?;
     if checks.len() > 16384 {
@@ -280,7 +288,7 @@ async fn constraints(
         let mut expression = String::new();
         let mut chars = clause.chars();
         while let Some(c) = chars.next() {
-            expression.push(if c == '\\' {
+            expression.push(if !maria && c == '\\' {
                 chars.next().unwrap_or(c)
             } else {
                 c
@@ -378,7 +386,7 @@ pub(super) async fn read(
     for row in keys {
         fields.get_mut(&row.0).ok_or_else(unsupported)?.key(row)?;
     }
-    constraints(client, &mut fields, expected).await?;
+    constraints(client, &mut fields, expected, maria).await?;
     let mut dump = String::new();
     let mut metadata = Vec::new();
     for row in tables {

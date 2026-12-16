@@ -257,12 +257,7 @@ pub(in crate::auth) async fn read_schema_for_engine(
             .map_err(sync_error)?
             .ok_or_else(|| ConnectError::unknown("missing MariaDB version"))?;
         catalog_version(&raw, true)?;
-        if constraints != 0 {
-            return Err(ConnectError::unimplemented(
-                "unsupported MariaDB constraints",
-            ));
-        }
-        let (schema, tables) = tables::read(&mut client, 0, true).await?;
+        let (schema, tables) = tables::read(&mut client, constraints, true).await?;
         (
             schema,
             format!(

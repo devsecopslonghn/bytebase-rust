@@ -192,7 +192,7 @@ fn index(i: &Value, maria: bool) -> Result<String, ConnectError> {
     ))
 }
 
-fn foreign_key(fk: &Value) -> Result<String, ConnectError> {
+fn foreign_key(fk: &Value, maria: bool) -> Result<String, ConnectError> {
     only(
         fk,
         &[
@@ -239,12 +239,24 @@ fn foreign_key(fk: &Value) -> Result<String, ConnectError> {
     for (field, action) in [("onDelete", "DELETE"), ("onUpdate", "UPDATE")] {
         let rule = attr(fk, field);
         match rule {
-            "" | "NO ACTION" => {}
-            "CASCADE" | "SET NULL" | "RESTRICT" => ddl.push_str(&format!(" ON {action} {rule}")),
+            "" => {}
+            "RESTRICT" if maria => {}
+            "NO ACTION" if !maria => {}
+            "CASCADE" | "SET NULL" | "RESTRICT" | "NO ACTION" => {
+                ddl.push_str(&format!(" ON {action} {rule}"))
+            }
             _ => return Err(unsupported()),
         }
     }
     Ok(ddl)
+}
+
+fn maria_check_expression(check: &Value) -> Result<&str, ConnectError> {
+    only(check, &["name", "expression"])?;
+    check["expression"]
+        .as_str()
+        .filter(|v| !v.is_empty())
+        .ok_or_else(unsupported)
 }
 
 fn check_clause(check: &Value) -> Result<String, ConnectError> {
@@ -332,6 +344,23 @@ fn render_table(t: &Value, sdl: bool, maria: bool) -> Result<String, ConnectErro
         .iter()
         .map(|c| column(c, t, maria))
         .collect::<Result<Vec<_>, _>>()?;
+    // MariaDB represents a column CHECK using the column name.
+    let mut inline = HashSet::new();
+    if maria {
+        let positions: HashMap<_, _> = list(t, "columns")
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (attr(c, "name").to_lowercase(), i))
+            .collect();
+        for item in list(t, "checkConstraints") {
+            let key = name(item)?.to_lowercase();
+            if let Some(&i) = positions.get(&key)
+                && inline.insert(key)
+            {
+                clauses[i].push_str(&format!(" CHECK ({})", maria_check_expression(item)?));
+            }
+        }
+    }
     let mut keys = list(t, "indexes").iter().collect::<Vec<_>>();
     if sdl {
         keys.sort_by_key(|i| attr(i, "name"));
@@ -351,7 +380,16 @@ fn render_table(t: &Value, sdl: bool, maria: bool) -> Result<String, ConnectErro
         }
         for item in items {
             clauses.push(if key == "foreignKeys" {
-                foreign_key(item)?
+                foreign_key(item, maria)?
+            } else if maria {
+                if inline.remove(&name(item)?.to_lowercase()) {
+                    continue;
+                }
+                format!(
+                    "  CONSTRAINT {} CHECK ({})",
+                    quote(name(item)?),
+                    maria_check_expression(item)?
+                )
             } else {
                 check_clause(item)?
             });
@@ -415,7 +453,7 @@ impl Filenames {
     }
 }
 
-pub(super) fn render(meta: &Value, sdl: bool) -> Result<Export, ConnectError> {
+pub(super) fn render(meta: &Value, sdl: bool, maria: bool) -> Result<Export, ConnectError> {
     let mut out = Export::default();
     let Some(schema) = list(meta, "schemas").first() else {
         return Ok(out);
@@ -433,7 +471,7 @@ pub(super) fn render(meta: &Value, sdl: bool) -> Result<Export, ConnectError> {
         if sdl {
             out.push(filenames.allocate(name(t)?), table(t, true)?);
         } else {
-            out.text.push_str(&table(t, false)?);
+            out.text.push_str(&render_table(t, false, maria)?);
         }
     }
     Ok(out)
@@ -488,7 +526,8 @@ mod tests {
         }
         assert!(
             foreign_key(
-                &json!({"name":"fk","columns":["id"],"referencedTable":"t","referencedColumns":[]})
+                &json!({"name":"fk","columns":["id"],"referencedTable":"t","referencedColumns":[]}),
+                false
             )
             .is_err()
         );
@@ -496,6 +535,6 @@ mod tests {
     #[test]
     fn never_drop_unknown_constraints_or_objects() {
         assert!(table(&json!({"name":"x","foreignKeys":[{}]}), false).is_err());
-        assert!(render(&json!({"schemas":[{"views":[{}]}]}), true).is_err());
+        assert!(render(&json!({"schemas":[{"views":[{}]}]}), true, false).is_err());
     }
 }

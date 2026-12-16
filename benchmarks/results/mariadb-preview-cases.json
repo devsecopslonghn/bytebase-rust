@@ -3,7 +3,7 @@
     "rust_guards": 17,
     "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 82,
+    "cases": 89,
     "status": "passed",
     "services_cleaned": true
   },
@@ -4745,6 +4745,328 @@
       ]
     },
     {
+      "name": "MariaDB keys and checks",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "projection": [
+        {
+          "name": "alpha",
+          "schemas": [
+            {
+              "tables": [
+                {
+                  "name": "children",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "type": "int"
+                    },
+                    {
+                      "name": "tenant",
+                      "position": 2,
+                      "default": "'NULL'",
+                      "nullable": true,
+                      "type": "int"
+                    },
+                    {
+                      "name": "code",
+                      "position": 3,
+                      "default": "'NULL'",
+                      "nullable": true,
+                      "type": "int"
+                    },
+                    {
+                      "name": "qty",
+                      "position": 4,
+                      "type": "int"
+                    },
+                    {
+                      "name": "cap",
+                      "position": 5,
+                      "type": "int"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "PRIMARY",
+                      "expressions": [
+                        "id"
+                      ],
+                      "keyLength": [
+                        "-1"
+                      ],
+                      "descending": [
+                        false
+                      ],
+                      "type": "BTREE",
+                      "unique": true,
+                      "primary": true,
+                      "visible": true
+                    },
+                    {
+                      "name": "by_parent",
+                      "expressions": [
+                        "tenant",
+                        "code"
+                      ],
+                      "keyLength": [
+                        "-1",
+                        "-1"
+                      ],
+                      "descending": [
+                        false,
+                        false
+                      ],
+                      "type": "BTREE",
+                      "visible": true
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "latin1_swedish_ci",
+                  "charset": "latin1",
+                  "dataSize": "16384",
+                  "indexSize": "16384",
+                  "foreignKeys": [
+                    {
+                      "name": "by_parent",
+                      "columns": [
+                        "tenant",
+                        "code"
+                      ],
+                      "referencedTable": "parents",
+                      "referencedColumns": [
+                        "tenant",
+                        "code"
+                      ],
+                      "onDelete": "CASCADE",
+                      "onUpdate": "RESTRICT",
+                      "matchType": "NONE"
+                    }
+                  ],
+                  "checkConstraints": [
+                    {
+                      "name": "qty",
+                      "expression": "`qty` > 0"
+                    },
+                    {
+                      "name": "within_cap",
+                      "expression": "`qty` <= `cap`"
+                    }
+                  ]
+                },
+                {
+                  "name": "parents",
+                  "columns": [
+                    {
+                      "name": "tenant",
+                      "position": 1,
+                      "type": "int"
+                    },
+                    {
+                      "name": "code",
+                      "position": 2,
+                      "type": "int"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "PRIMARY",
+                      "expressions": [
+                        "tenant",
+                        "code"
+                      ],
+                      "keyLength": [
+                        "-1",
+                        "-1"
+                      ],
+                      "descending": [
+                        false,
+                        false
+                      ],
+                      "type": "BTREE",
+                      "unique": true,
+                      "primary": true,
+                      "visible": true
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "latin1_swedish_ci",
+                  "charset": "latin1",
+                  "dataSize": "16384"
+                },
+                {
+                  "name": "sample",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "default": "AUTO_INCREMENT",
+                      "type": "int"
+                    },
+                    {
+                      "name": "qty",
+                      "position": 2,
+                      "default": "'7'",
+                      "type": "int"
+                    },
+                    {
+                      "name": "note",
+                      "position": 3,
+                      "default": "'\\'hello\\''",
+                      "nullable": true,
+                      "type": "varchar(40)",
+                      "characterSet": "latin1",
+                      "collation": "latin1_swedish_ci"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "PRIMARY",
+                      "expressions": [
+                        "id"
+                      ],
+                      "keyLength": [
+                        "-1"
+                      ],
+                      "descending": [
+                        false
+                      ],
+                      "type": "BTREE",
+                      "unique": true,
+                      "primary": true,
+                      "visible": true
+                    },
+                    {
+                      "name": "by_note",
+                      "expressions": [
+                        "note"
+                      ],
+                      "keyLength": [
+                        "-1"
+                      ],
+                      "descending": [
+                        false
+                      ],
+                      "type": "BTREE"
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "latin1_swedish_ci",
+                  "charset": "latin1",
+                  "dataSize": "16384",
+                  "indexSize": "16384"
+                },
+                {
+                  "name": "unkeyed",
+                  "columns": [
+                    {
+                      "name": "a",
+                      "position": 1,
+                      "default": "'NULL'",
+                      "nullable": true,
+                      "type": "bigint"
+                    },
+                    {
+                      "name": "b",
+                      "position": 2,
+                      "default": "'NULL'",
+                      "nullable": true,
+                      "type": "char",
+                      "characterSet": "latin1",
+                      "collation": "latin1_swedish_ci"
+                    },
+                    {
+                      "name": "c",
+                      "position": 3,
+                      "default": "'-4.25'",
+                      "nullable": true,
+                      "type": "decimal(8,2)"
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "latin1_swedish_ci",
+                  "charset": "latin1",
+                  "dataSize": "16384"
+                }
+              ]
+            }
+          ],
+          "characterSet": "latin1",
+          "collation": "latin1_swedish_ci"
+        },
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`),\n  CONSTRAINT `by_parent` FOREIGN KEY (`tenant`, `code`) REFERENCES `parents` (`tenant`, `code`) ON DELETE CASCADE,\n  CONSTRAINT `within_cap` CHECK (`qty` <= `cap`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  PRIMARY KEY (`id`),\n  KEY `by_note` (`note`) IGNORED\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+        {}
+      ]
+    },
+    {
+      "name": "MariaDB database",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`),\n  CONSTRAINT `by_parent` FOREIGN KEY (`tenant`, `code`) REFERENCES `parents` (`tenant`, `code`) ON DELETE CASCADE,\n  CONSTRAINT `within_cap` CHECK (`qty` <= `cap`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  PRIMARY KEY (`id`),\n  KEY `by_note` (`note`) IGNORED\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MariaDB table",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`),\n  CONSTRAINT `by_parent` FOREIGN KEY (`tenant`, `code`) REFERENCES `parents` (`tenant`, `code`) ON DELETE CASCADE,\n  CONSTRAINT `within_cap` CHECK (`qty` <= `cap`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MariaDB missing table",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "table \"missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MariaDB schema",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "Failed to get schema schema: engine MARIADB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MariaDB single SDL",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "SDL schema export is not supported for engine MARIADB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MariaDB multi SDL",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "SDL schema export is not supported for engine MARIADB"
+        },
+        "cookies": []
+      }
+    },
+    {
       "name": "MariaDB index removed",
       "reply": {
         "status": 200,
@@ -4757,6 +5079,126 @@
           "schemas": [
             {
               "tables": [
+                {
+                  "name": "children",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "type": "int"
+                    },
+                    {
+                      "name": "tenant",
+                      "position": 2,
+                      "default": "'NULL'",
+                      "nullable": true,
+                      "type": "int"
+                    },
+                    {
+                      "name": "code",
+                      "position": 3,
+                      "default": "'NULL'",
+                      "nullable": true,
+                      "type": "int"
+                    },
+                    {
+                      "name": "qty",
+                      "position": 4,
+                      "type": "int"
+                    },
+                    {
+                      "name": "cap",
+                      "position": 5,
+                      "type": "int"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "PRIMARY",
+                      "expressions": [
+                        "id"
+                      ],
+                      "keyLength": [
+                        "-1"
+                      ],
+                      "descending": [
+                        false
+                      ],
+                      "type": "BTREE",
+                      "unique": true,
+                      "primary": true,
+                      "visible": true
+                    },
+                    {
+                      "name": "by_parent",
+                      "expressions": [
+                        "tenant",
+                        "code"
+                      ],
+                      "keyLength": [
+                        "-1",
+                        "-1"
+                      ],
+                      "descending": [
+                        false,
+                        false
+                      ],
+                      "type": "BTREE",
+                      "visible": true
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "latin1_swedish_ci",
+                  "charset": "latin1",
+                  "dataSize": "16384",
+                  "indexSize": "16384",
+                  "checkConstraints": [
+                    {
+                      "name": "qty",
+                      "expression": "`qty` > 0"
+                    }
+                  ]
+                },
+                {
+                  "name": "parents",
+                  "columns": [
+                    {
+                      "name": "tenant",
+                      "position": 1,
+                      "type": "int"
+                    },
+                    {
+                      "name": "code",
+                      "position": 2,
+                      "type": "int"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "PRIMARY",
+                      "expressions": [
+                        "tenant",
+                        "code"
+                      ],
+                      "keyLength": [
+                        "-1",
+                        "-1"
+                      ],
+                      "descending": [
+                        false,
+                        false
+                      ],
+                      "type": "BTREE",
+                      "unique": true,
+                      "primary": true,
+                      "visible": true
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "latin1_swedish_ci",
+                  "charset": "latin1",
+                  "dataSize": "16384"
+                },
                 {
                   "name": "sample",
                   "columns": [
@@ -4843,7 +5285,7 @@
           "characterSet": "latin1",
           "collation": "latin1_swedish_ci"
         },
-        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
         {}
       ]
     }

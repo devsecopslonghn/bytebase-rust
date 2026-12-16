@@ -2485,3 +2485,9 @@ managed connection. Query and export use the same projection reader.
 The MariaDB 10.11 reader canonicalizes integer types before writing
 schema metadata. The dump writer unwraps the extra SQL quoting used
 in stored defaults and renders ignored indexes with IGNORED.
+
+### MariaDB constraints and DDL
+
+The MariaDB constraint reader uses CHECK_CONSTRAINTS directly.
+Column checks have the same name as their column. Both the dump and
+GetSchemaString emit them inline and keep named table checks separate.

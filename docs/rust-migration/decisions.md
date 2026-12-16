@@ -2764,3 +2764,10 @@ Limit MariaDB table projections to ordinary InnoDB catalogs with
 supported defaults. Reject unsupported constraints before persisting
 changes. Keep the MySQL session directives for invisible primary keys
 out of MariaDB dumps.
+
+### MariaDB constraints and DDL
+
+Preserve the engine default for referential actions. MariaDB omits
+RESTRICT and MySQL omits NO ACTION. Retain the pinned Go capability
+error for MariaDB SDL and reject cross-database foreign keys before
+changing a snapshot.

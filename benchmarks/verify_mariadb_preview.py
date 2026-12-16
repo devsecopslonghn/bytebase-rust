@@ -38,8 +38,8 @@ CREATE DATABASE oceanbase;
 CREATE DATABASE __public;
 GRANT SHOW DATABASES ON *.* TO 'preview'@'127.0.0.1';
 GRANT SELECT ON `team db`.* TO 'preview'@'127.0.0.1';
-GRANT SELECT, CREATE ON zulu.* TO 'preview'@'127.0.0.1';
-GRANT SELECT, CREATE, ALTER, DROP, INSERT ON alpha.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, REFERENCES ON zulu.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, ALTER, DROP, INSERT, REFERENCES ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         cmd = [daemon, *config, '--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}',
                f'--tmpdir={root}', f'--socket={root}/m.sock', f'--pid-file={root}/target.pid',
@@ -178,16 +178,46 @@ def table_sync(prefix, number, urls, ports):
     metadata,dump,_ = refresh('MariaDB tables')
     assert len(metadata['schemas'][0]['tables'])==2 and ' IGNORED' in dump
     assert 'SQL_GENERATE_INVISIBLE_PRIMARY_KEY' not in dump
+    execute("""CREATE TABLE parents (tenant INT NOT NULL, code INT NOT NULL,
+        PRIMARY KEY (tenant,code)) ENGINE=InnoDB;
+        CREATE TABLE children (id INT PRIMARY KEY, tenant INT, code INT,
+           qty INT NOT NULL CHECK (qty > 0), cap INT NOT NULL,
+           CONSTRAINT within_cap CHECK (qty <= cap),
+           CONSTRAINT by_parent FOREIGN KEY (tenant,code) REFERENCES parents(tenant,code)
+           ON DELETE CASCADE ON UPDATE RESTRICT) ENGINE=InnoDB;""")
+    metadata,dump,_ = refresh('MariaDB keys and checks')
+    child = next(t for t in metadata['schemas'][0]['tables'] if t['name']=='children')
+    assert child['foreignKeys'][0]['columns']==['tenant','code']
+    assert len(child['checkConstraints'])==2
+    assert 'ON DELETE CASCADE' in dump and 'ON UPDATE RESTRICT' not in dump
+
+    from verify_schema_export import invoke
+    for label,params,sdl,status in [
+            ('database',dict(type='DATABASE'),False,200),
+            ('table',dict(type='TABLE',object='children'),False,200),
+            ('missing table',dict(type='TABLE',object='missing'),False,404),
+            ('schema',dict(type='SCHEMA'),False,500),
+            ('single SDL',dict(format='SINGLE_FILE'),True,400),
+            ('multi SDL',dict(format='MULTI_FILE'),True,400)]:
+        paired = [invoke(port,params,name=name,sdl=sdl) for port in ports]
+        assert paired[0]==paired[1] and paired[0]['status']==status,(label,paired)
+        if status==200:
+            ddl = paired[0]['body']['schemaString']
+            assert ddl in dump and 'within_cap' in ddl
+        records.append(dict(name='MariaDB '+label,reply=paired[0]))
+
     execute(dump,'zulu')
-    for table in ['sample','unkeyed']:
+    for table in ['sample','unkeyed','parents','children']:
         show = 'SHOW CREATE TABLE '+table
         assert execute(show)==execute(show,'zulu')
-    execute('ALTER TABLE sample DROP INDEX by_note')
+    execute('ALTER TABLE children DROP FOREIGN KEY by_parent, DROP CONSTRAINT within_cap; ALTER TABLE sample DROP INDEX by_note;')
     _,dump,_ = refresh('MariaDB index removed')
-    assert 'by_note' not in dump
+    # Dropping the foreign key leaves its supporting index in MariaDB.
+    assert 'by_note' not in dump and 'within_cap' not in dump and 'FOREIGN KEY' not in dump
+    assert 'KEY `by_parent`' in dump,dump
 
     # A partially supported schema must never replace the stored projection.
-    execute('CREATE TABLE guarded (qty INT CHECK (qty > 0))')
+    execute('CREATE TABLE guarded (qty INT) ENGINE=MyISAM')
     before = sql(urls[1],query)
     result = call(ports[1],dict(name=name),'','/bytebase.v1.DatabaseService/SyncDatabase',headers)
     assert result['body']['code']=='unimplemented',result

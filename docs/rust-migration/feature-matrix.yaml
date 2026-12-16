@@ -493,7 +493,8 @@
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
-        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps."
+        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
+        "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -570,7 +571,8 @@
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
         "benchmarks/results/m2-mariadb-preview-affected.json",
-        "benchmarks/results/m2-mariadb-tables-affected.json"
+        "benchmarks/results/m2-mariadb-tables-affected.json",
+        "benchmarks/results/m2-mariadb-constraints-affected.json"
       ],
       "status": "implementing"
     },
@@ -3063,7 +3065,8 @@
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
-        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps."
+        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
+        "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration."
       ],
       "dependencies": [
         "metadata"
@@ -3112,7 +3115,8 @@
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
         "benchmarks/results/m2-mariadb-preview-affected.json",
-        "benchmarks/results/m2-mariadb-tables-affected.json"
+        "benchmarks/results/m2-mariadb-tables-affected.json",
+        "benchmarks/results/m2-mariadb-constraints-affected.json"
       ],
       "status": "implementing"
     },
@@ -3661,13 +3665,16 @@
         "CreateInstance",
         "UpdateInstance",
         "GetDatabaseSchema",
-        "GetDatabaseMetadata"
+        "GetDatabaseMetadata",
+        "GetSchemaString",
+        "GetDatabaseSDLSchema"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
         "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
-        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps."
+        "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
+        "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3685,7 +3692,8 @@
         "src/auth/sql_query/mysql.rs",
         "src/auth/sql_query/export.rs",
         "src/auth/instances/mysql/tables.rs",
-        "src/auth/database/definition/mysql.rs"
+        "src/auth/database/definition/mysql.rs",
+        "src/auth/database/definition.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -3693,7 +3701,8 @@
         "benchmarks/results/m2-mariadb-preview-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
         "benchmarks/results/m2-mariadb-editor-affected.json",
-        "benchmarks/results/m2-mariadb-tables-affected.json"
+        "benchmarks/results/m2-mariadb-tables-affected.json",
+        "benchmarks/results/m2-mariadb-constraints-affected.json"
       ],
       "status": "implementing"
     },

@@ -1,4 +1,4 @@
-//! Definition and declarative exports for PostgreSQL and MySQL metadata.
+//! Definition and declarative exports for PostgreSQL, MySQL and MariaDB metadata.
 mod mysql;
 use super::{AuthService, internal};
 use crate::auth::wire::bytebase::v1::{
@@ -19,12 +19,14 @@ fn unsupported() -> ConnectError {
 enum Dialect {
     Postgres,
     Mysql,
+    Maria,
 }
 impl Dialect {
     fn export(self, meta: &Value, sdl: bool) -> Result<Export, ConnectError> {
         match self {
             Self::Postgres => render(meta, sdl),
-            Self::Mysql => mysql::render(meta, sdl),
+            Self::Mysql => mysql::render(meta, sdl, false),
+            Self::Maria => mysql::render(meta, sdl, true),
         }
     }
 }
@@ -74,8 +76,8 @@ impl AuthService {
         let engine = row
             .get::<_, Option<&str>>(0)
             .unwrap_or("ENGINE_UNSPECIFIED");
-        if !matches!(engine, "POSTGRES" | "MYSQL") {
-            if sdl && matches!(engine, "REDIS" | "CLICKHOUSE") {
+        if !matches!(engine, "POSTGRES" | "MYSQL" | "MARIADB") || (sdl && engine == "MARIADB") {
+            if sdl && matches!(engine, "REDIS" | "CLICKHOUSE" | "MARIADB") {
                 return Err(ConnectError::invalid_argument(format!(
                     "SDL schema export is not supported for engine {engine}"
                 )));
@@ -91,6 +93,8 @@ impl AuthService {
         Ok((
             if engine == "MYSQL" {
                 Dialect::Mysql
+            } else if engine == "MARIADB" {
+                Dialect::Maria
             } else {
                 Dialect::Postgres
             },
@@ -119,7 +123,7 @@ impl AuthService {
             }
             1 => dialect.export(&meta, false)?.text,
             _ => {
-                let schema = if dialect == Dialect::Mysql && req.schema.is_empty() {
+                let schema = if dialect != Dialect::Postgres && req.schema.is_empty() {
                     list(&meta, "schemas")
                         .iter()
                         .find(|s| s["name"].as_str().unwrap_or_default().is_empty())
@@ -129,15 +133,23 @@ impl AuthService {
                 };
                 let name = &req.schema;
                 match kind {
+                    2 if dialect == Dialect::Maria => {
+                        return Err(ConnectError::internal(
+                            "Failed to get schema schema: engine MARIADB is not supported",
+                        ));
+                    }
                     2 if dialect == Dialect::Mysql => {
                         return Err(ConnectError::internal(
                             "Failed to get schema schema: engine MYSQL is not supported",
                         ));
                     }
+                    3 if dialect == Dialect::Maria => {
+                        maria_table(find(schema, "tables", &req.object, "table")?)?
+                    }
                     3 if dialect == Dialect::Mysql => {
                         mysql::table(find(schema, "tables", &req.object, "table")?, false)?
                     }
-                    4 if dialect == Dialect::Mysql => {
+                    4 if dialect != Dialect::Postgres => {
                         find(schema, "views", &req.object, "view")?;
                         return Err(unsupported());
                     }

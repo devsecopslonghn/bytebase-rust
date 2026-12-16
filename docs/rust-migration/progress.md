@@ -2882,3 +2882,9 @@ Reads from tables, writes and general SQL remain open. Full CI pending.
 
 MariaDB sync covers ordinary InnoDB tables with supported defaults.
 Foreign keys, checks, views and general SQL remain open. Full CI pending.
+
+### 2026-12-16 MariaDB constraints and DDL
+
+MariaDB supports same-database composite references, checks and
+bounded DDL reads. Cross-database keys, views, routines and general SQL
+remain open. Full CI pending.
