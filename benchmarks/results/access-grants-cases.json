@@ -1,9 +1,9 @@
 {
   "summary": {
     "rust_guards": 4,
-    "web_calls": 24,
+    "web_calls": 28,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 102,
+    "cases": 116,
     "status": "passed",
     "services_cleaned": true
   },
@@ -4399,6 +4399,3168 @@
         },
         0
       ]
+    },
+    {
+      "name": "role request missing role",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "expect role grant role"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "expect role grant role"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {},
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request missing user",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "expect role grant user"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "expect role grant user"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request malformed user",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get user email from \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to get user email from \"bad\": invalid request \"bad\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "bad"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request unknown user",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "user \"users/missing@example.com\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "user \"users/missing@example.com\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/missing@example.com"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request allocation rollback",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to create issue: ERROR: role insert failed (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to create issue: ERROR: role insert failed (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request failed finding",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/807",
+          "title": "Role request",
+          "description": "Investigate",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "<created>",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com"
+          },
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/807",
+            "title": "Role request",
+            "description": "Investigate",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "<created>",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com"
+            },
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            807,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {},
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request indefinite",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/808",
+          "title": "Role request",
+          "description": "Investigate",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "<created>",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com"
+          },
+          "riskLevel": "LOW",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/808",
+            "title": "Role request",
+            "description": "Investigate",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "<created>",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com"
+            },
+            "riskLevel": "LOW",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            807,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {},
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            808,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role allocation contention",
+      "names": [
+        "projects/alpha/issues/809",
+        "projects/alpha/issues/810"
+      ],
+      "rows": [
+        [
+          809,
+          "a@example.com",
+          "Concurrent role",
+          "",
+          "OPEN",
+          {
+            "approval": {
+              "approvalTemplate": {
+                "flow": {
+                  "roles": [
+                    "roles/projectOwner"
+                  ]
+                }
+              },
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com"
+            }
+          },
+          null,
+          "'concurrent':1 'role':2"
+        ],
+        [
+          810,
+          "a@example.com",
+          "Concurrent role",
+          "",
+          "OPEN",
+          {
+            "approval": {
+              "approvalTemplate": {
+                "flow": {
+                  "roles": [
+                    "roles/projectOwner"
+                  ]
+                }
+              },
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com"
+            }
+          },
+          null,
+          "'concurrent':1 'role':2"
+        ]
+      ]
+    },
+    {
+      "name": "role request one day",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/811",
+          "title": "Role request",
+          "description": "Investigate",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "<created>",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            },
+            "expiration": "86400s"
+          },
+          "riskLevel": "LOW",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/811",
+            "title": "Role request",
+            "description": "Investigate",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "<created>",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              },
+              "expiration": "86400s"
+            },
+            "riskLevel": "LOW",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            807,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {},
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            808,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            809,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            810,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            811,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request allow missing",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/812",
+          "title": "Role request",
+          "description": "Investigate",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/projectViewer"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "<created>",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "expiration": "172800s"
+          },
+          "riskLevel": "LOW",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/999",
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "expiration": "172800s"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/issues/999",
+          "response": {
+            "name": "projects/alpha/issues/812",
+            "title": "Role request",
+            "description": "Investigate",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectViewer"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "<created>",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "expiration": "172800s"
+            },
+            "riskLevel": "LOW",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            807,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {},
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            808,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            809,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            810,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            811,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            812,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectViewer"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "expiration": "172800s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request cap requires condition",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate role expiration: request.time is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate role expiration: request.time is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            807,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {},
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            808,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            809,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            810,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            811,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            812,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectViewer"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "expiration": "172800s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request owner exempt",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/813",
+          "title": "Role request",
+          "description": "Investigate",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "<created>",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectOwner",
+            "user": "users/b@example.com"
+          },
+          "riskLevel": "LOW",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectOwner",
+                "user": "users/b@example.com"
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/813",
+            "title": "Role request",
+            "description": "Investigate",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "<created>",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectOwner",
+              "user": "users/b@example.com"
+            },
+            "riskLevel": "LOW",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            807,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {},
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            808,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            809,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            810,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            811,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            812,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectViewer"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "expiration": "172800s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            813,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectOwner",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request bounded",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/814",
+          "title": "Role request",
+          "description": "Investigate",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "<created>",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "request.time < timestamp(\"2025-01-01T00:00:00Z\")"
+            }
+          },
+          "riskLevel": "LOW",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "request.time < timestamp(\"2025-01-01T00:00:00Z\")"
+                }
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/814",
+            "title": "Role request",
+            "description": "Investigate",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "<created>",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "request.time < timestamp(\"2025-01-01T00:00:00Z\")"
+              }
+            },
+            "riskLevel": "LOW",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            807,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {},
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            808,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            809,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            810,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            811,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            812,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectViewer"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "expiration": "172800s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            813,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectOwner",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            814,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "request.time < timestamp(\"2025-01-01T00:00:00Z\")"
+                }
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ]
+        ],
+        "events": null,
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            }
+          ]
+        },
+        "runs": 0
+      }
+    },
+    {
+      "name": "role request automatic",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/815",
+          "title": "Role request",
+          "description": "Investigate",
+          "type": "ROLE_GRANT",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "<created>",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            }
+          },
+          "riskLevel": "LOW",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "SKIPPED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  Role request  ",
+              "description": "Investigate",
+              "type": "ROLE_GRANT",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                }
+              },
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/815",
+            "title": "Role request",
+            "description": "Investigate",
+            "type": "ROLE_GRANT",
+            "status": "DONE",
+            "creator": "users/a@example.com",
+            "createTime": "<created>",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              }
+            },
+            "riskLevel": "LOW",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "SKIPPED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "issues": [
+          [
+            805,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            806,
+            "a@example.com",
+            "Web role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'role':2 'web':1"
+          ],
+          [
+            807,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {},
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            808,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            809,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            810,
+            "a@example.com",
+            "Concurrent role",
+            "",
+            "OPEN",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'concurrent':1 'role':2"
+          ],
+          [
+            811,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                },
+                "expiration": "86400s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            812,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectViewer"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "expiration": "172800s"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            813,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectOwner",
+                "user": "users/b@example.com"
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            814,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "OPEN",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "request.time < timestamp(\"2025-01-01T00:00:00Z\")"
+                }
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ],
+          [
+            815,
+            "a@example.com",
+            "Role request",
+            "Investigate",
+            "DONE",
+            {
+              "labels": [
+                "aa",
+                "z"
+              ],
+              "approval": {
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "roleGrant": {
+                "role": "roles/projectViewer",
+                "user": "users/b@example.com",
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            },
+            null,
+            "'investigate':3 'request':2 'role':1"
+          ]
+        ],
+        "events": [
+          [
+            815,
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/b@example.com"
+              ]
+            },
+            {
+              "role": "roles/projectViewer",
+              "members": [
+                "users/b@example.com"
+              ],
+              "condition": {
+                "expression": "true",
+                "description": "#815"
+              }
+            }
+          ]
+        },
+        "runs": 0
+      }
     }
   ],
   "web": [
@@ -4545,6 +7707,30 @@
       "binary": true,
       "method": "SearchMyAccessGrants",
       "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreateIssue",
+      "name": "projects/alpha/issues/805"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreateIssue",
+      "name": "projects/alpha/issues/805"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreateIssue",
+      "name": "projects/alpha/issues/806"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateIssue",
+      "name": "projects/alpha/issues/806"
     }
   ]
 }

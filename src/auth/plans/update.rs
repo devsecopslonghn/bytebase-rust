@@ -181,11 +181,6 @@ impl Patch {
                 )));
             }
             if let Some(link) = issue.as_ref() {
-                if !draft && link.get::<_, &str>(2) != "DATABASE_CHANGE" {
-                    return Ok(Err(ConnectError::unimplemented(
-                        "submitted non-database plan changes are pending",
-                    )));
-                }
                 let Ok(previous) = serde_json::from_str::<Value>(row.get(1)) else {
                     return Ok(Err(ConnectError::internal("failed to read plan specs")));
                 };
@@ -249,6 +244,8 @@ impl Patch {
         if plan.is_ok() {
             tx.commit().await?
         }
+        // Every submitted issue loses its old approval with a spec revision.
+        // Only database changes schedule SQL review and approval checks.
         let review = issue
             .filter(|link| link.get::<_, &str>(2) == "DATABASE_CHANGE")
             .map(|link| link.get(1));

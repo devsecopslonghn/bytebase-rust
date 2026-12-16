@@ -2957,3 +2957,9 @@ Descriptor generation now reuses executable cache entries across temporary direc
 
 Rollout reads now distinguish missing engine capabilities from malformed
 backup inputs. Full CI pending.
+
+### 2026-12-16 Submitted plan edits
+
+Plan spec updates now reset approval on submitted grant issue links.
+A concurrent rollout prevents the edit and keeps approval intact.
+Role requests now reuse approval routing and IAM completion. Full CI pending.

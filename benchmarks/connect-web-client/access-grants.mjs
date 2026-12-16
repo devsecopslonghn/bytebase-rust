@@ -26,6 +26,22 @@ for(const binary of [false,true]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
     const parent="projects/alpha";
+    if (process.argv[5] === "role") {
+      const issues = registry.getService("bytebase.v1.IssueService");
+      const create = issues.methods.find(m => m.name === "CreateIssue");
+      const enumValue = (field, name) => create.output.fields.find(f => f.name === field)
+        .enum.values.find(v => v.name === name).number;
+      const roleGrant = { role: "roles/projectViewer", user: "users/b@example.com",
+        condition: { expression: "true" }, expiration: { seconds: 86400n } };
+      const result = await createClient(issues, createConnectTransport({baseUrl,useBinaryFormat:binary}))
+        .createIssue({parent,issue:{type:enumValue("type","ROLE_GRANT"),title:"Web role",roleGrant}},opts);
+      assert.equal(result.approvalStatus,enumValue("approval_status","PENDING"));
+      assert.equal(result.roleGrant.user,roleGrant.user);
+      assert.equal(result.roleGrant.expiration.seconds,86400n);
+      assert.equal(result.roleGrant.condition.expression,"true");
+      records.push({backend,binary,method:"CreateIssue",name:result.name});
+      continue;
+    }
     const page=await client.listAccessGrants({parent,pageSize:1},opts);
     assert.ok(page.nextPageToken);
     const name=parent+"/accessGrants/a";

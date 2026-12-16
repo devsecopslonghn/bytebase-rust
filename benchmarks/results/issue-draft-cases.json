@@ -86,7 +86,7 @@
     ],
     "web_calls": 12,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 34,
+    "cases": 39,
     "status": "passed",
     "services_cleaned": true
   },
@@ -730,6 +730,207 @@
                 ""
               ],
               "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "role title",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "issue title is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "issue title is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "  ",
+              "description": "ignored",
+              "type": "ROLE_GRANT",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "role workflow license",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": 7,
+          "message": "role request requires approval workflow feature (available in Enterprise plan)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "role request requires approval workflow feature (available in Enterprise plan)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "ROLE_GRANT",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "role upsert license",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "role request requires approval workflow feature (available in Enterprise plan)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "role request requires approval workflow feature (available in Enterprise plan)"
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/999",
+              "title": "ignored",
+              "description": "ignored",
+              "type": "ROLE_GRANT",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/issues/999",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "access uses grant service",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unknown issue type \"ACCESS_GRANT\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unknown issue type \"ACCESS_GRANT\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "ACCESS_GRANT",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "missing type",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unknown issue type \"TYPE_UNSPECIFIED\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unknown issue type \"TYPE_UNSPECIFIED\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ]
             }
           },
           "resource": "projects/alpha",

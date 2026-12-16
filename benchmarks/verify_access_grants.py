@@ -292,15 +292,10 @@ def guards(url,port):
     return count+1
 
 
-def contention(url,port):
+def locked_requests(url,submit,while_blocked):
     from concurrent.futures import ThreadPoolExecutor
     from verify_sessions import pg_tool
     import time
-
-    headers={'Authorization':'Bearer '+jwt(OWNER)}
-    def submit(i):
-        grant=dict(targets=[TARGET],query='SELECT 1',reason=f'Concurrent {i}',ttl='60s',export=True)
-        return call(port,dict(parent='projects/alpha',accessGrant=grant),'',CREATE,headers)
 
     sql(url,'DELETE FROM audit_log')
     with ThreadPoolExecutor(2) as pool, subprocess.Popen(
@@ -321,14 +316,26 @@ def contention(url,port):
                     break
                 time.sleep(.02)
             assert n=='2',n
-            assert sql(url,"""SELECT count(*) FROM access_grant WHERE payload->>'reason' LIKE 'Concurrent %'
-                AND status='PENDING' AND NOT (payload ? 'issueId')""")=='2'
+            while_blocked()
             writer.stdin.write("COMMIT;\n")
             writer.stdin.flush()
             replies=[f.result(timeout=10) for f in futures]
         finally:
             writer.stdin.close()
             writer.wait(timeout=5)
+    return replies
+
+
+def contention(url,port):
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
+    def submit(i):
+        grant=dict(targets=[TARGET],query='SELECT 1',reason=f'Concurrent {i}',ttl='60s',export=True)
+        return call(port,dict(parent='projects/alpha',accessGrant=grant),'',CREATE,headers)
+
+    def while_blocked():
+        assert sql(url,"""SELECT count(*) FROM access_grant WHERE payload->>'reason' LIKE 'Concurrent %'
+                AND status='PENDING' AND NOT (payload ? 'issueId')""")=='2'
+    replies=locked_requests(url,submit,while_blocked)
     assert all(r['status']==200 and r['body']['status']=='PENDING' for r in replies),replies
     names={r['body']['name'] for r in replies}
     issues=sorted(r['body']['issue'] for r in replies)
@@ -487,6 +494,114 @@ def grant_rules(urls,ports):
     return records
 
 
+def role_requests(urls,ports):
+    records=[]
+    viewer='roles/projectViewer'
+    grant=dict(role=viewer,user='users/b@example.com')
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
+
+    def state(url):
+        return json.loads(sql(url,"""SELECT json_build_object(
+            'issues',(SELECT json_agg(json_build_array(id,creator,name,description,status,
+                payload,plan_id,ts_vector::text) ORDER BY id) FROM issue
+                WHERE project='alpha' AND type='ROLE_GRANT' AND id>804),
+            'events',(SELECT json_agg(json_build_array(issue_id,creator,payload) ORDER BY issue_id)
+                FROM issue_comment WHERE project='alpha' AND issue_id>804),
+            'policy',(SELECT payload FROM policy WHERE type='IAM' AND resource='projects/alpha'),
+            'runs',(SELECT count(*) FROM review_run))"""))
+
+    def check(label,role,expected,*,rest=False,upsert=False):
+        body=dict(type='ROLE_GRANT',title='  Role request  ',description='Investigate',
+                  labels=[' z','aa','z',''],roleGrant=role)
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            before=state(url)
+            if rest:
+                reply=rest_call(port,'POST','/v1/projects/alpha/issues',body,headers)
+            elif upsert:
+                reply=call(port,dict(issue=dict(body,name='projects/alpha/issues/999'),
+                    allowMissing=True,updateMask='title'),'','/bytebase.v1.IssueService/UpdateIssue',headers)
+            else:
+                reply=call(port,dict(parent='projects/alpha',issue=body),'',
+                    '/bytebase.v1.IssueService/CreateIssue',headers)
+            after=state(url)
+            audit=snapshot(url)['audit'] or []
+            assert after['runs']==before['runs']==0
+            if reply['status']==200:
+                for entry in audit:
+                    assert entry['response']==reply['body']
+                for obj in [reply['body']]+[a['response'] for a in audit]:
+                    obj.update(createTime='<created>',updateTime='<updated>')
+                assert after['issues'][-1][6] is None
+                if reply['body']['status']=='OPEN':
+                    assert before['policy']==after['policy'] and before['events']==after['events']
+                else:
+                    assert before['policy']!=after['policy'] and after['events']
+            else:
+                assert before==after
+            answers.append(dict(reply=reply,audit=audit,state=after))
+        assert answers[0]==answers[1],(label,answers)
+        record=answers[0]
+        result=record['reply']
+        if isinstance(expected,int):
+            assert result['status']==expected,(label,result)
+        else:
+            assert result['status']==200 and result['body']['approvalStatus']==expected,(label,result)
+            assert result['body']['status']==('DONE' if expected=='SKIPPED' else 'OPEN')
+        records.append(dict(name='role request '+label,**record))
+
+    check('missing role',{},400)
+    check('missing user',dict(role=viewer),400,rest=True)
+    check('malformed user',dict(grant,user='bad'),500)
+    check('unknown user',dict(grant,user='users/missing@example.com'),404)
+    for url in urls:
+        sql(url,"""CREATE FUNCTION fail_role() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'role insert failed'; END $$;
+            CREATE TRIGGER reject_role BEFORE INSERT ON issue FOR EACH ROW EXECUTE FUNCTION fail_role()""")
+    check('allocation rollback',grant,500)
+    for url in urls:
+        sql(url,"""DROP TRIGGER reject_role ON issue;
+            CREATE TRIGGER fail_finding BEFORE UPDATE OF payload ON issue FOR EACH ROW EXECUTE FUNCTION fail_role()""")
+    check('failed finding',grant,'CHECKING')
+    for url in urls:
+        sql(url,'DROP TRIGGER fail_finding ON issue; DROP FUNCTION fail_role()')
+    check('indefinite',grant,'PENDING')
+    pairs=[]
+    for url,port in zip(urls,ports):
+        before=state(url)
+        def submit(_):
+            body=dict(type='ROLE_GRANT',title='Concurrent role',roleGrant=grant)
+            return call(port,dict(parent='projects/alpha',issue=body),'',
+                        '/bytebase.v1.IssueService/CreateIssue',headers)
+        def blocked():
+            assert state(url)==before
+        replies=locked_requests(url,submit,blocked)
+        assert all(r['status']==200 and r['body']['approvalStatus']=='PENDING' for r in replies),replies
+        names=sorted(r['body']['name'] for r in replies)
+        after=state(url)
+        assert names[0]!=names[1] and len(after['issues'])==len(before['issues'])+2
+        assert before['policy']==after['policy'] and before['events']==after['events']
+        audit=snapshot(url)['audit'] or []
+        assert sorted(e['response']['name'] for e in audit)==names
+        pairs.append(dict(names=names,rows=after['issues'][-2:]))
+    assert pairs[0]==pairs[1],pairs
+    records.append(dict(name='role allocation contention',**pairs[0]))
+    check('one day',dict(grant,condition=dict(expression='true'),expiration='86400s'),'PENDING',rest=True)
+    check('allow missing',dict(grant,expiration='172800s'),'PENDING',upsert=True)
+    for url in urls:
+        sql(url,"""UPDATE setting SET value='{"maximumRoleExpiration":"3600s"}'
+            WHERE name='WORKSPACE_PROFILE' AND workspace='ws-a'""")
+    check('cap requires condition',grant,400)
+    check('owner exempt',dict(grant,role='roles/projectOwner'),'PENDING')
+    check('bounded',dict(grant,condition=dict(expression='request.time < timestamp("2025-01-01T00:00:00Z")')),'PENDING')
+    for url in urls:
+        sql(url,"""UPDATE setting SET value='{}' WHERE workspace='ws-a'
+            AND name IN ('WORKSPACE_PROFILE','WORKSPACE_APPROVAL')""")
+    check('automatic',dict(grant,condition=dict(expression='true')),'SKIPPED')
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -530,6 +645,11 @@ def main():
         with servers(data,paid_go,paid_rust,fixture_env={'BB_TEST_PUBLIC_KEY':str(key)},prefix='access-rules') as (urls,p,q):
             seed_requests(urls,plans['ENTERPRISE'])
             records.extend(grant_rules(urls,[p,q]))
+            role_web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/access-grants.mjs',
+                f'http://127.0.0.1:{p}', f'http://127.0.0.1:{q}',desc,'role'],input=jwt(OWNER),text=True))
+            assert len(role_web)==4 and all(a['name']==b['name'] for a,b in zip(role_web[::2],role_web[1::2]))
+            web.extend(role_web)
+            records.extend(role_requests(urls,[p,q]))
     summary=dict(rust_guards=guard_count,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/access-grants-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)

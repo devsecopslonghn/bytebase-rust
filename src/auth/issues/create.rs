@@ -85,6 +85,125 @@ impl AuthService {
         result.map(Response::new)
     }
 
+    async fn create_role_issue(
+        &self,
+        ctx: &RequestContext,
+        access: &ResolvedProjects,
+        project: &str,
+        input: &Issue,
+        tags: Vec<String>,
+    ) -> Result<Issue, ConnectError> {
+        use crate::auth::{
+            iam_condition,
+            principal::PrincipalResolver,
+            projects::iam::validate_expiration,
+            session_policy::{SessionPolicy, duration, now_seconds},
+        };
+        let title = input.title.trim().to_owned();
+        if title.is_empty() {
+            return Err(ConnectError::invalid_argument("issue title is required"));
+        }
+        let workspace = &access.claims.workspace_id;
+        let policy = SessionPolicy::new(self.pool.clone(), self.license.clone())
+            .with_deadline(ctx.deadline());
+        if !policy
+            .effective(workspace, now_seconds())
+            .await
+            .feature_enabled("FEATURE_REQUEST_ROLE_WORKFLOW")
+        {
+            return Err(ConnectError::permission_denied(
+                "role request requires approval workflow feature (available in Enterprise plan)",
+            ));
+        }
+        let grant = input
+            .role_grant
+            .as_option()
+            .filter(|g| !g.role.is_empty())
+            .ok_or_else(|| ConnectError::invalid_argument("expect role grant role"))?;
+        if grant.user.is_empty() {
+            return Err(ConnectError::invalid_argument("expect role grant user"));
+        }
+        let expr = grant
+            .condition
+            .as_option()
+            .map_or("", |c| c.expression.as_str());
+        if !expr.is_empty() {
+            iam_condition::validate(expr).map_err(|e| {
+                ConnectError::invalid_argument(format!(
+                    "found issues in role grant condition expression, issues: {e}"
+                ))
+            })?;
+        }
+        if grant.role != "roles/projectOwner" {
+            let error = || ConnectError::internal("failed to get workspace profile setting");
+            let profile = policy
+                .optional_setting(
+                    workspace,
+                    "WORKSPACE_PROFILE",
+                    "bytebase.store.WorkspaceProfileSetting",
+                )
+                .await
+                .map_err(|_| error())?
+                .ok_or_else(error)?;
+            if profile.has_field_by_name("maximum_role_expiration") {
+                validate_expiration(expr, duration(&profile, "maximum_role_expiration").1)
+                    .map_err(|e| {
+                        ConnectError::invalid_argument(format!(
+                            "failed to validate role expiration: {e}"
+                        ))
+                    })?;
+            }
+        }
+        let [email] = resource_ids(&grant.user, ["users"]).map_err(|e| {
+            ConnectError::internal(format!(
+                "failed to get user email from {:?}: {}",
+                grant.user,
+                e.message.unwrap_or_default()
+            ))
+        })?;
+        let user = PrincipalResolver::new(self.pool.clone())
+            .user_for_refresh(email, ctx.deadline())
+            .await
+            .map_err(|_| ConnectError::internal(format!("failed to get user by email {email:?}")))?
+            .ok_or_else(|| ConnectError::not_found(format!("user {:?} not found", grant.user)))?;
+        let mut data = json!({"roleGrant":grant,"approval":{}});
+        data["roleGrant"]["user"] = json!(format!("users/{}", user.email));
+        if !tags.is_empty() {
+            data["labels"] = json!(tags);
+        }
+
+        // The store commits allocation before notification and approval finding.
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let ws = workspace.clone();
+        let key = project.to_owned();
+        let creator = access.user.email.clone();
+        let description = input.description.clone();
+        let payload = data.to_string();
+        let row = db.run(move |client| Box::pin(async move {
+            let tx = client.transaction().await?;
+            tx.query_one(LOCK_PROJECT,&[&ws,&key]).await?;
+            let id:i64 = tx.query_one(NEXT_ID,&[&key]).await?.get(0);
+            tx.execute("INSERT INTO issue(id,creator,project,name,status,type,description,payload,ts_vector)
+                 VALUES($1,$2,$3,$4,'OPEN','ROLE_GRANT',$5,$6::text::jsonb,
+                     to_tsvector('simple',regexp_replace($4||' '||$5,'[^[:alnum:]]+',' ','g')))",
+                 &[&id,&creator,&key,&title,&description,&payload]).await?;
+            let row = tx.query_one(&format!("{SELECT} WHERE p.workspace=$1 AND i.project=$2 AND i.id=$3"),&[&ws,&key,&id]).await?;
+            tx.commit().await?;
+            Ok(row)
+        })).await.map_err(|err|ConnectError::internal(format!("failed to create issue: {err}")))?;
+        let created = issue(&row)?;
+        self.notify_issue_created(&db, access, project, &created)
+            .await;
+        self.find_submitted_approval(
+            &db,
+            workspace,
+            &access.user.email,
+            &created.name,
+            Some(&data),
+        )
+        .await
+    }
+
     pub(super) async fn create_plan_issue(
         &self,
         ctx: &RequestContext,
@@ -114,12 +233,24 @@ impl AuthService {
                 return Err(ConnectError::invalid_argument("require issue labels"));
             }
         }
-        if json!(input)["type"] != "DATABASE_CHANGE" {
-            return Err(if draft {
-                ConnectError::invalid_argument("draft issues must be database change issues")
-            } else {
-                ConnectError::unimplemented("grant issue creation is pending")
-            });
+        let value = json!(input);
+        match value["type"].as_str().unwrap_or("TYPE_UNSPECIFIED") {
+            "DATABASE_CHANGE" => {}
+            _ if draft => {
+                return Err(ConnectError::invalid_argument(
+                    "draft issues must be database change issues",
+                ));
+            }
+            "ROLE_GRANT" => {
+                return self
+                    .create_role_issue(ctx, access, project, input, tags)
+                    .await;
+            }
+            kind => {
+                return Err(ConnectError::invalid_argument(format!(
+                    "unknown issue type {kind:?}"
+                )));
+            }
         }
         if input.plan.is_empty() {
             return Err(ConnectError::invalid_argument("plan is required"));

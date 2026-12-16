@@ -253,7 +253,9 @@ impl ProjectAudit {
                         | super::rollouts::runs::SKIP
                 ) && e.code == connectrpc::ErrorCode::PermissionDenied
                     && e.message.as_deref() != Some(super::users::update::SAAS_SELF_ONLY)
-                    && (self.method != super::groups::UPDATE
+                    // An allowMissing role request can fail the license check
+                    // after IAM succeeds. Go marks only the IAM refusal.
+                    && (!matches!(self.method, super::groups::UPDATE | super::issues::UPDATE)
                         || e.message
                             .as_deref()
                             .is_some_and(|m| m.starts_with("user does not have permission")))

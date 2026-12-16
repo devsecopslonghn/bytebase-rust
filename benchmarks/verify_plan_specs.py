@@ -99,6 +99,30 @@ def verify(urls,ports):
     check('duplicate',[change('a'),change('a')])
     check('invalid mask',[change('c')],mask='specs,creator')
     check('rollout started during update',[change('c')],freeze=True)
+    # Existing plan links can outlive changes to the issue workflow. Check
+    # their stored generation independently of database review scheduling.
+    for kind in ['ROLE_GRANT','ACCESS_GRANT']:
+        payload=dict(labels=['keep'],approval=dict(approvalFindingDone=True,
+            approvalInputVersion='21',approvers=[dict(principal='users/a@example.com',status='APPROVED')]))
+        for label,specs,options in [
+            ('changed',[change('submitted')],dict(mask='title,specs',rest=True)),
+            ('unchanged',old,{}),
+            ('reordered',old[::-1],dict(subject=USER)),
+            ('rollout contention',[change('blocked')],dict(freeze=True)),
+        ]:
+            for url in urls:
+                sql(url,f"""UPDATE issue SET type='{kind}',payload=$p$ {json.dumps(payload)} $p$::jsonb
+                             WHERE project='alpha' AND id=106""")
+            status=check(kind+' '+label,specs,**options)
+            entry=records[-1]
+            assert entry['issue'][:2]==['Initial','OPEN']
+            assert len(entry['events'])==int(label=='changed')
+            if label=='rollout contention':
+                assert status!=200 and entry['issue'][2]==payload
+            else:
+                assert status==200 and entry['issue'][2]==dict(labels=['keep'],approval=dict(approvalInputVersion='22'))
+    for url in urls:
+        sql(url,"""UPDATE issue SET type='DATABASE_CHANGE',payload='{"draft":true}' WHERE project='alpha' AND id=106""")
     for url in urls:
         sql(url,"""UPDATE plan SET config='{}' WHERE project='alpha' AND id=1""")
     return records

@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 18,
+    "cases": 26,
     "status": "passed",
     "services_cleaned": true
   },
@@ -825,6 +825,844 @@
         "OPEN",
         {
           "draft": true
+        },
+        null
+      ]
+    },
+    {
+      "name": "ROLE_GRANT changed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "new title",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "submitted",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "approvalStatus": "CHECKING",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "new title",
+              "specs": [
+                {
+                  "id": "submitted",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "title,specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "new title",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "submitted",
+                "changeDatabaseConfig": {}
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "approvalStatus": "CHECKING",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "new title",
+        {
+          "specs": [
+            {
+              "id": "submitted",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "approvalInputVersion": "22"
+        },
+        "a@example.com",
+        true
+      ],
+      "events": [
+        [
+          "a@example.com",
+          106,
+          {
+            "planUpdate": {
+              "toSpecs": [
+                {
+                  "id": "submitted",
+                  "changeDatabaseConfig": {}
+                }
+              ],
+              "fromSpecs": [
+                {
+                  "id": "a",
+                  "changeDatabaseConfig": {}
+                },
+                {
+                  "id": "b",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "issue": [
+        "Initial",
+        "OPEN",
+        {
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvalInputVersion": "22"
+          }
+        },
+        null
+      ]
+    },
+    {
+      "name": "ROLE_GRANT unchanged",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Initial",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "approvalStatus": "CHECKING",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "new title",
+              "specs": [
+                {
+                  "id": "a",
+                  "changeDatabaseConfig": {}
+                },
+                {
+                  "id": "b",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Initial",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "a",
+                "changeDatabaseConfig": {}
+              },
+              {
+                "id": "b",
+                "changeDatabaseConfig": {}
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "approvalStatus": "CHECKING",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "Initial",
+        {
+          "specs": [
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "approvalInputVersion": "22"
+        },
+        "a@example.com",
+        true
+      ],
+      "events": [],
+      "issue": [
+        "Initial",
+        "OPEN",
+        {
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvalInputVersion": "22"
+          }
+        },
+        null
+      ]
+    },
+    {
+      "name": "ROLE_GRANT reordered",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Initial",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "approvalStatus": "CHECKING",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/b@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "new title",
+              "specs": [
+                {
+                  "id": "b",
+                  "changeDatabaseConfig": {}
+                },
+                {
+                  "id": "a",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Initial",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "b",
+                "changeDatabaseConfig": {}
+              },
+              {
+                "id": "a",
+                "changeDatabaseConfig": {}
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "approvalStatus": "CHECKING",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "Initial",
+        {
+          "specs": [
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "approvalInputVersion": "22"
+        },
+        "b@example.com",
+        true
+      ],
+      "events": [],
+      "issue": [
+        "Initial",
+        "OPEN",
+        {
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvalInputVersion": "22"
+          }
+        },
+        null
+      ]
+    },
+    {
+      "name": "ROLE_GRANT rollout contention",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot update specs for plan that has a rollout"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot update specs for plan that has a rollout"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "new title",
+              "specs": [
+                {
+                  "id": "blocked",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "Initial",
+        {
+          "specs": [
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "hasRollout": true,
+          "approvalInputVersion": "21"
+        },
+        null,
+        false
+      ],
+      "events": [],
+      "issue": [
+        "Initial",
+        "OPEN",
+        {
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalFindingDone": true,
+            "approvalInputVersion": "21"
+          }
+        },
+        null
+      ]
+    },
+    {
+      "name": "ACCESS_GRANT changed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "new title",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "submitted",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "approvalStatus": "CHECKING",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "new title",
+              "specs": [
+                {
+                  "id": "submitted",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "title,specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "new title",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "submitted",
+                "changeDatabaseConfig": {}
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "approvalStatus": "CHECKING",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "new title",
+        {
+          "specs": [
+            {
+              "id": "submitted",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "approvalInputVersion": "22"
+        },
+        "a@example.com",
+        true
+      ],
+      "events": [
+        [
+          "a@example.com",
+          106,
+          {
+            "planUpdate": {
+              "toSpecs": [
+                {
+                  "id": "submitted",
+                  "changeDatabaseConfig": {}
+                }
+              ],
+              "fromSpecs": [
+                {
+                  "id": "a",
+                  "changeDatabaseConfig": {}
+                },
+                {
+                  "id": "b",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "issue": [
+        "Initial",
+        "OPEN",
+        {
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvalInputVersion": "22"
+          }
+        },
+        null
+      ]
+    },
+    {
+      "name": "ACCESS_GRANT unchanged",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Initial",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "approvalStatus": "CHECKING",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "new title",
+              "specs": [
+                {
+                  "id": "a",
+                  "changeDatabaseConfig": {}
+                },
+                {
+                  "id": "b",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Initial",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "a",
+                "changeDatabaseConfig": {}
+              },
+              {
+                "id": "b",
+                "changeDatabaseConfig": {}
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "approvalStatus": "CHECKING",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "Initial",
+        {
+          "specs": [
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "approvalInputVersion": "22"
+        },
+        "a@example.com",
+        true
+      ],
+      "events": [],
+      "issue": [
+        "Initial",
+        "OPEN",
+        {
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvalInputVersion": "22"
+          }
+        },
+        null
+      ]
+    },
+    {
+      "name": "ACCESS_GRANT reordered",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Initial",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "approvalStatus": "CHECKING",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/b@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "new title",
+              "specs": [
+                {
+                  "id": "b",
+                  "changeDatabaseConfig": {}
+                },
+                {
+                  "id": "a",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Initial",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "b",
+                "changeDatabaseConfig": {}
+              },
+              {
+                "id": "a",
+                "changeDatabaseConfig": {}
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "approvalStatus": "CHECKING",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "Initial",
+        {
+          "specs": [
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "approvalInputVersion": "22"
+        },
+        "b@example.com",
+        true
+      ],
+      "events": [],
+      "issue": [
+        "Initial",
+        "OPEN",
+        {
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvalInputVersion": "22"
+          }
+        },
+        null
+      ]
+    },
+    {
+      "name": "ACCESS_GRANT rollout contention",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot update specs for plan that has a rollout"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot update specs for plan that has a rollout"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "new title",
+              "specs": [
+                {
+                  "id": "blocked",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "Initial",
+        {
+          "specs": [
+            {
+              "id": "a",
+              "changeDatabaseConfig": {}
+            },
+            {
+              "id": "b",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "hasRollout": true,
+          "approvalInputVersion": "21"
+        },
+        null,
+        false
+      ],
+      "events": [],
+      "issue": [
+        "Initial",
+        "OPEN",
+        {
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalFindingDone": true,
+            "approvalInputVersion": "21"
+          }
         },
         null
       ]

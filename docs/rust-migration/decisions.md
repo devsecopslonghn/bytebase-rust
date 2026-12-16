@@ -2854,3 +2854,13 @@ Keep isolated temporary modules for descriptor generation. Reuse Go build output
 Use the pinned parser capability list for known unsupported rollback
 engines. Preserve the pending response for valid backup references on
 engines whose restore generator has yet to be ported.
+
+### Submitted plan edits
+
+Honor existing grant issue links during plan edits. A spec revision
+invalidates the previous approval even if the IDs are unchanged. Only
+a change in the set of IDs creates a spec change comment.
+
+Keep the IAM condition separate from the requested duration. The condition
+limits authorization while the duration selects the approval rule. Failed
+template discovery leaves a committed request available for retry.

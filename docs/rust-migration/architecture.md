@@ -2578,3 +2578,13 @@ The three Go descriptor generators use -trimpath to keep disposable directory na
 Rollback preview determines backup generator support before validating
 backup table references. Session monitoring resolves the plan, task and
 admin source before checking whether the driver can read activity.
+
+### Submitted plan edits
+
+Plan spec edits lock the plan and linked issue in one transaction.
+Submitted grant issues share the approval reset and spec change comment
+path. The database change workflow owns subsequent SQL review scheduling.
+
+Role requests allocate a project issue before emitting its creation event.
+The approval lookup compares the original grant before committing a finding.
+Only a skipped approval can trigger immediate policy assignment.

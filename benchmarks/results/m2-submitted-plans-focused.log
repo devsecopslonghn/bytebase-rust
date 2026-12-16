@@ -1,0 +1,44 @@
+   Compiling bytebase-rust v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.51s
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/9ff18f56f47c56c7/out/bytebase_rust-9ff18f56f47c56c7)
+
+running 37 tests
+test auth::access_grants::create::tests::match_the_first_rule_across_all_databases_before_fallback ... ok
+test auth::access_grants::create::tests::source_rules_precede_fallback_and_unknown_rules_never_auto_approve ... ok
+test auth::iam_condition::tests::project_wide_grants_respect_expiry_and_reject_resource_references ... ok
+test auth::issues::create::tests::mixed_drafts_and_release_changes_are_invalid ... ok
+test auth::issues::grants::tests::role_patch_keeps_scoped_binding_separate ... ok
+test auth::issues::tests::incomplete_approval_and_rejection ... ok
+test auth::issues::update::tests::equivalent_labels_do_not_generate_history ... ok
+test auth::plans::directive::tests::only_first_complete_comment_directive_applies ... ok
+test auth::plans::update::tests::reordered_specs_do_not_create_activity ... ok
+test auth::plans::worker::approval::rules::tests::fallback_has_only_project_scope ... ok
+test auth::plans::worker::approval::rules::tests::unsupported_expression_does_not_skip_approval ... ok
+test auth::plans::worker::reports::tests::constant_reports_require_complete_statements ... ok
+test auth::plans::worker::reports::tests::report_size_precedes_resolution_but_never_skips_advice ... ok
+test auth::review_run::tests::failed_run_never_reports_success ... ok
+test auth::review_run::worker::findings::tests::compound_conditions_require_complete_terms ... ok
+test auth::review_run::worker::findings::tests::compound_predicates_keep_ranges_and_merge_by_distinct_statement ... ok
+test auth::review_run::worker::findings::tests::constraint_drops_preserve_each_enabled_rule_and_defer_unknown_index_semantics ... ok
+test auth::review_run::worker::findings::tests::defer_partial_or_ambiguous_sheets ... ok
+test auth::review_run::worker::findings::tests::distinguish_clean_disabled_and_unsupported_conditions ... ok
+test auth::review_run::worker::findings::tests::grouping_preserves_first_occurrence_and_all_codes ... ok
+test auth::review_run::worker::findings::tests::named_indexes_follow_schema_order_before_target_sorting ... ok
+test auth::review_run::worker::findings::tests::negated_postgres_predicates_keep_null_comparison_offsets ... ok
+test auth::review_run::worker::findings::tests::nested_conditions_keep_offsets_and_validate_the_whole_filter ... ok
+test auth::review_run::worker::findings::tests::postgres_pattern_review_preserves_dialect_and_whole_statement_guards ... ok
+test auth::review_run::worker::findings::tests::primary_key_review_requires_independent_tables ... ok
+test auth::review_run::worker::findings::tests::repeated_statements_are_distinct_and_move_with_the_sheet ... ok
+test auth::review_run::worker::findings::tests::review_typed_additions_requires_the_whole_sheet ... ok
+test auth::review_run::worker::findings::tests::synchronized_primary_key_replacement_retains_only_the_drop ... ok
+test auth::review_run::worker::findings::tests::typed_preview_anchors_the_whole_statement ... ok
+test auth::review_run::worker::projections::tests::maria_review_does_not_claim_dialect_specific_batches ... ok
+test auth::review_run::worker::projections::tests::named_key_must_be_free_on_every_target_even_when_dropped ... ok
+test auth::review_run::worker::rules::constraints::tests::different_constraint_types_require_separate_target_groups ... ok
+test auth::review_run::worker::rules::constraints::tests::pg_requires_a_constraint_and_defers_uncertain_dependencies ... ok
+test auth::review_run::worker::rules::tests::keep_dialects_separate ... ok
+test auth::review_run::worker::rules::tests::mixed_postgres_keys_use_declared_scalar_columns ... ok
+test auth::review_run::worker::rules::tests::mysql_additions_follow_declarations_in_order ... ok
+test auth::review_run::worker::rules::tests::mysql_sized_primary_key_columns ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.21s

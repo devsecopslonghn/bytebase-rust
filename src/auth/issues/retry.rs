@@ -1,4 +1,4 @@
-//! Creator-only approval retry. A current finding must not wake rollout.
+//! Grant approval after creation and creator-only approval retries.
 use super::{AuthService, Issue, SELECT, issue, issue_id, resource_ids};
 use crate::auth::{
     headers, plans::Completion, project_create::ProjectAudit,
@@ -49,7 +49,7 @@ impl AuthService {
             }
         }
         let result = self
-            .retry_submitted(&db, &claims.workspace_id, &user.email, &req.name)
+            .find_submitted_approval(&db, &claims.workspace_id, &user.email, &req.name, None)
             .await;
         let project = req.name.split('/').nth(1).unwrap_or_default();
         ProjectAudit {
@@ -64,12 +64,13 @@ impl AuthService {
         result.map(Response::new)
     }
 
-    async fn retry_submitted(
+    pub(super) async fn find_submitted_approval(
         &self,
         db: &RequestDb,
         workspace: &str,
         email: &str,
         name: &str,
+        created_role: Option<&Value>,
     ) -> Result<Issue, ConnectError> {
         let [project, raw] = resource_ids(name, ["projects", "issues"])?;
         let id = issue_id(raw)?;
@@ -91,6 +92,13 @@ impl AuthService {
         })?;
         let payload: Value = serde_json::from_str(row.get(9))
             .map_err(|_| ConnectError::internal("failed to get issue"))?;
+        if let Some(initial) = created_role
+            && (row.get::<_, &str>(4) != "ROLE_GRANT"
+                || row.get::<_, &str>(5) != "OPEN"
+                || initial != &payload)
+        {
+            return issue(row);
+        }
         if payload["draft"] == true {
             return Err(ConnectError::failed_precondition(
                 "draft issue must be submitted before approval actions are allowed",
@@ -145,7 +153,14 @@ impl AuthService {
                 ).await?;
                 tx.commit().await?;
                 Ok(count==1 && skipped)
-            })).await.map_err(finding_error)?;
+            })).await;
+            // Creation preserves the open issue when template lookup fails.
+            // An explicit retry reports the failure to the creator.
+            let applied = match applied {
+                Ok(value) => value,
+                Err(_) if created_role.is_some() => false,
+                Err(error) => return Err(finding_error(error)),
+            };
             let rows = load()
                 .await
                 .map_err(|_| ConnectError::internal("failed to refresh issue"))?;
@@ -158,12 +173,18 @@ impl AuthService {
             if applied
                 && row.get::<_, &str>(6) == email
                 && row.get::<_, &str>(4) == original_kind
+                && row.get::<_, &str>(5) == "OPEN"
+                && row.get::<_, Option<i64>>(10).is_none()
                 && current["accessGrantId"] == payload["accessGrantId"]
                 && current["roleGrant"] == payload["roleGrant"]
                 && super::approval_status(&current["approval"]) == "SKIPPED"
-                && let Some(result) = completion.complete(db, workspace, project, id, email).await
             {
-                return Ok(result);
+                if let Some(result) = completion.complete(db, workspace, project, id, email).await {
+                    return Ok(result);
+                }
+                if created_role.is_some() {
+                    return Err(ConnectError::internal("failed to complete role grant"));
+                }
             }
             return Ok(refreshed);
         };
@@ -283,10 +304,11 @@ async fn grant_approval(
         factors
     } else {
         if !payload["roleGrant"].is_object()
-            || !matches!(
-                payload["roleGrant"]["condition"]["expression"].as_str(),
-                None | Some("" | "true" | "false")
-            )
+            || payload["roleGrant"]["condition"]["expression"]
+                .as_str()
+                .is_some_and(|expr| {
+                    !expr.is_empty() && crate::auth::iam_condition::validate(expr).is_err()
+                })
         {
             return Err(invalid());
         }

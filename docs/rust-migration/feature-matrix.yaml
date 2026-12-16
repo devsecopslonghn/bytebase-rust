@@ -915,7 +915,10 @@
         "backend/plugin/webhook/retry.go",
         "backend/component/review/finding.go",
         "backend/runner/reviewrun/rule_executor.go",
-        "backend/runner/reviewrun/rule_review.go"
+        "backend/runner/reviewrun/rule_review.go",
+        "backend/component/review/plan.go",
+        "backend/api/v1/project_service.go",
+        "backend/api/v1/audit.go"
       ],
       "source_symbols": [
         "IssueService",
@@ -950,7 +953,12 @@
         "buildCELVariablesForAccessGrantPayload",
         "buildCELVariablesForRoleGrant",
         "RuleExecutor.review",
-        "ReviewsEngine"
+        "ReviewsEngine",
+        "PlanService.UpdatePlan",
+        "Workflow.UpdatePlan",
+        "updateIssuePayload",
+        "IssueService.buildIssueMessage",
+        "validateExpirationInExpression"
       ],
       "contracts": [
         "CreateIssue and allowMissing support drafts and direct database changes. Apply label requirements, snapshot plan defaults, enforce one issue per plan, record review submission and schedule approval after review admission. Grant creation and general text segmentation remain incomplete.",
@@ -968,7 +976,9 @@
         "Notify ISSUE_CREATED project subscribers after direct database change creation or draft submission. Skip rejected writes and duplicate submissions. Retry failed provider posts up to three total attempts.",
         "A creator retry of an incomplete grant finding rechecks the original payload and applies the supported workspace workflow. A skipped finding activates access or updates project IAM before closing the issue. Arbitrary grant CEL and approval-request messages remain pending.",
         "Evaluate approval conditions across resolved grant targets in rule order and match the project fallback last. A pending retry must preserve the grant state and IAM bindings.",
-        "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery."
+        "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery.",
+        "Reset approval on submitted grant issue links in the same transaction as the plan spec revision.",
+        "Create a role request through CreateIssue or allowMissing, validate the workspace cap and apply the approval workflow."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1003,7 +1013,10 @@
         "src/auth/projects/webhook/notification.rs",
         "src/auth/access_grants/create.rs",
         "src/auth/review_run/worker/projections.rs",
-        "src/auth/review_run/worker/findings.rs"
+        "src/auth/review_run/worker/findings.rs",
+        "src/auth/plans/update.rs",
+        "src/auth/project_create.rs",
+        "src/auth/projects/iam/write.rs"
       ],
       "checks": [
         "benchmarks/verify_issue_draft.py",
@@ -1049,7 +1062,10 @@
         "benchmarks/results/access-grants-cases.json",
         "benchmarks/results/m2-grant-rules-affected.json",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-mariadb-review-affected.json"
+        "benchmarks/results/m2-mariadb-review-affected.json",
+        "benchmarks/verify_plan_specs.py",
+        "benchmarks/results/m2-submitted-plans-affected.json",
+        "benchmarks/connect-web-client/access-grants.mjs"
       ],
       "status": "implementing"
     },
@@ -1137,7 +1153,8 @@
         "backend/store/policy.go",
         "backend/common/engines/engines.go",
         "backend/store/sheet.go",
-        "backend/store/database.go"
+        "backend/store/database.go",
+        "backend/component/review/workflow.go"
       ],
       "source_symbols": [
         "PlanService",
@@ -1147,7 +1164,10 @@
         "UpdatePlan",
         "GetPlanCheckRun",
         "RunPlanChecks",
-        "CancelPlanCheckRun"
+        "CancelPlanCheckRun",
+        "PlanService.UpdatePlan",
+        "Workflow.UpdatePlan",
+        "updateIssuePayload"
       ],
       "contracts": [
         "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
@@ -1160,7 +1180,8 @@
         "Local enqueue signals wake one worker after commit. A five-second timer covers missed signals and work from other replicas.",
         "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution and statement risk analysis remain pending. Approved changes can create rollouts after review. The cleaner fails checks running for more than ten minutes.",
         "Change sheets use the first complete gh-ost directive. Invalid flags prevent enqueue after plan persistence. Unsupported engines can return ghost sync errors. MySQL and MariaDB live sync checks remain pending.",
-        "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. For numeric, ordinary string, Boolean and NULL projections under SQL Review V2, PostgreSQL and MySQL report missing schema or data sources. Plain PostgreSQL loopback targets can return an empty change summary. General syntax checks, DML estimates and live review remain open."
+        "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. For numeric, ordinary string, Boolean and NULL projections under SQL Review V2, PostgreSQL and MySQL report missing schema or data sources. Plain PostgreSQL loopback targets can return an empty change summary. General syntax checks, DML estimates and live review remain open.",
+        "Reset approval on submitted grant issue links in the same transaction as the plan spec revision."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1219,7 +1240,8 @@
         "benchmarks/results/plan-directive-cases.json",
         "benchmarks/verify_plan_wakeup.py",
         "benchmarks/connect-web-client/plan-wakeup.mjs",
-        "benchmarks/results/plan-wakeup-cases.json"
+        "benchmarks/results/plan-wakeup-cases.json",
+        "benchmarks/results/m2-submitted-plans-affected.json"
       ],
       "status": "implementing"
     },

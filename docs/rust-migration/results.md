@@ -6236,3 +6236,30 @@ Compared unsupported engine responses for rollback preview, invalid backup
 references and session monitoring. Checked response ordering, REST, Connect
 and audit counts. Restore generation on additional engines remains open.
 See benchmarks/results/m2-rollout-capabilities-* for timing and suite totals.
+
+### 2026-12-16 Submitted plan edits
+
+[CI 49730346149](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49730346149) passed all seven jobs on
+18f35ae29fcadf2cad78480b69288f35b14f6d61 in 29 min 39 s.
+The descriptor changes, PostgreSQL pilot and rollout errors are grouped for CI.
+[CI 49734679767](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49734679767) on eca4ef731cbaa535cf4c9d7fd3006b4f0f3917a3 was pending at local freeze.
+
+On base eca4ef7, incremental check took 3 s and 37 focused tests
+took 31 s. The debug build took 35 s. The debug comparison took
+150 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (546 passed, 5 ignored). One release build took 703 s.
+The 14 affected suites took 263 s on that release, with 571 paired
+cases, 136 Connect-Web calls and 58 Rust checks. Full CI pending.
+
+Compared existing ROLE_GRANT and ACCESS_GRANT links on changed, unchanged
+and reordered specs. Checked issue labels, approval generation, comments,
+audit and the race with rollout creation. Compared role requests through
+direct creation, allowMissing, REST and binary and JSON Connect-Web.
+The first debug comparison found WARNING on an allowMissing license
+denial. Matched Go's INFO while keeping WARNING for missing IAM permission.
+Rechecked issue creation and grants, including failed approval writes,
+allocation rollback and concurrent inserts. Checked entitlement, cap, recipient, policy mutation,
+comments and pending approval. Licensed cases used the pinned Go test key
+overlay and Rust loopback workspace test executable. Other cases used the
+regular binaries. General CEL error text and external notifications remain partial.
+See benchmarks/results/m2-submitted-plans-* for timing and suite totals.

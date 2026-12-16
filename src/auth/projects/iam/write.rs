@@ -340,12 +340,7 @@ fn validate(
         if role != "roles/projectOwner"
             && let Some(limit) = maximum
         {
-            let result = if expr.contains("request.time") {
-                expression::parse(expr).and_then(|tree| expiration(&tree, limit))
-            } else {
-                Err("request.time is required".into())
-            };
-            result.map_err(|e| {
+            validate_expiration(expr, limit).map_err(|e| {
                 ConnectError::invalid_argument(format!(
                     "failed to validate expiration for binding {role}: {e}"
                 ))
@@ -354,6 +349,13 @@ fn validate(
     }
     Ok(())
 }
+pub(in crate::auth) fn validate_expiration(expr: &str, limit: i64) -> Result<(), String> {
+    if !expr.contains("request.time") {
+        return Err("request.time is required".into());
+    }
+    expression::parse(expr).and_then(|tree| expiration(&tree, limit))
+}
+
 fn expiration(tree: &Value, limit: i64) -> Result<(), String> {
     let call = &tree["callExpr"];
     let args = &call["args"];

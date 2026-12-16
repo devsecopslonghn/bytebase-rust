@@ -89,6 +89,14 @@ def verify(urls,ports):
     check('bad plan',plan='projects/alpha/plans/abc')
     check('empty plan',plan='')
     check('type',type='ROLE_GRANT')
+    for label,kind,code,options in [
+        ('role title','ROLE_GRANT',400,dict(title='  ')),
+        ('role workflow license','ROLE_GRANT',403,dict(rest=True)),
+        ('role upsert license','ROLE_GRANT',403,dict(upsert=True)),
+        ('access uses grant service','ACCESS_GRANT',400,{}),
+        ('missing type','TYPE_UNSPECIFIED',400,{}),
+    ]:
+        assert check(label,type=kind,draft=False,**options)['status']==code
     check('title limit',title='x'*201)
     check('anonymous',subject=None)
     check('allow missing',8,upsert=True)

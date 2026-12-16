@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 pub(in crate::auth) mod expression;
 mod write;
-pub(in crate::auth) use write::has_admin;
+pub(in crate::auth) use write::{has_admin, validate_expiration};
 
 impl AuthService {
     pub(in crate::auth) async fn get_project_iam(
