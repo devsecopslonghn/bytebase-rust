@@ -17,7 +17,7 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
  FROM pg_database d CROSS JOIN pg_namespace n
  WHERE d.datname=current_database() AND n.nspname IN ('public','bbdataarchive')
    AND pg_encoding_to_char(d.encoding)='UTF8' AND current_setting('standard_conforming_strings')='on'
-   AND ((n.nspname='public' AND obj_description(n.oid,'pg_namespace')='standard public schema')
+   AND ((n.nspname='public' AND COALESCE(obj_description(n.oid,'pg_namespace'),'standard public schema')='standard public schema')
        OR (n.nspname='bbdataarchive' AND obj_description(n.oid,'pg_namespace') IS NULL))
    AND NOT EXISTS (SELECT FROM pg_namespace WHERE nspname NOT IN ('information_schema','public','bbdataarchive')
        AND nspname !~ '^pg_')
@@ -111,10 +111,6 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
-COMMENT ON SCHEMA "public" IS 'standard public schema';
-
-SET default_tablespace = '';
-
 "#;
 
 pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error> {
@@ -140,6 +136,10 @@ pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error>
     }
     let mut schemas = Vec::new();
     let mut dump = HEADER.to_owned();
+    if db.get::<_, Option<&str>>(6).is_some() {
+        dump.push_str("COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\n");
+    }
+    dump.push_str("SET default_tablespace = '';\n\n");
     for ns in &namespaces {
         let name: &str = ns.get(7);
         let mut schema = json!({"name":name,"owner":ns.get::<_,&str>(5)});

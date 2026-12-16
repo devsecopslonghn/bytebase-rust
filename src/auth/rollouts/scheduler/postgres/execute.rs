@@ -428,6 +428,12 @@ impl Attempt {
                 )
                 .await;
         }
+        if let super::Work::Declarative(change) = &self.work {
+            if !self.owned(db).await? {
+                return Err(Error::Cancelled);
+            }
+            change.log_file(self, db).await?;
+        }
         let (mut client, tls) = self.connect_target(secret).await?;
         if !self.owned(db).await? {
             return Err(Error::Cancelled);
@@ -438,12 +444,36 @@ impl Attempt {
                 return Err(Error::Cancelled);
             }
         }
+        if matches!(self.work, super::Work::Declarative(_)) {
+            // The bounded diff was validated against the live catalog before
+            // claim. Keep its events ahead of the pending changelog.
+            self.log(
+                db,
+                json!({"type":"COMPUTE_DIFF_START","computeDiffStart":{}}),
+            )
+            .await?;
+            self.log(db, json!({"type":"COMPUTE_DIFF_END","computeDiffEnd":{}}))
+                .await?;
+        }
         let history = self.history(db).await?;
+        let generated;
         let script = match &self.work {
             super::Work::Create(_) | super::Work::Mysql(_) => {
                 unreachable!("handled before baseline")
             }
             super::Work::Single(script) => script,
+            super::Work::Declarative(change) => {
+                let body = &change.command;
+                generated = Script {
+                    changes_schema: true,
+                    body: body.clone(),
+                    ends: vec![body.len()],
+                    offset: 0,
+                    autocommit: false,
+                    isolation: None,
+                };
+                &generated
+            }
             super::Work::Versioned(release) => {
                 return release
                     .run(
@@ -465,6 +495,15 @@ impl Attempt {
         if script.changes_schema {
             self.finish_with_snapshot(db, &mut client, &history, result.is_ok())
                 .await?;
+            if let super::Work::Declarative(change) = &self.work {
+                return match result {
+                    Ok(()) => super::release::set_release(db, self, &change.name).await,
+                    Err(Error::Cancelled) => Err(Error::Cancelled),
+                    Err(err) => Err(Error::Other(format!(
+                        "failed to execute declarative release: {err}"
+                    ))),
+                };
+            }
             return result;
         }
         let status = if result.is_ok() { "DONE" } else { "FAILED" };
@@ -497,6 +536,13 @@ impl Execution<'_> {
         canceled: &mut oneshot::Receiver<()>,
         tls: Option<tokio_postgres_rustls::MakeRustlsConnect>,
     ) -> Result<(), Error> {
+        if self.script.body.is_empty() && matches!(self.work, super::Work::Declarative(_)) {
+            return if self.owned(db).await? {
+                Ok(())
+            } else {
+                Err(Error::Cancelled)
+            };
+        }
         let mut count = 0u32;
         loop {
             let err = match self.transact(db, client, canceled, tls.clone()).await? {
@@ -550,9 +596,14 @@ impl Execution<'_> {
             if start > 0 {
                 range["start"] = json!(start);
             }
+            let payload = if matches!(self.work, super::Work::Declarative(_)) {
+                json!({"statement":command})
+            } else {
+                json!({"range":range})
+            };
             self.log(
                 db,
-                json!({"type":"COMMAND_EXECUTE","commandExecute":{"range":range}}),
+                json!({"type":"COMMAND_EXECUTE","commandExecute":payload}),
             )
             .await?;
             start = end;

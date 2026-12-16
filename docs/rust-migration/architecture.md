@@ -2659,3 +2659,12 @@ After the baseline exists, resolve the active release by project and ID.
 Count matches across trains before reading one file. For a declarative
 release the executor validates cardinality and sheet existence before
 writing the version-only execution event and acquiring an admin driver.
+
+### Additive PostgreSQL declarative releases
+
+The PostgreSQL worker computes one bounded declarative change from
+the stored schema. It checks that the live catalog yields the same command
+and rechecks the sheet hash, project reference and schema before claim.
+The execution log contains generated SQL. An unchanged schema still gets
+a history entry and sync. Only successful attempts update the release
+pointer. Declarative runs create no versioned revision.

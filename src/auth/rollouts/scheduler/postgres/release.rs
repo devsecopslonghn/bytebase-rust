@@ -320,17 +320,21 @@ impl Release {
             }
         }
         result?;
-        if db
-            .execute(
-                "UPDATE db SET metadata=metadata||jsonb_build_object('release',$3::text)
-            WHERE instance=$1 AND name=$2 AND project=$4 AND NOT deleted",
-                &[&job.instance, &job.database, &self.name, &job.project],
-            )
-            .await?
-            != 1
-        {
-            return Err(Error::Other("release target changed".into()));
-        }
-        Ok(())
+        set_release(db, job, &self.name).await
     }
+}
+
+pub(super) async fn set_release(db: &Client, job: &Attempt, name: &str) -> Result<(), Error> {
+    if db
+        .execute(
+            "UPDATE db SET metadata=metadata||jsonb_build_object('release',$3::text)
+            WHERE instance=$1 AND name=$2 AND project=$4 AND NOT deleted",
+            &[&job.instance, &job.database, &name, &job.project],
+        )
+        .await?
+        != 1
+    {
+        return Err(Error::Other("release target changed".into()));
+    }
+    Ok(())
 }

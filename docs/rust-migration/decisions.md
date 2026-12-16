@@ -2934,3 +2934,12 @@ Do not fall back to a task sheet or prior backup for an invalid release.
 Restrict malformed-name diagnostics to bounded simple ASCII references.
 A valid declarative file with an admin connection remains outside this
 worker. No DDL is applied by this validation path.
+
+### Additive PostgreSQL declarative releases
+
+Limit declarative execution to a synchronized PostgreSQL target with
+an existing baseline and one public table declaration. Allow creation,
+no change or one appended integer, bigint, text or boolean column. Defer
+destructive changes, constraints beyond nullability, schema comments,
+extra objects, complex types and multi-statement input. Generate SQL from
+validated identifiers and types. Never execute the supplied SDL directly.

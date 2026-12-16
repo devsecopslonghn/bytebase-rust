@@ -2,6 +2,7 @@
 mod backup;
 mod baseline;
 mod create;
+mod declarative;
 mod execute;
 mod mysql;
 mod release;
@@ -40,7 +41,7 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  ARRAY[r.xmin::text,t.xmin::text,p.xmin::text,pl.xmin::text,i.xmin::text,COALESCE(d.xmin::text,''),COALESCE(b.xmin::text,''),COALESCE(v.xmin::text,'')],
  COALESCE(t.payload->>'release',''),v.payload::text,p.workspace,t.type,
  CASE WHEN t.type='DATABASE_CREATE' THEN pl.config::text END, i.environment,
- t.payload->>'specId'
+ t.payload->>'specId', v.payload->>'type'
  FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
@@ -62,7 +63,10 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  AND COALESCE(p.setting->>'postgresDatabaseTenantMode',p.setting->>'postgres_database_tenant_mode','false')='false'
  AND (r.project,r.id)>($1::text,$2::bigint)
  AND ((COALESCE(t.payload->>'release','')='' AND octet_length(b.content) BETWEEN 1 AND 8192)
-   OR (v.payload->>'type'='VERSIONED' AND NOT t.payload ?| ARRAY['sheetSha256','sheet_sha256']
+   OR ((v.payload->>'type'='VERSIONED' OR
+         (v.payload->>'type'='DECLARATIVE' AND i.metadata->>'engine'='POSTGRES'
+          AND EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name)))
+       AND NOT t.payload ?| ARRAY['sheetSha256','sheet_sha256']
        AND v.release_id ~ '^[a-zA-Z0-9_-]+$' AND octet_length(v.payload::text)<=32768
        AND (SELECT count(*) FROM release other WHERE other.project=v.project
          AND other.release_id=v.release_id AND NOT other.deleted)=1))
@@ -76,6 +80,7 @@ enum Work {
     Mysql(mysql::Script),
     Single(execute::Script),
     Versioned(release::Release),
+    Declarative(declarative::Change),
 }
 
 struct Attempt {
@@ -112,6 +117,11 @@ impl Attempt {
         let (work, prior_backup) = if row.get::<_, &str>(19) == "DATABASE_CREATE" {
             (
                 Work::Create(create::Database::parse(&row, &meta)?),
+                backup::Plan::Disabled,
+            )
+        } else if row.get::<_, Option<&str>>(23) == Some("DECLARATIVE") {
+            (
+                Work::Declarative(declarative::Change::load(tx, &row).await?),
                 backup::Plan::Disabled,
             )
         } else if !row.get::<_, &str>(16).is_empty() {
@@ -387,7 +397,7 @@ impl AuthService {
             Work::Create(_) => false,
             Work::Mysql(_) => true,
             Work::Single(script) => script.changes_schema,
-            Work::Versioned(_) => true,
+            Work::Versioned(_) | Work::Declarative(_) => true,
         };
         let snapshot = if needs_baseline || post_sync {
             // Do not claim an unknown schema or hold metadata locks over
@@ -440,6 +450,14 @@ impl AuthService {
                 && !release.still_referenced(&tx, &job).await?
             {
                 return Ok(more);
+            }
+            if let Work::Declarative(change) = &job.work {
+                let Ok(live) = &snapshot else {
+                    return Ok(more);
+                };
+                if !change.current(&tx, &job, &live.metadata).await? {
+                    return Ok(more);
+                }
             }
             needs_baseline.then_some(snapshot)
         } else {

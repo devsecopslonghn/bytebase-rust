@@ -345,30 +345,99 @@ def interrupted(root, urls, targets, binaries):
                 dict(retired='last revision at claim',state=retired[0])]
 
 
+def declarative(urls,ports,targets):
+    from verify_task_pg import task_sql
+    seed_org(urls)
+    for url,(number,managed) in zip(urls,targets):
+        seed(url,number)
+        sql(managed,'COMMENT ON SCHEMA public IS NULL')
+        sql(url,"""DELETE FROM policy WHERE type='IAM' AND resource='projects/alpha';
+                   INSERT INTO db_schema(instance,db_name,metadata) VALUES
+                       ('local','alpha','{"name":"alpha","schemas":[{"name":"public"}]}')""")
+    records=[]
+    base='CREATE TABLE public.accounts (id bigint NOT NULL, note text);'
+    for i,stmt in enumerate([base,base+'\n',base.replace('text','text, num integer NOT NULL'),
+                             base.replace('text','text, num integer')],1):
+        plan=300+i
+        sha=hashlib.sha256(stmt.encode()).hexdigest()
+        payload=json.dumps(dict(type='DECLARATIVE',files=[dict(version=f'v{i}',sheetSha256=sha,path='schema.sql')]))
+        for url,port,(_,managed) in zip(urls,ports,targets):
+            if i==3:
+                sql(managed,"INSERT INTO public.accounts(id,note) VALUES (1,'kept')")
+            sql(url,task_sql(plan,stmt)+f"""INSERT INTO release(project,train,iteration,release_id,creator,payload)
+                    VALUES ('alpha','schema',{i},'schema-{i}','a@example.com','{payload}');
+                UPDATE task SET payload=jsonb_build_object('release','projects/alpha/releases/schema-{i}'::text)
+                    WHERE project='alpha' AND id={plan};
+                DELETE FROM audit_log""")
+            if i==1:
+                denied=schedule(port,plan,USER)
+                assert denied['status']==403 and sql(url,'SELECT count(*) FROM task_run')=='0'
+                records.append(dict(denied=denied,audit=project_state(url)['audit']))
+                sql(url,'DELETE FROM audit_log')
+            reply=schedule(port,plan,OWNER)
+            assert reply['status']==200 and reply['body']=={},reply
+        if i==1:
+            assert records[0]==records.pop()
+        states=[]
+        for url,port,(_,managed) in zip(urls,ports,targets):
+            wait_for(url,f"SELECT count(*) FROM task_run WHERE id={100+i} AND status IN ('FAILED','DONE')",'1')
+            wait_for(url,f'SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={plan}','1')
+            view=log_view(url,port,plan,100+i)
+            state=snapshot(url,managed,100+i,plan)
+            state['view']=view
+            states.append(state)
+        go,rust=states
+        assert go==rust,[(key,go[key],rust[key]) for key in go if go[key]!=rust[key]]
+        assert go['run'][0]==('FAILED' if i==3 else 'DONE') and go['versions'] is None
+        assert go['db']['release']==f"projects/alpha/releases/schema-{2 if i==3 else i}"
+        assert go['rows']==['','','1|kept','1|kept|'][i-1]
+        assert len(go['audit'])==1 and len(go['history'])==i and go['history'][-1][0]==go['run'][0]
+        assert go['logs'][0]['releaseFileExecute']==dict(version=f'v{i}')
+        assert [e['type'] for e in go['logs'][1:3]]==['COMPUTE_DIFF_START','COMPUTE_DIFF_END']
+        commands=[e['commandExecute'] for e in go['logs'] if e['type']=='COMMAND_EXECUTE']
+        assert len(commands)==(0 if i==2 else 1) and all(set(c)=={'statement'} for c in commands)
+        if i==3:
+            assert '23502' in go['run'][1]['detail']
+            assert any(e.get('transactionControl',{}).get('type')=='ROLLBACK' for e in go['logs'])
+        records.append(go)
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
+    parser.add_argument('--declarative-only',action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
-    with tempfile.TemporaryDirectory(prefix='bb-version-') as tmp, ExitStack() as stack:
-        root = Path(tmp)
-        targets = []
-        for side in ('a', 'b'):
-            (root / side).mkdir()
-            port = stack.enter_context(target(root / side))
-            targets.append((port, f'postgresql://preview@/alpha?host={root}/{side}&port={port}'))
-        binaries = [args.go_binary.resolve(), args.binary.resolve()]
-        cases = []
+    cases=[]
+    binaries=[args.go_binary.resolve(),args.binary.resolve()]
+    with tempfile.TemporaryDirectory(prefix='bb-sdl-') as tmp, ExitStack() as stack:
+        root=Path(tmp)
+        targets=[]
+        for side in ('a','b'):
+            (root/side).mkdir()
+            port=stack.enter_context(target(root/side))
+            targets.append((port,f'postgresql://preview@/alpha?host={root}/{side}&port={port}'))
+        with servers(root,*binaries,prefix='task-sdl') as (urls,go,rust):
+            cases.extend(declarative(urls,[go,rust],targets))
+    if not args.declarative_only:
+        with tempfile.TemporaryDirectory(prefix='bb-version-') as tmp, ExitStack() as stack:
+            root = Path(tmp)
+            targets = []
+            for side in ('a', 'b'):
+                (root / side).mkdir()
+                port = stack.enter_context(target(root / side))
+                targets.append((port, f'postgresql://preview@/alpha?host={root}/{side}&port={port}'))
 
-        def after_stop(urls):
-            cases.extend(interrupted(root, urls, targets, binaries))
+            def after_stop(urls):
+                cases.extend(interrupted(root, urls, targets, binaries))
 
-        with servers(root, *binaries, prefix='task-versioned', after_stop=after_stop) as (urls, go, rust):
-            cases.extend(exercise(urls, [go, rust], targets))
-            cases.extend(failures(urls, [go, rust], targets))
-            cases.append(cancel_blocked(urls, [go, rust], targets))
+            with servers(root, *binaries, prefix='task-versioned', after_stop=after_stop) as (urls, go, rust):
+                cases.extend(exercise(urls, [go, rust], targets))
+                cases.extend(failures(urls, [go, rust], targets))
+                cases.append(cancel_blocked(urls, [go, rust], targets))
     summary = dict(source=PIN, cases=len(cases), status='passed', web_calls=0, services_cleaned=True)
     Path('benchmarks/results/task-versioned-cases.json').write_text(
         json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')

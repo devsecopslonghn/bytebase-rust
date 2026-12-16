@@ -3014,3 +3014,8 @@ Full CI pending.
 
 Task runs validate bounded release references and declarative file
 inputs before the driver lookup. Full CI pending.
+
+### 2026-12-16 Additive declarative PostgreSQL releases
+
+PostgreSQL supports one-table additive declarative releases under
+a bounded schema check. Full CI pending.

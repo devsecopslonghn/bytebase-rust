@@ -6484,3 +6484,33 @@ unspecified type, declarative cardinality, missing sheet and missing admin.
 Compared stored errors, owner, start, file events, deliveries, history and
 audit. The versioned migration regression exercises valid releases.
 See benchmarks/results/m2-task-release-validation-* for timing and suite totals.
+
+### 2026-12-16 Additive declarative PostgreSQL releases
+
+
+[CI 49774576953](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49774576953) passed all seven jobs on
+bb70b9dedaa1b248a92fb29532614db18117eb78 in 31 min 15 s.
+
+On base bb70b9d, incremental check took 2 s and 51 focused tests
+took 8 s. The debug build took 15 s. The debug comparison took
+10 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (554 passed, 5 ignored). One release build took 708 s.
+The 12 affected suites took 478 s on that release, with 255 paired
+cases, 24 Connect-Web calls and 12 Rust checks. Full CI pending.
+
+The affected wall time includes a queued Go probe for the next baseline
+scenario sharing the build lock before task_versioned ran.
+The initial fixture exposed a catalog reader restriction on the default
+public schema comment. The reader now distinguishes an absent comment
+from the standard text and conditionally emits the dump statement.
+The next run exposed a JSON versus JSONB comparison in the claim. The
+worker now checks the exact stored schema text again before claim.
+Creation then matched, but the no-op run exposed table size statistics.
+The diff now ignores row count and storage sizes while comparing structure.
+Compared denied scheduling, creation, no change, failed NOT NULL addition
+on existing data and a nullable correction. Checked generated commands,
+GetTaskRunLog, stored history, release pointer, revision absence, audit,
+webhook delivery and managed rows on isolated PostgreSQL databases.
+The fixture clears the default public schema comment on both targets.
+Declarative changes involving comments remain outside this subset.
+See benchmarks/results/m2-declarative-postgres-* for timing and suite totals.
