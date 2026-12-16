@@ -1,7 +1,7 @@
-//! Read-only PostgreSQL, MySQL and MariaDB constant projections from the SQL editor.
+//! Read-only Redis commands and PostgreSQL, MySQL and MariaDB constant projections from the SQL editor.
 use super::{
     database_target::DatabaseTarget,
-    instances::{permit_reader, preview},
+    instances::{permit_reader, preview, redis::editor},
     project_create::{AuditDetail, ProjectAudit},
     projections::{limit_projection, projection_statements},
     service::AuthService,
@@ -302,7 +302,16 @@ impl AuthService {
             .map(Vec::as_slice)
             .unwrap_or_default();
         let is_mysql = matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB"));
-        let statements = if is_mysql {
+        let is_redis = meta["engine"] == "REDIS";
+        let statements = if is_redis {
+            if method != QUERY
+                || req.explain
+                || req.schema.as_deref().is_some_and(|v| !v.is_empty())
+            {
+                return Err(unsupported());
+            }
+            editor::statements(&req.statement)
+        } else if is_mysql {
             if req.schema.as_deref().is_some_and(|s| !s.is_empty()) {
                 return Err(unsupported());
             }
@@ -425,7 +434,10 @@ impl AuthService {
                 return finish(response, is_mysql);
             }
         }
-        let mut postgres = if is_mysql {
+        if is_redis && masking {
+            return Err(unsupported());
+        }
+        let mut postgres = if is_mysql || is_redis {
             None
         } else {
             Some(
@@ -440,7 +452,9 @@ impl AuthService {
         };
         let started = Instant::now();
         let outcome = tokio::time::timeout(Duration::from_secs(10), async {
-            if let Some(db) = &mut postgres {
+            if is_redis {
+                editor::read(source, &self.secret, &target.database, statements).await
+            } else if let Some(db) = &mut postgres {
                 read(db, statements, policy.limit, masking, explain).await
             } else {
                 mysql::read(

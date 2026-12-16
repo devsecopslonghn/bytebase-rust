@@ -1,8 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 34,
-    "web_calls": 8,
+    "cases": 44,
+    "web_calls": 12,
+    "rust_guards": 3,
     "status": "passed",
     "services_cleaned": true
   },
@@ -431,6 +432,698 @@
       ]
     },
     {
+      "name": "single",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET fixture"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET fixture"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REST other database",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "database-three"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET fixture"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/3",
+          "GET fixture",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/3",
+            "statement": "GET fixture"
+          },
+          "resource": "projects/alpha/instances/local/databases/3",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET fixture"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET absent"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET absent"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "integer",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "9"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "STRLEN fixture"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "STRLEN fixture",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "STRLEN fixture"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "STRLEN fixture"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "array",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 2
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "MGET fixture absent"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "MGET fixture absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "MGET fixture absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "2",
+                "statement": "MGET fixture absent"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "Redis limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 2
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "MGET fixture absent"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "MGET fixture absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "MGET fixture absent",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "2",
+                "statement": "MGET fixture absent"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "0"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXISTS absent"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET fixture"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "EXISTS absent\nGET fixture",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "EXISTS absent\nGET fixture"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXISTS absent"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET fixture"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET fixture"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET fixture"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "name": "unavailable source",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "data source \"unknown\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "data source \"unknown\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture",
+            "dataSourceId": "unknown"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "name": "create denied",
       "status": 403,
       "changed": false,
@@ -594,6 +1287,98 @@
       "binary": true,
       "method": "ListInstanceDatabase",
       "name": "projects/alpha/instances/local"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "columns": [
+        "#",
+        "Value"
+      ],
+      "types": [
+        "INT",
+        "TEXT"
+      ],
+      "row": [
+        [
+          "int32Value",
+          "1"
+        ],
+        [
+          "stringValue",
+          "synthetic"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "columns": [
+        "#",
+        "Value"
+      ],
+      "types": [
+        "INT",
+        "TEXT"
+      ],
+      "row": [
+        [
+          "int32Value",
+          "1"
+        ],
+        [
+          "stringValue",
+          "synthetic"
+        ]
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
+      "columns": [
+        "#",
+        "Value"
+      ],
+      "types": [
+        "INT",
+        "TEXT"
+      ],
+      "row": [
+        [
+          "int32Value",
+          "1"
+        ],
+        [
+          "stringValue",
+          "synthetic"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
+      "columns": [
+        "#",
+        "Value"
+      ],
+      "types": [
+        "INT",
+        "TEXT"
+      ],
+      "row": [
+        [
+          "int32Value",
+          "1"
+        ],
+        [
+          "stringValue",
+          "synthetic"
+        ]
+      ]
     }
   ]
 }

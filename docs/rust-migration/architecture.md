@@ -2548,3 +2548,10 @@ Redis connection validation opens a short-lived session after releasing
 the metadata connection. Verified TLS reuses the PostgreSQL root and client
 certificate configuration. Redis authenticates, names the client and sends PING.
 The existing instance service handles saved credentials and the initial sync.
+
+### Redis editor reads
+
+The SQL editor checks every Redis command before opening a session.
+A session selects the authorized database once. The driver projects scalar,
+null and array values into numbered rows. The SQL service records history
+and removes rows from audit responses.

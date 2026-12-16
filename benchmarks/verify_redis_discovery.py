@@ -43,7 +43,7 @@ databases 4
 save ""
 appendonly no
 user default off
-user preview on >synthetic-cache +ping +client|setname +info +config|get +select
+user preview on >synthetic-cache +ping +client|setname +info +config|get +select +get +mget +exists +strlen ~fixture ~absent
 user limited on >synthetic-cache +ping +client|setname +info +select
 user no_ping on >synthetic-cache +client|setname +info +select
 user unnamed on >synthetic-cache +ping +info +select
@@ -139,7 +139,46 @@ def verify(root, source, urls, ports, number, run):
                     FROM db_schema WHERE instance='local' AND db_name='{n}'""")) for url in urls]
         assert projected[0]==projected[1]==[dict(name=n),'',True],projected
         records[-1]['schema']=projected[0]
+    query_cases,query_web=editor(ports,urls,desc,run)
+    records.extend(query_cases)
+    web.extend(query_web)
     records.extend(connection_changes(urls,ports,number))
+    return records,web
+
+
+def editor(ports,urls,desc,run):
+    from verify_sql_query import checked, invoke
+    assert run('-n','3','SET','fixture','database-three')=='OK'
+    name='projects/alpha/instances/local/databases/'
+    records=[]
+    for label,n,statement,count,options in [
+        ('single','1','GET fixture',1,{}),
+        ('REST other database','3','GET fixture',1,dict(rest=True)),
+        ('missing','1','GET absent',1,{}),
+        ('integer','1','STRLEN fixture',1,{}),
+        ('array','1','MGET fixture absent',2,{}),
+        ('Redis limit','1','MGET fixture absent',2,dict(limit=1)),
+        ('batch','1','EXISTS absent\nGET fixture',1,{}),
+        ('member','1','GET fixture',1,dict(subject=USER)),
+        ('anonymous','1','GET fixture',0,dict(subject=None)),
+        ('unavailable source','1','GET fixture',0,dict(dataSourceId='unknown')),
+    ]:
+        pair=[invoke(url,port,name=name+n,statement=statement,**options)
+              for url,port in zip(urls,ports)]
+        assert pair[0]['reply']['status']==pair[1]['reply']['status'],(label,pair)
+        if count:
+            assert all(len(o['reply']['body']['results'][0].get('rows',[]))==count for o in pair),(label,pair)
+        pair=[checked(obs,count) for obs in pair]
+        assert pair[0]==pair[1],(label,pair)
+        assert (pair[0]['reply']['status']==200)==bool(count),(label,pair)
+        if label=='REST other database':
+            assert pair[0]['reply']['body']['results'][0]['rows'][0]['values'][1]==dict(stringValue='database-three')
+        records.append(dict(name=label,**pair[0]))
+    for statement in ['GET fixture\nSET fixture changed','SELECT 3\nGET fixture','GET fixture; GET absent']:
+        denied=invoke(urls[1],ports[1],name=name+'1',statement=statement)
+        assert denied['reply']['status']==501 and not denied['history'],denied
+    web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
+        f'http://127.0.0.1:{ports[0]}',f'http://127.0.0.1:{ports[1]}',desc,'REDIS'],input=jwt(OWNER),text=True))
     return records,web
 
 
@@ -299,7 +338,7 @@ def main():
             secure.mkdir()
             with target(secure,args.prefix.resolve(),tls=True) as (tls_port,_):
                 cases.extend(tls_changes(secure,urls,[go,rust],tls_port))
-    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=3,status='passed',services_cleaned=True)
     Path('benchmarks/results/redis-discovery-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases,web=web),indent=2)+'\n')
     print(summary)
 

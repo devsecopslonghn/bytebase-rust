@@ -1,5 +1,6 @@
 //! Standalone Redis catalog reads. Use one disposable RESP2 session per
 //! operation and never fetch keys or values to construct schema metadata.
+pub(in crate::auth) mod editor;
 use super::{catalog::Catalog, preview::decode};
 use crate::store::schema_history::Snapshot;
 use connectrpc::ConnectError;
@@ -62,6 +63,7 @@ async fn bulk(stream: &mut Session, header: &str) -> Result<String, ConnectError
 enum Operation<'a> {
     Discovery(&'a str),
     Validation,
+    Query,
 }
 
 fn ping_error(category: &'static str, reason: &str) -> ConnectError {
@@ -142,7 +144,7 @@ async fn connect(
         .await
         .map_err(|_| match operation {
             Operation::Validation => ping_error("network_unreachable", "Redis connection failed"),
-            Operation::Discovery(_) => failed(),
+            Operation::Discovery(_) | Operation::Query => failed(),
         })?;
     let transport: Box<dyn Transport> = if let Some(connector) = connector {
         let stream = connector
@@ -150,7 +152,7 @@ async fn connect(
             .await
             .map_err(|_| match operation {
                 Operation::Validation => ping_error("ssl_tls_failed", "Redis TLS handshake failed"),
-                Operation::Discovery(_) => failed(),
+                Operation::Discovery(_) | Operation::Query => failed(),
             })?;
         Box::new(stream)
     } else {
@@ -183,6 +185,7 @@ async fn connect(
                 "failed to sync instance: {instance}: failed to get server version: {reason}"
             )),
             Operation::Validation => ping_error("unknown", reason),
+            Operation::Query => failed(),
         });
     }
     if reply != "+OK" {
@@ -298,25 +301,36 @@ pub(super) async fn discover(
     .map_err(|_| failed())?
 }
 
+async fn database_session(
+    source: &Value,
+    secret: &str,
+    operation: Operation<'_>,
+    name: &str,
+) -> Result<Session, ConnectError> {
+    let n = name.parse::<u16>().map_err(|_| unsupported())?;
+    if n.to_string() != name {
+        return Err(unsupported());
+    }
+    let mut stream = connect(source, secret, operation).await?;
+    if n > 0 {
+        command(&mut stream, &[b"SELECT", name.as_bytes()]).await?;
+        if line(&mut stream).await? != "+OK" {
+            return Err(failed());
+        }
+    }
+    Ok(stream)
+}
+
 pub(in crate::auth) async fn schema(
     source: &Value,
     secret: &str,
     instance: &str,
     name: &str,
 ) -> Result<Snapshot, ConnectError> {
-    let n = name.parse::<u16>().map_err(|_| unsupported())?;
-    if n.to_string() != name {
-        return Err(unsupported());
-    }
     let read_at = SystemTime::now();
     tokio::time::timeout(Duration::from_secs(5), async {
-        let mut stream = connect(source, secret, Operation::Discovery(instance)).await?;
-        if n > 0 {
-            command(&mut stream, &[b"SELECT", name.as_bytes()]).await?;
-            if line(&mut stream).await? != "+OK" {
-                return Err(failed());
-            }
-        }
+        let _stream =
+            database_session(source, secret, Operation::Discovery(instance), name).await?;
         Ok(Snapshot {
             read_at,
             backup_available: false,

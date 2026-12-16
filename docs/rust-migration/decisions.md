@@ -2826,3 +2826,9 @@ No new runtime dependency is required for this limited protocol subset.
 Persist an explicit STANDALONE topology and keep Sentinel and cluster
 connections outside this driver. Require certificate verification for TLS. Restrict Redis ACL diagnostics
 to the expected user and command. A validation request never updates metadata.
+
+### Redis editor reads
+
+Limit standalone editor reads to GET, STRLEN, EXISTS and MGET with
+literal keys, at most eight commands and sixteen keys per request.
+Reject database switches, writes and masked reads outside the supported scope.

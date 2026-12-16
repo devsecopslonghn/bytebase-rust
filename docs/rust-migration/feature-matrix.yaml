@@ -1340,18 +1340,23 @@
         "backend/api/v1/query_history_service.go",
         "backend/store/query_history.go",
         "backend/api/v1/acl.go",
-        "frontend/src/modules/sql-editor/store/queryHistory.ts"
+        "frontend/src/modules/sql-editor/store/queryHistory.ts",
+        "backend/api/v1/sql_service.go",
+        "backend/plugin/db/drivers/engines.go"
       ],
       "source_symbols": [
         "QueryHistoryService",
         "SearchQueryHistories",
         "ListQueryHistories",
-        "GetQueryHistory"
+        "GetQueryHistory",
+        "SQLService.Query",
+        "redisTopology"
       ],
       "contracts": [
         "Scope Get and Search to the creator, with concrete parents for Search",
         "Check bb.queryHistories.list at project or workspace scope for List and filter by creator",
-        "Preserve timestamp and resource ordering, page tokens, typed filters and literal whitespace-normalized statement search"
+        "Preserve timestamp and resource ordering, page tokens, typed filters and literal whitespace-normalized statement search",
+        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1362,12 +1367,17 @@
         "src/auth/histories.rs",
         "src/store/query_filter.rs",
         "src/auth/service.rs",
-        "src/auth/gateway.rs"
+        "src/auth/gateway.rs",
+        "src/auth/instances/redis/editor.rs",
+        "src/auth/instances/redis.rs",
+        "src/auth/sql_query.rs"
       ],
       "checks": [
         "benchmarks/verify_history.py",
         "benchmarks/connect-web-client/history.mjs",
-        "benchmarks/results/history-cases.json"
+        "benchmarks/results/history-cases.json",
+        "benchmarks/verify_redis_discovery.py",
+        "benchmarks/results/m2-redis-editor-affected.json"
       ],
       "status": "implementing"
     },
@@ -2041,7 +2051,8 @@
         "backend/api/v1/audit_redact.go",
         "backend/store/access_grant.go",
         "backend/component/export/sql.go",
-        "backend/component/export/export.go"
+        "backend/component/export/export.go",
+        "backend/plugin/db/drivers/engines.go"
       ],
       "source_symbols": [
         "SQLService",
@@ -2070,7 +2081,9 @@
         "convertValueToJSONValue",
         "CreateInstance",
         "UpdateInstance",
-        "UpdateDataSource"
+        "UpdateDataSource",
+        "SQLService.Query",
+        "redisTopology"
       ],
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
@@ -2087,7 +2100,8 @@
         "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit.",
         "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit.",
         "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports.",
-        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor."
+        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
+        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2109,7 +2123,9 @@
         "src/auth/postgres_types.rs",
         "src/auth/sql_query/mysql.rs",
         "src/auth/instances/create.rs",
-        "src/auth/instances/update.rs"
+        "src/auth/instances/update.rs",
+        "src/auth/instances/redis/editor.rs",
+        "src/auth/instances/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_sql_query.py",
@@ -2131,7 +2147,9 @@
         "benchmarks/results/m2-mysql-explain-affected.json",
         "benchmarks/results/m2-mysql-typed-editor-affected.json",
         "benchmarks/verify_mariadb_preview.py",
-        "benchmarks/results/m2-mariadb-editor-affected.json"
+        "benchmarks/results/m2-mariadb-editor-affected.json",
+        "benchmarks/verify_redis_discovery.py",
+        "benchmarks/results/m2-redis-editor-affected.json"
       ],
       "status": "implementing"
     },
@@ -4259,7 +4277,8 @@
         "backend/plugin/parser/engines.go",
         "backend/runner/schemasync/syncer.go",
         "backend/api/v1/instance_service.go",
-        "backend/api/v1/instance_service_converter.go"
+        "backend/api/v1/instance_service_converter.go",
+        "backend/api/v1/sql_service.go"
       ],
       "source_symbols": [
         "storepb.Engine_REDIS",
@@ -4269,12 +4288,14 @@
         "InstanceService.CreateInstance",
         "InstanceService.UpdateDataSource",
         "InstanceService.UpdateInstance",
-        "convertV1RedisType"
+        "convertV1RedisType",
+        "SQLService.Query"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
         "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys.",
-        "Validate and persist standalone Redis connections while preserving masked credentials."
+        "Validate and persist standalone Redis connections while preserving masked credentials.",
+        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4288,12 +4309,15 @@
         "src/auth/instances/create.rs",
         "src/auth/instances/update.rs",
         "src/auth/instances/data_source.rs",
-        "src/auth/instances/sources.rs"
+        "src/auth/instances/sources.rs",
+        "src/auth/instances/redis/editor.rs",
+        "src/auth/sql_query.rs"
       ],
       "checks": [
         "benchmarks/verify_redis_discovery.py",
         "benchmarks/results/m2-redis-discovery-affected.json",
-        "benchmarks/results/m2-redis-lifecycle-affected.json"
+        "benchmarks/results/m2-redis-lifecycle-affected.json",
+        "benchmarks/results/m2-redis-editor-affected.json"
       ],
       "status": "implementing"
     },

@@ -6116,3 +6116,23 @@ Compared creation, validation, authorization, ACL and password failures,
 rollback, credential preservation, replacement, soft deletion and restore
 and mutual TLS against Go using Valkey. Instance regression suites also exercise contention.
 See benchmarks/results/m2-redis-lifecycle-* for timing and suite totals.
+
+### 2026-12-16 Redis editor reads
+
+Redis discovery and lifecycle were published together.
+
+[CI 49721979534](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49721979534) on 4311e5fd96bfa043877cb944a45589a714499146 was pending at local freeze.
+
+Two earlier debug iterations caught row count differences with zero and positive limits.
+Go returns every MGET element, even for a positive SQL row limit. The first two
+debug builds took 64 and 24 s. On base 4311e5f, the final incremental check took 9 s and 20 focused tests
+took 44 s. The debug build took 35 s. The debug comparison took
+10 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (546 passed, 5 ignored). One release build took 703 s.
+The 5 affected suites took 160 s on that release, with 562 paired
+cases, 120 Connect-Web calls and 42 Rust checks. Full CI pending.
+
+Compared GET, STRLEN, MGET and EXISTS on numbered databases with Go.
+Checked REST, Connect-Web, authorization, missing keys, history and audit.
+Rust guards rejected writes and database switches before execution.
+See benchmarks/results/m2-redis-editor-* for timing and suite totals.

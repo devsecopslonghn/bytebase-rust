@@ -25,6 +25,15 @@ for(const binary of [false,true]){
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
+    if(engine==="REDIS"){
+      const name="projects/alpha/instances/local/databases/1";
+      const [result]=(await client.query({name,statement:"GET fixture"},opts)).results;
+      assert.equal(result.rowsCount,1n);
+      const row=result.rows[0].values.map(v=>[v.kind.case,String(v.kind.value)]);
+      assert.deepEqual(row,[["int32Value","1"],["stringValue","synthetic"]]);
+      records.push({backend,binary,name,columns:result.columnNames,types:result.columnTypeNames,row});
+      continue;
+    }
     if(engine==="MYSQL" || engine==="MARIADB"){
       const name="projects/alpha/instances/local/databases/alpha";
       const statement="SELECT 9007199254740993 AS id, 2.50 AS amount, 'Hà Nội' AS city;";

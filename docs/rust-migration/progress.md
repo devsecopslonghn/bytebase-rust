@@ -2933,3 +2933,8 @@ TLS, Sentinel, cluster, query and mutation paths remain open. Full CI pending.
 
 Standalone Redis instance changes now use the existing metadata and audit
 paths, including verified mutual TLS. Sentinel, cluster and query execution remain open. Full CI pending.
+
+### 2026-12-16 Redis editor reads
+
+The SQL editor supports bounded standalone Redis reads on loopback.
+Cluster, Sentinel, general command parsing and masked reads remain open. Full CI pending.
