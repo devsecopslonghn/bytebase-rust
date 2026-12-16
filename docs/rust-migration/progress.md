@@ -3050,3 +3050,8 @@ bounded per-plan and sampled target counts. Full CI pending.
 ReviewRun distinguishes SQL changes from release and creation specs.
 Overlapping DML and mixed reviewer availability have affected coverage.
 Full CI pending.
+
+### 2026-12-16 PostgreSQL default review policy resolution
+
+Fresh PostgreSQL table previews have affected coverage for default
+and inherited review rules. Full CI pending.

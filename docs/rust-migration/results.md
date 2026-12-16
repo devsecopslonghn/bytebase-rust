@@ -6648,3 +6648,21 @@ entries, Redis and ClickHouse targets, sample boundaries and thread
 supersession. The restart guard uses an overlapping DDL specification
 to check deferral when the schema cannot be assumed.
 See benchmarks/results/m2-review-targets-* for timing and suite totals.
+
+### 2026-12-16 PostgreSQL default review policy resolution
+
+
+[CI 49802263751](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49802263751) on 455cac1246e1eb7e46a08c205ee26d559101f1dc was pending at local freeze.
+
+On base 455cac1, incremental check took 3 s and 29 focused tests
+took 39 s. The debug build took 40 s. The debug comparison took
+7 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (561 passed, 5 ignored). One release build took 707 s.
+The 6 affected suites took 250 s on that release, with 403 paired
+cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+
+Compared default policy, repeated findings, an inline primary key
+correction, inherited workspace rules, a syntax-disabled override and
+restored inheritance. Checked completion counts, statement anchors,
+thread states, audit and the issue comment API.
+See benchmarks/results/m2-default-review-* for timing and suite totals.

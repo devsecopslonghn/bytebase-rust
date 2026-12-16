@@ -94,7 +94,7 @@ def preview_policy(urls):
                      WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
 
 
-def verify(root, urls, ports, source, preview_only=False, mixed_only=False, specs_only=False, targets_only=False):
+def verify(root, urls, ports, source, preview_only=False, mixed_only=False, specs_only=False, targets_only=False, default_only=False):
     prepare(urls)
     synced_targets(urls, 'syntax')
     enable_rule(urls)
@@ -347,6 +347,40 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
         check([('mixed',DELETE,[columnar,pg,cache])],1,postedCount=1)
         check([('mixed',fixed,[columnar,pg,cache])],0,supersededCount=1)
 
+    def default_rules():
+        for url in urls:
+            sql(url,"""DELETE FROM policy WHERE type='REVIEW_RULE' AND resource='projects/alpha';
+                UPDATE db_schema SET metadata='{"schemas":[{"name":"public"}]}'
+                WHERE instance='pg' AND db_name='app'""")
+        def check(stmt,opened,**counts):
+            if cases:
+                counts['attempt']=str(len(cases))
+            run(stmt,counts,opened)
+        keyed='CREATE TABLE public.reports (id INTEGER PRIMARY KEY);'
+        check(PREVIEW_CREATE,1,postedCount=1)
+        check(PREVIEW_CREATE+';',1,keptCount=1)
+        check(keyed,0,supersededCount=1)
+        for url in urls:
+            sql(url,"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
+                VALUES ('ws-a','WORKSPACE','workspaces/ws-a','REVIEW_RULE',true,
+                '{"rules":["SYNTAX","WALK_THROUGH","REQUIRE_PRIMARY_KEY"]}')""")
+        reset=PREVIEW_CREATE+';\nCOMMENT ON SCHEMA "public" IS NULL'
+        check(reset,1,postedCount=1)
+        for url in urls:
+            sql(url,"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
+                VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,
+                '{"rules":["REQUIRE_PRIMARY_KEY"]}')""")
+        # A project policy without SYNTAX disables even inherited rules.
+        check(reset,0,supersededCount=1)
+        for url in urls:
+            sql(url,"UPDATE policy SET enforce=false WHERE type='REVIEW_RULE' AND resource='projects/alpha'")
+        check(reset,1,postedCount=1)
+        check(keyed,0,supersededCount=1)
+        for url in urls:
+            sql(url,"""DELETE FROM policy WHERE type='REVIEW_RULE' AND resource='workspaces/ws-a';
+                UPDATE policy SET enforce=true WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        enable_rule(urls)
+
     def nested_conditions():
         for targets, statement, corrected in [
             (['instances/mysql/databases/app'], MYSQL_FILTER, MYSQL_FIX),
@@ -516,6 +550,9 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
         mysql_policy(urls)
         correction(304, 'mysql', MYSQL_FILTER, MYSQL_FIX)
 
+    if default_only:
+        default_rules()
+        return cases,[],history
     if targets_only:
         review_targets()
         return cases,[],history
@@ -822,6 +859,7 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
     mixed_engines()
     multiple_specs()
     review_targets()
+    default_rules()
     # Keep issue 302 attempts together before corrections for other issues.
     column_drops()
 
@@ -841,17 +879,21 @@ def main():
     scope.add_argument('--mixed-only', action='store_true')
     scope.add_argument('--specs-only', action='store_true')
     scope.add_argument('--targets-only', action='store_true')
+    scope.add_argument('--default-only', action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     with tempfile.TemporaryDirectory(prefix='bb-finding-') as tmp:
         root = Path(tmp)
         with servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='review-findings') as (urls, g, r):
-            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only, args.mixed_only, args.specs_only, args.targets_only)
+            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only, args.mixed_only, args.specs_only, args.targets_only, args.default_only)
     # Each correction initially leaves a thread open. An expected hold
     # must not be reported as a failed background rollout check.
     log=Path('benchmarks/results/review-findings-rust.log').read_text()
     assert 'failed to check rollout after rollout request' not in log
+    if args.default_only:
+        print(dict(scope='default-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
+        return
     if args.targets_only:
         print(dict(scope='targets-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
         return

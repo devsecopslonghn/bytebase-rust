@@ -2661,7 +2661,8 @@
         "backend/runner/taskrun/database_migrate_executor.go",
         "backend/runner/plancheck/derive.go",
         "proto/store/store/project.proto",
-        "backend/runner/reviewrun/rule_executor.go"
+        "backend/runner/reviewrun/rule_executor.go",
+        "backend/store/policy.go"
       ],
       "source_symbols": [
         "groupReviewUnits",
@@ -2678,7 +2679,9 @@
         "SDLMigration",
         "RuleExecutor.review",
         "markOtherSpecs",
-        "ReviewsEngine"
+        "ReviewsEngine",
+        "GetEffectiveReviewRulePolicy",
+        "GetDefaultReviewRulePolicy"
       ],
       "contracts": [
         "Per-engine AST/diff/review fidelity and golden fixtures",
@@ -2696,7 +2699,8 @@
         "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset.",
         "Group sampled direct ReviewRun targets by engine and preserve independent MySQL and MariaDB finding identities.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
-        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs."
+        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
+        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2730,7 +2734,8 @@
         "benchmarks/results/m2-mixed-review-affected.json",
         "benchmarks/verify_review_restart.py",
         "benchmarks/results/m2-multi-spec-review-affected.json",
-        "benchmarks/results/m2-review-targets-affected.json"
+        "benchmarks/results/m2-review-targets-affected.json",
+        "benchmarks/results/m2-default-review-affected.json"
       ],
       "status": "implementing"
     },
@@ -3114,7 +3119,8 @@
         "backend/runner/plancheck/derive.go",
         "proto/store/store/project.proto",
         "backend/runner/taskrun/rollout_creator.go",
-        "backend/runner/reviewrun/scheduler.go"
+        "backend/runner/reviewrun/scheduler.go",
+        "backend/store/policy.go"
       ],
       "source_symbols": [
         "Scheduler.scheduleReviewRuns",
@@ -3149,7 +3155,9 @@
         "RolloutCreator.hasOpenThread",
         "DatabaseMigrateExecutor.RunOnce",
         "SDLMigration",
-        "markOtherSpecs"
+        "markOtherSpecs",
+        "GetEffectiveReviewRulePolicy",
+        "GetDefaultReviewRulePolicy"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -3192,7 +3200,8 @@
         "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset.",
         "Group sampled direct ReviewRun targets by engine and preserve independent MySQL and MariaDB finding identities.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
-        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs."
+        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
+        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies."
       ],
       "dependencies": [
         "metadata"
@@ -3278,7 +3287,8 @@
         "benchmarks/results/m2-preview-review-affected.json",
         "benchmarks/results/m2-mixed-review-affected.json",
         "benchmarks/results/m2-multi-spec-review-affected.json",
-        "benchmarks/results/m2-review-targets-affected.json"
+        "benchmarks/results/m2-review-targets-affected.json",
+        "benchmarks/results/m2-default-review-affected.json"
       ],
       "status": "implementing"
     },
@@ -4473,7 +4483,8 @@
         "proto/v1/v1/database_service.proto",
         "backend/runner/reviewrun/rule_review.go",
         "backend/runner/plancheck/derive.go",
-        "backend/runner/reviewrun/rule_executor.go"
+        "backend/runner/reviewrun/rule_executor.go",
+        "backend/store/policy.go"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -4493,7 +4504,9 @@
         "markOtherSpecs",
         "RuleExecutor.review",
         "groupReviewUnits",
-        "ReviewsEngine"
+        "ReviewsEngine",
+        "GetEffectiveReviewRulePolicy",
+        "GetDefaultReviewRulePolicy"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4517,7 +4530,8 @@
         "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
         "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset.",
         "Claim complete disjoint direct specifications in plan order after per-spec sampling and engine grouping.",
-        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs."
+        "Review overlapping DML and preserve sample ordering when filtering engines without V2 review and skipping release and database creation specs.",
+        "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4587,7 +4601,8 @@
         "benchmarks/results/m2-preview-review-affected.json",
         "benchmarks/verify_review_restart.py",
         "benchmarks/results/m2-multi-spec-review-affected.json",
-        "benchmarks/results/m2-review-targets-affected.json"
+        "benchmarks/results/m2-review-targets-affected.json",
+        "benchmarks/results/m2-default-review-affected.json"
       ],
       "status": "implementing"
     },

@@ -25,7 +25,8 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
  -- A missing direct sheet must still count, so a partial join cannot win.
  (SELECT count(*)::int FROM jsonb_array_elements(pl.config->'specs') AS candidate(cfg)
     WHERE NOT (candidate.cfg ? 'createDatabaseConfig' AND NOT candidate.cfg ? 'changeDatabaseConfig')
-      AND COALESCE(candidate.cfg#>>'{changeDatabaseConfig,release}','')='')
+      AND COALESCE(candidate.cfg#>>'{changeDatabaseConfig,release}','')=''),
+ COALESCE(spec.cfg->>'enablePriorBackup','false')='false'
  FROM review_run r
  JOIN issue i ON i.project=r.project AND i.id=r.issue_id
  JOIN project p ON p.resource_id=r.project
@@ -172,6 +173,61 @@ fn independent(sql: &str) -> bool {
             .all(|line| line.starts_with("DELETE FROM ") || line.starts_with("UPDATE "))
 }
 
+// A scalar CREATE against a synchronized empty public schema has no
+// external dependencies. Accept a standalone inline key correction too.
+// Limit this path to the preview grammar and reject catalog ambiguity.
+fn fresh_preview(sql: &str, engines: &[String], schemas: &[String]) -> bool {
+    use crate::auth::postgres_types::{before_comment_reset, preview_table};
+    let create = before_comment_reset(sql).unwrap_or(sql);
+    let inline_key = sql
+        .strip_prefix("CREATE TABLE public.")
+        .and_then(|s| s.strip_suffix(" PRIMARY KEY);"))
+        .and_then(|s| s.split_once(" ("))
+        .and_then(|(name, field)| {
+            let (column, kind) = field.split_once(' ')?;
+            Some(
+                crate::auth::postgres_types::preview_identifier(name)
+                    && crate::auth::postgres_types::preview_identifier(column)
+                    && matches!(kind, "INTEGER" | "BIGINT" | "INT"),
+            )
+        })
+        .unwrap_or(false);
+    if (!inline_key && preview_table(create).is_none())
+        || engines.is_empty()
+        || engines.len() != schemas.len()
+        || engines.iter().any(|engine| engine != "POSTGRES")
+    {
+        return false;
+    }
+    schemas.iter().all(|raw| {
+        let Ok(serde_json::Value::Object(db)) = serde_json::from_str(raw) else {
+            return false;
+        };
+        if db.keys().any(|key| {
+            !matches!(
+                key.as_str(),
+                "name" | "schemas" | "owner" | "characterSet" | "collation" | "searchPath"
+            )
+        }) {
+            return false;
+        }
+        let Some([serde_json::Value::Object(schema)]) = db
+            .get("schemas")
+            .and_then(|v| v.as_array())
+            .map(Vec::as_slice)
+        else {
+            return false;
+        };
+        schema.get("name").and_then(|s| s.as_str()) == Some("public")
+            && schema
+                .keys()
+                .all(|key| matches!(key.as_str(), "name" | "owner" | "comment" | "tables"))
+            && schema
+                .get("tables")
+                .is_none_or(|tables| tables.as_array().is_some_and(Vec::is_empty))
+    })
+}
+
 fn evaluate_specs(rows: &[tokio_postgres::Row]) -> Option<Vec<serde_json::Value>> {
     if rows.len() != rows.first()?.get::<_, i32>(10) as usize {
         return None;
@@ -209,17 +265,26 @@ fn evaluate_specs(rows: &[tokio_postgres::Row]) -> Option<Vec<serde_json::Value>
         if constant_projections(sql) {
             continue;
         }
-        if !row.get::<_, bool>(6) {
+        let engines: Vec<String> = row.get(8);
+        let schemas: Option<Vec<String>> = row.get(9);
+        if !row.get::<_, bool>(6)
+            && (!row.get::<_, bool>(11) || !fresh_preview(sql, &engines, schemas.as_deref()?))
+        {
             return None;
         }
+        // GetDefaultReviewRulePolicy enables the eleven standard rules.
+        // An explicit empty or syntax-disabled policy is handled by CLAIM.
+        let policy = row
+            .get::<_, Option<&str>>(7)
+            .unwrap_or("[1,2,3,4,5,6,7,8,9,10,11]");
         results.extend(evaluate_units(
             sql,
             spec,
             row.get(4),
-            row.get(7),
+            policy,
             targets,
-            row.get(8),
-            row.get(9),
+            engines,
+            schemas,
         )?);
     }
     Some(results)
@@ -387,6 +452,32 @@ fn creation_targets(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn full_policy_needs_a_known_empty_schema_and_complete_preview() {
+        let ddl = "CREATE TABLE \"public\".\"entries\" (\n    \"id\" integer NOT NULL\n)";
+        let empty = r#"{"schemas":[{"name":"public"}]}"#;
+        let check = |sql: &str, engine: &str, raw: &str| {
+            super::fresh_preview(sql, &[engine.into()], &[raw.into()])
+        };
+        assert!(check(ddl, "POSTGRES", empty));
+        assert!(!check(ddl, "MYSQL", empty));
+        assert!(!check(
+            ddl,
+            "POSTGRES",
+            r#"{"schemas":[{"name":"public","tables":[{}]}]}"#
+        ));
+        assert!(!check(
+            ddl,
+            "POSTGRES",
+            r#"{"schemas":[{"name":"public"}],"eventTriggers":[]}"#
+        ));
+        assert!(!check(
+            &format!("{ddl}; DELETE FROM public.t;"),
+            "POSTGRES",
+            empty
+        ));
+    }
+
     #[test]
     fn shared_targets_do_not_assume_schema_order() {
         assert!(super::independent(

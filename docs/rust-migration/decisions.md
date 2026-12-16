@@ -2986,3 +2986,11 @@ Allow overlapping sampled targets for constant projections and
 fully recognized UPDATE or DELETE sheets. These checks depend only on
 statement text. Keep the separate specification identifiers in the
 fingerprints. Defer overlaps involving catalog-dependent operations.
+
+### PostgreSQL default review policy resolution
+
+The broader policy path requires a synchronized empty public schema,
+a complete typed preview or a simple integer primary key declaration,
+and disabled prior backup. Other catalogs and unsupported statements
+remain deferred. An enforced project policy without syntax suppresses
+inherited review. Turning off enforcement restores inheritance.

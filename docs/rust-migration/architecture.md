@@ -2714,3 +2714,10 @@ sheets. Release and database creation entries do not change this count.
 Redis and ClickHouse targets consume their original positions in the
 sample and require workspace and project resolution. They supply no V2
 findings and need no synchronized schema for that decision.
+
+### PostgreSQL default review policy resolution
+
+When no enforced project or workspace review policy exists, the worker
+applies the eleven pinned Go defaults to supported fresh PostgreSQL
+table previews. The requested key correction follows the same finding
+reconciliation as an explicit project rule.
