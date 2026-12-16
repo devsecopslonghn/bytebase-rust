@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 3,
-    "web_calls": 8,
+    "rust_guards": 17,
+    "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 26,
+    "cases": 80,
     "status": "passed",
     "services_cleaned": true
   },
@@ -319,6 +319,53 @@
       ]
     },
     {
+      "name": "create denied",
+      "status": 403,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "create saved connection",
+      "status": 200,
+      "changed": true,
+      "audits": 1
+    },
+    {
+      "name": "duplicate connection",
+      "status": 409,
+      "changed": false,
+      "audits": 1
+    },
+    {
+      "name": "edit denied",
+      "status": 403,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "source rollback",
+      "status": 500,
+      "changed": false
+    },
+    {
+      "name": "preserve credential",
+      "status": 200,
+      "changed": true,
+      "audits": 1
+    },
+    {
+      "name": "preview saved connection",
+      "status": 200,
+      "changed": false,
+      "audits": 0
+    },
+    {
+      "name": "replace project source",
+      "status": 200,
+      "changed": true,
+      "audits": 1
+    },
+    {
       "name": "denied sync",
       "reply": {
         "status": 403,
@@ -348,6 +395,13 @@
           },
           "shared": {
             "engine": "MARIADB"
+          },
+          "maria": {
+            "title": "MariaDB",
+            "engine": "MARIADB",
+            "version": "10.11.19",
+            "lastSyncTime": "recent",
+            "mysqlForeignKeyChecks": true
           },
           "local": {
             "roles": [
@@ -456,6 +510,13 @@
           "shared": {
             "engine": "MARIADB"
           },
+          "maria": {
+            "title": "MariaDB",
+            "engine": "MARIADB",
+            "version": "10.11.19",
+            "lastSyncTime": "recent",
+            "mysqlForeignKeyChecks": true
+          },
           "local": {
             "engine": "MARIADB",
             "version": "10.11.19",
@@ -560,6 +621,13 @@
           "shared": {
             "engine": "MARIADB"
           },
+          "maria": {
+            "title": "MariaDB",
+            "engine": "MARIADB",
+            "version": "10.11.19",
+            "lastSyncTime": "recent",
+            "mysqlForeignKeyChecks": true
+          },
           "local": {
             "engine": "MARIADB",
             "version": "10.11.19",
@@ -663,6 +731,13 @@
           },
           "shared": {
             "engine": "MARIADB"
+          },
+          "maria": {
+            "title": "MariaDB",
+            "engine": "MARIADB",
+            "version": "10.11.19",
+            "lastSyncTime": "recent",
+            "mysqlForeignKeyChecks": true
           },
           "local": {
             "engine": "MARIADB",
@@ -791,6 +866,13 @@
           "shared": {
             "engine": "MARIADB"
           },
+          "maria": {
+            "title": "MariaDB",
+            "engine": "MARIADB",
+            "version": "10.11.19",
+            "lastSyncTime": "recent",
+            "mysqlForeignKeyChecks": true
+          },
           "local": {
             "title": "during sync",
             "engine": "MARIADB",
@@ -879,6 +961,3671 @@
         ],
         "audit": null
       }
+    },
+    {
+      "name": "typed literals",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "amount",
+                "active",
+                "n",
+                "city"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "DECIMAL",
+                "INT",
+                "NULL",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "-2.50"
+                    },
+                    {
+                      "int64Value": "1"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "amount",
+                  "active",
+                  "n",
+                  "city"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "DECIMAL",
+                  "INT",
+                  "NULL",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "42"
+              ],
+              "columnTypeNames": [
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            },
+            {
+              "columnNames": [
+                "semi;'quote",
+                "FALSE"
+              ],
+              "columnTypeNames": [
+                "VARCHAR",
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "semi;'quote"
+                    },
+                    {
+                      "int64Value": "0"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": " SELECT 'semi;''quote', FALSE;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42; SELECT 'semi;''quote', FALSE;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42; SELECT 'semi;''quote', FALSE;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "42"
+                ],
+                "columnTypeNames": [
+                  "INT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              },
+              {
+                "columnNames": [
+                  "semi;'quote",
+                  "FALSE"
+                ],
+                "columnTypeNames": [
+                  "VARCHAR",
+                  "INT"
+                ],
+                "rowsCount": "1",
+                "statement": " SELECT 'semi;''quote', FALSE;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REST limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id"
+              ],
+              "columnTypeNames": [
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 1 AS id LIMIT 3"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1 AS id",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1 AS id",
+            "limit": 3
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id"
+                ],
+                "columnTypeNames": [
+                  "INT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 1 AS id LIMIT 3"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "42"
+              ],
+              "columnTypeNames": [
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "42"
+                ],
+                "columnTypeNames": [
+                  "INT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "name": "source",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "data source \"absent\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "data source \"absent\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "dataSourceId": "absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "other project",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.SQLService/Query\", user does not have permission \"bb.databases.get\", extra [projects/other]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ch0vYnl0ZWJhc2UudjEuU1FMU2VydmljZS9RdWVyeRIQYmIuZGF0YWJhc2VzLmdldBoOcHJvamVjdHMvb3RoZXI",
+              "debug": {
+                "method": "/bytebase.v1.SQLService/Query",
+                "requiredPermissions": [
+                  "bb.databases.get"
+                ],
+                "resources": [
+                  "projects/other"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "name": "explain default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain explicit text",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 1,
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "TEXT"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain json rest",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "EXPLAIN"
+              ],
+              "columnTypeNames": [
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"table\": {\n      \"message\": \"No tables used\"\n    }\n  }\n}"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN FORMAT=JSON SELECT 42;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "EXPLAIN"
+                ],
+                "columnTypeNames": [
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN FORMAT=JSON SELECT 42;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 1;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            },
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN  SELECT 'a;b';",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1; SELECT 'a;b';",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1; SELECT 'a;b';",
+            "explain": true
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 1;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              },
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN  SELECT 'a;b';",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain union json",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "EXPLAIN"
+              ],
+              "columnTypeNames": [
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "{\n  \"query_block\": {\n    \"union_result\": {\n      \"table_name\": \"<union1,2>\",\n      \"access_type\": \"ALL\",\n      \"query_specifications\": [\n        {\n          \"query_block\": {\n            \"select_id\": 1,\n            \"table\": {\n              \"message\": \"No tables used\"\n            }\n          }\n        },\n        {\n          \"query_block\": {\n            \"select_id\": 2,\n            \"operation\": \"UNION\",\n            \"table\": {\n              \"message\": \"No tables used\"\n            }\n          }\n        }\n      ]\n    }\n  }\n}"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN FORMAT=JSON SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;",
+            "limit": 1,
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "EXPLAIN"
+                ],
+                "columnTypeNames": [
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN FORMAT=JSON SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "name": "explain xml",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "MARIADB does not support explain format XML, supported formats: TEXT, JSON"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "MARIADB does not support explain format XML, supported formats: TEXT, JSON"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "XML"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain yaml",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "MARIADB does not support explain format YAML, supported formats: TEXT, JSON"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "MARIADB does not support explain format YAML, supported formats: TEXT, JSON"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "YAML"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain unknown",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "MARIADB does not support explain format 99, supported formats: TEXT, JSON"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "MARIADB does not support explain format 99, supported formats: TEXT, JSON"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": 99
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "typed casts",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "delta",
+                "amount",
+                "d",
+                "t",
+                "stamp",
+                "city"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "INT",
+                "DECIMAL",
+                "DATE",
+                "TIME",
+                "DATETIME",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "9007199254740993"
+                    },
+                    {
+                      "int64Value": "-7"
+                    },
+                    {
+                      "stringValue": "-4.2000"
+                    },
+                    {
+                      "stringValue": "2024-02-29"
+                    },
+                    {
+                      "stringValue": "12:34:56.123000"
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59.012300Z",
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "delta",
+                  "amount",
+                  "d",
+                  "t",
+                  "stamp",
+                  "city"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "INT",
+                  "DECIMAL",
+                  "DATE",
+                  "TIME",
+                  "DATETIME",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "null casts",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "CAST(NULL AS DATE)",
+                "CAST(NULL AS SIGNED)",
+                "CAST(NULL AS DATETIME(6))"
+              ],
+              "columnTypeNames": [
+                "DATE",
+                "INT",
+                "DATETIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT CAST(NULL AS DATE), CAST(NULL AS SIGNED), CAST(NULL AS DATETIME(6));"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(NULL AS DATE), CAST(NULL AS SIGNED), CAST(NULL AS DATETIME(6));",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(NULL AS DATE), CAST(NULL AS SIGNED), CAST(NULL AS DATETIME(6));"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "CAST(NULL AS DATE)",
+                  "CAST(NULL AS SIGNED)",
+                  "CAST(NULL AS DATETIME(6))"
+                ],
+                "columnTypeNames": [
+                  "DATE",
+                  "INT",
+                  "DATETIME"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT CAST(NULL AS DATE), CAST(NULL AS SIGNED), CAST(NULL AS DATETIME(6));"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "typed pages",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "delta",
+                "amount",
+                "d",
+                "t",
+                "stamp",
+                "city"
+              ],
+              "columnTypeNames": [
+                "DECIMAL",
+                "INT",
+                "DECIMAL",
+                "DATE",
+                "TIME",
+                "DATETIME",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "9007199254740993"
+                    },
+                    {
+                      "int64Value": "-7"
+                    },
+                    {
+                      "stringValue": "-4.2000"
+                    },
+                    {
+                      "stringValue": "2024-02-29"
+                    },
+                    {
+                      "stringValue": "12:34:56.123000"
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59.012300Z",
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city UNION ALL SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL ORDER BY 1 DESC LIMIT 3;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city UNION ALL SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL ORDER BY 1 DESC LIMIT 3;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city UNION ALL SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL ORDER BY 1 DESC LIMIT 3;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "delta",
+                  "amount",
+                  "d",
+                  "t",
+                  "stamp",
+                  "city"
+                ],
+                "columnTypeNames": [
+                  "DECIMAL",
+                  "INT",
+                  "DECIMAL",
+                  "DATE",
+                  "TIME",
+                  "DATETIME",
+                  "VARCHAR"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city UNION ALL SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL ORDER BY 1 DESC LIMIT 3;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "typed alias page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "row number"
+              ],
+              "columnTypeNames": [
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT CAST(1 AS SIGNED) AS `row number` UNION ALL SELECT 2 UNION ALL SELECT 3 ORDER BY 1 LIMIT 1 , 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(1 AS SIGNED) AS `row number` UNION ALL SELECT 2 UNION ALL SELECT 3 ORDER BY 1 LIMIT 1 , 8;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(1 AS SIGNED) AS `row number` UNION ALL SELECT 2 UNION ALL SELECT 3 ORDER BY 1 LIMIT 1 , 8;",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "row number"
+                ],
+                "columnTypeNames": [
+                  "INT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT CAST(1 AS SIGNED) AS `row number` UNION ALL SELECT 2 UNION ALL SELECT 3 ORDER BY 1 LIMIT 1 , 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "typed plan",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "EXPLAIN"
+              ],
+              "columnTypeNames": [
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"table\": {\n      \"message\": \"No tables used\"\n    }\n  }\n}"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN FORMAT=JSON SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "EXPLAIN"
+                ],
+                "columnTypeNames": [
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN FORMAT=JSON SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "typed member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "delta",
+                "amount",
+                "d",
+                "t",
+                "stamp",
+                "city"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "INT",
+                "DECIMAL",
+                "DATE",
+                "TIME",
+                "DATETIME",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "9007199254740993"
+                    },
+                    {
+                      "int64Value": "-7"
+                    },
+                    {
+                      "stringValue": "-4.2000"
+                    },
+                    {
+                      "stringValue": "2024-02-29"
+                    },
+                    {
+                      "stringValue": "12:34:56.123000"
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59.012300Z",
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "delta",
+                  "amount",
+                  "d",
+                  "t",
+                  "stamp",
+                  "city"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "INT",
+                  "DECIMAL",
+                  "DATE",
+                  "TIME",
+                  "DATETIME",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV cast",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+            ],
+            [
+              "local/alpha/statement-1.result.csv",
+              "id,delta,amount,d,t,stamp,city\n9007199254740993,-7,\"-4.2000\",\"2024-02-29\",\"12:34:56.123000\",\"1969-12-31 23:59:59.012300\",\"H\u00e0 N\u1ed9i\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON cast",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+            ],
+            [
+              "local/alpha/statement-1.result.json",
+              "[\n  {\n    \"amount\": \"-4.2000\",\n    \"city\": \"H\u00e0 N\u1ed9i\",\n    \"d\": \"2024-02-29\",\n    \"delta\": -7,\n    \"id\": 9007199254740993,\n    \"stamp\": \"1969-12-31 23:59:59.012300\",\n    \"t\": \"12:34:56.123000\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL cast",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+            ],
+            [
+              "local/alpha/statement-1.result.sql",
+              "INSERT INTO `<table_name>` (`id`,`delta`,`amount`,`d`,`t`,`stamp`,`city`) VALUES (9007199254740993,-7,'-4.2000','2024-02-29','12:34:56.123000','1969-12-31 23:59:59.012300','H\u00e0 N\u1ed9i');"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+            "format": "SQL"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX cast",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;"
+            ],
+            [
+              "local/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "id"
+                ],
+                [
+                  "B1",
+                  "delta"
+                ],
+                [
+                  "C1",
+                  "amount"
+                ],
+                [
+                  "D1",
+                  "d"
+                ],
+                [
+                  "E1",
+                  "t"
+                ],
+                [
+                  "F1",
+                  "stamp"
+                ],
+                [
+                  "G1",
+                  "city"
+                ],
+                [
+                  "A2",
+                  "9007199254740993"
+                ],
+                [
+                  "B2",
+                  "-7"
+                ],
+                [
+                  "C2",
+                  "-4.2000"
+                ],
+                [
+                  "D2",
+                  "2024-02-29"
+                ],
+                [
+                  "E2",
+                  "12:34:56.123000"
+                ],
+                [
+                  "F2",
+                  "1969-12-31 23:59:59.012300"
+                ],
+                [
+                  "G2",
+                  "H\u00e0 N\u1ed9i"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, CAST('H\u00e0 N\u1ed9i' AS CHAR) AS city;",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "union rows",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "VARCHAR",
+                "DECIMAL"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "one; UNION ALL SELECT"
+                    },
+                    {
+                      "stringValue": "1.25"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    },
+                    {
+                      "stringValue": "-2.50"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "3",
+              "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "VARCHAR",
+                  "DECIMAL"
+                ],
+                "rowsCount": "3",
+                "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "ordered page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "VARCHAR",
+                "DECIMAL"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 DESC LIMIT 9 OFFSET 1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 DESC LIMIT 9 OFFSET 1;",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "VARCHAR",
+                  "DECIMAL"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "smaller SQL limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "VARCHAR",
+                "DECIMAL"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    },
+                    {
+                      "stringValue": "-2.50"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 1;",
+            "limit": 2
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "VARCHAR",
+                  "DECIMAL"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "comma limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "VARCHAR",
+                "DECIMAL"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 1,1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 1,1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 1,1;",
+            "limit": 2
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "VARCHAR",
+                  "DECIMAL"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 1,1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "comma zero",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "VARCHAR",
+                "DECIMAL"
+              ],
+              "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 0, 0;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 0, 0;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 0, 0;",
+            "limit": 2
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "VARCHAR",
+                  "DECIMAL"
+                ],
+                "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 0, 0;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "VARCHAR",
+                "DECIMAL"
+              ],
+              "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 0;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 0;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 0;",
+            "limit": 5
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "VARCHAR",
+                  "DECIMAL"
+                ],
+                "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 0;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty offset",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "VARCHAR",
+                "DECIMAL"
+              ],
+              "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 2 OFFSET 5;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 2 OFFSET 5;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 2 OFFSET 5;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "VARCHAR",
+                  "DECIMAL"
+                ],
+                "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 2 OFFSET 5;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "nullable integers",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id"
+              ],
+              "columnTypeNames": [
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "4"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT NULL AS id UNION ALL SELECT 4;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT NULL AS id UNION ALL SELECT 4;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT NULL AS id UNION ALL SELECT 4;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id"
+                ],
+                "columnTypeNames": [
+                  "INT"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT NULL AS id UNION ALL SELECT 4;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "duplicate rows",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "5"
+              ],
+              "columnTypeNames": [
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "5"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "5"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT 5 UNION ALL SELECT 5;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 5 UNION ALL SELECT 5;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 5 UNION ALL SELECT 5;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "5"
+                ],
+                "columnTypeNames": [
+                  "INT"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT 5 UNION ALL SELECT 5;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch cap",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "BIGINT",
+                "VARCHAR",
+                "DECIMAL"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "one; UNION ALL SELECT"
+                    },
+                    {
+                      "stringValue": "1.25"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 1;"
+            },
+            {
+              "columnNames": [
+                "4"
+              ],
+              "columnTypeNames": [
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "4"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": " SELECT 4 UNION ALL SELECT 5 LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL; SELECT 4 UNION ALL SELECT 5;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL; SELECT 4 UNION ALL SELECT 5;",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "BIGINT",
+                  "VARCHAR",
+                  "DECIMAL"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL LIMIT 1;"
+              },
+              {
+                "columnNames": [
+                  "4"
+                ],
+                "columnTypeNames": [
+                  "INT"
+                ],
+                "rowsCount": "1",
+                "statement": " SELECT 4 UNION ALL SELECT 5 LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "arm bound",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "0"
+              ],
+              "columnTypeNames": [
+                "INT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "0"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "4"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "5"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "6"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "7"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "8"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "9"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "10"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "11"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "12"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "13"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "14"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "15"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "16"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "17"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "18"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "19"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "20"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "21"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "22"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "23"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "24"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "25"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "26"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "27"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "28"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "29"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "30"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "31"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "32",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "0"
+                ],
+                "columnTypeNames": [
+                  "INT"
+                ],
+                "rowsCount": "32",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;"
+            ],
+            [
+              "local/alpha/statement-1.result.csv",
+              "id,amount,active,n,city\n9007199254740993,\"-2.50\",1,,\"H\u00e0 N\u1ed9i\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 2 OFFSET 1;"
+            ],
+            [
+              "local/alpha/statement-1.result.csv",
+              "id,label,amount\n3,,\n9007199254740993,\"one; UNION ALL SELECT\",\"1.25\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 8 OFFSET 1;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 8 OFFSET 1;",
+            "limit": 2,
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;"
+            ],
+            [
+              "local/alpha/statement-1.result.json",
+              "[\n  {\n    \"active\": 1,\n    \"amount\": \"-2.50\",\n    \"city\": \"H\u00e0 N\u1ed9i\",\n    \"id\": 9007199254740993,\n    \"n\": null\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 2 OFFSET 1;"
+            ],
+            [
+              "local/alpha/statement-1.result.json",
+              "[\n  {\n    \"amount\": null,\n    \"id\": 3,\n    \"label\": null\n  },\n  {\n    \"amount\": \"1.25\",\n    \"id\": 9007199254740993,\n    \"label\": \"one; UNION ALL SELECT\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 8 OFFSET 1;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 8 OFFSET 1;",
+            "limit": 2,
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;"
+            ],
+            [
+              "local/alpha/statement-1.result.sql",
+              "INSERT INTO `<table_name>` (`id`,`amount`,`active`,`n`,`city`) VALUES (9007199254740993,'-2.50',1,NULL,'H\u00e0 N\u1ed9i');"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+            "format": "SQL"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 2 OFFSET 1;"
+            ],
+            [
+              "local/alpha/statement-1.result.sql",
+              "INSERT INTO `<table_name>` (`id`,`label`,`amount`) VALUES (3,NULL,NULL);\nINSERT INTO `<table_name>` (`id`,`label`,`amount`) VALUES (9007199254740993,'one; UNION ALL SELECT','1.25');"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 8 OFFSET 1;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 8 OFFSET 1;",
+            "limit": 2,
+            "format": "SQL"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;"
+            ],
+            [
+              "local/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "id"
+                ],
+                [
+                  "B1",
+                  "amount"
+                ],
+                [
+                  "C1",
+                  "active"
+                ],
+                [
+                  "D1",
+                  "n"
+                ],
+                [
+                  "E1",
+                  "city"
+                ],
+                [
+                  "A2",
+                  "9007199254740993"
+                ],
+                [
+                  "B2",
+                  "-2.50"
+                ],
+                [
+                  "C2",
+                  "1"
+                ],
+                [
+                  "D2",
+                  ""
+                ],
+                [
+                  "E2",
+                  "H\u00e0 N\u1ed9i"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'H\u00e0 N\u1ed9i' AS city;",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 2 OFFSET 1;"
+            ],
+            [
+              "local/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "id"
+                ],
+                [
+                  "B1",
+                  "label"
+                ],
+                [
+                  "C1",
+                  "amount"
+                ],
+                [
+                  "A2",
+                  "3"
+                ],
+                [
+                  "B2",
+                  ""
+                ],
+                [
+                  "C2",
+                  ""
+                ],
+                [
+                  "A3",
+                  "9007199254740993"
+                ],
+                [
+                  "B3",
+                  "one; UNION ALL SELECT"
+                ],
+                [
+                  "C3",
+                  "1.25"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 8 OFFSET 1;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount UNION ALL SELECT 2, 'H\u00e0 N\u1ed9i', -2.50 UNION ALL SELECT 3, NULL, NULL ORDER BY 1 LIMIT 8 OFFSET 1;",
+            "limit": 2,
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
     }
   ],
   "web": [
@@ -929,6 +4676,318 @@
       "binary": true,
       "method": "ListInstanceDatabase",
       "name": "projects/alpha/instances/local"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/alpha",
+      "columns": [
+        "id",
+        "amount",
+        "city"
+      ],
+      "types": [
+        "BIGINT",
+        "DECIMAL",
+        "VARCHAR"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "9007199254740993"
+        ],
+        [
+          "stringValue",
+          "2.50"
+        ],
+        [
+          "stringValue",
+          "H\u00e0 N\u1ed9i"
+        ]
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "csv": true
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "plan": "EXPLAIN SELECT 42;",
+      "types": [
+        "UNSIGNED BIGINT",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "plan": "EXPLAIN FORMAT=JSON SELECT 42;",
+      "types": [
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "types": [
+        "UNSIGNED BIGINT",
+        "DATETIME",
+        "DECIMAL"
+      ],
+      "amount": "-4.2000"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "statement": "SELECT 9007199254740993 AS id, 'H\u00e0 N\u1ed9i' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 2 OFFSET 1;",
+      "types": [
+        "BIGINT",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/alpha",
+      "columns": [
+        "id",
+        "amount",
+        "city"
+      ],
+      "types": [
+        "BIGINT",
+        "DECIMAL",
+        "VARCHAR"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "9007199254740993"
+        ],
+        [
+          "stringValue",
+          "2.50"
+        ],
+        [
+          "stringValue",
+          "H\u00e0 N\u1ed9i"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "csv": true
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "plan": "EXPLAIN SELECT 42;",
+      "types": [
+        "UNSIGNED BIGINT",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "plan": "EXPLAIN FORMAT=JSON SELECT 42;",
+      "types": [
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "types": [
+        "UNSIGNED BIGINT",
+        "DATETIME",
+        "DECIMAL"
+      ],
+      "amount": "-4.2000"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "statement": "SELECT 9007199254740993 AS id, 'H\u00e0 N\u1ed9i' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 2 OFFSET 1;",
+      "types": [
+        "BIGINT",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/alpha",
+      "columns": [
+        "id",
+        "amount",
+        "city"
+      ],
+      "types": [
+        "BIGINT",
+        "DECIMAL",
+        "VARCHAR"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "9007199254740993"
+        ],
+        [
+          "stringValue",
+          "2.50"
+        ],
+        [
+          "stringValue",
+          "H\u00e0 N\u1ed9i"
+        ]
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "csv": true
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "plan": "EXPLAIN SELECT 42;",
+      "types": [
+        "UNSIGNED BIGINT",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "plan": "EXPLAIN FORMAT=JSON SELECT 42;",
+      "types": [
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "types": [
+        "UNSIGNED BIGINT",
+        "DATETIME",
+        "DECIMAL"
+      ],
+      "amount": "-4.2000"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "statement": "SELECT 9007199254740993 AS id, 'H\u00e0 N\u1ed9i' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 2 OFFSET 1;",
+      "types": [
+        "BIGINT",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/alpha",
+      "columns": [
+        "id",
+        "amount",
+        "city"
+      ],
+      "types": [
+        "BIGINT",
+        "DECIMAL",
+        "VARCHAR"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "9007199254740993"
+        ],
+        [
+          "stringValue",
+          "2.50"
+        ],
+        [
+          "stringValue",
+          "H\u00e0 N\u1ed9i"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "csv": true
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "plan": "EXPLAIN SELECT 42;",
+      "types": [
+        "UNSIGNED BIGINT",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "plan": "EXPLAIN FORMAT=JSON SELECT 42;",
+      "types": [
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "types": [
+        "UNSIGNED BIGINT",
+        "DATETIME",
+        "DECIMAL"
+      ],
+      "amount": "-4.2000"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "statement": "SELECT 9007199254740993 AS id, 'H\u00e0 N\u1ed9i' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 2 OFFSET 1;",
+      "types": [
+        "BIGINT",
+        "VARCHAR"
+      ]
     }
   ]
 }

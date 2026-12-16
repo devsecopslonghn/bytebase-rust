@@ -1,4 +1,4 @@
-//! Read-only PostgreSQL and MySQL constant projections from the SQL editor.
+//! Read-only PostgreSQL, MySQL and MariaDB constant projections from the SQL editor.
 use super::{
     database_target::DatabaseTarget,
     instances::{permit_reader, preview},
@@ -301,7 +301,7 @@ impl AuthService {
             .as_array()
             .map(Vec::as_slice)
             .unwrap_or_default();
-        let is_mysql = meta["engine"] == "MYSQL";
+        let is_mysql = matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB"));
         let statements = if is_mysql {
             if req.schema.as_deref().is_some_and(|s| !s.is_empty()) {
                 return Err(unsupported());
@@ -319,6 +319,7 @@ impl AuthService {
                 .as_option()
                 .map_or(0, |q| q.explain_format.to_i32());
             Some(match requested {
+                0 | 1 if meta["engine"] == "MYSQL" => "DEFAULT",
                 0 | 1 => "TEXT",
                 2 => "JSON",
                 _ if is_mysql => {
@@ -328,7 +329,8 @@ impl AuthService {
                         _ => requested.to_string(),
                     };
                     return Err(ConnectError::invalid_argument(format!(
-                        "MYSQL does not support explain format {name}, supported formats: TEXT, JSON"
+                        "{} does not support explain format {name}, supported formats: TEXT, JSON",
+                        meta["engine"].as_str().unwrap_or_default()
                     )));
                 }
                 3 => "XML",

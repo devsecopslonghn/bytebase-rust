@@ -93,12 +93,11 @@ impl Creation<'_> {
         if let Err(e) = vendor(&data) {
             return Ok(Err(e));
         }
-        if self.validate_only
-            && matches!(
-                data["engine"].as_str(),
-                Some("POSTGRES" | "MYSQL" | "MARIADB")
-            )
-        {
+        let supported = matches!(
+            data["engine"].as_str(),
+            Some("POSTGRES" | "MYSQL" | "MARIADB")
+        );
+        if self.validate_only && supported {
             let name = if let Some(p) = self.owner {
                 format!("projects/{p}/instances/{id}")
             } else {
@@ -112,7 +111,7 @@ impl Creation<'_> {
                 plan.unified_instances(),
             ));
         }
-        if self.validate_only || !matches!(data["engine"].as_str(), Some("POSTGRES" | "MYSQL")) {
+        if !supported {
             return Ok(Err(ConnectError::unimplemented(
                 "live connection validation and other instance engines are pending",
             )));

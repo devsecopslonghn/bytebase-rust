@@ -110,9 +110,9 @@ pub(super) async fn read(
         let mut result = json!({"statement":sql,"columnNames":names,"columnTypeNames":types,
             "rowsCount":rows.len().to_string(),"rows":rows,"latency":duration(start.elapsed())});
         if let Some(format) = explain {
-            // The session chooses the format of a plain EXPLAIN.
-            result["queryPlan"] = if format == "JSON" {
-                json!({"format":"JSON"})
+            // MySQL allows a session default. MariaDB reports plain EXPLAIN as TEXT.
+            result["queryPlan"] = if format != "DEFAULT" {
+                json!({"format":format})
             } else {
                 json!({})
             };

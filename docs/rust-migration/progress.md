@@ -2872,3 +2872,8 @@ and functional indexes remain open. Full CI pending.
 MariaDB supports loopback password previews, validation and explicit
 catalog sync with empty databases. Nonempty schemas, other transports,
 persistent connection changes and execution remain open. Full CI pending.
+
+### 2026-12-16 MariaDB SQL editor
+
+MariaDB supports persistent connection edits and bounded literal queries and exports.
+Reads from tables, writes and general SQL remain open. Full CI pending.

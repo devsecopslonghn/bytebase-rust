@@ -25,7 +25,7 @@ for(const binary of [false,true]){
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
-    if(engine==="MYSQL"){
+    if(engine==="MYSQL" || engine==="MARIADB"){
       const name="projects/alpha/instances/local/databases/alpha";
       const statement="SELECT 9007199254740993 AS id, 2.50 AS amount, 'Hà Nội' AS city;";
       const reply=await client.query({name,statement},opts);
@@ -39,7 +39,7 @@ for(const binary of [false,true]){
       records.push({backend,binary,csv:true});
       for(const explainFormat of [1,2]){
         const [plan]=(await client.query({name,statement:"SELECT 42;",explain:true,queryOption:{explainFormat}},opts)).results;
-        assert.equal(plan.queryPlan.format,explainFormat===2?2:0);
+        assert.equal(plan.queryPlan.format,explainFormat===2?2:(engine==="MARIADB"?1:0));
         assert.equal(plan.queryPlan.executed,false);
         assert.equal(plan.rowsCount,1n);
         assert.equal(plan.statement,explainFormat===2?"EXPLAIN FORMAT=JSON SELECT 42;":"EXPLAIN SELECT 42;");

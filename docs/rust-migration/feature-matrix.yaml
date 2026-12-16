@@ -716,7 +716,9 @@
         "backend/runner/schemasync/syncer.go",
         "backend/plugin/db/drivers/result.go",
         "backend/api/v1/database_service.go",
-        "proto/v1/v1/database_service.proto"
+        "proto/v1/v1/database_service.proto",
+        "backend/api/v1/sql_service.go",
+        "proto/v1/v1/sql_service.proto"
       ],
       "source_symbols": [
         "InstanceService",
@@ -742,7 +744,9 @@
         "GetSchemaString",
         "GetDatabaseSDLSchema",
         "getSingleFileSDL",
-        "getMultiFileSDL"
+        "getMultiFileSDL",
+        "Query",
+        "Export"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -758,7 +762,8 @@
         "Schedule MySQL with the existing instance lock and per-database due times.",
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
-        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas."
+        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
+        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -788,7 +793,10 @@
         "src/auth/instances/periodic.rs",
         "src/auth/database/definition.rs",
         "src/auth/database/definition/mysql.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql.rs",
+        "src/auth/sql_query.rs",
+        "src/auth/sql_query/mysql.rs",
+        "src/auth/sql_query/export.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_sync.py",
@@ -822,7 +830,9 @@
         "benchmarks/results/m2-mysql-sync-definition-affected.json",
         "benchmarks/results/m2-mysql-sync-constraints-affected.json",
         "benchmarks/verify_mariadb_preview.py",
-        "benchmarks/results/m2-mariadb-preview-affected.json"
+        "benchmarks/results/m2-mariadb-preview-affected.json",
+        "benchmarks/connect-web-client/sql-query.mjs",
+        "benchmarks/results/m2-mariadb-editor-affected.json"
       ],
       "status": "implementing"
     },
@@ -2001,7 +2011,10 @@
         "validateExplainFormat",
         "validateExplainStatements",
         "scalarText",
-        "convertValueToJSONValue"
+        "convertValueToJSONValue",
+        "CreateInstance",
+        "UpdateInstance",
+        "UpdateDataSource"
       ],
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
@@ -2017,7 +2030,8 @@
         "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records.",
         "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit.",
         "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit.",
-        "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports."
+        "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports.",
+        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2037,7 +2051,9 @@
         "src/store/query_filter.rs",
         "src/auth/access_grants.rs",
         "src/auth/postgres_types.rs",
-        "src/auth/sql_query/mysql.rs"
+        "src/auth/sql_query/mysql.rs",
+        "src/auth/instances/create.rs",
+        "src/auth/instances/update.rs"
       ],
       "checks": [
         "benchmarks/verify_sql_query.py",
@@ -2057,7 +2073,9 @@
         "benchmarks/results/m2-mysql-editor-affected.json",
         "benchmarks/results/m2-mysql-query-pages-affected.json",
         "benchmarks/results/m2-mysql-explain-affected.json",
-        "benchmarks/results/m2-mysql-typed-editor-affected.json"
+        "benchmarks/results/m2-mysql-typed-editor-affected.json",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/results/m2-mariadb-editor-affected.json"
       ],
       "status": "implementing"
     },
@@ -3619,7 +3637,9 @@
         "backend/plugin/parser/engines.go",
         "backend/api/v1/instance_service.go",
         "proto/v1/v1/instance_service.proto",
-        "backend/runner/schemasync/syncer.go"
+        "backend/runner/schemasync/syncer.go",
+        "backend/api/v1/sql_service.go",
+        "proto/v1/v1/sql_service.proto"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -3627,11 +3647,16 @@
         "SyncDatabase",
         "SyncInstance",
         "BatchSyncInstances",
-        "UpdateDataSource"
+        "UpdateDataSource",
+        "Query",
+        "Export",
+        "CreateInstance",
+        "UpdateInstance"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
-        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas."
+        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
+        "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3641,12 +3666,20 @@
         "src/auth/instances/mysql.rs",
         "src/auth/instances/preview.rs",
         "src/auth/instances/catalog.rs",
-        "src/auth/database/sync.rs"
+        "src/auth/database/sync.rs",
+        "src/auth/instances/data_source.rs",
+        "src/auth/instances/create.rs",
+        "src/auth/instances/update.rs",
+        "src/auth/sql_query.rs",
+        "src/auth/sql_query/mysql.rs",
+        "src/auth/sql_query/export.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
-        "benchmarks/results/m2-mariadb-preview-affected.json"
+        "benchmarks/results/m2-mariadb-preview-affected.json",
+        "benchmarks/connect-web-client/sql-query.mjs",
+        "benchmarks/results/m2-mariadb-editor-affected.json"
       ],
       "status": "implementing"
     },

@@ -5848,3 +5848,31 @@ the PostgreSQL default for omitted arguments and resumed from that suite
 using the same verified binaries. The suite totals include successful runs
 only. The retry began 26 seconds after the first attempt started.
 See benchmarks/results/m2-mariadb-preview-* for timing and suite totals.
+
+### 2026-12-16 MariaDB SQL editor
+
+[CI 49675057110](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49675057110) passed all seven jobs on
+d196408fde40e88394a0c10da01b3587e06bf81e in 26 min 16 s.
+
+The MariaDB preview parent f14d849 has local evidence only. Both MariaDB commits share a single integration run on the child revision.
+
+On base f14d849, incremental check took 3 s and 25 focused tests
+took 29 s. The debug build took 37 s. The debug comparison took
+21 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (535 passed, 5 ignored). One release build took 700 s.
+The 7 affected suites took 171 s on that release, with 580 paired
+cases, 152 Connect-Web calls and 52 Rust checks. Full CI pending.
+
+The first debug pass exposed independent database clocks and a plan
+format mismatch. Validate the stored UTC time and require the matching
+API and audit fields to agree with it. Plain MariaDB EXPLAIN returns
+TEXT while MySQL uses the session default. The initial incremental
+check, focused tests and debug build took 4, 44 and 42 seconds before
+the fix. The successful debug totals above exclude failed comparisons.
+The elapsed time from the first check to a passing debug run was 325 s.
+
+Compared connection creation, source changes, forced rollback, typed
+projections, pagination, query plans, CSV, JSON, SQL
+and XLSX exports, user permissions, audit and history. The local MySQL
+comparison uses --editor-only. The broader matrix runs in CI.
+See benchmarks/results/m2-mariadb-editor-* for timing and suite totals.

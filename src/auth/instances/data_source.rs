@@ -246,9 +246,10 @@ impl Change {
         if adding {
             permit_reader(plan, metadata["activation"] == true, instance)?
         }
-        if !(matches!(metadata["engine"].as_str(), Some("POSTGRES" | "MYSQL"))
-            || self.validate_only && metadata["engine"] == "MARIADB")
-        {
+        if !matches!(
+            metadata["engine"].as_str(),
+            Some("POSTGRES" | "MYSQL" | "MARIADB")
+        ) {
             return Err(ConnectError::unimplemented(
                 "live connection validation and other instance engines are pending",
             ));

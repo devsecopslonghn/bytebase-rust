@@ -225,7 +225,10 @@ impl Target {
                         .map(Vec::as_slice)
                         .unwrap_or_default();
                     if !sources.is_empty()
-                        && !matches!(data["engine"].as_str(), Some("POSTGRES" | "MYSQL"))
+                        && !matches!(
+                            data["engine"].as_str(),
+                            Some("POSTGRES" | "MYSQL" | "MARIADB")
+                        )
                     {
                         return Ok(Err(ConnectError::unimplemented(
                             "data sources for this engine are pending",

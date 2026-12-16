@@ -2751,3 +2751,9 @@ Reject nonempty MariaDB schemas before replacing stored snapshots.
 Keep creation, persistent connection edits, scheduled discovery and task
 execution outside the MariaDB pilot. The full MySQL verifier now runs
 in the probes job to balance CI time across existing workers.
+
+### MariaDB SQL editor
+
+Compare MariaDB column types and plan values against its own Go
+driver. Preserve the editor boundary for table reads, mutations and
+executing plans.

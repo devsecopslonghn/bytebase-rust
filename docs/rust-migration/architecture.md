@@ -2473,3 +2473,9 @@ MariaDB 10.11 uses the existing loopback password transport for database
 discovery and validate-only requests. Explicit catalog sync shares the
 instance reconciliation transaction. An empty schema dump preserves the
 MariaDB session setting for explicit timestamp defaults.
+
+### MariaDB SQL editor
+
+MariaDB shares the MySQL text protocol for constant projections.
+The SQL editor checks every statement in a batch before opening the
+managed connection. Query and export use the same projection reader.

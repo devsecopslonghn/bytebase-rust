@@ -14,7 +14,7 @@ from verify_login import PIN, jwt, servers, call, sql
 from verify_logout import auth_descriptor
 from verify_org_read import OWNER
 from verify_pg_preview import verify
-from verify_mysql_preview import sync_catalog
+from verify_mysql_preview import sync_catalog, editor
 
 
 @contextmanager
@@ -72,6 +72,78 @@ GRANT SELECT, CREATE ON alpha.* TO 'preview'@'127.0.0.1';
 
 
 
+def connection_changes(urls, ports, number):
+    from verify_instance_sources import state
+    from verify_org_read import USER
+    from verify_project_create import snapshot
+
+    records = []
+    admin = dict(id='admin',type='ADMIN',host='127.0.0.1',port=number,
+                 username='preview',password='synthetic-pg-fixture')
+    name = 'instances/maria'
+    local = 'projects/alpha/instances/local'
+    def compare(label, method, request, status=200, actor=OWNER, *, changes=True):
+        answers = []
+        for url, port in zip(urls, ports):
+            sql(url,'DELETE FROM audit_log')
+            before = state(url)
+            reply = call(port,request,'','/bytebase.v1.InstanceService/'+method,
+                         {'Authorization':'Bearer '+jwt(actor)})
+            after = state(url)
+            assert reply['status']==status, (label,reply)
+            assert (before!=after)==changes,label
+            # A successful creation synchronizes the live catalog immediately.
+            # Compare each clock to UTC before comparing persisted metadata.
+            from datetime import datetime, timezone
+            audit = snapshot(url)['audit']
+            for row in after:
+                if row[0]=='maria':
+                    stamp = row[-1]['lastSyncTime']
+                    assert stamp.endswith('Z') and abs((datetime.now(timezone.utc)-datetime.fromisoformat(stamp)).total_seconds()) < 120
+                    row[-1]['lastSyncTime']='recent'
+                    for payload in [reply['body'], *((a.get('response') or {}) for a in audit or [])]:
+                        if 'lastSyncTime' in payload:
+                            assert payload['lastSyncTime']==stamp
+                            payload['lastSyncTime']='recent'
+            answers.append((reply,audit,after))
+        assert 'synthetic-pg-fixture' not in json.dumps(answers)
+        assert answers[0]==answers[1],label
+        reply,audit,_ = answers[0]
+        assert 'obfuscatedPassword' not in json.dumps([reply,audit])
+        records.append(dict(name=label,status=status,changed=changes,audits=len(audit or [])))
+        return reply['body']
+
+    create = dict(instanceId='maria',instance=dict(engine='MARIADB',title='MariaDB',dataSources=[admin]))
+    compare('create denied','CreateInstance',create,403,USER,changes=False)
+    compare('create saved connection','CreateInstance',create)
+    compare('duplicate connection','CreateInstance',create,409,changes=False)
+    source = dict(name=name,dataSource=dict(id='admin',database='alpha'),updateMask='database')
+    compare('edit denied','UpdateDataSource',source,403,USER,changes=False)
+    for url, port in zip(urls, ports):
+        sql(url,"""CREATE FUNCTION reject_source() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'fixture rollback'; END $$;
+            CREATE TRIGGER reject_write AFTER UPDATE ON instance FOR EACH ROW
+            WHEN (NEW.resource_id='maria') EXECUTE FUNCTION reject_source()""")
+        try:
+            before = state(url)
+            result = call(port,source,'','/bytebase.v1.InstanceService/UpdateDataSource',
+                          {'Authorization':'Bearer '+jwt(OWNER)})
+            assert result['status']==500 and 'fixture rollback' in result['body']['message'],result
+            assert state(url)==before
+        finally:
+            sql(url,"DROP TRIGGER reject_write ON instance; DROP FUNCTION reject_source()")
+    records.append(dict(name='source rollback',status=500,changed=False))
+    compare('preserve credential','UpdateDataSource',source)
+    listed = compare('preview saved connection','ListInstanceDatabase',dict(name=name),changes=False)
+    assert listed['databases']==['alpha','team db','zulu']
+    replace = dict(instance=dict(name=local,dataSources=[dict(admin,database='alpha')]),updateMask='dataSources')
+    compare('replace project source','UpdateInstance',replace)
+    for url in urls:
+        stored = json.loads(sql(url,"SELECT metadata->'dataSources'->0 FROM instance WHERE resource_id='local'"))
+        assert stored['database']=='alpha' and stored['obfuscatedPassword']
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     for arg in ('--source', '--go-binary', '--binary', '--prefix'):
@@ -88,7 +160,12 @@ def main():
             desc=auth_descriptor(source,'go',root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/pg-preview.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MARIADB'],input=jwt(OWNER),text=True))
+            records.extend(connection_changes(urls,[go,rust],number))
             records.extend(sync_catalog(urls,[go,rust],number,args.prefix.resolve(),None,empty_only=True))
+
+            records.extend(editor(urls,[go,rust]))
+            web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
+                f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MARIADB'],input=jwt(OWNER),text=True)))
 
             # An unsupported table must leave the previous snapshot intact.
             prefix = args.prefix.resolve()
@@ -104,7 +181,7 @@ def main():
             assert result['body']['code']=='unimplemented',result
             assert before and sql(urls[1],snapshot)==before
 
-    summary = dict(rust_guards=3,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary = dict(rust_guards=17,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     output = Path('benchmarks/results/mariadb-preview-cases.json')
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
