@@ -89,6 +89,22 @@ pub(super) fn preview_edits(sql: &str) -> bool {
     true
 }
 
+// DiffSchema appends the public schema comment reset as a separate
+// command. Return the validated prefix including its final semicolon,
+// so statement ranges and review anchors still refer to the original SQL.
+pub(super) fn before_comment_reset(sql: &str) -> Option<&str> {
+    let suffix = r#"COMMENT ON SCHEMA "public" IS NULL"#;
+    let head = sql.strip_suffix(';').unwrap_or(sql).strip_suffix(suffix)?;
+    if head.is_empty() {
+        return Some(head);
+    }
+    let prefix = head.strip_suffix('\n')?;
+    if !prefix.ends_with(';') || (preview_table(prefix).is_none() && !preview_edits(prefix)) {
+        return None;
+    }
+    Some(prefix)
+}
+
 // A single CREATE emitted by DiffMetadata, with no defaults or keys.
 // Both ReviewRun and the executor consume the complete sheet. Keep the
 // quoted spelling and original newlines for statement anchors and logs.
@@ -118,6 +134,22 @@ pub(super) fn preview_table(sql: &str) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recognize_only_complete_schema_comment_previews() {
+        let ddl = "ALTER TABLE public.items ADD COLUMN note text;";
+        let reset = r#"COMMENT ON SCHEMA "public" IS NULL"#;
+        assert_eq!(before_comment_reset(reset), Some(""));
+        assert_eq!(before_comment_reset(&format!("{ddl}\n{reset};")), Some(ddl));
+        for bad in [
+            format!("{reset}; SELECT 1"),
+            format!("{ddl}\n{reset};\n{reset}"),
+            format!("DROP TABLE public.items;\n{reset}"),
+            reset.replace("public", "other"),
+        ] {
+            assert!(before_comment_reset(&bad).is_none());
+        }
+    }
 
     #[test]
     fn synchronized_keys_require_a_whole_scalar_type() {

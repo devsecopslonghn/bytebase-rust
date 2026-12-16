@@ -25,6 +25,17 @@ pub(super) fn evaluate(
 ) -> Option<Vec<Value>> {
     // Go includes the original engine in the durable comment identity.
     let engine = super::projections::review_dialect(target_engine, sql)?;
+    // The approved suffix changes only a comment. Keep the full sheet
+    // hash while locating findings on the original CREATE statement.
+    let sql = if engine == "POSTGRES" {
+        match crate::auth::postgres_types::before_comment_reset(sql) {
+            Some("") => return Some(Vec::new()),
+            Some(prefix) => prefix,
+            None => sql,
+        }
+    } else {
+        sql
+    };
     let enabled: Vec<Value> = serde_json::from_str(policy).ok()?;
     use super::rules::constraints::{Resolution, mysql_keys, resolve};
     let (mut named_drop, lost_key, replaced) = match resolve(sql, engine, &mut targets, schemas)? {

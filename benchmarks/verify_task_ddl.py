@@ -369,12 +369,15 @@ def interrupted(root, urls, targets, binaries):
 
 
 
-def execute_preview(urls,ports,targets):
+def execute_preview(urls,ports,targets,reset=False):
     from verify_database_metadata import PREVIEW_CREATE, PREVIEW_EDIT
     from copy import deepcopy
     from verify_database_metadata import ID, NOTE, TYPED_COLUMNS, model, diff_call, defaults
     seed_org(urls)
     initial=model(ID,TYPED_COLUMNS[0])
+    source=model()
+    if reset:
+        source['schemas'][0].update(owner='pg_database_owner',comment='standard public schema')
     fields=model(('id','bigint',False),TYPED_COLUMNS[0],('active','boolean',False),NOTE,*TYPED_COLUMNS[1:])
     name='instances/local/databases/zulu'
     records=[]
@@ -385,7 +388,7 @@ def execute_preview(urls,ports,targets):
             INSERT INTO db(instance,project,name) VALUES ('local','alpha','zulu');
             INSERT INTO changelog(instance,db_name,status) VALUES ('local','zulu','DONE')""")
         sql(url,f"""INSERT INTO db_schema(instance,db_name,metadata)
-            VALUES ('local','zulu','{json.dumps(model())}')""")
+            VALUES ('local','zulu','{json.dumps(source)}')""")
 
         def apply_preview(plan,statement):
             sql(url,task_sql(plan,statement)+
@@ -401,12 +404,31 @@ def execute_preview(urls,ports,targets):
             assert state['projection']==state['history'][1:]
             return state
 
+        if reset:
+            initial['schemas'][0].update(owner='pg_database_owner',comment='standard public schema')
         reply=diff_call(port,'DiffMetadata',name,dict(targetMetadata=initial),OWNER,False)
         assert reply['status']==200,reply
         create=reply['body']['diff']
         assert create==PREVIEW_CREATE,create
         sql(url,'DELETE FROM audit_log')
+        if reset:
+            reply=diff_call(port,'DiffSchema',name,
+                dict(schema='CREATE TABLE public.reports (id integer NOT NULL, price decimal(12, 2));'),
+                OWNER,False)
+            assert reply['status']==200,reply
+            create=reply['body']['diff']
+            assert create==PREVIEW_CREATE+';\nCOMMENT ON SCHEMA "public" IS NULL',create
         created=apply_preview(1,create)
+        if reset:
+            commands=json.loads(sql(url,"""SELECT json_agg(payload->'commandExecute' ORDER BY created_at)
+                FROM task_run_log WHERE payload->>'type'='COMMAND_EXECUTE'"""))
+            end=len(PREVIEW_CREATE)+1
+            assert commands==[dict(range=dict(end=end)),dict(range=dict(start=end,end=len(create)))],commands
+            assert sql(managed,"""SELECT obj_description(oid,'pg_namespace') IS NULL
+                FROM pg_namespace WHERE nspname='public'""")=='t'
+            assert 'comment' not in created['projection'][0]['schemas'][0]
+            assert 'COMMENT ON SCHEMA' not in created['projection'][1]
+            created['commands']=commands
         assert '"price" numeric(12,2)' in created['projection'][1]
         sql(managed,"INSERT INTO public.reports VALUES (2147483647, 1234.50)")
         desired=deepcopy(created['projection'][0])
@@ -457,6 +479,15 @@ def main():
         preview.mkdir()
         with servers(preview,*binaries,prefix='task-type-preview') as (urls,go,rust):
             cases.append(execute_preview(urls,[go,rust],targets))
+        clean=root/'schema-reset'
+        clean.mkdir()
+        clean_targets=[]
+        for side in ('a','b'):
+            (clean/side).mkdir()
+            port=stack.enter_context(target(clean/side))
+            clean_targets.append((port,f'postgresql://preview@/alpha?host={clean}/{side}&port={port}'))
+        with servers(clean,*binaries,prefix='task-schema-reset') as (urls,go,rust):
+            cases.append(execute_preview(urls,[go,rust],clean_targets,reset=True))
     summary = dict(source=PIN, cases=len(cases), status='passed', web_calls=0, services_cleaned=True)
     if args.preview_only:
         print(dict(summary,scope='preview-only'))

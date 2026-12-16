@@ -168,6 +168,13 @@ def verify(root, urls, ports, source, preview_only=False):
         run(PREVIEW_CREATE,expected,1,targets)
         run(PREVIEW_CREATE+';',dict(attempt=str(first+1),keptCount=1),1,targets)
         run(PREVIEW_EDIT,dict(attempt=str(first+2),supersededCount=1),0,targets)
+        reset='COMMENT ON SCHEMA "public" IS NULL'
+        generated=PREVIEW_CREATE+';\n'+reset
+        run(generated,dict(attempt=str(first+3),postedCount=1),1,targets)
+        run(generated+';',dict(attempt=str(first+4),keptCount=1),1,targets)
+        run('ALTER TABLE public.reports ADD COLUMN note text;\n'+reset,
+            dict(attempt=str(first+5),supersededCount=1),0,targets)
+        run(reset,dict(attempt=str(first+6)),0,targets)
 
     def mysql_keys(instance='mysql'):
         targets=[f'instances/{instance}/databases/app']

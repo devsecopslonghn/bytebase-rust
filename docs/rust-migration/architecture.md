@@ -2684,3 +2684,10 @@ public table and a renderer that returns an ordered statement list.
 For additive changes, a synchronized source can retain database, schema
 and table ownership context omitted from raw SDL. The RPC joins statements
 for display. The executor preserves the same bytes in its command logs.
+
+### Reviewing and executing PostgreSQL schema comment previews
+
+ReviewRun and the PostgreSQL task parser recognize the exact trailing
+comment reset emitted by DiffSchema. The review keeps the sheet hash
+and anchors missing-key findings to the CREATE. The executor records
+separate command ranges including the original statement separators.

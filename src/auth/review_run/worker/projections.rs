@@ -179,6 +179,11 @@ fn creation_targets(
     {
         return None;
     }
+    let sql = if engine == "POSTGRES" {
+        crate::auth::postgres_types::before_comment_reset(sql).unwrap_or(sql)
+    } else {
+        sql
+    };
     let names = if engine == "POSTGRES"
         && let Some(name) = crate::auth::postgres_types::preview_table(sql)
     {

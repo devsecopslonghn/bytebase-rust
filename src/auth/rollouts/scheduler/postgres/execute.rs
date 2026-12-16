@@ -274,11 +274,15 @@ impl Script {
         let mut pos = 0;
         let mut changes_schema = false;
         let mut fresh = FreshTables::default();
-        while pos < body.len() {
-            let rest = &body[pos..];
+        let reset = crate::auth::postgres_types::before_comment_reset(body);
+        // Parse the prefix through the normal executor grammar. The
+        // newline after its terminator is part of the comment command.
+        let prefix = reset.unwrap_or(body);
+        while pos < prefix.len() {
+            let rest = &prefix[pos..];
             if pos == 0 && !autocommit && crate::auth::postgres_types::preview_table(rest).is_some()
             {
-                pos = body.len();
+                pos = prefix.len();
                 changes_schema = true;
             } else if let Some(command) = WRITE.find(rest) {
                 pos += command.end();
@@ -315,6 +319,13 @@ impl Script {
                 changes_schema = true;
             }
             ends.push(pos);
+        }
+        if reset.is_some() {
+            if autocommit {
+                return None;
+            }
+            ends.push(body.len());
+            changes_schema = true;
         }
         Some(Self {
             changes_schema,
@@ -1042,6 +1053,19 @@ mod tests {
                 "ALTER TABLE public.events ALTER COLUMN seq TYPE {tail};"
             )));
         }
+    }
+
+    #[test]
+    fn comment_reset_has_a_separate_execution_range() {
+        let create = "CREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL\n);";
+        let reset = r#"COMMENT ON SCHEMA "public" IS NULL"#;
+        let sheet = format!("{create}\n{reset}");
+        let parsed = Script::parse(&sheet).unwrap();
+        assert_eq!(parsed.ends, [create.len(), sheet.len()]);
+        assert_eq!(parsed.body, sheet);
+        assert!(parsed.changes_schema);
+        assert!(Script::parse(&format!("{sheet}; DELETE FROM other")).is_none());
+        assert!(Script::parse(&sheet.replace("IS NULL", "IS 'other'")).is_none());
     }
 
     #[test]

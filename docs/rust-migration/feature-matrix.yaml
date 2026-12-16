@@ -2672,7 +2672,9 @@
         "backupData",
         "DeriveCheckTargets",
         "ruleFindings",
-        "rulePriority"
+        "rulePriority",
+        "DatabaseMigrateExecutor.RunOnce",
+        "SDLMigration"
       ],
       "contracts": [
         "Per-engine AST/diff/review fidelity and golden fixtures",
@@ -2686,7 +2688,8 @@
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Apply ciSamplingSize before choosing the review engine, matching schema metadata and sorting fingerprints.",
         "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement.",
-        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key."
+        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key.",
+        "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2697,7 +2700,9 @@
         "src/auth/rollouts.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/review_run/worker/projections.rs",
-        "src/auth/review_run/worker/rules/constraints.rs"
+        "src/auth/review_run/worker/rules/constraints.rs",
+        "src/auth/postgres_types.rs",
+        "src/auth/rollouts/scheduler/postgres/execute.rs"
       ],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
@@ -2712,7 +2717,9 @@
         "benchmarks/results/m2-mysql-insert-columns-affected.json",
         "benchmarks/results/m2-mysql-update-columns-affected.json",
         "benchmarks/results/m2-review-drop-column-affected.json",
-        "benchmarks/results/m2-mariadb-review-ddl-affected.json"
+        "benchmarks/results/m2-mariadb-review-ddl-affected.json",
+        "benchmarks/verify_task_ddl.py",
+        "benchmarks/results/m2-preview-review-affected.json"
       ],
       "status": "implementing"
     },
@@ -3128,7 +3135,9 @@
         "ruleFindings",
         "rulePriority",
         "RolloutCreator.reviewBlocksRollout",
-        "RolloutCreator.hasOpenThread"
+        "RolloutCreator.hasOpenThread",
+        "DatabaseMigrateExecutor.RunOnce",
+        "SDLMigration"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -3167,7 +3176,8 @@
         "Apply ciSamplingSize before choosing the review engine, matching schema metadata and sorting fingerprints.",
         "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement.",
         "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets.",
-        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key."
+        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key.",
+        "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset."
       ],
       "dependencies": [
         "metadata"
@@ -3249,7 +3259,8 @@
         "benchmarks/results/m2-review-metadata-affected.json",
         "benchmarks/results/m2-review-drop-column-affected.json",
         "benchmarks/results/m2-rollout-thread-hold-affected.json",
-        "benchmarks/results/m2-mariadb-review-ddl-affected.json"
+        "benchmarks/results/m2-mariadb-review-ddl-affected.json",
+        "benchmarks/results/m2-preview-review-affected.json"
       ],
       "status": "implementing"
     },
@@ -3562,7 +3573,8 @@
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
         "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
-        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
+        "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset."
       ],
       "dependencies": [
         "metadata",
@@ -3718,7 +3730,8 @@
         "benchmarks/results/m2-task-release-validation-affected.json",
         "benchmarks/results/m2-declarative-postgres-affected.json",
         "benchmarks/results/m2-declarative-baseline-affected.json",
-        "benchmarks/results/m2-sdl-preview-affected.json"
+        "benchmarks/results/m2-sdl-preview-affected.json",
+        "benchmarks/results/m2-preview-review-affected.json"
       ],
       "status": "implementing"
     },
@@ -4414,7 +4427,8 @@
         "backend/plugin/db/drivers/result.go",
         "proto/v1/v1/sql_service.proto",
         "backend/api/v1/database_service.go",
-        "proto/v1/v1/database_service.proto"
+        "proto/v1/v1/database_service.proto",
+        "backend/runner/reviewrun/rule_review.go"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -4428,7 +4442,8 @@
         "DiffMetadata",
         "DatabaseMigrateExecutor.runDeclarativeRelease",
         "SDLMigration",
-        "DatabaseService.DiffSchema"
+        "DatabaseService.DiffSchema",
+        "DatabaseMigrateExecutor.RunOnce"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4449,7 +4464,8 @@
         "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
         "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
-        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
+        "Review and execute complete PostgreSQL previews ending with the standard public schema comment reset."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4515,7 +4531,8 @@
         "benchmarks/verify_task_versioned.py",
         "benchmarks/results/m2-declarative-postgres-affected.json",
         "benchmarks/results/m2-declarative-baseline-affected.json",
-        "benchmarks/results/m2-sdl-preview-affected.json"
+        "benchmarks/results/m2-sdl-preview-affected.json",
+        "benchmarks/results/m2-preview-review-affected.json"
       ],
       "status": "implementing"
     },

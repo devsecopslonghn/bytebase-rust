@@ -6561,3 +6561,22 @@ principal checks to identity and baseline and DDL checks to HA. Parsed
 workflow steps match as a multiset, with the same jobs and dependencies.
 Timing on the updated workflow remains pending.
 See benchmarks/results/m2-sdl-preview-* for timing and suite totals.
+
+### 2026-12-16 ReviewRun and task handling for PostgreSQL schema comment previews
+
+
+[CI 49787643341](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49787643341) on 83dc4ec99bbf53b925c696bdc74cb12583772270 was pending at local freeze.
+
+On base 83dc4ec, incremental check took 3 s and 82 focused tests
+took 39 s. The debug build took 35 s. The debug comparison took
+37 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (558 passed, 5 ignored). One release build took 707 s.
+The 9 affected suites took 390 s on that release, with 390 paired
+cases, 20 Connect-Web calls and 75 Rust checks. Full CI pending.
+
+Compared creation, repeated review, correction and a standalone
+comment reset. Checked review comment identity, completion counts,
+thread states, audit and the list RPC. Scheduled DiffSchema output
+as a regular sheet. Checked exact command ranges, managed comment,
+schema projection, dump, changelog and a subsequent typed edit.
+See benchmarks/results/m2-preview-review-* for timing and suite totals.

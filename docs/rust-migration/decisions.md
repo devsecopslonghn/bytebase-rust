@@ -2959,3 +2959,9 @@ executable SQL. Restrict task declarations to 16 columns with known
 scalar types. Reject unrecognized objects, custom constraints, defaults
 and comments other than the standard public schema text. Broader editor
 previews remain separate from executable task eligibility.
+
+### Reviewing and executing PostgreSQL schema comment previews
+
+Accept only the exact public schema comment reset by itself or after
+a complete supported preview. Reject unknown tails and autocommit mode.
+The prefix still passes the existing executor checks before claim.

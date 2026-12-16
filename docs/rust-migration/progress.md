@@ -3029,3 +3029,8 @@ declarative cancellation have affected coverage. Full CI pending.
 
 PostgreSQL additive release execution shares the typed preview parser
 and SQL renderer with DiffSchema. Full CI pending.
+
+### 2026-12-16 ReviewRun and task handling for PostgreSQL schema comment previews
+
+ReviewRun and direct sheet tasks now accept the bounded public
+schema comment preview. Full CI pending.
