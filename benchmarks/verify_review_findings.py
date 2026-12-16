@@ -94,7 +94,7 @@ def preview_policy(urls):
                      WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
 
 
-def verify(root, urls, ports, source, preview_only=False, mixed_only=False, specs_only=False):
+def verify(root, urls, ports, source, preview_only=False, mixed_only=False, specs_only=False, targets_only=False):
     prepare(urls)
     synced_targets(urls, 'syntax')
     enable_rule(urls)
@@ -109,7 +109,11 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
     def run(statement, expected, open_count, targets=None):
         if isinstance(statement,list):
             specs=[]
-            for name,text,dbs in statement:
+            for item in statement:
+                if isinstance(item,dict):
+                    specs.append(item)
+                    continue
+                name,text,dbs=item
                 set_sheet(urls,text,targets=dbs)
                 config=dict(targets=dbs,sheetSha256=hashlib.sha256(text.encode()).hexdigest())
                 specs.append(dict(id=name,changeDatabaseConfig=config))
@@ -306,6 +310,43 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
             sql(url,"""UPDATE plan SET config=jsonb_set(config,'{specs}',jsonb_build_array(config#>'{specs,0}'))
                 WHERE project='alpha' AND id=302""")
 
+    def review_targets():
+        mysql_policy(urls)
+        for url in urls:
+            sql(url,"""INSERT INTO instance(workspace,resource_id,metadata) VALUES
+                ('ws-a','cache','{"engine":"REDIS"}');
+                INSERT INTO db(instance,project,name) VALUES ('cache','alpha','app')""")
+        pg='instances/pg/databases/app'
+        cache='instances/cache/databases/app'
+        columnar='instances/columnar/databases/app'
+        first=('first',DELETE,[pg])
+        second=('second',DELETE,[pg])
+        fixed='DELETE FROM public.accounts WHERE id = 1;'
+        clean=('first',fixed,[pg])
+        release=dict(id='release',changeDatabaseConfig=dict(targets=[pg],release='projects/alpha/releases/r'))
+        creation=dict(id='create',createDatabaseConfig=dict(target='instances/pg',database='demo',characterSet='UTF8'))
+        def check(specs,opened,**counts):
+            if cases:
+                counts['attempt']=str(len(cases))
+            run(specs,counts,opened)
+        check([first,second],2,postedCount=2)
+        check([second,first],2,keptCount=2)
+        check([second,clean],1,keptCount=1,supersededCount=1)
+        check([clean,('second',fixed,[pg])],0,supersededCount=1)
+        check([creation,first,release],1,postedCount=1)
+        check([release,first,creation],1,keptCount=1)
+        check([creation,clean,release],0,supersededCount=1)
+        mixed=('mixed',DELETE,[cache,pg,columnar])
+        check([mixed],1,postedCount=1)
+        check([('mixed',DELETE,[pg])],1,keptCount=1)
+        for url in urls:
+            sql(url,"UPDATE project SET setting=jsonb_set(setting,'{ciSamplingSize}','1') WHERE resource_id='alpha'")
+        check([mixed],0,supersededCount=1)
+        for url in urls:
+            sql(url,"UPDATE project SET setting=setting-'ciSamplingSize' WHERE resource_id='alpha'")
+        check([('mixed',DELETE,[columnar,pg,cache])],1,postedCount=1)
+        check([('mixed',fixed,[columnar,pg,cache])],0,supersededCount=1)
+
     def nested_conditions():
         for targets, statement, corrected in [
             (['instances/mysql/databases/app'], MYSQL_FILTER, MYSQL_FIX),
@@ -475,6 +516,9 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
         mysql_policy(urls)
         correction(304, 'mysql', MYSQL_FILTER, MYSQL_FIX)
 
+    if targets_only:
+        review_targets()
+        return cases,[],history
     if specs_only:
         maria_target(urls)
         multiple_specs()
@@ -777,6 +821,7 @@ def verify(root, urls, ports, source, preview_only=False, mixed_only=False, spec
     maria_findings()
     mixed_engines()
     multiple_specs()
+    review_targets()
     # Keep issue 302 attempts together before corrections for other issues.
     column_drops()
 
@@ -795,17 +840,21 @@ def main():
     scope.add_argument('--preview-only', action='store_true')
     scope.add_argument('--mixed-only', action='store_true')
     scope.add_argument('--specs-only', action='store_true')
+    scope.add_argument('--targets-only', action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     with tempfile.TemporaryDirectory(prefix='bb-finding-') as tmp:
         root = Path(tmp)
         with servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='review-findings') as (urls, g, r):
-            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only, args.mixed_only, args.specs_only)
+            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only, args.mixed_only, args.specs_only, args.targets_only)
     # Each correction initially leaves a thread open. An expected hold
     # must not be reported as a failed background rollout check.
     log=Path('benchmarks/results/review-findings-rust.log').read_text()
     assert 'failed to check rollout after rollout request' not in log
+    if args.targets_only:
+        print(dict(scope='targets-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
+        return
     if args.specs_only:
         print(dict(scope='specs-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
         return

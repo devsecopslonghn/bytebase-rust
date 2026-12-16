@@ -2706,3 +2706,11 @@ sheets under the review row lock. It checks that every specification
 survived the joins, that identifiers are unique and that sampled targets
 are disjoint. It stages findings in plan order and claims the run once.
 A group split by the page limit is reconsidered from its first row.
+
+### Mixed review eligibility and sampling
+
+The review worker counts only specifications that require direct
+sheets. Release and database creation entries do not change this count.
+Redis and ClickHouse targets consume their original positions in the
+sample and require workspace and project resolution. They supply no V2
+findings and need no synchronized schema for that decision.

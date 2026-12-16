@@ -6338,7 +6338,7 @@ took 40 s. The debug build took 48 s. The debug comparison took
 19 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (550 passed, 5 ignored). One release build took 706 s.
 The 7 affected suites took 244 s on that release, with 382 paired
-cases, 36 Connect-Web calls and 72 Rust checks. Full CI pending.
+cases, 36 Connect-Web calls and 72 Rust checks. [CI on 07f2e71](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49749563999) passed all seven jobs in 0:31:06.
 
 Compared single and composite keys, a different key on a second target,
 reordered targets, ordered CI sampling and policy changes. Checked retained and superseded
@@ -6360,7 +6360,7 @@ took 61 s. The debug build took 68 s. The debug comparison took
 40 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (550 passed, 5 ignored). One release build took 707 s.
 The 7 affected suites took 369 s on that release, with 411 paired
-cases, 28 Connect-Web calls and 73 Rust checks. Full CI pending.
+cases, 28 Connect-Web calls and 73 Rust checks. [CI on 4cead65](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49754945905) passed all seven jobs in 0:31:50.
 
 Compared open threads, resolution, review retries, rollback and manual
 rollout preconditions. The Rust contention test kept one writer locked
@@ -6380,7 +6380,7 @@ took 80 s. The debug build took 85 s. The debug comparison took
 10 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (551 passed, 5 ignored). One release build took 705 s.
 The 3 affected suites took 119 s on that release, with 402 paired
-cases, 96 Connect-Web calls and 29 Rust checks. Full CI pending.
+cases, 96 Connect-Web calls and 29 Rust checks. [CI on 6fb3751](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49760646795) passed all seven jobs in 0:34:14.
 
 The first debug fixture expected a database that had not been synchronized.
 Explicit SyncInstance exposed a missing default workspace project. Seeding
@@ -6404,7 +6404,7 @@ took 63 s. The debug build took 63 s. The debug comparison took
 11 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (552 passed, 5 ignored). One release build took 714 s.
 The 5 affected suites took 166 s on that release, with 633 paired
-cases, 140 Connect-Web calls and 47 Rust checks. Full CI pending.
+cases, 140 Connect-Web calls and 47 Rust checks. [CI on 6fb3751](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49760646795) passed all seven jobs in 0:34:14.
 
 The first debug run reached the post-denial value check with a write-only
 seed account. Added GET to that disposable seed account and reused both
@@ -6430,7 +6430,7 @@ took 29 s. The debug build took 26 s. The debug comparison took
 20 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (553 passed, 5 ignored). One release build took 708 s.
 The 7 affected suites took 242 s on that release, with 392 paired
-cases, 36 Connect-Web calls and 73 Rust checks. Full CI pending.
+cases, 36 Connect-Web calls and 73 Rust checks. [CI on d5a0fae](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49767269257) passed all seven jobs in 0:33:11.
 
 The first debug comparison exposed a missed implicit key loss on MariaDB.
 The pinned reviewer has a separate schema-aware column rule. The corrected
@@ -6454,7 +6454,7 @@ took 44 s. The debug build took 15 s. The debug comparison took
 72 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (553 passed, 5 ignored). One release build took 706 s.
 The 4 affected suites took 140 s on that release, with 106 paired
-cases, 8 Connect-Web calls and 2 Rust checks. Full CI pending.
+cases, 8 Connect-Web calls and 2 Rust checks. [CI on bb70b9d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49774576953) passed all seven jobs in 0:31:15.
 
 Compared PostgreSQL, MySQL, MariaDB and Redis tasks with absent and
 read-only sources against Go. Checked backup logging, cancellation,
@@ -6474,7 +6474,7 @@ took 21 s. The debug build took 15 s. The debug comparison took
 77 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (553 passed, 5 ignored). One release build took 706 s.
 The 5 affected suites took 181 s on that release, with 125 paired
-cases, 8 Connect-Web calls and 2 Rust checks. Full CI pending.
+cases, 8 Connect-Web calls and 2 Rust checks. [CI on bb70b9d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49774576953) passed all seven jobs in 0:31:15.
 
 The initial fixture populated both Task.source alternatives. Go rejected
 the payload before scheduling. The corrected fixture supplies only the
@@ -6496,7 +6496,7 @@ took 8 s. The debug build took 15 s. The debug comparison took
 10 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (554 passed, 5 ignored). One release build took 708 s.
 The 12 affected suites took 478 s on that release, with 255 paired
-cases, 24 Connect-Web calls and 12 Rust checks. Full CI pending.
+cases, 24 Connect-Web calls and 12 Rust checks. [CI on 759439b](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49780501177) passed all seven jobs in 0:32:07.
 
 The affected wall time includes a queued Go probe for the next baseline
 scenario sharing the build lock before task_versioned ran.
@@ -6525,7 +6525,7 @@ took 42 s. The debug build took 39 s. The debug comparison took
 20 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (555 passed, 5 ignored). One release build took 710 s.
 The 9 affected suites took 318 s on that release, with 202 paired
-cases, 8 Connect-Web calls and 2 Rust checks. Full CI pending.
+cases, 8 Connect-Web calls and 2 Rust checks. [CI on 83dc4ec](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49787643341) passed all seven jobs in 0:27:36.
 
 Compared a fresh PostgreSQL target and an existing baseline. Checked
 denial, first sync, snapshot and dump, the standard schema comment,
@@ -6546,7 +6546,7 @@ took 48 s. The debug build took 56 s. The debug comparison took
 29 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (556 passed, 5 ignored). One release build took 707 s.
 The 8 affected suites took 229 s on that release, with 186 paired
-cases, 40 Connect-Web calls and 9 Rust checks. Full CI pending.
+cases, 40 Connect-Web calls and 9 Rust checks. [CI on 83dc4ec](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49787643341) passed all seven jobs in 0:27:36.
 
 Grouped with 75b808b for one integrated CI run.
 Compared DiffSchema on synchronized metadata through Connect, REST
@@ -6572,7 +6572,7 @@ took 39 s. The debug build took 35 s. The debug comparison took
 37 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (558 passed, 5 ignored). One release build took 707 s.
 The 9 affected suites took 390 s on that release, with 390 paired
-cases, 20 Connect-Web calls and 75 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 75 Rust checks. [CI on 93faa5c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49794858359) passed all seven jobs in 0:30:59.
 
 Compared creation, repeated review, correction and a standalone
 comment reset. Checked review comment identity, completion counts,
@@ -6592,7 +6592,7 @@ took 40 s. The debug build took 47 s. The debug comparison took
 7 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (559 passed, 5 ignored). One release build took 706 s.
 The 6 affected suites took 253 s on that release, with 377 paired
-cases, 20 Connect-Web calls and 73 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 73 Rust checks. [CI on 93faa5c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49794858359) passed all seven jobs in 0:30:59.
 
 Grouped with 28ddbc1 for full CI. The redistributed CI on 83dc4ec
 finished 4 min 31 s sooner than on 759439b. This is a single observation
@@ -6625,3 +6625,26 @@ final corrections. Checked finding identity, counts, audit and comments.
 Rust restart fixtures also leave missing sheets, duplicate specification
 identifiers and overlapping targets unclaimed.
 See benchmarks/results/m2-multi-spec-review-* for timing and suite totals.
+
+### 2026-12-16 ReviewRun eligibility and shared DML targets
+
+
+[CI 49794858359](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49794858359) passed all seven jobs on
+93faa5ca3c33ec3e13e6718983c861e87b68d000 in 30 min 59 s.
+
+On base 02cef80, incremental check took 3 s and 28 focused tests
+took 11 s. The debug build took 10 s. The debug comparison took
+11 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (560 passed, 5 ignored). One release build took 713 s.
+The 6 affected suites took 254 s on that release, with 396 paired
+cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+
+Grouped with 02cef80 for CI. The mixed creation and release fixture initially remained AVAILABLE.
+Qualified the JSON column in the per-plan spec count to avoid binding
+the outer spec entry, then reran the targeted checks.
+Compared overlapping PostgreSQL changes with identical sheet text,
+specification reordering, corrections, release and database creation
+entries, Redis and ClickHouse targets, sample boundaries and thread
+supersession. The restart guard uses an overlapping DDL specification
+to check deferral when the schema cannot be assumed.
+See benchmarks/results/m2-review-targets-* for timing and suite totals.

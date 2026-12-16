@@ -2979,3 +2979,10 @@ Restrict multi-spec reviews to at most 16 total sampled databases.
 Defer overlapping targets because Go marks these as affected by other
 specifications. Reject partial sheet joins and unsupported units before
 writing any findings or resolving previous comments.
+
+### Mixed review eligibility and sampling
+
+Allow overlapping sampled targets for constant projections and
+fully recognized UPDATE or DELETE sheets. These checks depend only on
+statement text. Keep the separate specification identifiers in the
+fingerprints. Defer overlaps involving catalog-dependent operations.

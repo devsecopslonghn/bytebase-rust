@@ -139,7 +139,11 @@ def queued_guards(url):
     mysql='instances/mysql/databases/app'
     def spec(name,target,digest):
         return dict(id=name,changeDatabaseConfig=dict(targets=[target],sheetSha256=digest))
-    for issue,other in enumerate([spec('other',mysql,'0'*64),spec('base',mysql,valid),spec('other',pg,valid)],290):
+    ddl='CREATE TABLE public.ledger (id INTEGER);'
+    digest=hashlib.sha256(ddl.encode()).hexdigest()
+    sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES(decode('{digest}','hex'),'{ddl}');
+        INSERT INTO sheet_blob_ref(project,sha256) VALUES('alpha',decode('{digest}','hex'))""")
+    for issue,other in enumerate([spec('other',mysql,'0'*64),spec('base',mysql,valid),spec('other',pg,digest)],290):
         config=dict(approvalInputVersion='9007199254740993',specs=[spec('base',pg,valid),other])
         sql(url,f"""INSERT INTO plan(project,id,creator,name,description,config)
             VALUES ('alpha',{issue},'a@example.com','Incomplete','','{json.dumps(config)}');

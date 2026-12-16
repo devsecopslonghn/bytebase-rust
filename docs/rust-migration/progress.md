@@ -2982,65 +2982,71 @@ InnoDB CREATE statement. MySQL reports PROCESS denial during baseline and final 
 ### 2026-12-16 Column removal and primary keys
 
 The rule worker distinguishes PostgreSQL and MySQL column drops when
-a policy requires a primary key. Full CI pending.
+a policy requires a primary key. [CI on 07f2e71](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49749563999) passed all seven jobs in 0:31:06.
 
 ### 2026-12-16 Rollout holds and writer contention
 
 An open thread blocks automatic rollout before the writer lock. Review
-restart and the transaction guard remain active. Full CI pending.
+restart and the transaction guard remain active. [CI on 4cead65](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49754945905) passed all seven jobs in 0:31:50.
 
 ### 2026-12-16 Redis collections
 
 Redis editor reads include bounded collection lookups and partial batch
-results on wrong types. Full CI pending.
+results on wrong types. [CI on 6fb3751](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49760646795) passed all seven jobs in 0:34:14.
 
 ### 2026-12-16 Redis SQL Editor downloads
 
 Standalone Redis reads support CSV, JSON and XLSX downloads with
-statement-scoped export checks. Full CI pending.
+statement-scoped export checks. [CI on 6fb3751](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49760646795) passed all seven jobs in 0:34:14.
 
 ### 2026-12-16 MariaDB DDL review
 
 MariaDB review distinguishes dropping a column from dropping a primary
-key and tracks a later replacement. Full CI pending.
+key and tracks a later replacement. [CI on d5a0fae](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49767269257) passed all seven jobs in 0:33:11.
 
 ### 2026-12-16 Missing admin connections in task runs
 
 Migration tasks now report missing admin connections with only read
 replicas configured. Redis failures preserve backup log ordering.
-Full CI pending.
+[CI on bb70b9d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49774576953) passed all seven jobs in 0:31:15.
 
 ### 2026-12-16 Task release input validation
 
 Task runs validate bounded release references and declarative file
-inputs before the driver lookup. Full CI pending.
+inputs before the driver lookup. [CI on bb70b9d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49774576953) passed all seven jobs in 0:31:15.
 
 ### 2026-12-16 Additive declarative PostgreSQL releases
 
 PostgreSQL supports one-table additive declarative releases under
-a bounded schema check. Full CI pending.
+a bounded schema check. [CI on 759439b](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49780501177) passed all seven jobs in 0:32:07.
 
 ### 2026-12-16 PostgreSQL declarative baseline and transaction boundaries
 
 First-run baseline, multiple additive columns and blocked PostgreSQL
-declarative cancellation have affected coverage. Full CI pending.
+declarative cancellation have affected coverage. [CI on 83dc4ec](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49787643341) passed all seven jobs in 0:27:36.
 
 ### 2026-12-16 Shared PostgreSQL SDL previews and execution
 
 PostgreSQL additive release execution shares the typed preview parser
-and SQL renderer with DiffSchema. Full CI pending.
+and SQL renderer with DiffSchema. [CI on 83dc4ec](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49787643341) passed all seven jobs in 0:27:36.
 
 ### 2026-12-16 ReviewRun and task handling for PostgreSQL schema comment previews
 
 ReviewRun and direct sheet tasks now accept the bounded public
-schema comment preview. Full CI pending.
+schema comment preview. [CI on 93faa5c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49794858359) passed all seven jobs in 0:30:59.
 
 ### 2026-12-16 ReviewRun grouping by database engine
 
 ReviewRun handles bounded mixed-engine target groups within a single
-specification. Full CI pending.
+specification. [CI on 93faa5c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49794858359) passed all seven jobs in 0:30:59.
 
 ### 2026-12-16 Independent multi-spec ReviewRun claims
 
 ReviewRun accepts independent direct change specifications with
 bounded per-plan and sampled target counts. Full CI pending.
+
+### 2026-12-16 ReviewRun eligibility and shared DML targets
+
+ReviewRun distinguishes SQL changes from release and creation specs.
+Overlapping DML and mixed reviewer availability have affected coverage.
+Full CI pending.

@@ -18,9 +18,14 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
      FROM jsonb_array_elements_text(sample.targets) WITH ORDINALITY AS t(target,ord)
      JOIN db d ON d.project=r.project AND NOT d.deleted
      JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
-     JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
+     LEFT JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
      WHERE t.target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
-     ORDER BY t.ord) END, jsonb_array_length(pl.config->'specs')
+     ORDER BY t.ord) END,
+ -- DeriveCheckTargets skips database creation and release-backed specs.
+ -- A missing direct sheet must still count, so a partial join cannot win.
+ (SELECT count(*)::int FROM jsonb_array_elements(pl.config->'specs') AS candidate(cfg)
+    WHERE NOT (candidate.cfg ? 'createDatabaseConfig' AND NOT candidate.cfg ? 'changeDatabaseConfig')
+      AND COALESCE(candidate.cfg#>>'{changeDatabaseConfig,release}','')='')
  FROM review_run r
  JOIN issue i ON i.project=r.project AND i.id=r.issue_id
  JOIN project p ON p.resource_id=r.project
@@ -64,9 +69,10 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
     SELECT FROM jsonb_array_elements_text(sample.targets) t(target)
     WHERE NOT EXISTS (
         SELECT FROM instance ins JOIN db d ON d.instance=ins.resource_id
-        JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
+        LEFT JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
         WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT d.deleted
-        AND ins.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')
+        AND (ins.metadata->>'engine' IN ('REDIS','CLICKHOUSE') OR
+          (ds.instance IS NOT NULL AND ins.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')))
         AND d.project=r.project AND (ins.project IS NULL OR ins.project=d.project)
         AND target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
     )
@@ -155,15 +161,24 @@ impl Cursor {
     }
 }
 
-// Every spec must survive the sheet, policy and target joins. Go marks
-// shared targets as OtherSpecs. Until that simulation is available only
-// independently sampled targets may participate in multi-spec reviews.
+// Overlapping specs execute in no fixed order. Only share targets when
+// every affected statement can be reviewed without catalog simulation.
+// The dialect evaluator must still consume the complete sheet.
+fn independent(sql: &str) -> bool {
+    constant_projections(sql)
+        || sql
+            .lines()
+            .filter(|line| !line.is_empty())
+            .all(|line| line.starts_with("DELETE FROM ") || line.starts_with("UPDATE "))
+}
+
 fn evaluate_specs(rows: &[tokio_postgres::Row]) -> Option<Vec<serde_json::Value>> {
     if rows.len() != rows.first()?.get::<_, i32>(10) as usize {
         return None;
     }
     let mut specs = std::collections::HashSet::new();
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = std::collections::HashMap::new();
+    let mut total = 0;
     let mut results = Vec::new();
     for row in rows {
         let sql: &str = row.get(2);
@@ -172,11 +187,24 @@ fn evaluate_specs(rows: &[tokio_postgres::Row]) -> Option<Vec<serde_json::Value>
         }
         let spec = row.get::<_, Option<&str>>(3).filter(|id| !id.is_empty())?;
         let targets: Vec<String> = row.get(5);
+        total += targets.len();
         if !specs.insert(spec)
-            || targets.iter().any(|name| !seen.insert(name.clone()))
-            || seen.len() > 16
+            || total > 16
+            || targets
+                .iter()
+                .collect::<std::collections::HashSet<_>>()
+                .len()
+                != targets.len()
         {
             return None;
+        }
+        let shareable = independent(sql);
+        for target in &targets {
+            if let Some(previous) = seen.insert(target.clone(), shareable)
+                && !(previous && shareable)
+            {
+                return None;
+            }
         }
         if constant_projections(sql) {
             continue;
@@ -250,6 +278,10 @@ fn evaluate_units(
         schemas,
     } in units
     {
+        // These targets consume a sampling slot but have no V2 reviewer.
+        if matches!(engine.as_str(), "REDIS" | "CLICKHOUSE") {
+            continue;
+        }
         let dialect = review_dialect(&engine, sql)?;
         let schemas = catalogs.as_ref().map(|_| schemas.as_slice());
         let mut absent = false;
@@ -355,6 +387,19 @@ fn creation_targets(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn shared_targets_do_not_assume_schema_order() {
+        assert!(super::independent(
+            "DELETE FROM public.items;\nUPDATE public.items SET x=1;"
+        ));
+        assert!(!super::independent(
+            "DELETE FROM public.items;\nALTER TABLE public.items DROP COLUMN x;"
+        ));
+        assert!(!super::independent(
+            "CREATE TABLE public.items (id integer);"
+        ));
+    }
+
     #[test]
     fn mixed_engine_reviews_are_atomic_and_keep_engine_identity() {
         let review = |engines: &[&str], schemas| {
