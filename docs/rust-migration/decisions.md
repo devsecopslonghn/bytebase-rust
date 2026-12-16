@@ -2838,3 +2838,9 @@ Reject database switches, writes and masked reads outside the supported scope.
 Keep Redis sheets with available content outside the SQL executor.
 The prerequisite worker may diagnose missing inputs without interpreting
 Redis commands. Validate MariaDB backup lookup alongside MySQL.
+
+### Review metadata failures
+
+Keep SQL Review V2 coverage separate from statement report support.
+Snowflake does not produce a statement report. Existing guards still defer
+analysis of synchronized targets without a supported engine implementation.

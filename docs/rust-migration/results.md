@@ -6155,3 +6155,22 @@ Compared prerequisite failures and cancellation for PostgreSQL, MySQL,
 MariaDB and Redis. Restart checks covered stale owners, queued work and
 terminal delivery. Redis fixture coverage ends before command execution.
 See benchmarks/results/m2-task-prerequisites-* for timing and suite totals.
+
+### 2026-12-16 Review metadata failures
+
+[CI 49726387848](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49726387848) passed all seven jobs on
+963a7c9b8da16e7ea6b96956306b3c0feeac3be2 in 28 min 12 s.
+
+Task prerequisites and review metadata share a CI run on the combined revision.
+
+On base 363e92a, incremental check took 2 s and 30 focused tests
+took 37 s. The debug build took 16 s. The debug comparison took
+21 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (546 passed, 5 ignored). One release build took 705 s.
+The 6 affected suites took 163 s on that release, with 144 paired
+cases, 44 Connect-Web calls and 54 Rust checks. Full CI pending.
+
+Compared direct failures in PlanCheck and SQL Review V2, including open
+threads, replacement generations and persisted error codes. Additional
+Connect-Web calls cover missing schema and missing admin source.
+See benchmarks/results/m2-review-metadata-* for timing and suite totals.

@@ -2943,3 +2943,8 @@ Cluster, Sentinel, general command parsing and masked reads remain open. Full CI
 
 The task worker now handles missing Redis migration inputs. Live Redis
 sheet execution and recovery of its side effects remain open. Full CI pending.
+
+### 2026-12-16 Review metadata failures
+
+Review workers resolve additional metadata errors before SQL analysis.
+The checks do not establish live driver or SQL dialect parity. Full CI pending.

@@ -2884,7 +2884,10 @@
         "backend/component/review/approval.go",
         "backend/component/review/finding.go",
         "backend/component/review/evaluator.go",
-        "backend/enterprise/license.go"
+        "backend/enterprise/license.go",
+        "backend/runner/plancheck/statement_report_executor.go",
+        "backend/runner/reviewrun/rule_executor.go",
+        "backend/common/engines/engines.go"
       ],
       "source_symbols": [
         "Scheduler.markPlanCheckRunDone",
@@ -2894,13 +2897,17 @@
         "getApprovalTemplate",
         "matchRulesForSource",
         "expandCELVars",
-        "CheckReplicaLimit"
+        "CheckReplicaLimit",
+        "StatementReportExecutor.RunForTarget",
+        "GetSQLSummaryReport",
+        "errMetadataNotSynced"
       ],
       "contracts": [
         "Evaluate submitted database issues after a committed DONE transition. Preserve drafts, current findings and concurrent edits. Check approval versions and run generation before writing.",
         "Without the approval workflow feature, record low risk and no template when workspace approval settings are available.",
         "Licensed create and direct change targets can select the first matching source template before project fallback. SQL classification remains pending. Current approvals can trigger rollout creation after a successful check.",
-        "Background consumers share the 30-second active replica count with Actuator."
+        "Background consumers share the 30-second active replica count with Actuator.",
+        "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads."
       ],
       "dependencies": [
         "metadata"
@@ -2911,7 +2918,9 @@
         "src/auth/plans/worker/approval/rules.rs",
         "src/auth/settings/update/approval.rs",
         "src/auth/cleaner.rs",
-        "src/actuator.rs"
+        "src/actuator.rs",
+        "src/auth/plans/worker/reports.rs",
+        "src/auth/review_run/worker/unsynced.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_worker.py",
@@ -2927,7 +2936,9 @@
         "benchmarks/verify_plan_recovery.py",
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/connect-web-client/rollout-automatic.mjs",
-        "benchmarks/results/rollout-automatic-cases.json"
+        "benchmarks/results/rollout-automatic-cases.json",
+        "benchmarks/verify_review_unsynced.py",
+        "benchmarks/results/m2-review-metadata-affected.json"
       ],
       "status": "implementing"
     },
@@ -2943,7 +2954,9 @@
         "proto/store/store/review_rule.proto",
         "backend/plugin/db/drivers/execute.go",
         "backend/runner/taskrun/database_migrate_executor.go",
-        "backend/runner/reviewrun/rule_executor.go"
+        "backend/runner/reviewrun/rule_executor.go",
+        "backend/runner/plancheck/statement_report_executor.go",
+        "backend/common/engines/engines.go"
       ],
       "source_symbols": [
         "Scheduler.scheduleReviewRuns",
@@ -2967,7 +2980,10 @@
         "backupData",
         "RuleExecutor.review",
         "ReviewsEngine",
-        "GetReviewRun"
+        "GetReviewRun",
+        "StatementReportExecutor.RunForTarget",
+        "GetSQLSummaryReport",
+        "errMetadataNotSynced"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -3001,7 +3017,8 @@
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery.",
-        "Report unsynced MariaDB targets without closing review threads."
+        "Report unsynced MariaDB targets without closing review threads.",
+        "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads."
       ],
       "dependencies": [
         "metadata"
@@ -3027,7 +3044,8 @@
         "src/auth/pg_schema.rs",
         "src/auth/database/diff.rs",
         "src/auth/rollouts.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql.rs",
+        "src/auth/plans/worker/reports.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -3075,7 +3093,9 @@
         "benchmarks/results/m2-mysql-insert-columns-affected.json",
         "benchmarks/results/m2-mysql-update-columns-affected.json",
         "benchmarks/results/m2-mariadb-review-affected.json",
-        "benchmarks/results/m2-mariadb-periodic-affected.json"
+        "benchmarks/results/m2-mariadb-periodic-affected.json",
+        "benchmarks/verify_plan_reports.py",
+        "benchmarks/results/m2-review-metadata-affected.json"
       ],
       "status": "implementing"
     },

@@ -216,7 +216,7 @@ pub(super) async fn evaluate(
             }
             let mut result = if let Some(result) = advice(&engine, kind, size, sha) {
                 result
-            } else if kind == REPORT && covered && matches!(engine, Ok("POSTGRES" | "MYSQL")) {
+            } else if kind == REPORT && covered && !matches!(engine, Ok("SNOWFLAKE")) {
                 let row = index.get(&(instance, name))?;
 
                 if projection.is_none() {

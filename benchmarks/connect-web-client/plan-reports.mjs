@@ -31,6 +31,15 @@ for(const binary of [false,true]){
     assert.equal(result.results.length,1);
     assert.equal(result.results[0].code,7);
     records.push({backend,binary,method:"GetPlanCheckRun"});
+    for(const id of [51,52,53,55,57,59]){
+      const name="projects/alpha/plans/"+id+"/planCheckRun";
+      const check=await client.getPlanCheckRun({name},opts);
+      assert.equal(check.name,name);
+      assert.equal(check.results.length,1);
+      assert.equal(check.results[0].code,1);
+      assert.equal(check.results[0].title,"Check failed");
+      records.push({backend,binary,method:"GetPlanCheckRun",id});
+    }
   }
 }
 console.log(JSON.stringify(records));

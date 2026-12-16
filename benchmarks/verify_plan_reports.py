@@ -45,7 +45,16 @@ def verify(urls,ports,number):
         ('postgres quoted','instances/ready/databases/alpha',quoted),
         ('mysql quoted unsynced','instances/mysql/databases/db',quoted),
     ]
+    engines=['mariadb','mssql','tidb','oceanbase','oracle']
+    for engine in engines:
+        cases.extend([(engine+' unsynced',f'instances/{engine}/databases/db',small),
+                      (engine+' no admin',f'instances/{engine}/databases/synced',batch)])
     for url in urls:
+        for engine in engines:
+            sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata)
+                VALUES ('ws-a','{engine}',jsonb_build_object('engine',upper('{engine}')));
+                INSERT INTO db(instance,project,name) VALUES ('{engine}','alpha','db'),('{engine}','alpha','synced');
+                INSERT INTO db_schema(instance,db_name) VALUES ('{engine}','synced')""")
         sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES
             (decode('{quoted}','hex'),$stmt${text}$stmt$),
             (decode('{batch}','hex'),'SELECT NULL, TRUE, -1.25; SELECT 42;'),

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "web_calls": 4,
+    "web_calls": 28,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 21,
+    "cases": 31,
     "status": "passed",
     "services_cleaned": true
   },
@@ -982,6 +982,406 @@
         },
         "cookies": []
       }
+    },
+    {
+      "name": "mariadb unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/mariadb/databases/db",
+              "content": "database schema instances/mariadb/databases/db not found",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/51/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/mariadb/databases/db not found",
+              "code": 1,
+              "target": "instances/mariadb/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mariadb no admin",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/mariadb/databases/synced",
+              "content": "admin data source not found for instance \"mariadb\"",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/52/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "admin data source not found for instance \"mariadb\"",
+              "code": 1,
+              "target": "instances/mariadb/databases/synced",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mssql unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/mssql/databases/db",
+              "content": "database schema instances/mssql/databases/db not found",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/53/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/mssql/databases/db not found",
+              "code": 1,
+              "target": "instances/mssql/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mssql no admin",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/mssql/databases/synced",
+              "content": "admin data source not found for instance \"mssql\"",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/54/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "admin data source not found for instance \"mssql\"",
+              "code": 1,
+              "target": "instances/mssql/databases/synced",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "tidb unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/tidb/databases/db",
+              "content": "database schema instances/tidb/databases/db not found",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/55/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/tidb/databases/db not found",
+              "code": 1,
+              "target": "instances/tidb/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "tidb no admin",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/tidb/databases/synced",
+              "content": "admin data source not found for instance \"tidb\"",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/56/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "admin data source not found for instance \"tidb\"",
+              "code": 1,
+              "target": "instances/tidb/databases/synced",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "oceanbase unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/oceanbase/databases/db",
+              "content": "database schema instances/oceanbase/databases/db not found",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/57/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/oceanbase/databases/db not found",
+              "code": 1,
+              "target": "instances/oceanbase/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "oceanbase no admin",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/oceanbase/databases/synced",
+              "content": "admin data source not found for instance \"oceanbase\"",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/58/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "admin data source not found for instance \"oceanbase\"",
+              "code": 1,
+              "target": "instances/oceanbase/databases/synced",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "oracle unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/oracle/databases/db",
+              "content": "database schema instances/oracle/databases/db not found",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/59/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/oracle/databases/db not found",
+              "code": 1,
+              "target": "instances/oracle/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "oracle no admin",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/oracle/databases/synced",
+              "content": "admin data source not found for instance \"oracle\"",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/60/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "admin data source not found for instance \"oracle\"",
+              "code": 1,
+              "target": "instances/oracle/databases/synced",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
     }
   ],
   "web": [
@@ -991,9 +1391,81 @@
       "method": "GetPlanCheckRun"
     },
     {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 51
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 52
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 53
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 55
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 57
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 59
+    },
+    {
       "backend": "rust",
       "binary": false,
       "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 51
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 52
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 53
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 55
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 57
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun",
+      "id": 59
     },
     {
       "backend": "go",
@@ -1001,9 +1473,81 @@
       "method": "GetPlanCheckRun"
     },
     {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 51
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 52
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 53
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 55
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 57
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 59
+    },
+    {
       "backend": "rust",
       "binary": true,
       "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 51
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 52
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 53
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 55
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 57
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 59
     }
   ]
 }

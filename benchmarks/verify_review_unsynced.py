@@ -34,6 +34,14 @@ def verify(urls,ports):
     cases.extend([missing,missing[:3]+[targets[0]],['projects/alpha/instances/scoped/databases/one']])
     maria='instances/maria/databases/a'
     cases.extend([[maria],[targets[0],maria,targets[2]],missing[:4]+[maria],missing+[maria]])
+    extra=['mssql','tidb','oceanbase','oracle','snowflake']
+    for engine in extra:
+        for url in urls:
+            sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata)
+                VALUES ('ws-a','{engine}',jsonb_build_object('engine',upper('{engine}')));
+                INSERT INTO db(instance,project,name) VALUES ('{engine}','alpha','db')""")
+        cases.append([f'instances/{engine}/databases/db'])
+    cases.append([f'instances/{engine}/databases/db' for engine in extra])
     for i,subset in enumerate(cases,1):
         config=dict(approvalInputVersion='9007199254740993',specs=[dict(id='s',changeDatabaseConfig=dict(targets=subset,sheetSha256=SHA))])
         answers=[]

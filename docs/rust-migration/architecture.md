@@ -2562,3 +2562,9 @@ The prerequisite worker handles Redis attempts with a missing baseline
 source, sheet or release. Each terminal transition checks replica ownership.
 The cleaner fails a stale running attempt while a queued retry can be claimed
 by a new replica.
+
+### Review metadata failures
+
+Direct review targets with missing metadata fail before SQL analysis.
+The plan worker distinguishes missing schema from missing admin source
+and publishes the failure through GetPlanCheckRun.
