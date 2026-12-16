@@ -54,7 +54,7 @@ def verify(urls,license,number):
     import hashlib
     from verify_task_pg import admin_metadata
     base='INSERT INTO public.accounts (id, amount) VALUES (1, 1),(2, 2);'
-    multi=base.replace('accounts','ledger')+'\n'+base
+    multi="INSERT INTO public.ledger (id, enabled) VALUES (1, TRUE),(2, FALSE);\n"+base
     def report(text):
         digest=hashlib.sha256(text.encode()).hexdigest()
         return change(targets=['instances/checks/databases/alpha'],sheetSha256=digest)

@@ -3178,13 +3178,13 @@ release check support remain open. [CI on ae87d81](https://github.com/devsecopsl
 
 Plan reports and CheckRelease evaluate owner membership for bounded
 constant PostgreSQL projections. Other statement forms and connection
-modes remain open. Full CI pending.
+modes remain open. [CI on 73983eb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49924359544) passed all seven jobs in 0:28:16.
 
 ### 2026-12-17 InnoDB SQL summary reports
 
 MySQL and MariaDB constant batches are eligible for plan reports and
 release checks with a supported admin source. Nonconstant statements and
-engine-specific release rules remain open. Full CI pending.
+engine-specific release rules remain open. [CI on 73983eb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49924359544) passed all seven jobs in 0:28:16.
 
 ### 2026-12-17 INSERT VALUES summaries
 
@@ -3192,3 +3192,9 @@ Plan reports and versioned release checks count bounded INSERT VALUES
 batches for PostgreSQL, MySQL and MariaDB. Current reports supply
 approval variables for direct targets. Other DML estimates and
 over-limit release findings remain open. Full CI pending.
+
+### 2026-12-17 PostgreSQL VALUES review
+
+The PostgreSQL review worker resolves typed VALUES on synchronized
+tables. Reports and approval recognize the same literal boundaries.
+General expressions and unsupported schemas remain open. Full CI pending.

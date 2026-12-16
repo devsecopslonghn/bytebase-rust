@@ -2904,3 +2904,10 @@ Under the existing issue and plan locks, approval finding reads the
 finished generation and version. It binds reports by instance, database
 and sheet digest. Each changed table gets a separate CEL activation
 with the same total table rows and affected rows for that report.
+
+### PostgreSQL VALUES review
+
+The PostgreSQL VALUES parser returns borrowed column and literal pairs,
+a row count and the remaining input. Plan checks use the count.
+ReviewRun checks every value against each target catalog before it
+can supersede a finding. Approval uses the completed report.

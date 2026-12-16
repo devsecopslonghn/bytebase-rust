@@ -3176,3 +3176,11 @@ expressions, upserts and unhandled advisor rules outside this
 path. Counting never executes the supplied SQL.
 Defer approval for unsupported small sheets or missing report data.
 Using a partial set of variables could incorrectly select a fallback.
+
+### PostgreSQL VALUES review
+
+Consume string literals with doubled quotes before recognizing tuple
+and statement separators. Support explicit public tables, up to 16
+columns and 32 tuples per statement. Defer expressions, unresolved
+column types and default substitution during review. Conflict updates
+still require a validated key.

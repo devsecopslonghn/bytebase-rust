@@ -292,6 +292,13 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
             return false;
         }
         if !mysql && line.starts_with("INSERT INTO ") {
+            if let Some(insert) = crate::auth::projections::reports::review_insert(line) {
+                writes
+                    .entry(insert.table)
+                    .or_insert_with(Vec::new)
+                    .extend(insert.fields);
+                continue;
+            }
             let Some(insert) = upsert(line) else {
                 return false;
             };
@@ -868,6 +875,11 @@ mod tests {
                 &[db.into(), other.into()],
             )
         };
+        let batch = "INSERT INTO public.items (id, amount) VALUES (1, 7),(2, -9);";
+        assert!(check(batch, db));
+        assert!(check(&format!("{batch}\n{sql}"), db));
+        assert!(!check(batch, &db.replace("bigint", "text")));
+        assert!(!check(&batch.replace("-9", "FALSE"), db));
         assert!(check(sql, db));
         assert!(!check(sql, &db.replace("bigint", "text")));
         assert!(!check(sql, &db.replace("true", "false")));

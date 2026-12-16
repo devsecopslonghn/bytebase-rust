@@ -7155,7 +7155,7 @@ took 64 s. The debug build took 67 s. The debug comparison took
 34 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (582 passed, 5 ignored). One release build took 727 s.
 The 9 affected suites took 362 s on that release, with 251 paired
-cases, 76 Connect-Web calls and 2 Rust checks. Full CI pending.
+cases, 76 Connect-Web calls and 2 Rust checks. [CI on 73983eb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49924359544) passed all seven jobs in 0:28:16.
 
 Compared a login denied access to the database owner role and a subsequent
 membership grant. Checked persisted PlanCheckRun results and API reads, release
@@ -7173,7 +7173,7 @@ took 45 s. The debug build took 15 s. The debug comparison took
 67 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (582 passed, 5 ignored). One release build took 726 s.
 The 8 affected suites took 240 s on that release, with 458 paired
-cases, 164 Connect-Web calls and 44 Rust checks. Full CI pending.
+cases, 164 Connect-Web calls and 44 Rust checks. [CI on 73983eb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49924359544) passed all seven jobs in 0:28:16.
 
 The first MySQL debug comparison exposed a missing STATEMENT_TYPE_UNSPECIFIED. Kept this distinct classification for both InnoDB engines. Checked constant projections against synchronized project databases in
 the MySQL editor and MariaDB schema suites. Compared persisted plan reports,
@@ -7204,3 +7204,21 @@ PostgreSQL row count, Connect-Web binary and JSON reads, inline and
 referenced release files, anonymous denial, audit, unchanged release
 state and an empty PostgreSQL target after checks.
 See benchmarks/results/m2-insert-reports-* for timing and suite totals.
+
+### 2026-12-17 PostgreSQL VALUES review
+
+
+[CI 49929657085](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49929657085) on 9427d13d0921aad8bedac3c846c311d6448136f1 was pending at local freeze.
+
+On base 9427d13, incremental check took 3 s and 103 focused tests
+took 43 s. The debug build took 44 s. The debug comparison took
+78 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (586 passed, 5 ignored). One release build took 727 s.
+The 9 affected suites took 507 s, including licensed loopback tests, with 628 paired
+cases, 88 Connect-Web calls and 89 Rust checks. Full CI pending.
+
+Compared multi-row text with escaped quotes and nested punctuation,
+boolean and NULL values, and mixed write batches. Checked thread posting,
+retention, supersession, restart and approval selection. Licensed rule
+tests use the workspace loopback server and a temporary signing key.
+See benchmarks/results/m2-insert-review-* for timing and suite totals.

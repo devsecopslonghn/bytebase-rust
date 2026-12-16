@@ -145,7 +145,7 @@ def verify(urls,ports,number,managed_url):
     for url in urls:
         sql(url,"""UPDATE project SET setting=setting-'postgresDatabaseTenantMode' WHERE resource_id='alpha';
             UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"preview"') WHERE resource_id='ready'""")
-    sql(managed_url,'CREATE TABLE public.accounts(id integer PRIMARY KEY, amount integer)')
+    sql(managed_url,'CREATE TABLE public.accounts(id integer PRIMARY KEY, amount integer, label text)')
     metadata=dict(name='alpha',schemas=[dict(name='public',tables=[dict(name='accounts',rowCount='123')])])
     for url in urls:
         sql(url,f"UPDATE db_schema SET metadata='{json.dumps(metadata)}' WHERE instance='ready' AND db_name='alpha'")
@@ -161,12 +161,15 @@ def insert_reports(urls,ports,target,postgres=False):
     table='public.accounts' if postgres else 'accounts'
     first=f'INSERT INTO {table} (id, amount) VALUES (1, 7),(2, 9);'
     second=f'INSERT INTO {table} (id, amount) VALUES (3, -1);'
+    if postgres:
+        first="INSERT INTO public.accounts (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x');"
+        second="INSERT INTO public.accounts (id, amount) VALUES (3, -1);"
     statement=first.replace('accounts','ledger')+'\n'+second+'\n'+second.replace('(3, -1)','(4, 0)')
     digest=hashlib.sha256(statement.encode()).hexdigest()
     cfg=json.dumps(dict(specs=[change(targets=[target],sheetSha256=digest)]))
     headers={'Authorization':'Bearer '+jwt(OWNER)}
     for url in urls:
-        sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES (decode('{digest}','hex'),'{statement}') ON CONFLICT DO NOTHING;
+        sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES (decode('{digest}','hex'),$sheet${statement}$sheet$) ON CONFLICT DO NOTHING;
             INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{digest}','hex')) ON CONFLICT DO NOTHING;
             INSERT INTO plan(project,id,name,description,creator,config)
             VALUES ('alpha',941,'Insert report','','a@example.com','{cfg}');

@@ -411,6 +411,14 @@ def verify(root, urls, ports, source, scope=None):
         check(suffix[:-1]+" WHERE label IS NOT NULL;",0,supersededCount=1)
         check(amount[:-1]+" WHERE amount <> NULL;",1,postedCount=1)
         check("UPDATE public.accounts SET amount=amount / 5 WHERE amount IS NOT NULL;",0,supersededCount=1)
+        batch="INSERT INTO public.accounts (id, amount, label) VALUES (1, 2, 'O''Brien; x'), (2, -1, 'a),(');"
+        boolean="INSERT INTO public.flags(enabled) VALUES (TRUE), (FALSE), (NULL);"
+        check(batch,0)
+        check(batch+'\n'+update,1,postedCount=1)
+        check(batch+'\n'+update,1,keptCount=1)
+        check(batch+'\n'+boolean,0,supersededCount=1)
+        check(boolean+'\n'+DELETE,1,postedCount=1)
+        check("INSERT INTO public.accounts (id, label) VALUES (1, NULL);",0,supersededCount=1)
         # Resolve the conflict key on synchronized metadata before an
         # upsert can close an existing REQUIRE_WHERE thread.
         for url in urls:
@@ -419,6 +427,7 @@ def verify(root, urls, ports, source, scope=None):
                 WHERE instance='pg' AND db_name='app'""")
         upsert="INSERT INTO public.accounts (id, amount) VALUES (1, 42) ON CONFLICT (id) DO UPDATE SET amount=excluded.amount;"
         check(upsert,0)
+        check(batch+'\n'+upsert,0)
         check(upsert+'\n'+update,1,postedCount=1)
         check(upsert+'\n'+update,1,keptCount=1)
         check(upsert,0,supersededCount=1)

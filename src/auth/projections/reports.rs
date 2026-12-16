@@ -10,37 +10,127 @@ pub(in crate::auth) enum Batch {
     },
 }
 
+/// Validated VALUES tuples with borrowed literals for catalog checks.
+pub(in crate::auth) struct PgInsert<'a> {
+    pub table: &'a str,
+    pub fields: Vec<(&'a str, &'a str)>,
+    rows: usize,
+}
+
+// Return the unconsumed batch. Match one literal at a time so punctuation
+// inside a string never changes statement or tuple boundaries.
+fn pg_values(sql: &str) -> Option<(PgInsert<'_>, &str)> {
+    use regex::Regex;
+    use std::sync::LazyLock;
+    static HEADER: LazyLock<Regex> = LazyLock::new(|| {
+        let id = r"[a-z_][a-z_0-9]{0,62}";
+        Regex::new(&format!(
+            r"\AINSERT INTO public\.({id}) ?\(({id}(?:, ?{id}){{0,15}})\) VALUES "
+        ))
+        .unwrap()
+    });
+    static VALUE: LazyLock<Regex> = LazyLock::new(|| {
+        let text = crate::auth::rollouts::POSTGRES_TEXT;
+        Regex::new(&format!(
+            r"\A(?:-?(?:0|[1-9][0-9]{{0,8}})|TRUE|FALSE|NULL|DEFAULT|{text})"
+        ))
+        .unwrap()
+    });
+    let header = HEADER.captures(sql)?;
+    let table = header.get(1)?.as_str();
+    if !preview_identifier(table) {
+        return None;
+    }
+    let mut columns = Vec::new();
+    for name in header
+        .get(2)?
+        .as_str()
+        .split(',')
+        .map(str::trim_ascii_start)
+    {
+        if columns.contains(&name) || !preview_identifier(name) {
+            return None;
+        }
+        columns.push(name);
+    }
+    let mut rest = &sql[header.get(0)?.end()..];
+    let mut fields = Vec::new();
+    let mut rows = 0;
+    loop {
+        if rows == 32 {
+            return None;
+        }
+        rest = rest.strip_prefix('(')?;
+        for (i, &name) in columns.iter().enumerate() {
+            if i != 0 {
+                rest = rest.strip_prefix(',')?;
+            }
+            rest = rest.strip_prefix(' ').unwrap_or(rest);
+            let value = VALUE.find(rest)?.as_str();
+            if value == "DEFAULT" && name == "id" {
+                return None;
+            }
+            fields.push((name, value));
+            rest = &rest[value.len()..];
+        }
+        rest = rest.strip_prefix(')')?;
+        rows += 1;
+        let Some(next) = rest.strip_prefix(',') else {
+            break;
+        };
+        rest = next.strip_prefix(' ').unwrap_or(next);
+    }
+    Some((
+        PgInsert {
+            table,
+            fields,
+            rows,
+        },
+        rest,
+    ))
+}
+
+pub(in crate::auth) fn review_insert(line: &str) -> Option<PgInsert<'_>> {
+    let (insert, tail) = pg_values(line)?;
+    (tail == ";" && !insert.fields.iter().any(|(_, v)| *v == "DEFAULT")).then_some(insert)
+}
+
 impl Batch {
     pub(in crate::auth) fn parse(sql: &str) -> Option<Self> {
         if super::constant_projections(sql) {
             return Some(Self::Constants);
         }
-        // Only the integer VALUES grammar can reach the counter. No comments,
-        // strings, nested expressions or upsert clauses can hide delimiters.
-        let sql = sql.trim_matches([' ', '\t', '\r', '\n']);
-        let postgres = sql.starts_with("INSERT INTO public.");
+        let mut rest = sql.trim_matches([' ', '\t', '\r', '\n']);
+        let postgres = rest.starts_with("INSERT INTO public.");
         let mut tables = Vec::new();
         let mut rows = 0;
-        for (index, stmt) in sql.strip_suffix(';').unwrap_or(sql).split(';').enumerate() {
-            if index >= 32 {
+        while !rest.is_empty() {
+            if tables.len() == 32 {
                 return None;
             }
-            let stmt = stmt.trim_matches([' ', '\t', '\r', '\n']);
-            let normalized;
-            let body = if postgres {
-                normalized = format!("INSERT INTO {}", stmt.strip_prefix("INSERT INTO public.")?);
-                &normalized
+            if postgres {
+                let (insert, tail) = pg_values(rest)?;
+                rows += insert.rows;
+                tables.push(insert.table.to_owned());
+                rest = tail;
             } else {
-                stmt
-            };
-            let (name, columns) = mysql_insert(body)?;
-            if postgres
-                && (!preview_identifier(name) || !columns.into_iter().all(preview_identifier))
-            {
-                return None;
+                // MySQL accepts only integer and DEFAULT values here.
+                let end = rest.find(';').unwrap_or(rest.len());
+                let body = rest[..end].trim_ascii_end();
+                let (table, _) = mysql_insert(body)?;
+                tables.push(table.to_owned());
+                rows += body.matches("),").count() + 1;
+                rest = &rest[end..];
             }
-            tables.push(name.to_owned());
-            rows += body.matches("),").count() + 1;
+            rest = rest.trim_start_matches([' ', '\t', '\r', '\n']);
+            if !rest.is_empty() {
+                rest = rest
+                    .strip_prefix(';')?
+                    .trim_start_matches([' ', '\t', '\r', '\n']);
+            }
+        }
+        if tables.is_empty() {
+            return None;
         }
         tables.sort_unstable();
         tables.dedup();
@@ -78,6 +168,33 @@ impl Batch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pg_values_preserve_tuple_and_statement_boundaries() {
+        let sql = "INSERT INTO public.items (label, flag) VALUES ('a),(''x;y', TRUE), ('',FALSE);";
+        let insert = review_insert(sql).unwrap();
+        assert_eq!(insert.fields[0], ("label", "'a),(''x;y'"));
+        assert_eq!(insert.fields.len(), 4);
+        assert_eq!(
+            Batch::parse(&sql.repeat(2))
+                .unwrap()
+                .affected_rows("POSTGRES"),
+            Some(4)
+        );
+        for bad in [
+            sql.replace("TRUE", "now()"),
+            sql.replace("flag", "label"),
+            sql.replace("FALSE", "FALSE,NULL"),
+            sql.replace("TRUE", "1.5"),
+            sql.replace("''x", "'x"),
+            sql.replace(";", ";DELETE FROM x;"),
+            sql.replace("''", "'\\x'"),
+        ] {
+            assert!(Batch::parse(&bad).is_none(), "{bad}");
+        }
+        assert!(review_insert(&sql.repeat(2)).is_none());
+        assert!(review_insert(&sql.replace("FALSE", "DEFAULT")).is_none());
+    }
 
     #[test]
     fn count_complete_values_batches_for_the_target_dialect() {
