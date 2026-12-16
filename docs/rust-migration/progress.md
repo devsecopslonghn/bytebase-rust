@@ -3134,3 +3134,7 @@ Full CI pending.
 
 PostgreSQL editor statements pipeline description and execution. The
 audit serializer omits rows before JSON conversion. Full CI pending.
+
+### 2026-12-17 SQL editor pilot after request changes
+
+Repeated the one-client PostgreSQL pilot and preserved both raw datasets. Full CI pending.

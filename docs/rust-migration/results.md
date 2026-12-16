@@ -6997,3 +6997,36 @@ Compared query results and redacted audit across the SQL editor, grants,
 catalog reads, schema export, revisions and changelog. The MySQL and MariaDB
 suites used --editor-only and --schema-only respectively.
 See benchmarks/results/m2-editor-roundtrips-* for timing and suite totals.
+
+### 2026-12-17 SQL editor pilot after request changes
+
+Repeated measure_sql_query.py on c7b302db35341b4e549fb3332b06577dcf247a02 with the same
+Go binary, script, statement, target version, toolchains, release flags and
+measurement procedure as the PostgreSQL SQL editor pilot. Five alternating
+pairs took 56 s. All 2,200 replies matched the earlier normalized
+response and every request left history and a redacted audit record.
+
+| Metric | Earlier Go | Earlier Rust | Go median (range) | Rust median (range) | (Go − Rust) / Go |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| idle_pss_kib | 340327.00 | 24543.00 | 340461.00 (340114.00 to 342235.00) | 25193.00 (24912.00 to 25324.00) | 92.6% |
+| median_pss_kib | 412988.00 | 32449.00 | 429698.00 (411838.00 to 432255.00) | 32448.00 (32203.50 to 33197.00) | 92.45% |
+| sampled_peak_pss_kib | 488836.00 | 32507.00 | 474093.00 (473298.00 to 478023.00) | 32656.00 (32228.00 to 33233.00) | 93.11% |
+| idle_rss_kib | 341944.00 | 26664.00 | 342108.00 (341816.00 to 343912.00) | 27256.00 (27024.00 to 27392.00) | 92.03% |
+| median_rss_kib | 414664.00 | 34570.00 | 431400.00 (413404.00 to 433902.00) | 34602.00 (34316.00 to 35260.00) | 91.98% |
+| sampled_peak_rss_kib | 490512.00 | 34624.00 | 475740.00 (475000.00 to 479700.00) | 34672.00 (34340.00 to 35296.00) | 92.71% |
+| cpu_ms_per_request | 8.15 | 7.55 | 7.60 (7.55 to 8.15) | 7.40 (7.40 to 7.45) | 2.63% |
+| p50_us | 12790.00 | 14688.00 | 12795.00 (12771.00 to 12840.00) | 14125.00 (13977.00 to 14151.00) | -10.39% |
+| p95_us | 13610.00 | 15256.00 | 13573.00 (13374.00 to 13876.00) | 14761.00 (14565.00 to 14880.00) | -8.75% |
+| p99_us | 15254.00 | 15711.00 | 14140.00 (14123.00 to 17473.00) | 15232.00 (14974.00 to 15605.00) | -7.72% |
+| requests_per_second | 75.56 | 67.43 | 75.84 (75.69 to 76.12) | 69.97 (69.62 to 70.79) | 7.73% |
+
+Rust p95 fell from 15.256 ms to 14.761 ms across these samples while Go
+p95 moved from 13.610 ms to 13.573 ms. Rust throughput rose from 67.43
+to 69.97 requests per second. The remaining gap in this run was 7.73%
+lower throughput and 8.75% higher p95 than Go. Median PSS stayed near
+32 MiB for Rust. This measurement does not isolate individual changes.
+
+Positive percentages indicate a lower Rust value, including lower throughput.
+The two runs used separate application processes and separate synthetic
+databases. Differences between runs include host variation. Raw samples
+are in benchmarks/results/sql-query-roundtrips.json. Full CI pending.
