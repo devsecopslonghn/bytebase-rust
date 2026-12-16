@@ -712,7 +712,9 @@ def backups(root,prefix,go,rust,ports,cancel_only):
     return records
 
 
-def create_databases(root,prefix,go,rust,ports):
+def create_databases(root,prefix,go,rust,ports,engine='MYSQL'):
+    assert engine in ('MYSQL','MARIADB')
+    client = 'mariadb' if engine=='MARIADB' else 'mysql'
     from contextlib import ExitStack
     from verify_rollout_database import seed_worker,request_database,observe_worker,cancel_waiting,restart_creation
     records=[]
@@ -721,7 +723,7 @@ def create_databases(root,prefix,go,rust,ports):
         for number in ports:
             def lookup(name,number=number):
                 assert name.isalnum()
-                return subprocess.check_output([prefix/'bin/mysql','--no-defaults','--protocol=TCP',
+                return subprocess.check_output([prefix/'bin'/client,'--no-defaults','--protocol=TCP',
                     '-h127.0.0.1','-P'+number,'-upreview','--batch','-N','-e',
                     f"SELECT DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='{name}'"],
                     text=True,timeout=10,env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),
@@ -733,7 +735,7 @@ def create_databases(root,prefix,go,rust,ports):
         meta.mkdir()
         urls,g,r=stack.enter_context(servers(meta,go,rust,prefix='mysql-worker',after_stop=restart))
         for url,(number,_) in zip(urls,managed):
-            seed_worker(url,number,'MYSQL')
+            seed_worker(url,number,engine)
         for plan,name,opts in [(301,'sales',{}),(302,'teamops',dict(scoped=True,environment='test')),
                                (303,'other',{}),(304,'rejected',{}),(305,'reserved',{}),(306,'sales',{})]:
             states=[]

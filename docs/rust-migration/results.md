@@ -5921,3 +5921,27 @@ metadata, DDL reads, SDL errors and four restored tables. Repeated sync
 after dropping a key and a check, then tested snapshot preservation on
 a non-InnoDB table. The local MySQL comparison uses --editor-only.
 See benchmarks/results/m2-mariadb-constraints-* for timing and suite totals.
+
+### 2026-12-16 MariaDB creation worker
+
+The parent 0a1c2a9 has local evidence. Its integration revision was e9aa437.
+
+[CI 49686721799](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49686721799) passed all seven jobs on
+e9aa43794134e477983f85eb2bfe48e806b3516d in 30 min 0 s.
+
+On base e9aa437, incremental check took 3 s and 4 focused tests
+took 37 s. The debug build took 42 s. The debug comparison took
+13 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (537 passed, 5 ignored). One release build took 699 s.
+The 5 affected suites took 131 s on that release, with 160 paired
+cases, 36 Connect-Web calls and 20 Rust checks. Full CI pending.
+
+Compared shared and project creation, duplicate names, failed
+reservations, cancellation and restart after managed DDL on two
+MariaDB targets. The local MySQL check uses --create-only.
+
+CI 49680215566 took 30 min 6 s. Catalog ran for 18 min 19 s and probes
+for 18 min 9 s, while identity took 12 min 26 s. Move the user lifecycle
+checks and database sync to identity. All verifier commands and artifact
+steps are retained. The new schedule still needs measurement.
+See benchmarks/results/m2-mariadb-create-* for timing and suite totals.

@@ -3,7 +3,7 @@
     "rust_guards": 17,
     "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 89,
+    "cases": 97,
     "status": "passed",
     "services_cleaned": true
   },
@@ -5287,6 +5287,276 @@
         },
         "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\n--\n-- Table structure for `children`\n--\nCREATE TABLE `children` (\n  `id` int NOT NULL,\n  `tenant` int DEFAULT NULL,\n  `code` int DEFAULT NULL,\n  `qty` int NOT NULL CHECK (`qty` > 0),\n  `cap` int NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `by_parent` (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `parents`\n--\nCREATE TABLE `parents` (\n  `tenant` int NOT NULL,\n  `code` int NOT NULL,\n  PRIMARY KEY (`tenant`, `code`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `sample`\n--\nCREATE TABLE `sample` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `qty` int NOT NULL DEFAULT 7,\n  `note` varchar(40) DEFAULT 'hello',\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\n--\n-- Table structure for `unkeyed`\n--\nCREATE TABLE `unkeyed` (\n  `a` bigint DEFAULT NULL,\n  `b` char DEFAULT NULL,\n  `c` decimal(8,2) DEFAULT -4.25\n) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;\n\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
         {}
+      ]
+    },
+    {
+      "name": "sales",
+      "run": [
+        "DONE",
+        {},
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {
+          "syncStatus": "SYNC_STATUS_OK",
+          "lastSyncTime": "<timestamp>"
+        }
+      ],
+      "schema": [
+        {
+          "name": "sales",
+          "schemas": [
+            {}
+          ],
+          "characterSet": "utf8mb4",
+          "collation": "utf8mb4_bin"
+        },
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+        true
+      ],
+      "history": 0,
+      "changelog": 0,
+      "owner": "utf8mb4_bin",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "teamops",
+      "run": [
+        "DONE",
+        {},
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        "test",
+        false,
+        {
+          "syncStatus": "SYNC_STATUS_OK",
+          "lastSyncTime": "<timestamp>"
+        }
+      ],
+      "schema": [
+        {
+          "name": "teamops",
+          "schemas": [
+            {}
+          ],
+          "characterSet": "utf8mb4",
+          "collation": "utf8mb4_bin"
+        },
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+        true
+      ],
+      "history": 0,
+      "changelog": 0,
+      "owner": "utf8mb4_bin",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ],
+        [
+          "/bytebase.v1.RolloutService/BatchRunTasks",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "other",
+      "run": [
+        "FAILED",
+        {
+          "detail": "a database with this name already belongs to another project on this instance"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "hidden",
+        null,
+        false,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "rejected",
+      "run": [
+        "FAILED",
+        {
+          "detail": "ERROR: reservation rejected (SQLSTATE P0001)"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": null,
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "reserved",
+      "run": [
+        "FAILED",
+        {
+          "detail": "a database with this name already belongs to another project on this instance"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "hidden",
+        null,
+        true,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "sales",
+      "run": [
+        "FAILED",
+        {
+          "detail": "Error 1007 (HY000): Can't create database 'sales'; database exists"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {}
+      ],
+      "schema": [
+        {
+          "name": "sales",
+          "schemas": [
+            {}
+          ],
+          "characterSet": "utf8mb4",
+          "collation": "utf8mb4_bin"
+        },
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+        true
+      ],
+      "history": 0,
+      "changelog": 0,
+      "owner": "utf8mb4_bin",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "cancel during ownership lock",
+      "run": [
+        "CANCELED",
+        {},
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ],
+        [
+          "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "creation interrupted during sync",
+      "run": [
+        "FAILED",
+        {
+          "detail": "Task run abandoned: owning replica stopped responding"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "utf8mb4_bin",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
       ]
     }
   ],

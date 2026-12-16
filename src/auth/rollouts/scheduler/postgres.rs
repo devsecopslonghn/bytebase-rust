@@ -51,7 +51,8 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  LEFT JOIN sheet_blob b ON b.sha256=ref.sha256
  LEFT JOIN release v ON v.project=t.project AND NOT v.deleted
     AND t.payload->>'release'='projects/'||t.project||'/releases/'||v.release_id
- WHERE r.status='AVAILABLE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL')
+ WHERE r.status='AVAILABLE' AND (i.metadata->>'engine' IN ('POSTGRES','MYSQL')
+   OR (i.metadata->>'engine'='MARIADB' AND t.type='DATABASE_CREATE'))
  AND ((t.type='DATABASE_MIGRATE' AND d.instance IS NOT NULL AND t.environment=COALESCE(d.environment,i.environment))
    OR (t.type='DATABASE_CREATE' AND t.db_name IS NOT NULL AND t.environment IS NOT NULL
        AND octet_length(pl.config::text)<=32768 AND NOT t.payload ? 'release'
@@ -166,7 +167,10 @@ impl Attempt {
             .clone();
         let database: String = row.get(5);
         let id: i64 = row.get(1);
-        let config = if meta["engine"] == "MYSQL" {
+        let config = if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
+            if meta["engine"] == "MARIADB" && !matches!(work, Work::Create(_)) {
+                return None;
+            }
             if !matches!(work, Work::Create(_) | Work::Mysql(_) | Work::Versioned(_)) {
                 return None;
             }

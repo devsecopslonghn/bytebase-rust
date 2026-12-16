@@ -2491,3 +2491,9 @@ in stored defaults and renders ignored indexes with IGNORED.
 The MariaDB constraint reader uses CHECK_CONSTRAINTS directly.
 Column checks have the same name as their column. Both the dump and
 GetSchemaString emit them inline and keep named table checks separate.
+
+### MariaDB creation worker
+
+The scheduler admits MariaDB for DATABASE_CREATE. The worker verifies
+the plan and sheet before claiming the run and uses the MariaDB schema
+reader after executing the managed statement.

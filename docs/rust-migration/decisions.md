@@ -2771,3 +2771,9 @@ Preserve the engine default for referential actions. MariaDB omits
 RESTRICT and MySQL omits NO ACTION. Retain the pinned Go capability
 error for MariaDB SDL and reject cross-database foreign keys before
 changing a snapshot.
+
+### MariaDB creation worker
+
+Keep migration tasks outside the MariaDB creation path. Check collation
+support before claiming a task. Test a crash between the target commit
+and the projection using separate disposable servers for Go and Rust.

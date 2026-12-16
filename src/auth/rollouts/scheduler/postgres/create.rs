@@ -6,7 +6,7 @@ use crate::store::schema_history::Database as Projection;
 
 enum Commands {
     Postgres([String; 2]),
-    Mysql(String),
+    Mysql { sql: String, maria: bool },
 }
 
 pub(super) struct Database {
@@ -53,15 +53,19 @@ impl Database {
         }
         let commands = match meta["engine"].as_str()? {
             "POSTGRES" => Commands::Postgres(commands(cfg, row.get(5), script)?),
-            "MYSQL" => Commands::Mysql(mysql_command(
-                cfg,
-                row.get(5),
-                script,
-                meta["mysqlLowerCaseTableNames"]
-                    .as_i64()
-                    .unwrap_or_default()
-                    != 0,
-            )?),
+            engine @ ("MYSQL" | "MARIADB") => Commands::Mysql {
+                maria: engine == "MARIADB",
+                sql: mysql_command(
+                    engine,
+                    cfg,
+                    row.get(5),
+                    script,
+                    meta["mysqlLowerCaseTableNames"]
+                        .as_i64()
+                        .unwrap_or_default()
+                        != 0,
+                )?,
+            },
             _ => return None,
         };
         let versions: Vec<String> = row.get(15);
@@ -135,7 +139,9 @@ impl Database {
     ) -> Result<(), Error> {
         self.reserve(job, db).await?;
         let commands = match &self.commands {
-            Commands::Mysql(sql) => return mysql_create(job, db, secret, sql, cancel).await,
+            Commands::Mysql { sql, maria } => {
+                return mysql_create(job, db, secret, sql, *maria, cancel).await;
+            }
             Commands::Postgres(commands) => commands,
         };
         let (client, tls) = job.connect_target(secret).await?;
@@ -208,7 +214,13 @@ impl Database {
 
 // Character set and collation are emitted as bare tokens by the sheet
 // generator. Validate them independently before comparing the entire sheet.
-fn mysql_command(cfg: &Value, name: &str, script: &str, lower: bool) -> Option<String> {
+fn mysql_command(
+    engine: &str,
+    cfg: &Value,
+    name: &str,
+    script: &str,
+    lower: bool,
+) -> Option<String> {
     if name.is_empty()
         || name.len() > 64
         || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
@@ -216,6 +228,7 @@ fn mysql_command(cfg: &Value, name: &str, script: &str, lower: bool) -> Option<S
             name.to_ascii_lowercase().as_str(),
             "mysql" | "sys" | "information_schema" | "performance_schema" | "bbdataarchive"
         )
+        || (engine == "MARIADB" && cfg["collation"] == "utf8mb4_0900_ai_ci")
         || cfg["characterSet"] != "utf8mb4"
         || !matches!(
             cfg["collation"].as_str()?,
@@ -224,7 +237,7 @@ fn mysql_command(cfg: &Value, name: &str, script: &str, lower: bool) -> Option<S
     {
         return None;
     }
-    let (db, expected) = statement("MYSQL", cfg, lower, "").ok()?;
+    let (db, expected) = statement(engine, cfg, lower, "").ok()?;
     (db == name && expected == script).then_some(expected)
 }
 
@@ -233,6 +246,7 @@ async fn mysql_create(
     db: &mut Client,
     secret: &str,
     sql: &str,
+    maria: bool,
     mut cancel: oneshot::Receiver<()>,
 ) -> Result<(), Error> {
     use crate::auth::instances::mysql;
@@ -266,9 +280,10 @@ async fn mysql_create(
     // Retry a failed read through the existing scoped sync queue.
     let sync = async {
         let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await.ok()?.get(0);
-        let snapshot = mysql::read_schema(&job.source, secret, &job.database, backup)
-            .await
-            .ok()?;
+        let snapshot =
+            mysql::read_schema_for_engine(maria, &job.source, secret, &job.database, backup)
+                .await
+                .ok()?;
         Projection {
             instance: &job.instance,
             name: &job.database,
@@ -321,16 +336,31 @@ mod tests {
         let mut cfg = serde_json::json!({"database":"Sales","characterSet":"utf8mb4","collation":"utf8mb4_bin"});
         let (_, sql) = statement("MYSQL", &cfg, true, "").unwrap();
         assert_eq!(
-            mysql_command(&cfg, "sales", &sql, true).as_deref(),
+            mysql_command("MYSQL", &cfg, "sales", &sql, true).as_deref(),
             Some(sql.as_str())
         );
-        assert!(mysql_command(&cfg, "Sales", &sql, true).is_none());
-        assert!(mysql_command(&cfg, "sales", &format!("{sql} SELECT 1;"), true).is_none());
+        assert!(mysql_command("MYSQL", &cfg, "Sales", &sql, true).is_none());
+        assert!(mysql_command("MYSQL", &cfg, "sales", &format!("{sql} SELECT 1;"), true).is_none());
         cfg["collation"] = "utf8mb4_bin; SELECT 1".into();
         let (_, sql) = statement("MYSQL", &cfg, true, "").unwrap();
-        assert!(mysql_command(&cfg, "sales", &sql, true).is_none());
+        assert!(mysql_command("MYSQL", &cfg, "sales", &sql, true).is_none());
     }
 
+    #[test]
+    fn maria_rejects_mysql_only_collations() {
+        let mut cfg = serde_json::json!({"database":"Sales","characterSet":"utf8mb4","collation":"utf8mb4_0900_ai_ci"});
+        let (_, sql) = statement("MARIADB", &cfg, true, "").unwrap();
+        assert!(mysql_command("MARIADB", &cfg, "sales", &sql, true).is_none());
+        cfg["collation"] = "utf8mb4_bin".into();
+        let (_, sql) = statement("MARIADB", &cfg, true, "").unwrap();
+        assert_eq!(
+            mysql_command("MARIADB", &cfg, "sales", &sql, true).as_deref(),
+            Some(sql.as_str())
+        );
+        assert!(
+            mysql_command("MARIADB", &cfg, "sales", &format!("{sql} SELECT 1;"), true).is_none()
+        );
+    }
     #[test]
     fn only_reconstructed_postgres_database_sheets_are_admitted() {
         let cfg =

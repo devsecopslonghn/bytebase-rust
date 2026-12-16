@@ -2888,3 +2888,8 @@ Foreign keys, checks, views and general SQL remain open. Full CI pending.
 MariaDB supports same-database composite references, checks and
 bounded DDL reads. Cross-database keys, views, routines and general SQL
 remain open. Full CI pending.
+
+### 2026-12-16 MariaDB creation worker
+
+The task executor supports bounded MariaDB creation. General DDL,
+DML and versioned releases on MariaDB remain open. Full CI pending.
