@@ -119,15 +119,24 @@ DEFAULT_CASES={
 }
 
 
+SYNCED=deepcopy(BASE)
+SYNCED.update(owner='preview',characterSet='UTF8',collation='C',searchPath='"$user", public')
+SYNCED['schemas'][0].update(owner='pg_database_owner',comment='standard public schema')
+SYNCED['schemas'][0]['tables'][0].update(owner='preview',dataSize='8192')
+SYNCED['schemas'][0]['tables'][0]['columns'][0]['notNullConstraintName']='reports_id_not_null'
+SYNCED_NAME=DIFF.replace('current','synced')
+
+
 def seed_diff(urls):
     for url in urls:
         sql(url,f"""INSERT INTO instance(resource_id,workspace,project,metadata) VALUES
                 ('owned','ws-a','alpha','{{"engine":"POSTGRES"}}');
             INSERT INTO db(instance,name,project) VALUES
-                ('shared','current','alpha'),('owned','current','alpha'),('shared','blank','alpha'),('shared','preset','alpha');
+                ('shared','current','alpha'),('owned','current','alpha'),('shared','blank','alpha'),('shared','preset','alpha'),('shared','synced','alpha');
             INSERT INTO db_schema(instance,db_name,metadata) VALUES
                 ('shared','current','{json.dumps(BASE)}'),('owned','current','{json.dumps(BASE)}'),
                 ('shared','blank','{json.dumps(model())}'),
+                ('shared','synced','{json.dumps(SYNCED)}'),
                 ('shared','preset',$doc${json.dumps(PRESET)}$doc$);
             INSERT INTO sync_history(resource_id,instance,db_name,metadata) VALUES
                 ('past','shared','current','{json.dumps(model())}'),
@@ -176,6 +185,8 @@ def diff_cases():
         ('other workspace',DIFF,'instances/foreign/databases/other/changelogs/private',False)]:
         yield label,'DiffSchema',name,dict(changelog=target),OWNER,rest
     for label,name,columns,rest in [
+        ('synced typed',SYNCED_NAME,TYPED_SDL,False),
+        ('synced comment',SYNCED_NAME,'id integer NOT NULL',True),
         ('typed raw',DIFF,TYPED_SDL,False),('typed raw create',BEFORE,TYPED_SDL,True),
         ('typed raw unchanged',TYPED_LOG,TYPED_SDL,False),
         ('raw equal',DIFF,'id integer NOT NULL',False),
@@ -207,6 +218,7 @@ def apply_diffs(records):
     examples={
         'typed add':(BASE,TYPED),'typed create':(model(),TYPED),
         'typed raw':(BASE,TYPED),'typed raw create':(model(),TYPED),
+        'synced typed':(BASE,TYPED),'synced comment':(BASE,BASE),
         'typed history':(BASE,TYPED),'typed reverse':(TYPED,BASE),
         'add nullable':(BASE,NEXT),
         'add required':(BASE,model(ID,('active','boolean',False))),
@@ -259,6 +271,8 @@ def verify_diff(urls,ports):
     for label,*args in diff_cases():
         a,b=[diff_call(port,*args) for port in ports]
         assert a==b,(label,a,b)
+        if label in ('synced typed','synced comment'):
+            assert a['status']==200 and a['body']['diff'].endswith('COMMENT ON SCHEMA "public" IS NULL'),a
         if label=='typed raw unchanged':
             assert a['status']==200 and not a['body'].get('diff'),a
         records.append(dict(name=label,reply=a))

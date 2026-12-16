@@ -474,7 +474,10 @@
         "DatabaseMigrateExecutor.backupData",
         "Syncer.GetInstanceMeta",
         "InstanceService.ListInstanceDatabase",
-        "redisTopology"
+        "redisTopology",
+        "DatabaseService.DiffSchema",
+        "DatabaseMigrateExecutor.runDeclarativeRelease",
+        "SDLMigration"
       ],
       "contracts": [
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
@@ -504,7 +507,8 @@
         "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
         "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
-        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys."
+        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys.",
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -538,7 +542,8 @@
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/instances/preview.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
-        "src/auth/instances/redis.rs"
+        "src/auth/instances/redis.rs",
+        "src/auth/rollouts/scheduler/postgres/declarative.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -588,7 +593,9 @@
         "benchmarks/results/m2-mariadb-generated-affected.json",
         "benchmarks/results/m2-mariadb-temporal-affected.json",
         "benchmarks/verify_redis_discovery.py",
-        "benchmarks/results/m2-redis-discovery-affected.json"
+        "benchmarks/results/m2-redis-discovery-affected.json",
+        "benchmarks/verify_task_versioned.py",
+        "benchmarks/results/m2-sdl-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -1430,7 +1437,8 @@
         "frontend/src/stores/app/release.ts",
         "backend/runner/taskrun/database_migrate_executor.go",
         "backend/common/resource_name.go",
-        "backend/store/release.go"
+        "backend/store/release.go",
+        "backend/api/v1/database_service.go"
       ],
       "source_symbols": [
         "ReleaseService",
@@ -1446,13 +1454,15 @@
         "DatabaseMigrateExecutor.runDeclarativeRelease",
         "GetProjectReleaseID",
         "Store.GetRelease",
-        "SDLMigration"
+        "SDLMigration",
+        "DatabaseService.DiffSchema"
       ],
       "contracts": [
         "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open.",
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
-        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction."
+        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1468,7 +1478,8 @@
         "src/auth/service.rs",
         "src/auth/rollouts/scheduler/executor.rs",
         "src/auth/rollouts/scheduler/postgres/declarative.rs",
-        "src/auth/rollouts/scheduler/postgres/execute.rs"
+        "src/auth/rollouts/scheduler/postgres/execute.rs",
+        "src/auth/database/diff.rs"
       ],
       "checks": [
         "benchmarks/verify_releases.py",
@@ -1478,7 +1489,9 @@
         "benchmarks/results/m2-task-release-validation-affected.json",
         "benchmarks/verify_task_versioned.py",
         "benchmarks/results/m2-declarative-postgres-affected.json",
-        "benchmarks/results/m2-declarative-baseline-affected.json"
+        "benchmarks/results/m2-declarative-baseline-affected.json",
+        "benchmarks/verify_database_metadata.py",
+        "benchmarks/results/m2-sdl-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -1651,7 +1664,8 @@
         "backend/plugin/parser/engines_test.go",
         "backend/runner/schemasync/syncer.go",
         "backend/runner/taskrun/rollout_creator.go",
-        "backend/runner/reviewrun/scheduler.go"
+        "backend/runner/reviewrun/scheduler.go",
+        "backend/api/v1/database_service.go"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1708,7 +1722,8 @@
         "DatabaseMigrateExecutor.runDeclarativeRelease",
         "GetProjectReleaseID",
         "Store.GetRelease",
-        "SDLMigration"
+        "SDLMigration",
+        "DatabaseService.DiffSchema"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1754,7 +1769,8 @@
         "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets.",
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
-        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction."
+        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1805,7 +1821,8 @@
         "src/auth/rollouts/sheet.rs",
         "src/auth/review_run/worker/rules.rs",
         "src/auth/rollouts/create/automatic.rs",
-        "src/auth/rollouts/scheduler/postgres/declarative.rs"
+        "src/auth/rollouts/scheduler/postgres/declarative.rs",
+        "src/auth/database/diff.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1883,7 +1900,9 @@
         "benchmarks/results/m2-rollout-thread-hold-affected.json",
         "benchmarks/results/m2-task-release-validation-affected.json",
         "benchmarks/results/m2-declarative-postgres-affected.json",
-        "benchmarks/results/m2-declarative-baseline-affected.json"
+        "benchmarks/results/m2-declarative-baseline-affected.json",
+        "benchmarks/verify_database_metadata.py",
+        "benchmarks/results/m2-sdl-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -3475,7 +3494,8 @@
         "DatabaseMigrateExecutor.runDeclarativeRelease",
         "GetProjectReleaseID",
         "Store.GetRelease",
-        "SDLMigration"
+        "SDLMigration",
+        "DatabaseService.DiffSchema"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3541,7 +3561,8 @@
         "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup.",
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
-        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction."
+        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
       ],
       "dependencies": [
         "metadata",
@@ -3696,7 +3717,8 @@
         "benchmarks/results/m2-task-admin-source-affected.json",
         "benchmarks/results/m2-task-release-validation-affected.json",
         "benchmarks/results/m2-declarative-postgres-affected.json",
-        "benchmarks/results/m2-declarative-baseline-affected.json"
+        "benchmarks/results/m2-declarative-baseline-affected.json",
+        "benchmarks/results/m2-sdl-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -4405,7 +4427,8 @@
         "Export",
         "DiffMetadata",
         "DatabaseMigrateExecutor.runDeclarativeRelease",
-        "SDLMigration"
+        "SDLMigration",
+        "DatabaseService.DiffSchema"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4425,7 +4448,8 @@
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
         "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
-        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction."
+        "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4490,7 +4514,8 @@
         "benchmarks/results/m2-pg18-preview-affected.json",
         "benchmarks/verify_task_versioned.py",
         "benchmarks/results/m2-declarative-postgres-affected.json",
-        "benchmarks/results/m2-declarative-baseline-affected.json"
+        "benchmarks/results/m2-declarative-baseline-affected.json",
+        "benchmarks/results/m2-sdl-preview-affected.json"
       ],
       "status": "implementing"
     },

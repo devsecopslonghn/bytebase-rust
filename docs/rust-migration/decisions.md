@@ -2951,3 +2951,11 @@ Only the exact PostgreSQL default public schema comment can be cleared
 by the bounded diff. Reject other comments, column changes and drops.
 Preserve failed attempts in history and advance the release pointer only
 after successful execution and synchronization.
+
+### Shared PostgreSQL declarative previews and execution
+
+Require all existing columns in order, unchanged, before generating
+executable SQL. Restrict task declarations to 16 columns with known
+scalar types. Reject unrecognized objects, custom constraints, defaults
+and comments other than the standard public schema text. Broader editor
+previews remain separate from executable task eligibility.

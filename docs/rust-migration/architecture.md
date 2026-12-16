@@ -2676,3 +2676,11 @@ will be recorded as the baseline. Later releases require agreement
 between stored and live schema changes. The worker validates the full
 declaration before claiming the task. It logs each generated command
 separately and executes all commands inside one managed transaction.
+
+### Shared PostgreSQL declarative previews and execution
+
+PostgreSQL DiffSchema and declarative tasks share a parser for one
+public table and a renderer that returns an ordered statement list.
+For additive changes, a synchronized source can retain database, schema
+and table ownership context omitted from raw SDL. The RPC joins statements
+for display. The executor preserves the same bytes in its command logs.

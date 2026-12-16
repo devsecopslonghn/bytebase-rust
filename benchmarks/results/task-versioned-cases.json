@@ -215,7 +215,8 @@
             }
           }
         ]
-      }
+      },
+      "preview": "CREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text\n)"
     },
     {
       "run": [
@@ -384,7 +385,8 @@
             }
           }
         ]
-      }
+      },
+      "preview": ""
     },
     {
       "run": [
@@ -647,7 +649,8 @@
             }
           }
         ]
-      }
+      },
+      "preview": "ALTER TABLE public.accounts ADD COLUMN num integer NOT NULL"
     },
     {
       "run": [
@@ -960,7 +963,8 @@
             }
           }
         ]
-      }
+      },
+      "preview": "ALTER TABLE public.accounts ADD COLUMN num integer"
     },
     {
       "denied": {
@@ -1431,7 +1435,8 @@
             }
           }
         ]
-      }
+      },
+      "preview": ""
     },
     {
       "run": [
@@ -1464,7 +1469,7 @@
         {
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
-            "statement": "ALTER TABLE public.accounts ADD COLUMN tag text;"
+            "statement": "ALTER TABLE public.accounts ADD COLUMN tag character varying(24);"
           }
         },
         {
@@ -1709,7 +1714,7 @@
             "logTime": "recorded",
             "commandExecute": {
               "logTime": "recorded",
-              "statement": "ALTER TABLE public.accounts ADD COLUMN tag text;",
+              "statement": "ALTER TABLE public.accounts ADD COLUMN tag character varying(24);",
               "response": {
                 "logTime": "recorded",
                 "allAffectedRows": [
@@ -1746,7 +1751,8 @@
             }
           }
         ]
-      }
+      },
+      "preview": "ALTER TABLE public.accounts ADD COLUMN tag character varying(24);\nALTER TABLE public.accounts ADD COLUMN num integer NOT NULL"
     },
     {
       "run": [
@@ -1777,7 +1783,7 @@
         {
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
-            "statement": "ALTER TABLE public.accounts ADD COLUMN tag text;"
+            "statement": "ALTER TABLE public.accounts ADD COLUMN tag character varying(24);"
           }
         },
         {
@@ -1983,7 +1989,7 @@
                         "name": "tag",
                         "position": 3,
                         "nullable": true,
-                        "type": "text"
+                        "type": "character varying(24)"
                       },
                       {
                         "name": "num",
@@ -2004,7 +2010,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" character varying(24),\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
         ]
       ],
       "audit": [
@@ -2078,7 +2084,7 @@
             "logTime": "recorded",
             "commandExecute": {
               "logTime": "recorded",
-              "statement": "ALTER TABLE public.accounts ADD COLUMN tag text;",
+              "statement": "ALTER TABLE public.accounts ADD COLUMN tag character varying(24);",
               "response": {
                 "logTime": "recorded",
                 "allAffectedRows": [
@@ -2117,7 +2123,8 @@
             }
           }
         ]
-      }
+      },
+      "preview": "ALTER TABLE public.accounts ADD COLUMN tag character varying(24);\nALTER TABLE public.accounts ADD COLUMN num integer"
     },
     {
       "run": [
@@ -2337,7 +2344,7 @@
                         "name": "tag",
                         "position": 3,
                         "nullable": true,
-                        "type": "text"
+                        "type": "character varying(24)"
                       },
                       {
                         "name": "num",
@@ -2358,7 +2365,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" character varying(24),\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
         ],
         [
           "FAILED",
@@ -2391,7 +2398,7 @@
                         "name": "tag",
                         "position": 3,
                         "nullable": true,
-                        "type": "text"
+                        "type": "character varying(24)"
                       },
                       {
                         "name": "num",
@@ -2412,7 +2419,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" text,\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" bigint NOT NULL,\n    \"note\" text,\n    \"tag\" character varying(24),\n    \"num\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n"
         ]
       ],
       "audit": [

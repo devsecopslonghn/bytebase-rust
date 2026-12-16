@@ -1,7 +1,7 @@
 //! Additive SDL for one plain PostgreSQL table. Reject any catalog shape
 //! whose objects or attributes would be implicitly dropped by the diff.
 use super::{Attempt, Client, Error, Row, Value, json};
-use crate::auth::postgres_types::preview_identifier;
+use crate::auth::database::diff::release_commands as diff;
 use sha2::{Digest, Sha256};
 use tokio_postgres::Transaction;
 
@@ -11,137 +11,6 @@ pub(super) struct Change {
     sha: String,
     source: Option<String>,
     pub commands: Vec<String>,
-}
-
-fn only(value: &Value, fields: &[&str]) -> Option<()> {
-    value
-        .as_object()?
-        .keys()
-        .all(|k| fields.contains(&k.as_str()))
-        .then_some(())
-}
-
-fn existing_columns(
-    tables: &[Value],
-    table: &str,
-    columns: &[(&str, &str, &str)],
-) -> Option<usize> {
-    let [current] = tables else { return None };
-    only(
-        current,
-        &[
-            "name",
-            "owner",
-            "columns",
-            "dataSize",
-            "indexSize",
-            "rowCount",
-        ],
-    )?;
-    if current["name"] != table {
-        return None;
-    }
-    let old = current["columns"].as_array()?;
-    if old.is_empty() || old.len() > columns.len() {
-        return None;
-    }
-    for (index, col) in old.iter().enumerate() {
-        only(
-            col,
-            &[
-                "name",
-                "position",
-                "type",
-                "nullable",
-                "notNullConstraintName",
-            ],
-        )?;
-        let (name, decl, ty) = columns[index];
-        let nullable = match col.get("nullable") {
-            Some(v) => v.as_bool()?,
-            None => false,
-        };
-        if col["name"] != name
-            || col["type"] != ty
-            || col["position"] != index + 1
-            || nullable != (decl == ty)
-        {
-            return None;
-        }
-    }
-    Some(old.len())
-}
-
-fn diff(sheet: &str, source: &str) -> Option<Vec<String>> {
-    let (table, fields) = sheet
-        .trim_ascii()
-        .strip_prefix("CREATE TABLE public.")?
-        .strip_suffix(");")?
-        .split_once(" (")?;
-    if !preview_identifier(table) {
-        return None;
-    }
-    let mut columns = Vec::new();
-    for field in fields.split(", ") {
-        let (name, declaration) = field.split_once(' ')?;
-        let ty = declaration.strip_suffix(" NOT NULL").unwrap_or(declaration);
-        if columns.len() == 16
-            || !preview_identifier(name)
-            || !matches!(ty, "integer" | "bigint" | "text" | "boolean")
-            || columns.iter().any(|(n, _, _)| *n == name)
-        {
-            return None;
-        }
-        columns.push((name, declaration, ty));
-    }
-    let meta: Value = serde_json::from_str(source).ok()?;
-    only(
-        &meta,
-        &[
-            "name",
-            "schemas",
-            "owner",
-            "collation",
-            "characterSet",
-            "searchPath",
-        ],
-    )?;
-    let [schema] = meta["schemas"].as_array()?.as_slice() else {
-        return None;
-    };
-    only(schema, &["name", "owner", "tables", "comment"])?;
-    let reset_comment = match schema.get("comment") {
-        None => false,
-        Some(value) if value == "standard public schema" => true,
-        _ => return None,
-    };
-    let mut commands = Vec::new();
-    if schema["name"] != "public" {
-        return None;
-    }
-    let tables = match schema.get("tables") {
-        None => &[][..],
-        Some(t) => t.as_array()?.as_slice(),
-    };
-    if tables.is_empty() {
-        let defs = columns
-            .iter()
-            .map(|(name, decl, _)| format!("    \"{name}\" {decl}"))
-            .collect::<Vec<_>>()
-            .join(",\n");
-        commands.push(format!("CREATE TABLE \"public\".\"{table}\" (\n{defs}\n)"));
-    } else {
-        let count = existing_columns(tables, table, &columns)?;
-        for (name, decl, _) in &columns[count..] {
-            commands.push(format!(
-                "ALTER TABLE public.{table} ADD COLUMN {name} {decl}"
-            ));
-        }
-    }
-    if reset_comment {
-        commands.push("COMMENT ON SCHEMA \"public\" IS NULL".into());
-    }
-    Some(commands)
 }
 
 impl Change {
@@ -260,6 +129,38 @@ mod tests {
         assert!(diff(sql, &meta.replace("standard public schema", "retain this")).is_none());
         assert!(diff(&sql.replace("num integer", "note integer"), meta).is_none());
         assert!(diff(&sql.replace("num integer", "num integer DEFAULT 1"), meta).is_none());
+    }
+
+    #[test]
+    fn typed_release_uses_the_preview_parser_without_allowing_rewrites() {
+        let meta = r#"{"schemas":[{"name":"public","tables":[{"name":"items","owner":"preview","columns":[{"name":"id","type":"integer","position":1}]}]}]}"#;
+        let sql = "create table public.items (ID INTEGER not null,\n price DECIMAL(12, 2), label varchar(24))";
+        assert_eq!(
+            diff(sql, meta).unwrap(),
+            [
+                "ALTER TABLE public.items ADD COLUMN price numeric(12,2)",
+                "ALTER TABLE public.items ADD COLUMN label character varying(24)",
+            ]
+        );
+        assert!(diff(sql, &meta.replace("integer", "bigint")).is_none());
+        assert!(diff(sql, &meta.replace("\"position\":1", "\"position\":2")).is_none());
+        assert!(
+            diff(
+                sql,
+                &meta.replace(
+                    "\"position\":1",
+                    "\"position\":1,\"notNullConstraintName\":\"keep\""
+                )
+            )
+            .is_none()
+        );
+        assert!(
+            diff(
+                sql,
+                &meta.replace("\"position\":1", "\"position\":1,\"default\":\"1\"")
+            )
+            .is_none()
+        );
     }
 
     #[test]

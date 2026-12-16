@@ -292,6 +292,21 @@ jobs:
       - run: python3 benchmarks/verify_user_email.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_password.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_factor.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_logout.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_refresh.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refresh-differential
+          path: benchmarks/results/refresh-*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logout-differential
+          path: benchmarks/results/logout-*
+      - run: python3 benchmarks/verify_service_account.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workload_identity.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_reauth.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -305,18 +320,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/differential
-      - run: python3 benchmarks/verify_logout.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_refresh.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: refresh-differential
-          path: benchmarks/results/refresh-*
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: logout-differential
-          path: benchmarks/results/logout-*
       - run: python3 benchmarks/verify_issue_comment_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_comment_update.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -413,13 +416,7 @@ jobs:
       - run: python3 benchmarks/verify_saved_policy.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_audit_search.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_audit_export.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_service_account.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_workload_identity.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_reauth.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_auth_info.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
-      # Baseline and DDL checks use the shared build and isolated targets.
-      - run: python3 benchmarks/verify_task_baseline.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_task_ddl.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -441,6 +438,9 @@ jobs:
       - uses: ./.github/actions/differential
       - run: bash benchmarks/prepare_mariadb_ci.sh
       - run: python3 benchmarks/verify_task_ha.py --periodic --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      # Baseline and DDL checks use the shared build and isolated targets.
+      - run: python3 benchmarks/verify_task_baseline.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_ddl.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,9 +1,9 @@
 {
   "summary": {
     "rust_guards": 5,
-    "web_calls": 24,
+    "web_calls": 28,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 84,
+    "cases": 86,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1770,6 +1770,66 @@
       }
     },
     {
+      "name": "synced typed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone;\nCOMMENT ON SCHEMA \"public\" IS NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "synced comment",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "COMMENT ON SCHEMA \"public\" IS NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ]
+      ]
+    },
+    {
       "name": "typed raw",
       "reply": {
         "status": 200,
@@ -1956,6 +2016,12 @@
     {
       "backend": "go",
       "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nCOMMENT ON SCHEMA \"public\" IS NULL"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
@@ -1991,6 +2057,12 @@
     {
       "backend": "rust",
       "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nCOMMENT ON SCHEMA \"public\" IS NULL"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
@@ -2026,6 +2098,12 @@
     {
       "backend": "go",
       "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nCOMMENT ON SCHEMA \"public\" IS NULL"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
@@ -2057,6 +2135,12 @@
       "binary": true,
       "method": "DiffSchema",
       "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nCOMMENT ON SCHEMA \"public\" IS NULL"
     },
     {
       "backend": "rust",

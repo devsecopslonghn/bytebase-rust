@@ -6534,3 +6534,30 @@ while waiting on a table lock. A failed second column addition leaves
 the first addition unapplied. Verified the managed row, revision absence,
 last successful release, history, audit and delivery state.
 See benchmarks/results/m2-declarative-baseline-* for timing and suite totals.
+
+### 2026-12-16 Shared PostgreSQL SDL previews and execution
+
+
+[CI 49780501177](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49780501177) passed all seven jobs on
+759439bbac02c656ef79be0c4dc8ebe9d0b3d9c8 in 32 min 7 s.
+
+On base 75b808b, incremental check took 3 s and 60 focused tests
+took 48 s. The debug build took 56 s. The debug comparison took
+29 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (556 passed, 5 ignored). One release build took 707 s.
+The 8 affected suites took 229 s on that release, with 186 paired
+cases, 40 Connect-Web calls and 9 Rust checks. Full CI pending.
+
+Grouped with 75b808b for one integrated CI run.
+Compared DiffSchema on synchronized metadata through Connect, REST
+and binary and JSON Connect-Web. Applied previews inside rolled-back
+PostgreSQL transactions. Compared task previews to the concatenated
+command log on no change, failure and correction with a varchar alias.
+Checked cancellation, denial, rollback, managed data and history.
+
+CI 49774576953 took 31 min 15 s. Catalog took 21 min 11 s, rollout
+19 min 54 s, identity 16 min 25 s and HA 16 min 28 s. Moved session and
+principal checks to identity and baseline and DDL checks to HA. Parsed
+workflow steps match as a multiset, with the same jobs and dependencies.
+Timing on the updated workflow remains pending.
+See benchmarks/results/m2-sdl-preview-* for timing and suite totals.

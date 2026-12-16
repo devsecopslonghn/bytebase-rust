@@ -52,6 +52,10 @@ for(const binary of [false,true]){
     assert.equal(typedMeta.diff,"ALTER TABLE public.reports ADD COLUMN price numeric(12,2)");
     assert.equal(typedSql.diff,typedMeta.diff);
     for(const method of ["DiffMetadata","DiffSchema"])records.push({backend,binary,method,diff:typedMeta.diff});
+    const synced=await client.diffSchema({name:"instances/shared/databases/synced",target:{case:"schema",
+      value:"CREATE TABLE public.reports (id integer NOT NULL, price decimal(12, 2));"}},opts);
+    assert.equal(synced.diff,typedSql.diff+';\nCOMMENT ON SCHEMA "public" IS NULL');
+    records.push({backend,binary,method:"DiffSchema",diff:synced.diff});
     const history=await client.diffSchema({name:source,target:{case:"changelog",value:source+"/changelogs/after"}},opts);
     assert.equal(history.diff,meta.diff);
     for(const method of ["DiffMetadata","DiffSchema"])records.push({backend,binary,method,diff:meta.diff});

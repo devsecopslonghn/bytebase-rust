@@ -3024,3 +3024,8 @@ a bounded schema check. Full CI pending.
 
 First-run baseline, multiple additive columns and blocked PostgreSQL
 declarative cancellation have affected coverage. Full CI pending.
+
+### 2026-12-16 Shared PostgreSQL SDL previews and execution
+
+PostgreSQL additive release execution shares the typed preview parser
+and SQL renderer with DiffSchema. Full CI pending.

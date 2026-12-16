@@ -371,10 +371,17 @@ def declarative(urls,ports,targets,fresh):
     base='CREATE TABLE public.accounts (id bigint NOT NULL, note text);'
     # On the fresh target, a failing second ALTER must roll back the first
     # one too. The corrected release must be able to add both columns.
-    extra='tag text, num integer' if fresh else 'num integer'
+    extra='tag varchar(24), num integer' if fresh else 'num integer'
     corrected=base.replace('note text',f'note text, {extra}')
     for i,stmt in enumerate([base,base+'\n',corrected.replace('integer','integer NOT NULL'),corrected],1):
         plan=300+i
+        preview=None
+        if i>1 or not fresh:
+            previews=[call(port,dict(name='instances/local/databases/alpha',schema=stmt),'',
+                           '/bytebase.v1.DatabaseService/DiffSchema',{'Authorization':'Bearer '+jwt(OWNER)})
+                      for port in ports]
+            assert previews[0]==previews[1] and previews[0]['status']==200,previews
+            preview=previews[0]['body'].get('diff','')
         for url,port,(_,managed) in zip(urls,ports,targets):
             if i==3:
                 sql(managed,"INSERT INTO public.accounts(id,note) VALUES (1,'kept')")
@@ -422,6 +429,9 @@ def declarative(urls,ports,targets,fresh):
         assert [e['type'] for e in logs[1:3]]==['COMPUTE_DIFF_START','COMPUTE_DIFF_END']
         commands=[e['commandExecute'] for e in go['logs'] if e['type']=='COMMAND_EXECUTE']
         assert len(commands)==(0 if i==2 else 2 if fresh else 1) and all(set(c)=={'statement'} for c in commands)
+        if preview is not None:
+            assert preview==''.join(c['statement'] for c in commands),(preview,commands)
+            go['preview']=preview
         if fresh and i==1:
             assert commands[-1]['statement']=='\nCOMMENT ON SCHEMA "public" IS NULL'
         if i==3:

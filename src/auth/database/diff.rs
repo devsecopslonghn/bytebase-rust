@@ -174,7 +174,13 @@ impl AuthService {
                 "failed to get target schema: must set the schema or change history id as the target",
             ));
         };
-        let diff = preview(&old, &new)?;
+        let diff = if request.get("schema").is_some()
+            && let Some(commands) = additive(&old, &new)
+        {
+            commands.join(";\n")
+        } else {
+            preview(&old, &new)?
+        };
         Ok(Response::new(DiffSchemaResponse {
             diff,
             ..Default::default()
@@ -363,9 +369,57 @@ fn parse_sdl(sql: &str) -> Result<Value, ConnectError> {
     )
 }
 
+// Restrict executable SDL to one validated declaration. A broader preview
+// may include removals or rewrites and must never be used as a task script.
+pub(in crate::auth) fn release_commands(sheet: &str, source: &str) -> Option<Vec<String>> {
+    let old: Value = serde_json::from_str(source).ok()?;
+    let new = parse_sdl(sheet).ok()?;
+    additive(&old, &new)
+}
+
+fn additive(old: &Value, new: &Value) -> Option<Vec<String>> {
+    // Schema text carries no database owner, encoding or search path.
+    // Validate these catalog fields without treating them as edits.
+    let before = table(old, old)?;
+    let after = table(new, new)??;
+    if after.columns.len() > 16 || after.columns.iter().any(|col| col.default.is_some()) {
+        return None;
+    }
+    if let Some(current) = &before {
+        if current.name != after.name || !after.columns.starts_with(&current.columns) {
+            return None;
+        }
+        let fields = old["schemas"][0]["tables"][0]["columns"].as_array()?;
+        for (index, field) in fields.iter().enumerate() {
+            if field["position"] != index + 1
+                || field.get("default").is_some()
+                || field.get("nullable").is_some_and(|v| !v.is_boolean())
+            {
+                return None;
+            }
+        }
+    }
+    let mut commands = render(before, Some(after)).ok()?;
+    match old["schemas"][0].get("comment") {
+        None => (),
+        Some(value) if value == "standard public schema" => {
+            commands.push("COMMENT ON SCHEMA \"public\" IS NULL".into())
+        }
+        _ => return None,
+    }
+    Some(commands)
+}
+
 fn preview(old: &Value, new: &Value) -> Result<String, ConnectError> {
     let before = table(old, new).ok_or_else(unsupported)?;
     let after = table(new, old).ok_or_else(unsupported)?;
+    Ok(render(before, after)?.join(";\n"))
+}
+
+fn render(
+    before: Option<Table<'_>>,
+    after: Option<Table<'_>>,
+) -> Result<Vec<String>, ConnectError> {
     let suffix = |c: &Column<'_>| {
         let mut out = if c.nullable {
             String::new()
@@ -379,7 +433,7 @@ fn preview(old: &Value, new: &Value) -> Result<String, ConnectError> {
         out
     };
     let (a, b) = match (before, after) {
-        (None, None) => return Ok(String::new()),
+        (None, None) => return Ok(Vec::new()),
         (None, Some(b)) => {
             let cols = b
                 .columns
@@ -387,12 +441,17 @@ fn preview(old: &Value, new: &Value) -> Result<String, ConnectError> {
                 .map(|c| format!("    \"{}\" {}{}", c.name, c.kind, suffix(c)))
                 .collect::<Vec<_>>()
                 .join(",\n");
-            return Ok(format!(
+            return Ok(vec![format!(
                 "CREATE TABLE \"public\".\"{}\" (\n{cols}\n)",
                 b.name
-            ));
+            )]);
         }
-        (Some(a), None) => return Ok(format!("DROP TABLE \"public\".\"{}\" CASCADE", a.name)),
+        (Some(a), None) => {
+            return Ok(vec![format!(
+                "DROP TABLE \"public\".\"{}\" CASCADE",
+                a.name
+            )]);
+        }
         (Some(a), Some(b)) if a.name == b.name => (a, b),
         _ => return Err(unsupported()),
     };
@@ -455,7 +514,7 @@ fn preview(old: &Value, new: &Value) -> Result<String, ConnectError> {
             ops.push(format!("{prefix} ALTER COLUMN {} {change}", to.name));
         }
     }
-    Ok(ops.join(";\n"))
+    Ok(ops)
 }
 
 #[cfg(test)]
