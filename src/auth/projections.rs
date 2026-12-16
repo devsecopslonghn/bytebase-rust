@@ -31,6 +31,15 @@ fn mysql_cast(value: &str, ty: &str) -> Option<&'static str> {
         "DATE" => cast_class(value, "date"),
         "TIME(6)" => cast_class(value, "time"),
         "CHAR" => cast_class(value, "text"),
+        "BINARY" if null || value.starts_with('\'') => Some("binary"),
+        binary if binary.starts_with("BINARY(") && (null || value.starts_with('\'')) => {
+            let width = binary
+                .strip_prefix("BINARY(")?
+                .strip_suffix(')')?
+                .parse::<usize>()
+                .ok()?;
+            (1..=255).contains(&width).then_some("binary")
+        }
         decimal if decimal.starts_with("DECIMAL(") => cast_class(value, decimal),
         _ => None,
     }
@@ -179,10 +188,11 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
 
 fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
     static MYSQL_COLUMN: LazyLock<Regex> = LazyLock::new(|| {
-        let ty = r"(?i-u:SIGNED|UNSIGNED|DATE|DATETIME\(6\)|TIME\(6\)|CHAR|DECIMAL\((?:[1-9]|1[0-8]), ?[0-9]\))";
+        let ty = r"(?i-u:SIGNED|UNSIGNED|DATE|DATETIME\(6\)|TIME\(6\)|CHAR|BINARY(?:\([1-9][0-9]{0,2}\))?|DECIMAL\((?:[1-9]|1[0-8]), ?[0-9]\))";
+        let binary = r"(?:[xX]'(?:[0-9a-fA-F]{2})*'|[bB]'[01]{1,64}')";
         let cast = format!(r"(?i-u:CAST)\(({LITERAL})[ \t]+(?i-u:AS)[ \t]+({ty})\)");
         Regex::new(&format!(
-            r"\A(?:{cast}|({LITERAL}))(?:[ \t]+(?i-u:AS)[ \t]+(?:(?i-u:[a-z_][a-z_0-9]{{0,62}})|`[a-zA-Z_][a-zA-Z_ 0-9]{{0,62}}`))?"
+            r"\A(?:{cast}|({LITERAL}|{binary}))(?:[ \t]+(?i-u:AS)[ \t]+(?:(?i-u:[a-z_][a-z_0-9]{{0,62}})|`[a-zA-Z_][a-zA-Z_ 0-9]{{0,62}}`))?"
         )).unwrap()
     });
     static MYSQL_END: LazyLock<Regex> = LazyLock::new(|| {
@@ -242,6 +252,8 @@ fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
                     } else {
                         cast_class(value, ty.as_str())?
                     })
+                } else if mysql && value.starts_with(['b', 'B', 'x', 'X']) {
+                    Some("binary")
                 } else if value.eq_ignore_ascii_case("null") {
                     None
                 } else if value.starts_with('\'') {

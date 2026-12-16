@@ -26,6 +26,8 @@ fn kind(ty: ColumnType, unsigned: bool, charset: u16) -> Result<&'static str, Co
         MYSQL_TYPE_TINY => "TINYINT",
         MYSQL_TYPE_NULL => "NULL",
         MYSQL_TYPE_NEWDECIMAL | MYSQL_TYPE_DECIMAL => "DECIMAL",
+        MYSQL_TYPE_STRING if charset == 63 => "BINARY",
+        MYSQL_TYPE_VAR_STRING | MYSQL_TYPE_VARCHAR if charset == 63 => "VARBINARY",
         MYSQL_TYPE_VAR_STRING | MYSQL_TYPE_VARCHAR => "VARCHAR",
         _ => return Err(unsupported()),
     })
@@ -34,6 +36,9 @@ fn kind(ty: ColumnType, unsigned: bool, charset: u16) -> Result<&'static str, Co
 fn value(ty: &str, cell: &Cell) -> Result<Value, ConnectError> {
     match cell {
         Cell::NULL => Ok(json!({"nullValue":null})),
+        Cell::Bytes(bytes) if matches!(ty, "BINARY" | "VARBINARY") => {
+            Ok(json!({"bytesValue":super::binary_text(bytes)}))
+        }
         Cell::Bytes(bytes) => {
             let text = std::str::from_utf8(bytes).map_err(internal)?;
             if ty == "DATETIME" {
@@ -151,6 +156,43 @@ mod tests {
         ] {
             assert!(!mysql_literals(bad));
         }
+    }
+
+    #[test]
+    fn mysql_binary_columns_keep_bytes_separate_from_text() {
+        use super::{Cell, ColumnType::*, kind, value};
+        for sql in [
+            "SELECT X'00ff', B'1001', CAST('雪' AS BINARY(2));",
+            "SELECT x'' UNION ALL SELECT NULL;",
+            "SELECT CAST(NULL AS BINARY(255));",
+        ] {
+            assert!(mysql_literals(sql), "{sql}");
+            assert!(crate::auth::projections::projection_statements(sql).is_none());
+        }
+        for sql in [
+            "SELECT X'0';",
+            "SELECT X'gg';",
+            "SELECT B'20';",
+            "SELECT CAST('a' AS BINARY(256));",
+            "SELECT CAST('a' AS BINARY(0));",
+            "SELECT CAST(2 AS BINARY);",
+            "SELECT X'01' UNION ALL SELECT 'x';",
+            "SELECT B'1' FROM orders;",
+        ] {
+            assert!(!mysql_literals(sql), "{sql}");
+        }
+        for (column, expected) in [
+            (MYSQL_TYPE_STRING, "BINARY"),
+            (MYSQL_TYPE_VAR_STRING, "VARBINARY"),
+        ] {
+            let ty = kind(column, false, 63).unwrap();
+            assert_eq!(ty, expected);
+            assert_eq!(
+                value(ty, &Cell::Bytes(vec![0, 255])).unwrap()["bytesValue"],
+                "AP8="
+            );
+        }
+        assert_eq!(kind(MYSQL_TYPE_VAR_STRING, false, 45).unwrap(), "VARCHAR");
     }
 
     #[test]

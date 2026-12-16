@@ -3074,3 +3074,10 @@ Allow up to sixteen AND or OR terms and integer lists of up to 32 entries
 in this path. A column must have the expected type on every sampled target.
 Limit references to 256 per table. Keep nested expressions and subqueries
 outside this full-policy eligibility check.
+
+### MySQL and MariaDB binary projections
+
+Restrict binary casts to quoted text and NULL with an optional width
+from 1 through 255. Accept complete hexadecimal byte pairs and bit literals
+of at most 64 digits in constant projections. Keep binary UNION arms
+separate from ordinary string arms and reject arbitrary expressions.

@@ -2799,3 +2799,11 @@ filter as complete terms, retaining the original SQL for source locations.
 Quoted text and the AND inside BETWEEN stay in the same term. The worker
 checks assignments and every predicate against each target catalog before
 taking ownership of a run.
+
+### MySQL and MariaDB binary projections
+
+MySQL and MariaDB editor reads inspect the wire type and character set
+before decoding a cell. Binary strings with character set 63 keep raw bytes,
+including embedded zeroes, padding and truncated multibyte characters.
+The archive writer emits MySQL hex literals for SQL downloads and reuses
+the CSV, JSON and XLSX encodings of the binary RowValue.

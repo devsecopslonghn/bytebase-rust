@@ -367,7 +367,25 @@ def editor(urls, ports):
         row=compare_export(fmt+' cast',urls,ports,name=SCOPED,statement=cast+';',format=fmt,rest=fmt=='JSON')
         assert row['reply']['status']==200,row
         records.append(row)
-    for invalid in ("SELECT CAST(NOW() AS DATETIME(6))", "SELECT CAST('2023-02-29' AS DATE)",
+    binary=("SELECT X'00ff' AS raw_data, B'10000001' AS flags, CAST('Hi' AS BINARY(5)) AS padded, "
+            "CAST('雪' AS BINARY(2)) AS truncated, CAST(NULL AS BINARY) AS absent")
+    for label,statement,count,options in [
+            ('binary bytes',binary+';',1,{}),
+            ('binary member',binary+';',1,dict(subject=USER)),
+            ('binary empty',"SELECT X'' AS empty_value, CAST('' AS BINARY) AS empty_cast;",1,dict(rest=True)),
+            ('binary page',"SELECT X'ff' AS payload UNION ALL SELECT X'00' UNION ALL SELECT NULL ORDER BY 1;",2,dict(limit=2))]:
+        pair=[checked(invoke(url,port,name=SCOPED,statement=statement,**options),count) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==200,(label,pair)
+        records.append(dict(name=label,**pair[0]))
+    for fmt in ('CSV','JSON','SQL','XLSX'):
+        row=compare_export(fmt+' binary',urls,ports,name=SCOPED,statement=binary+';',format=fmt,rest=fmt=='JSON')
+        assert row['reply']['status']==200,row
+        if fmt=='SQL':
+            output=row['reply']['body']['files'][1][1]
+            assert "X'00ff'" in output and "X'4869000000'" in output,output
+        records.append(row)
+    for invalid in ("SELECT X'0'", "SELECT B'201'", "SELECT CAST('a' AS BINARY(256))",
+                    "SELECT CAST(NOW() AS DATETIME(6))", "SELECT CAST('2023-02-29' AS DATE)",
                     "SELECT CAST(1 AS SIGNED) FROM orders", "SELECT CAST(-3 AS UNSIGNED)"):
         guard=invoke(urls[1],ports[1],name=SCOPED,statement='SELECT 1; '+invalid)
         assert guard['reply']['body']['code']=='unimplemented' and not guard['history'],guard
@@ -1319,7 +1337,7 @@ def main():
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))
         if not args.editor_only:
             records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
-    summary=dict(rust_guards=17,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(rust_guards=20,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     output=Path('benchmarks/results/mysql-preview-cases.json')
     if args.editor_only:
         summary['scope']='editor-only'

@@ -3107,3 +3107,8 @@ tasks, archive and rollback preview. Full CI pending.
 
 ReviewRun validates bounded compound write filters against every synchronized
 target before claiming a full-policy run. Full CI pending.
+
+### 2026-12-17 MySQL and MariaDB binary projections
+
+MySQL and MariaDB editor projections preserve binary values through
+query and export. Full CI pending.

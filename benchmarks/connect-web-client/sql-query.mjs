@@ -62,6 +62,10 @@ for(const binary of [false,true]){
         assert.equal(plan.statement,explainFormat===2?"EXPLAIN FORMAT=JSON SELECT 42;":"EXPLAIN SELECT 42;");
         records.push({backend,binary,plan:plan.statement,types:plan.columnTypeNames});
       }
+      const [bytes]=(await client.query({name,statement:"SELECT X'00ff' AS raw_data, CAST('A' AS BINARY(3)) AS padded;"},opts)).results;
+      const raw=bytes.rows[0].values.map(({kind})=>[kind.case,Array.from(kind.value)]);
+      assert.deepEqual(raw,[["bytesValue",[0,255]],["bytesValue",[65,0,0]]]);
+      records.push({backend,binary,raw,types:bytes.columnTypeNames});
       const castSQL="SELECT CAST(9007199254740993 AS UNSIGNED), CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)), CAST(-4.20 AS DECIMAL(12,4));";
       const [cast]=(await client.query({name,statement:castSQL},opts)).results;
       const [id,stamp,amount]=cast.rows[0].values;

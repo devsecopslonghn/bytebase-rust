@@ -287,13 +287,12 @@ fn inserts(names: &[String], rows: &[QueryRow], is_mysql: bool) -> Result<String
                 .iter()
                 .map(|v| {
                     if let Some(Kind::BytesValue(bytes)) = &v.kind {
-                        if is_mysql {
-                            return Err(unsupported());
-                        }
-                        return Ok(format!(
-                            "decode('{}', 'hex')",
-                            data_encoding::HEXLOWER.encode(bytes)
-                        ));
+                        let hex = data_encoding::HEXLOWER.encode(bytes);
+                        return Ok(if is_mysql {
+                            format!("X'{hex}'")
+                        } else {
+                            format!("decode('{hex}', 'hex')")
+                        });
                     }
                     Ok(match &cell(v)? {
                         Value::Null => "NULL".to_owned(),
@@ -308,7 +307,7 @@ fn inserts(names: &[String], rows: &[QueryRow], is_mysql: bool) -> Result<String
                         scalar => scalar_text(scalar),
                     })
                 })
-                .collect::<Result<Vec<_>, _>>()?;
+                .collect::<Result<Vec<_>, ConnectError>>()?;
             Ok(format!("{prefix}{});", cells.join(",")))
         })
         .collect::<Result<Vec<_>, ConnectError>>()?

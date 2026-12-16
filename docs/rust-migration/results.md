@@ -6875,3 +6875,21 @@ integer intervals, lists, quoted connectors, and corrections from ordinary
 NULL comparisons to IS NULL or MySQL null-safe equality. Checked finding
 locations and counts, unchanged findings and superseded threads.
 See benchmarks/results/m2-review-filters-* for timing and suite totals.
+
+### 2026-12-17 MySQL and MariaDB binary projections
+
+
+[CI 49863886777](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49863886777) on 4e0ded4140f92ccabecdc82258760aaec168f401 was pending at local freeze.
+
+On base 4e0ded4, incremental check took 3 s and 22 focused tests
+took 44 s. The debug build took 47 s. The debug comparison took
+55 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (576 passed, 5 ignored). One release build took 733 s.
+The 7 affected suites took 179 s on that release, with 719 paired
+cases, 204 Connect-Web calls and 78 Rust checks. Full CI pending.
+
+Compared binary literals, fixed widths, padding, nulls, empty values,
+non-UTF-8 bytes, history, audit, REST, Connect-Web and all four export formats.
+The first check revealed an ambiguous SQL export error type. The timed run
+followed an explicit ConnectError annotation. The MySQL verifier ran with --editor-only and MariaDB with --schema-only.
+See benchmarks/results/m2-mysql-binary-* for timing and suite totals.
