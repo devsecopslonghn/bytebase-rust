@@ -6886,7 +6886,7 @@ took 44 s. The debug build took 47 s. The debug comparison took
 55 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (576 passed, 5 ignored). One release build took 733 s.
 The 7 affected suites took 179 s on that release, with 719 paired
-cases, 204 Connect-Web calls and 78 Rust checks. Full CI pending.
+cases, 204 Connect-Web calls and 78 Rust checks. [CI on 7cae9bb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49872205904) passed all seven jobs in 0:32:33.
 
 Compared binary literals, fixed widths, padding, nulls, empty values,
 non-UTF-8 bytes, history, audit, REST, Connect-Web and all four export formats.
@@ -6904,7 +6904,7 @@ took 44 s. The debug build took 47 s. The debug comparison took
 70 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (577 passed, 5 ignored). One release build took 730 s.
 The 7 affected suites took 183 s on that release, with 751 paired
-cases, 204 Connect-Web calls and 82 Rust checks. Full CI pending.
+cases, 204 Connect-Web calls and 82 Rust checks. [CI on 7cae9bb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49872205904) passed all seven jobs in 0:32:33.
 
 Compared explicit precision, omitted fractional seconds, NULL, mixed UNION
 scales, rounding across a DST transition, audit, history, REST, Connect-Web
@@ -6934,3 +6934,49 @@ that an upsert requesting backup remains unclaimed. Versioned migrations
 exercise authorization, blocked cancellation after a write, crash, revision
 reconciliation, logs, audit, history and webhook delivery.
 See benchmarks/results/m2-task-upserts-* for timing and suite totals.
+
+### 2026-12-17 PostgreSQL SQL editor pilot
+
+The SQL editor pilot ran for 58 s on Rust b4c4c94b8a355ac117f78920f928eba21ea9623d and
+Go 746a8d401e9ecce10deec8e0069efe67660cef11. It reused the same release
+binaries as the task and review differentials. Go 1.27.5 used -w -s and
+rustc 1.100.1 (20ddd0171 2026-11-25) used cargo build --locked --release --bins --examples.
+PostgreSQL 18.7 hosted synthetic metadata and isolated targets.
+The raw file records host details, binary hashes, database sizes, the exact
+statement, normalized response, timings and samples.
+
+Run measure_sql_query.py through orca-build with --source, --binary and
+--go-binary pointing to that source checkout and the two release servers.
+Five alternating pairs used a fresh application per trial, persistent
+database caches, default pools, 20 warmups and 200 timed requests per
+trial. Each authenticated Connect JSON request used a fresh HTTP connection.
+All 2,200 requests agreed on two rows spanning explicit temporal scales and
+a DST transition. History and audit counts matched, with no rows in audit.
+
+| Metric | Go median (range) | Rust median (range) | (Go − Rust) / Go |
+| --- | ---: | ---: | ---: |
+| idle_pss_kib | 340327.00 (338949.00 to 341860.00) | 24543.00 (24421.00 to 24809.00) | 92.79% |
+| median_pss_kib | 412988.00 (411079.00 to 428557.00) | 32449.00 (32246.00 to 32809.00) | 92.14% |
+| sampled_peak_pss_kib | 488836.00 (478267.00 to 494377.00) | 32507.00 (32302.00 to 32869.00) | 93.35% |
+| idle_rss_kib | 341944.00 (340628.00 to 343536.00) | 26664.00 (26428.00 to 26844.00) | 92.2% |
+| median_rss_kib | 414664.00 (412758.00 to 430174.00) | 34570.00 (34308.00 to 34844.00) | 91.66% |
+| sampled_peak_rss_kib | 490512.00 (479884.00 to 496056.00) | 34624.00 (34364.00 to 34904.00) | 92.94% |
+| cpu_ms_per_request | 8.15 (7.60 to 8.25) | 7.55 (7.50 to 7.55) | 7.36% |
+| p50_us | 12790.00 (12771.00 to 13487.00) | 14688.00 (14622.00 to 14706.00) | -14.84% |
+| p95_us | 13610.00 (13427.00 to 27159.00) | 15256.00 (15209.00 to 15363.00) | -12.09% |
+| p99_us | 15254.00 (13987.00 to 32163.00) | 15711.00 (15474.00 to 16054.00) | -3.0% |
+| requests_per_second | 75.56 (53.05 to 75.85) | 67.43 (67.30 to 67.70) | 10.76% |
+
+Rust used 92.14% less median PSS and 7.36% less CPU time per request in
+this run. Its p95 latency was 12.09% higher and throughput was 10.76% lower.
+Each target used SCRAM-SHA-256 over loopback. Go started with --ha and Rust
+used its standard metadata configuration. A new application process started
+each trial. Database startup and bootstrap are outside the timed samples.
+
+Lower latency, CPU and memory are preferable. A positive difference in
+requests per second means lower Rust throughput. Latency includes decoding.
+Throughput includes comparisons and sampling. The process samples exclude
+PostgreSQL, the Python client and browsers. Shared cgroup readings include
+other processes. Sampling can miss peaks between observations. This pilot
+covers a single client and a literal SELECT on a free workspace.
+See benchmarks/results/sql-query-pilot.json. Full CI pending.

@@ -3095,3 +3095,10 @@ Accept a column list or named constraint as conflict target and allow
 literal, DEFAULT and EXCLUDED column assignments. Keep expression targets,
 conditional updates and RETURNING unclaimed. Standard upserts requesting
 prior backup stay pending until preimages can be archived reliably.
+
+### 2026-12-17 PostgreSQL SQL editor pilot
+
+Measure process RSS and PSS at idle and every ten timed requests.
+Reject samples with child processes. Keep raw cgroup memory separate because
+the application shares its cgroup. Compare complete responses after removing
+the server timer and retain all paired runs.

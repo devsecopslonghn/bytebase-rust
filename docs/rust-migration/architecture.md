@@ -2824,3 +2824,9 @@ statement. One such statement excludes the entire sheet from the rowless
 and predicate-based archive plans. Versioned files, sheets without backup
 and attempts with a persisted skip execute the original commands on the
 target. PostgreSQL resolves unique key waits and supplies the affected count.
+
+### 2026-12-17 PostgreSQL SQL editor pilot
+
+The SQL editor pilot launches one application at a time against paired
+metadata databases and separate PostgreSQL targets. It uses the real
+Connect handler and checks persisted effects after each timed interval.

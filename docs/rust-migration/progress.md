@@ -3111,15 +3111,21 @@ target before claiming a full-policy run. [CI on 4e0ded4](https://github.com/dev
 ### 2026-12-17 MySQL and MariaDB binary projections
 
 MySQL and MariaDB editor projections preserve binary values through
-query and export. Full CI pending.
+query and export. [CI on 7cae9bb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49872205904) passed all seven jobs in 0:32:33.
 
 ### 2026-12-17 SQL editor timestamp precision
 
 PostgreSQL, MySQL and MariaDB support bounded temporal precision in editor
-queries and exports. Full CI pending.
+queries and exports. [CI on 7cae9bb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49872205904) passed all seven jobs in 0:32:33.
 
 ### 2026-12-17 PostgreSQL task conflict updates
 
 Task sheets and versioned files support PostgreSQL ON CONFLICT DO UPDATE
 for literal, DEFAULT and EXCLUDED assignments. Prior backup for those
 updates remains open. Full CI pending.
+
+### 2026-12-17 PostgreSQL SQL editor pilot
+
+Measured the authenticated SQL editor on PostgreSQL with matched rows,
+history and audit. Broader workloads and production concurrency remain open.
+Full CI pending.
