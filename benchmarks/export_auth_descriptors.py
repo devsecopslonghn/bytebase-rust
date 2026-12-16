@@ -374,7 +374,7 @@ def main():
         (root/'main.go').write_text(PROGRAM)
         (root/'go.mod').write_text(f'module auth-descriptors\ngo 1.27.5\nrequire github.com/bytebase/bytebase v0.0.0\nreplace github.com/bytebase/bytebase => {source}\n')
         output = root/'auth.bin'
-        subprocess.run([args.go,'run','-mod=mod','.',output],cwd=root,check=True)
+        subprocess.run([args.go,'run','-trimpath','-mod=mod','.',output],cwd=root,check=True)
         if args.check:
             assert target.read_bytes()==output.read_bytes(), 'auth descriptor drift'
         else:

@@ -90,7 +90,7 @@ def auth_descriptor(source,go,root):
     # Each verifier still gets a private file, never a writable shared input.
     cache = os.environ.get('BB_WEB_DESCRIPTOR_DIR')
     if cache:
-        key = hashlib.sha256(PIN.encode())
+        key = hashlib.sha256(PIN.encode()+b'\0-trimpath')
         for file in (generator/'go.mod', generator/'main.go', source/'go.mod', source/'go.sum'):
             key.update(hashlib.sha256(file.read_bytes()).digest())
         key.update(subprocess.check_output([go, 'env', '-json', 'GOVERSION', 'GOOS', 'GOARCH', 'GOFLAGS', 'GOWORK'],cwd=generator))
@@ -101,7 +101,7 @@ def auth_descriptor(source,go,root):
                 raise ValueError('corrupt Connect-Web descriptor')
             descriptor.write_bytes(data)
             return descriptor
-    subprocess.run([go,'run','-mod=mod','.',str(descriptor)],cwd=generator,check=True)
+    subprocess.run([go,'run','-trimpath','-mod=mod','.',str(descriptor)],cwd=generator,check=True)
     if cache:
         data = descriptor.read_bytes()
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)

@@ -2568,3 +2568,7 @@ by a new replica.
 Direct review targets with missing metadata fail before SQL analysis.
 The plan worker distinguishes missing schema from missing admin source
 and publishes the failure through GetPlanCheckRun.
+
+### 2026-12-16 Descriptor generator cache reuse
+
+The three Go descriptor generators use -trimpath to keep disposable directory names out of their compiled outputs. Web fixtures also key their per-batch cache by this option. The production server has no new dependency.

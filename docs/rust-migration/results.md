@@ -6174,3 +6174,20 @@ Compared direct failures in PlanCheck and SQL Review V2, including open
 threads, replacement generations and persisted error codes. Additional
 Connect-Web calls cover missing schema and missing admin source.
 See benchmarks/results/m2-review-metadata-* for timing and suite totals.
+
+### 2026-12-16 Descriptor generator cache reuse
+
+On 18f35ae the first run with -trimpath took 19.644 s and created three
+cached generator executables totaling 48,509,717 bytes. A fresh directory
+repeat took 0.659 s and created zero more generator executables. Both runs
+matched the checked-in auth and metadata bytes and prior web descriptor
+digest. Both rejected corrupt web cache entries.
+
+The existing release binary and pinned Go server ran Logout in 8 s
+(42 matches, 8 web calls) and AuthInfo in 17 s (79 of 80 matches, 16 web
+calls). The unframed TLS abrupt-close difference is unchanged. See
+benchmarks/results/m2-descriptor-space.json. Full CI pending.
+
+Separate local XFS block sharing on older descriptor executables freed
+30,531,112,960 bytes during the operation. Cache keys and file contents
+were verified with SHA-256. Physical space savings depend on the host.

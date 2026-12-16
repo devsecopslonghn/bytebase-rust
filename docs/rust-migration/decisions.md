@@ -2844,3 +2844,7 @@ Redis commands. Validate MariaDB backup lookup alongside MySQL.
 Keep SQL Review V2 coverage separate from statement report support.
 Snowflake does not produce a statement report. Existing guards still defer
 analysis of synchronized targets without a supported engine implementation.
+
+### 2026-12-16 Descriptor generator cache reuse
+
+Keep isolated temporary modules for descriptor generation. Reuse Go build outputs across these directories and continue comparing exact descriptor bytes. A corrupt web cache entry fails verification.

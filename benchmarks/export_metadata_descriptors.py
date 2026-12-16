@@ -22,7 +22,7 @@ def export(source,go,output):
         root=Path(folder)
         (root/'main.go').write_text(PROGRAM)
         (root/'go.mod').write_text(f'module metadata-descriptors\ngo 1.27.5\nrequire github.com/bytebase/bytebase v0.0.0\nreplace github.com/bytebase/bytebase => {source}\n')
-        subprocess.run([go,'run','-mod=mod','.',str(output.resolve())],cwd=root,check=True)
+        subprocess.run([go,'run','-trimpath','-mod=mod','.',str(output.resolve())],cwd=root,check=True)
 
 
 def main():
