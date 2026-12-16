@@ -18,7 +18,7 @@ from verify_org_read import OWNER
 from verify_pg_preview import verify
 
 
-def enable_tls(root,cmd,init):
+def enable_tls(root,cmd,init,*,worker=False):
     for name in ('trusted','untrusted'):
         directory=root/name
         directory.mkdir(mode=0o700)
@@ -29,6 +29,10 @@ def enable_tls(root,cmd,init):
         print("CREATE USER 'clientcert'@'127.0.0.1' IDENTIFIED BY 'synthetic-pg-fixture' REQUIRE X509;",file=out)
         print("GRANT SHOW DATABASES ON *.* TO 'clientcert'@'127.0.0.1';",file=out)
         print("GRANT SELECT ON alpha.* TO 'clientcert'@'127.0.0.1';",file=out)
+        if worker:
+            # The pinned schema sync reads InnoDB tablespace metadata.
+            print("GRANT PROCESS ON *.* TO 'clientcert'@'127.0.0.1';",file=out)
+            print("GRANT UPDATE, ALTER, CREATE, INSERT ON alpha.* TO 'clientcert'@'127.0.0.1';",file=out)
 
 
 def check_tls(root,urls,ports,number,engine,desc,web):
@@ -101,7 +105,7 @@ GRANT SESSION_VARIABLES_ADMIN ON *.* TO 'importer'@'127.0.0.1';
 """)
         cmd = config + ['--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}']
         if tls:
-            enable_tls(root,cmd,init)
+            enable_tls(root,cmd,init,worker=dml)
         process = subprocess.Popen(cmd, env=env, cwd=root, stdout=log, stderr=log)
         try:
             for _ in range(300):
@@ -405,11 +409,11 @@ def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True,cancel_only=F
         for side in ('mysql-go','mysql-rust'):
             path=root/side
             path.mkdir()
-            ports.append(stack.enter_context(target(path,prefix,dml=dml)))
+            ports.append(stack.enter_context(target(path,prefix,dml=dml,tls=dml)))
         if create:
             records.extend(create_databases(root,prefix,go,rust,ports))
         if dml:
-            records.extend(transactions(root,prefix,go,rust,ports))
+            records.extend(transactions(root,prefix,go,rust,ports,[root/'mysql-go',root/'mysql-rust']))
         if backup:
             records.extend(backups(root,prefix,go,rust,ports,cancel_only))
     return records
@@ -914,7 +918,34 @@ def crash_transfer(root,urls,managed,binaries,phase):
     return dict(name={1:'crash before commit',2:'crash after commit',3:'crash after autocommit debit',4:'crash after schema sync'}[phase],**states[0])
 
 
-def transactions(root,prefix,go,rust,ports,engine='MYSQL'):
+def dml_summary(cases):
+    recovery=[c for c in cases if 'mutual_tls' in c]
+    assert len(cases)==24 and [c['mutual_tls'] for c in recovery]==[False,False,True,True]
+    return dict(source=PIN,scope='dml-only',cases=len(cases),web_calls=0,status='passed',
+                services_cleaned=True,mutual_tls=[c['name'] for c in recovery if c['mutual_tls']])
+
+
+def switch_worker_tls(urls,targets):
+    # Switch the stored identity while both servers are stopped. A new
+    # connection as clientcert is rejected unless it presents the matching
+    # client certificate from the target's own disposable CA.
+    import base64
+    from verify_login import sql
+    from verify_logout import SECRET
+    key=SECRET.encode()
+    for url,target in zip(urls,targets,strict=True):
+        def store(name):
+            raw=(target/'trusted'/name).read_bytes()
+            return base64.b64encode(bytes(b^key[i%len(key)] for i,b in enumerate(raw))).decode()
+        patch=dict(username='clientcert',useSsl=True,verifyTlsCertificate=True,
+                   obfuscatedSslCa=store('ca.pem'),obfuscatedSslKey=store('client.key'),
+                   obfuscatedSslCert=store('client.crt'))
+        assert sql(url,f"""UPDATE instance SET metadata=jsonb_set(metadata,'{{dataSources,0}}',
+                (metadata#>'{{dataSources,0}}')||$t${json.dumps(patch)}$t$::jsonb)
+                WHERE workspace='ws-a' AND resource_id='local' RETURNING 1""")=='1'
+
+
+def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
     assert engine in ('MYSQL','MARIADB')
     client = 'mariadb' if engine=='MARIADB' else 'mysql'
     from contextlib import ExitStack
@@ -938,7 +969,11 @@ def transactions(root,prefix,go,rust,ports,engine='MYSQL'):
         meta.mkdir()
         def restart(urls):
             for phase in (1,2,3,4):
-                records.append(crash_transfer(meta,urls,managed,[go,rust],phase))
+                if phase==3:
+                    switch_worker_tls(urls,targets)
+                record=crash_transfer(meta,urls,managed,[go,rust],phase)
+                assert '-----BEGIN' not in json.dumps(record)
+                records.append(dict(mutual_tls=phase>=3,**record))
         urls,g,r=stack.enter_context(servers(meta,go,rust,prefix='mysql-dml',after_stop=restart))
         seed(urls)
         for url,(number,*_) in zip(urls,managed):
@@ -1161,7 +1196,7 @@ def main():
             return
         if args.dml_only:
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,backup=False)
-            print(dict(source=PIN,scope='dml-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
+            print(dml_summary(cases))
             return
         if args.create_only:
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),dml=False,backup=False)

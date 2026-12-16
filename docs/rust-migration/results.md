@@ -6288,3 +6288,18 @@ blocks) were retired after checking replacement fingerprints and open files.
 The working Cargo target and dependency caches remain in use. The local MySQL editor and
 MariaDB schema scopes exclude the worker suites covered by CI.
 See benchmarks/results/m2-mysql-tls-* for timing and suite totals.
+
+### 2026-12-16 Worker recovery with mutual TLS
+
+Reused the Rust release and pinned Go binaries from 066961f.
+The only executable changes were to the Python verifiers. Both
+verify_mysql_preview.py and verify_mariadb_preview.py ran with --dml-only.
+The 48 paired cases took 316 s. After two plaintext restart cases,
+each worker loaded a fresh client identity for a target requiring X509.
+Compared interruption after the autocommit debit and after schema sync,
+including task history, remaining rows and release retry.
+The first MySQL run lacked PROCESS on the synthetic worker. Go logged
+error 1227 on INNODB_TABLES after successful DDL. The comparison stopped
+before examining Rust. The passing fixture uses PROCESS like the original
+worker. Behavior without that privilege still needs a paired test.
+See benchmarks/results/m2-mysql-worker-tls.json. Full CI pending.

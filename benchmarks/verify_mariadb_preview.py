@@ -14,7 +14,7 @@ from verify_login import PIN, jwt, servers, call, sql
 from verify_logout import auth_descriptor
 from verify_org_read import OWNER
 from verify_pg_preview import verify
-from verify_mysql_preview import sync_catalog, editor, enable_tls, check_tls
+from verify_mysql_preview import sync_catalog, editor, enable_tls, check_tls, dml_summary
 
 
 @contextmanager
@@ -54,7 +54,7 @@ GRANT SELECT, CREATE, ALTER, DROP, INSERT, UPDATE, REFERENCES ON alpha.* TO 'pre
                f'--lc-messages-dir={share}', '--skip-name-resolve', '--skip-log-bin',
                '--innodb-buffer-pool-size=32M', '--max-connections=16']
         if tls:
-            enable_tls(root,cmd,init)
+            enable_tls(root,cmd,init,worker=worker)
         process = subprocess.Popen(cmd, env=env, cwd=root, stdout=log, stderr=log)
         try:
             for _ in range(300):
@@ -265,12 +265,12 @@ def workers(root, prefix, go, rust, *, create=True, dml=True, backup=True):
         for side in ('go-target','rust-target'):
             path = root/side
             path.mkdir()
-            ports.append(stack.enter_context(target(path,prefix,worker=True)))
+            ports.append(stack.enter_context(target(path,prefix,worker=True,tls=dml)))
         records=[]
         if create:
             records.extend(create_databases(root,prefix,go,rust,ports,engine='MARIADB'))
         if dml:
-            data=transactions(root,prefix,go,rust,ports,engine='MARIADB')
+            data=transactions(root,prefix,go,rust,ports,[root/'go-target',root/'rust-target'],engine='MARIADB')
             assert len(data)==24,len(data)
             records.extend(data)
         if backup:
@@ -297,7 +297,11 @@ def main():
         if args.create_only or args.dml_only or args.backup_only:
             cases = workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),
                             create=args.create_only,dml=args.dml_only,backup=args.backup_only)
-            print(dict(cases=len(cases),scope='create-only' if args.create_only else 'dml-only' if args.dml_only else 'backup-only',status='passed',source=PIN,services_cleaned=True))
+            if args.dml_only:
+                print(dml_summary(cases))
+            else:
+                print(dict(cases=len(cases),scope='create-only' if args.create_only else 'backup-only',
+                           status='passed',source=PIN,services_cleaned=True))
             return
         with target(root,args.prefix.resolve(),tls=True) as number, servers(
                 root,args.go_binary.resolve(),args.binary.resolve(),prefix='mariadb-preview') as (urls,go,rust):

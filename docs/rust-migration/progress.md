@@ -2969,3 +2969,7 @@ Role requests now reuse approval routing and IAM completion. Full CI pending.
 MySQL and MariaDB support verified TLS and optional client certificates
 on loopback using a supplied CA. External hosts, system trust and complete
 worker coverage remain open. Full CI pending.
+
+### 2026-12-16 Worker recovery with mutual TLS
+
+MySQL and MariaDB worker recovery now covers a switch to mutual TLS before the last two crash scenarios. Grouped CI pending.
