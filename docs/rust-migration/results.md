@@ -6191,3 +6191,30 @@ benchmarks/results/m2-descriptor-space.json. Full CI pending.
 Separate local XFS block sharing on older descriptor executables freed
 30,531,112,960 bytes during the operation. Cache keys and file contents
 were verified with SHA-256. Physical space savings depend on the host.
+
+### 2026-12-16 GetTaskRun pilot on PostgreSQL 18.7
+
+The authenticated GetTaskRun pilot above ran again on 46ffe30 with
+PostgreSQL 18.7 and the same flags, pool defaults and measurement script.
+The Rust binary was built for the review metadata milestone. No Rust
+source, lockfile or descriptor changed before this run. Raw samples and
+binary identities are in benchmarks/results/task-read-46ffe30-pg18.json.
+The five alternating pairs returned identical responses with no failures
+in 5,000 timed calls. These results describe one serial read on nine
+synthetic attempts. The Rust backend still implements fewer features.
+
+| Median across runs | Go | Rust | (Go − Rust) / Go |
+| --- | ---: | ---: | ---: |
+| requests_per_second | 690.57 | 751.57 | -8.83% |
+| cpu_ms_per_request | 1.04 | 0.48 | 53.85% |
+| idle_pss_kib | 340,710.00 | 22,976.00 | 93.26% |
+| median_pss_kib | 375,419.00 | 28,232.00 | 92.48% |
+| sampled_peak_pss_kib | 392,274.00 | 28,268.00 | 92.79% |
+| idle_rss_kib | 342,356.00 | 25,080.00 | 92.67% |
+| median_rss_kib | 376,982.00 | 30,216.00 | 91.98% |
+| sampled_peak_rss_kib | 393,884.00 | 30,252.00 | 92.32% |
+| p50_us | 1,324.00 | 1,288.00 | 2.72% |
+| p95_us | 1,613.00 | 1,490.00 | 7.63% |
+| p99_us | 1,774.00 | 1,672.00 | 5.75% |
+
+The negative throughput delta means Rust served more requests per second.
