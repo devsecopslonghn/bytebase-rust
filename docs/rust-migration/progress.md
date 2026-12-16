@@ -3039,3 +3039,8 @@ schema comment preview. Full CI pending.
 
 ReviewRun handles bounded mixed-engine target groups within a single
 specification. Full CI pending.
+
+### 2026-12-16 Independent multi-spec ReviewRun claims
+
+ReviewRun accepts independent direct change specifications with
+bounded per-plan and sampled target counts. Full CI pending.

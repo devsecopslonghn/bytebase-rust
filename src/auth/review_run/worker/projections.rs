@@ -3,7 +3,7 @@ use super::{Error, RequestDb};
 use crate::auth::plans::constant_projections;
 
 const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
- pl.config#>>'{specs,0,id}',spec.cfg->>'sheetSha256',ARRAY(SELECT jsonb_array_elements_text(sample.targets)),
+ item.entry->>'id',spec.cfg->>'sheetSha256',ARRAY(SELECT jsonb_array_elements_text(sample.targets)),
  (jsonb_array_length(sample.targets) BETWEEN 1 AND 16
    AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE","DISALLOW_DROP_CONSTRAINT","DISALLOW_RENAME","REQUIRE_PRIMARY_KEY",1,5,6,7,8,9,10,11]'
  ) IS TRUE, (pol.payload->'rules')::text,
@@ -20,12 +20,13 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
      JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
      JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
      WHERE t.target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
-     ORDER BY t.ord) END
+     ORDER BY t.ord) END, jsonb_array_length(pl.config->'specs')
  FROM review_run r
  JOIN issue i ON i.project=r.project AND i.id=r.issue_id
  JOIN project p ON p.resource_id=r.project
  JOIN plan pl ON pl.project=i.project AND pl.id=i.plan_id
- CROSS JOIN LATERAL (SELECT pl.config#>'{specs,0,changeDatabaseConfig}' AS cfg) spec
+ CROSS JOIN LATERAL jsonb_array_elements(pl.config->'specs') WITH ORDINALITY AS item(entry,ord)
+ CROSS JOIN LATERAL (SELECT item.entry->'changeDatabaseConfig' AS cfg) spec
  -- DeriveCheckTargets samples the ordered direct targets first.
  -- Use that same prefix for eligibility, dialect, schema and comments.
  CROSS JOIN LATERAL (SELECT COALESCE((p.setting->>'ciSamplingSize')::int,0) AS size) sampling
@@ -47,7 +48,7 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
  AND (r.project,r.issue_id)>($1,$2)
  AND COALESCE(r.payload->>'approvalInputVersion','0')=COALESCE(pl.config->>'approvalInputVersion','0')
  AND octet_length(b.content)<=65536
- AND jsonb_array_length(pl.config->'specs')=1 AND COALESCE(spec.cfg->>'release','')=''
+ AND jsonb_array_length(pl.config->'specs') BETWEEN 1 AND 4 AND COALESCE(spec.cfg->>'release','')=''
  AND jsonb_array_length(sample.targets)>0
  AND NOT EXISTS(SELECT FROM setting WHERE workspace=p.workspace AND name='AI'
     AND value @> '{"enabled":true,"sqlReviewEnabled":true}')
@@ -70,7 +71,7 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
         AND target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
     )
  )
- ORDER BY r.project,r.issue_id LIMIT 8 FOR UPDATE OF r SKIP LOCKED"#;
+ ORDER BY r.project,r.issue_id,item.ord LIMIT 8 FOR UPDATE OF r SKIP LOCKED"#;
 
 pub(super) fn review_dialect<'a>(engine: &'a str, sql: &str) -> Option<&'a str> {
     if engine != "MARIADB" {
@@ -125,15 +126,18 @@ impl Cursor {
             let tx=client.transaction().await?;
             let rows=tx.query(PAGE,&[&project,&issue]).await?;
             let mut next=Self::default();
-            for row in &rows {
+            let mut consumed = 0;
+            for group in rows.chunk_by(|a,b| a.get::<_,&str>(0)==b.get::<_,&str>(0)
+                && a.get::<_,i64>(1)==b.get::<_,i64>(1)) {
+                let row=&group[0];
+                consumed+=group.len();
+                if group.len()!=row.get::<_,i32>(10) as usize && consumed==8 {
+                    // The last issue may straddle a page boundary. Retry it
+                    // first on the next page, never a subset of its specs.
+                    break;
+                }
                 next=Self(row.get(0),row.get(1));
-                let findings=if constant_projections(row.get(2)) {Vec::new()}
-                else if row.get::<_,bool>(6) {
-                    let Some(spec)=row.get::<_,Option<&str>>(3).filter(|s| !s.is_empty()) else {continue};
-                    let Some(results)=evaluate_units(row.get(2),spec,row.get(4),row.get(7),
-                        row.get(5),row.get(8),row.get(9)) else {continue};
-                    results
-                } else {continue};
+                let Some(findings)=evaluate_specs(group) else {continue};
                 let changed=tx.query_opt("UPDATE review_run SET status='RUNNING',updated_at=now(),replica_id=$3
                     WHERE project=$1 AND issue_id=$2 AND status='AVAILABLE' RETURNING attempt",
                     &[&next.0,&next.1,&replica]).await?;
@@ -149,6 +153,48 @@ impl Cursor {
         *self = next;
         Ok(job)
     }
+}
+
+// Every spec must survive the sheet, policy and target joins. Go marks
+// shared targets as OtherSpecs. Until that simulation is available only
+// independently sampled targets may participate in multi-spec reviews.
+fn evaluate_specs(rows: &[tokio_postgres::Row]) -> Option<Vec<serde_json::Value>> {
+    if rows.len() != rows.first()?.get::<_, i32>(10) as usize {
+        return None;
+    }
+    let mut specs = std::collections::HashSet::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut results = Vec::new();
+    for row in rows {
+        let sql: &str = row.get(2);
+        if rows.len() == 1 && constant_projections(sql) {
+            return Some(Vec::new());
+        }
+        let spec = row.get::<_, Option<&str>>(3).filter(|id| !id.is_empty())?;
+        let targets: Vec<String> = row.get(5);
+        if !specs.insert(spec)
+            || targets.iter().any(|name| !seen.insert(name.clone()))
+            || seen.len() > 16
+        {
+            return None;
+        }
+        if constant_projections(sql) {
+            continue;
+        }
+        if !row.get::<_, bool>(6) {
+            return None;
+        }
+        results.extend(evaluate_units(
+            sql,
+            spec,
+            row.get(4),
+            row.get(7),
+            targets,
+            row.get(8),
+            row.get(9),
+        )?);
+    }
+    Some(results)
 }
 
 // Go groups one spec by engine in first-target order. Keep each catalog

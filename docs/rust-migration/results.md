@@ -6603,3 +6603,25 @@ reversed and interleaved targets, sampling, missing WHERE, NULL comparisons,
 primary key findings and corrections. Checked completion payloads, comment
 identity, thread states, audit and list responses.
 See benchmarks/results/m2-mixed-review-* for timing and suite totals.
+
+### 2026-12-16 Independent multi-spec ReviewRun claims
+
+
+[CI 49794858359](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49794858359) on 93faa5ca3c33ec3e13e6718983c861e87b68d000 was pending at local freeze.
+
+On base 93faa5c, incremental check took 3 s and 27 focused tests
+took 8 s. The debug build took 45 s. The debug comparison took
+8 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (559 passed, 5 ignored). One release build took 708 s.
+The 6 affected suites took 253 s on that release, with 384 paired
+cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+
+The full verifier initially counted later corrections on other issues as
+attempts on issue 302. Kept its cases together before those corrections
+and retried the affected suite on the same verified release binary.
+Compared PostgreSQL, MySQL and MariaDB changes in the same plan,
+including reversed ordering, shared sheet content, partial fixes and
+final corrections. Checked finding identity, counts, audit and comments.
+Rust restart fixtures also leave missing sheets, duplicate specification
+identifiers and overlapping targets unclaimed.
+See benchmarks/results/m2-multi-spec-review-* for timing and suite totals.

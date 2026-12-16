@@ -2972,3 +2972,10 @@ Group by the original engine even for common MySQL and MariaDB
 statements. Evaluate each dialect independently. Defer the whole run
 when a dialect or target is unsupported. This avoids closing existing
 threads on partial evidence. Multiple specs remain outside this path.
+
+### Independent multi-spec reviews
+
+Restrict multi-spec reviews to at most 16 total sampled databases.
+Defer overlapping targets because Go marks these as affected by other
+specifications. Reject partial sheet joins and unsupported units before
+writing any findings or resolving previous comments.

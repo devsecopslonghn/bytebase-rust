@@ -2698,3 +2698,11 @@ The single-spec ReviewRun worker reads engines in sampled target
 order. It groups targets by the first appearance of each engine and
 moves each schema with its target. Each group has separate fingerprints.
 A run is claimed only when every sampled group can be evaluated.
+
+### Independent multi-spec reviews
+
+For up to four direct change specifications, ReviewRun reads ordered
+sheets under the review row lock. It checks that every specification
+survived the joins, that identifiers are unique and that sampled targets
+are disjoint. It stages findings in plan order and claims the run once.
+A group split by the page limit is reconsidered from its first row.

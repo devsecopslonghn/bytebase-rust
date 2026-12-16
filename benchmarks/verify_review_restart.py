@@ -132,6 +132,21 @@ def synced_targets(urls, policy):
 def queued_guards(url):
     # More than one page precedes the two eligible runs. Rust must skip a
     # mixed statement sheet and a mismatched generation, also after restart.
+    # Partial joins, repeated spec IDs and shared targets must never
+    # produce a clean completion on the strength of the first spec.
+    valid=sql(url,"SELECT config#>>'{specs,0,changeDatabaseConfig,sheetSha256}' FROM plan WHERE project='alpha' AND id=301")
+    pg='instances/pg/databases/app'
+    mysql='instances/mysql/databases/app'
+    def spec(name,target,digest):
+        return dict(id=name,changeDatabaseConfig=dict(targets=[target],sheetSha256=digest))
+    for issue,other in enumerate([spec('other',mysql,'0'*64),spec('base',mysql,valid),spec('other',pg,valid)],290):
+        config=dict(approvalInputVersion='9007199254740993',specs=[spec('base',pg,valid),other])
+        sql(url,f"""INSERT INTO plan(project,id,creator,name,description,config)
+            VALUES ('alpha',{issue},'a@example.com','Incomplete','','{json.dumps(config)}');
+            INSERT INTO issue(project,id,plan_id,creator,name,type,status,payload)
+            VALUES ('alpha',{issue},{issue},'a@example.com','Review','DATABASE_CHANGE','OPEN','{{"draft":true}}');
+            INSERT INTO review_run(project,issue_id,status,payload)
+            VALUES ('alpha',{issue},'AVAILABLE','{{"approvalInputVersion":"9007199254740993"}}')""")
     statement = 'SELECT 1; SELECT ('
     sha = hashlib.sha256(statement.encode()).hexdigest()
     sql(url, f"""INSERT INTO sheet_blob(sha256,content) VALUES(decode('{sha}','hex'),'{statement}');
@@ -241,6 +256,10 @@ def exercise(root, urls, binaries, policy, *, finding_setup=None, shutdown_signa
         assert sql(urls[1], """SELECT count(*) FROM review_run WHERE project='alpha'
             AND issue_id BETWEEN 281 AND 289 AND status='AVAILABLE' AND replica_id IS NULL
             AND attempt=0""") == '9'
+        assert sql(urls[1], """SELECT count(*) FROM review_run WHERE project='alpha'
+            AND issue_id BETWEEN 290 AND 292 AND status='AVAILABLE' AND replica_id IS NULL
+            AND attempt=0 AND NOT EXISTS (SELECT FROM issue_comment WHERE project='alpha'
+                AND issue_id BETWEEN 290 AND 292)""") == '3'
     return cases
 
 
@@ -264,7 +283,7 @@ def main():
             with servers(root, *binaries, prefix='review-init-synced' if policy else 'review-init',
                          after_stop=after_stop):
                 pass
-    summary = dict(source=PIN, cases=len(cases), rust_guards=47, web_calls=0, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=len(cases), rust_guards=62, web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/review-restart-cases.json').write_text(
         json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')
     print(summary)
