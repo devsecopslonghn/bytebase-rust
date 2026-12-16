@@ -31,6 +31,12 @@ for(const binary of [false,true]){
     assert.equal(result.results.length,1);
     assert.equal(result.results[0].code,7);
     records.push({backend,binary,method:"GetPlanCheckRun"});
+    const insert=await client.getPlanCheckRun({name:"projects/alpha/plans/941/planCheckRun"},opts);
+    const report=insert.results[0].report;
+    assert.equal(report.case,"sqlSummaryReport");
+    assert.equal(report.value.affectedRows,4n);
+    assert.deepEqual(report.value.statementTypes,[60]);
+    records.push({backend,binary,method:"GetPlanCheckRun",id:941});
     for(const id of [51,52,53,55,57,59]){
       const name="projects/alpha/plans/"+id+"/planCheckRun";
       const check=await client.getPlanCheckRun({name},opts);

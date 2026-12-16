@@ -7180,3 +7180,27 @@ the MySQL editor and MariaDB schema suites. Compared persisted plan reports,
 GetPlanCheckRun, anonymous denial, REST and Connect release checks, risk,
 audit and unchanged releases, sheets and references.
 See benchmarks/results/m2-innodb-reports-* for timing and suite totals.
+
+### 2026-12-17 INSERT VALUES summaries
+
+
+[CI 49924359544](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49924359544) on 73983eb9b65ad4e1515f587e74dfbb8df0400ed7 was pending at local freeze.
+
+On base 73983eb, incremental check took 3 s and 70 focused tests
+took 50 s. The debug build took 52 s. The debug comparison took
+137 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (585 passed, 5 ignored). One release build took 728 s.
+The 10 affected suites took 304 s, including licensed loopback tests, with 514 paired
+cases, 180 Connect-Web calls and 52 Rust checks. Full CI pending.
+
+A first PostgreSQL debug run stopped on the JSON metadata column.
+Switched to json_array_elements for schema and table lookup.
+Licensed tests used the workspace test server and a pinned Go build with
+a temporary signing key. Compared template selection for two sheets on
+one database, per-table CEL variables, affected rows and constant SELECT.
+Compared persisted plan reports and GetPlanCheckRun for PostgreSQL,
+MySQL and MariaDB. Covered three inserts into two tables, a synchronized
+PostgreSQL row count, Connect-Web binary and JSON reads, inline and
+referenced release files, anonymous denial, audit, unchanged release
+state and an empty PostgreSQL target after checks.
+See benchmarks/results/m2-insert-reports-* for timing and suite totals.

@@ -1,4 +1,5 @@
 //! Recognize whole constant SELECT batches without splitting string literals.
+pub(super) mod reports;
 use regex::Regex;
 use std::sync::LazyLock;
 

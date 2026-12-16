@@ -145,7 +145,87 @@ def verify(urls,ports,number,managed_url):
     for url in urls:
         sql(url,"""UPDATE project SET setting=setting-'postgresDatabaseTenantMode' WHERE resource_id='alpha';
             UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"preview"') WHERE resource_id='ready'""")
+    sql(managed_url,'CREATE TABLE public.accounts(id integer PRIMARY KEY, amount integer)')
+    metadata=dict(name='alpha',schemas=[dict(name='public',tables=[dict(name='accounts',rowCount='123')])])
+    for url in urls:
+        sql(url,f"UPDATE db_schema SET metadata='{json.dumps(metadata)}' WHERE instance='ready' AND db_name='alpha'")
+    records.extend(insert_reports(urls,ports,'instances/ready/databases/alpha',postgres=True))
+    assert sql(managed_url,'SELECT count(*) FROM public.accounts')=='0'
     return records
+
+def insert_reports(urls,ports,target,postgres=False):
+    """Verify the stored resource tree, public projection and release totals."""
+    import base64
+    from verify_task_pg import wait_for
+
+    table='public.accounts' if postgres else 'accounts'
+    first=f'INSERT INTO {table} (id, amount) VALUES (1, 7),(2, 9);'
+    second=f'INSERT INTO {table} (id, amount) VALUES (3, -1);'
+    statement=first.replace('accounts','ledger')+'\n'+second+'\n'+second.replace('(3, -1)','(4, 0)')
+    digest=hashlib.sha256(statement.encode()).hexdigest()
+    cfg=json.dumps(dict(specs=[change(targets=[target],sheetSha256=digest)]))
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
+    for url in urls:
+        sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES (decode('{digest}','hex'),'{statement}') ON CONFLICT DO NOTHING;
+            INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{digest}','hex')) ON CONFLICT DO NOTHING;
+            INSERT INTO plan(project,id,name,description,creator,config)
+            VALUES ('alpha',941,'Insert report','','a@example.com','{cfg}');
+            INSERT INTO plan_check_run(project,id,plan_id,status,created_at,updated_at)
+            VALUES ('alpha',941,941,'AVAILABLE','2025-01-01','2025-01-01')""")
+    reports=[]
+    for url,port in zip(urls,ports):
+        wait_for(url,"SELECT status FROM plan_check_run WHERE project='alpha' AND id=941",'DONE')
+        result=json.loads(sql(url,"SELECT result FROM plan_check_run WHERE project='alpha' AND id=941"))
+        item,=result['results']
+        table_info=dict(name='accounts')
+        schema=dict(tables=[table_info,dict(name='ledger')])
+        if postgres:
+            schema['name']='public'
+            table_info['tableRows']='123'
+        public=dict(affectedRows='4',statementTypes=['INSERT'])
+        expected=dict(public,changedResources=dict(databases=[dict(name='alpha',schemas=[schema])]))
+        assert item['status']=='SUCCESS' and item['sqlSummaryReport']==expected,item
+        req=dict(name='projects/alpha/plans/941/planCheckRun')
+        reply=call(port,req,'','/bytebase.v1.PlanService/GetPlanCheckRun',headers)
+        assert reply['status']==200 and reply['body']['results'][0]['sqlSummaryReport']==public,reply
+        reports.append(dict(name='Insert report',result=result,reply=reply))
+    assert reports[0]==reports[1],reports
+    records=[reports[0]]
+    release=dict(type='VERSIONED',files=[
+        dict(version='31',path='first.sql',statement=base64.b64encode(first.encode()).decode()),
+        dict(version='32',path='batch.sql',sheet='projects/alpha/sheets/'+digest)])
+    records.extend(check_files(urls,ports,target,release,'Insert',[2,4]))
+    return records
+
+
+def check_files(urls,ports,target,release,label,counts):
+    from verify_project_create import snapshot
+    from verify_releases import state as release_state
+    from verify_roles import rest_call
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
+    records=[]
+    for mode in ['anonymous','connect','rest']:
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            before=release_state(url)
+            body=dict(release=release,targets=[target])
+            if mode=='rest':
+                reply=rest_call(port,'POST','/v1/projects/alpha/releases:check',body,headers)
+            else:
+                reply=call(port,dict(parent='projects/alpha',**body),'','/bytebase.v1.ReleaseService/CheckRelease',
+                           {} if mode=='anonymous' else headers)
+            assert reply['status']==(401 if mode=='anonymous' else 200),reply
+            if mode!='anonymous':
+                assert reply['body'].get('riskLevel')=='LOW',reply
+                assert int(reply['body'].get('affectedRows','0'))==sum(counts),reply
+                assert [int(item.get('affectedRows','0')) for item in reply['body']['results']]==counts,reply
+            assert release_state(url)==before
+            answers.append(dict(name=label+' release '+mode,reply=reply,audit=snapshot(url)['audit']))
+        assert answers[0]==answers[1],answers
+        records.append(answers[0])
+    return records
+
 
 def main():
     parser=argparse.ArgumentParser()

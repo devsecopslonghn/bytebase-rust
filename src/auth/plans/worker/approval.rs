@@ -125,12 +125,12 @@ async fn evaluate(
         return Ok(false);
     }
     // A rerun can replace this generation without changing the version.
-    let check =
-        "SELECT xmin::text::bigint FROM plan_check_run WHERE project=$1 AND plan_id=$2 FOR UPDATE";
-    let current = tx
-        .query_opt(check, &[&project, &plan])
-        .await?
-        .map(|r| r.get::<_, i64>(0));
+    let check = "SELECT xmin::text::bigint,
+            CASE WHEN status='DONE' AND COALESCE((result->>'approvalInputVersion')::bigint,0)=$3
+                 THEN (result->'results')::text END
+            FROM plan_check_run WHERE project=$1 AND plan_id=$2 FOR UPDATE";
+    let run = tx.query_opt(check, keys).await?;
+    let current = run.as_ref().map(|r| r.get::<_, i64>(0));
     if current != generation {
         return Ok(false);
     }
@@ -142,7 +142,16 @@ async fn evaluate(
     if let Some(workflow) = service.approval_workflow(tx, workspace).await? {
         let config: Value =
             serde_json::from_str(row.get(1)).map_err(|_| Error::Other("invalid plan".into()))?;
-        let template = rules::find(tx, workspace, &project, &config, &labels, &workflow).await?;
+        let reports: Vec<Value> = serde_json::from_str(
+            run.as_ref()
+                .and_then(|row| row.get::<_, Option<&str>>(1))
+                .unwrap_or("[]"),
+        )
+        .map_err(|_| Error::Other("invalid plan check reports".into()))?;
+        let template = rules::find(
+            tx, workspace, &project, &config, &labels, &workflow, &reports,
+        )
+        .await?;
         if !template.is_null() {
             patch["approval"]["approvalTemplate"] = template;
         }

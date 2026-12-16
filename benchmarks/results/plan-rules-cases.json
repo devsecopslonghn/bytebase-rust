@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 12,
+    "cases": 16,
     "status": "passed",
     "services_cleaned": true
   },
@@ -231,6 +231,94 @@
                 ]
               },
               "title": "first"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "insert total",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "ledger"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "insert single table",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "accounts"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "separate sheets",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "ledger"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "zero affected",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "constant"
             },
             "approvalFindingDone": true,
             "approvalInputVersion": "7"

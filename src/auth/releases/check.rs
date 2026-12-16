@@ -1,7 +1,7 @@
 //! Release checks inspect project sheets without inserting release or sheet rows.
 use super::*;
 use crate::auth::{
-    plans::constant_projections,
+    projections::reports::Batch,
     wire::bytebase::v1::{CheckReleaseRequest, CheckReleaseResponse},
 };
 use std::collections::{HashMap, HashSet};
@@ -208,12 +208,16 @@ async fn run(
     if release.files.len() > 16 {
         return Err(unsupported());
     }
-    let mut constants = HashSet::new();
+    let mut batches = HashMap::new();
     for item in &files.inline {
         if let Some(sheet) = item.sheet.as_option()
-            && std::str::from_utf8(&sheet.content).is_ok_and(constant_projections)
+            && let Ok(sql) = std::str::from_utf8(&sheet.content)
+            && let Some(batch) = Batch::parse(sql)
         {
-            constants.insert(data_encoding::HEXLOWER.encode(&Sha256::digest(&sheet.content)));
+            batches.insert(
+                data_encoding::HEXLOWER.encode(&Sha256::digest(&sheet.content)),
+                batch,
+            );
         }
     }
     if !files.refs.is_empty() {
@@ -224,11 +228,8 @@ async fn run(
         let mut found = HashSet::new();
         for row in rows {
             let hash: String = row.get(0);
-            if row
-                .get::<_, Option<&str>>(1)
-                .is_some_and(constant_projections)
-            {
-                constants.insert(hash.clone());
+            if let Some(batch) = row.get::<_, Option<&str>>(1).and_then(Batch::parse) {
+                batches.insert(hash.clone(), batch);
             }
             found.insert(hash);
         }
@@ -248,6 +249,7 @@ async fn run(
     touch(service, db, ws, req).await?;
     let mut results = Vec::new();
     let mut low = false;
+    let mut total = 0usize;
     for target in targets {
         if !target.synced {
             return Err(internal(format!(
@@ -273,9 +275,11 @@ async fn run(
                 }
                 continue;
             }
-            if !constants.contains(hash)
-                || !matches!(target.engine.as_str(), "MYSQL" | "MARIADB" | "POSTGRES")
-            {
+            let rows = batches
+                .get(hash)
+                .and_then(|batch| batch.affected_rows(&target.engine))
+                .ok_or_else(unsupported)?;
+            if !matches!(target.engine.as_str(), "MYSQL" | "MARIADB" | "POSTGRES") {
                 return Err(unsupported());
             }
             if target.sources.is_empty() {
@@ -318,16 +322,24 @@ async fn run(
                     Some("NAMING_IDENTIFIER_CASE")=>advices.push(json!({"status":"ERROR","code":1,
                         "title":"NAMING_IDENTIFIER_CASE","ruleType":"PARSER_BASED",
                         "content":"Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES"})),
-                    Some("NAMING_TABLE"|"STATEMENT_INSERT_ROW_LIMIT"|"COLUMN_REQUIRED"|"COLUMN_COMMENT"|"STATEMENT_SELECT_NO_SELECT_ALL")=>{},
+                    Some("STATEMENT_INSERT_ROW_LIMIT") if rows == 0 || rule["numberPayload"]["number"].as_u64().is_some_and(|limit| rows as u64 <= limit) => {},
+                    Some("NAMING_TABLE"|"COLUMN_REQUIRED"|"COLUMN_COMMENT"|"STATEMENT_SELECT_NO_SELECT_ALL")=>{},
                     _=>return Err(unsupported()),
                 }
             }
-            results.push(
-                json!({"target":target.name,"file":path,"riskLevel":"LOW","advices":advices}),
-            );
+            let mut result =
+                json!({"target":target.name,"file":path,"riskLevel":"LOW","advices":advices});
+            if rows > 0 {
+                result["affectedRows"] = json!(rows.to_string());
+                total += rows;
+            }
+            results.push(result);
         }
     }
     let mut result = json!({"results":results});
+    if total > 0 {
+        result["affectedRows"] = json!(total.to_string());
+    }
     if low {
         result["riskLevel"] = json!("LOW");
     }

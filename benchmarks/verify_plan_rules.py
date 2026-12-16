@@ -19,12 +19,15 @@ def rule(source, condition, title):
                 template=dict(title=title,flow=dict(roles=['roles/projectOwner'])))
 
 
-def verify(urls,license):
+def verify(urls,license,number):
     seed_plans(urls)
     rules=[
         rule('SOURCE_UNSPECIFIED','resource.project_id == "alpha"','fallback'),
         rule('CREATE_DATABASE','resource.database_name == "orders" && resource.environment_id == "prod"','orders'),
         rule('CREATE_DATABASE','resource.instance_id == "local"','local'),
+        rule('CHANGE_DATABASE','statement.sql_type == "INSERT" && statement.affected_rows == 4 && statement.table_rows == 130 && resource.table_name == "ledger"','ledger'),
+        rule('CHANGE_DATABASE','statement.sql_type == "INSERT" && statement.table_rows == 123 && resource.table_name == "accounts"','accounts'),
+        rule('CHANGE_DATABASE','statement.affected_rows == 0 && statement.table_rows == 0','constant'),
         rule('CHANGE_DATABASE','statement.affected_rows > 5','unavailable'),
         rule('CHANGE_DATABASE','issue.labels == ["blue", "red"] && risk.level == "LOW"','labels'),
         rule('CHANGE_DATABASE','resource.database_name == "a" && statement.text == ""','first'),
@@ -48,7 +51,30 @@ def verify(urls,license):
         ('missing sheet',[change(targets=['instances/local/databases/a'],sheetSha256='a'*64)],[],None),
         ('sentinel',[direct('a')],[],'first'),
     ]
+    import hashlib
+    from verify_task_pg import admin_metadata
+    base='INSERT INTO public.accounts (id, amount) VALUES (1, 1),(2, 2);'
+    multi=base.replace('accounts','ledger')+'\n'+base
+    def report(text):
+        digest=hashlib.sha256(text.encode()).hexdigest()
+        return change(targets=['instances/checks/databases/alpha'],sheetSha256=digest)
+    cases.extend([
+        ('insert total',[report(multi)],[],'ledger'),
+        ('insert single table',[report(base)],[],'accounts'),
+        ('separate sheets',[report(base),dict(report(multi),id='two')],[],'ledger'),
+        ('zero affected',[report('SELECT 1')],[],'constant'),
+    ])
     for url in urls:
+        metadata=dict(name='alpha',schemas=[dict(name='public',tables=[
+            dict(name='accounts',rowCount='123'),dict(name='ledger',rowCount='7')])])
+        sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata)
+            VALUES ('ws-a','checks','{admin_metadata(number)}');
+            INSERT INTO db(instance,project,name) VALUES ('checks','alpha','alpha');
+            INSERT INTO db_schema(instance,db_name,metadata) VALUES ('checks','alpha','{json.dumps(metadata)}')""")
+        for text in [base,multi,'SELECT 1']:
+            digest=hashlib.sha256(text.encode()).hexdigest()
+            sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES (decode('{digest}','hex'),'{text}') ON CONFLICT DO NOTHING;
+                INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{digest}','hex')) ON CONFLICT DO NOTHING""")
         sql(url,f"""UPDATE setting SET value=jsonb_build_object('license','{license}') WHERE workspace='ws-a' AND name='SYSTEM';
             INSERT INTO setting(workspace,name,value) VALUES ('ws-a','WORKSPACE_APPROVAL','{json.dumps(dict(rules=rules))}');
             INSERT INTO db(instance,project,name) VALUES ('local','alpha','a'),('local','alpha','b')""")
@@ -101,7 +127,11 @@ def main():
         data.mkdir()
         env={'BB_TEST_PUBLIC_KEY':str(key),'BB_TEST_PLAN_WORKER':'1'}
         with servers(data,go,rust,fixture_env=env,prefix='plan-rules') as (urls,port,rust_port):
-            records=verify(urls,plans['ENTERPRISE'])
+            from verify_pg_preview import target
+            managed=root/'managed'
+            managed.mkdir()
+            with target(managed) as number:
+                records=verify(urls,plans['ENTERPRISE'],number)
             desc=auth_descriptor(source,'go',root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/plan-rules.mjs',
                 f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust_port}',desc],input=jwt(OWNER),text=True))

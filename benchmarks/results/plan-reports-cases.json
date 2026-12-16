@@ -1,8 +1,8 @@
 {
   "summary": {
-    "web_calls": 28,
+    "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 33,
+    "cases": 37,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1454,6 +1454,171 @@
         },
         "cookies": []
       }
+    },
+    {
+      "name": "Insert report",
+      "result": {
+        "results": [
+          {
+            "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+            "title": "OK",
+            "status": "SUCCESS",
+            "target": "instances/ready/databases/alpha",
+            "sheetSha256": "fa7ce5a199b45e8fce159081208e384ae62ca31ee35ca9001e9cb6bafa48b5eb",
+            "sqlSummaryReport": {
+              "affectedRows": "4",
+              "statementTypes": [
+                "INSERT"
+              ],
+              "changedResources": {
+                "databases": [
+                  {
+                    "name": "alpha",
+                    "schemas": [
+                      {
+                        "name": "public",
+                        "tables": [
+                          {
+                            "name": "accounts",
+                            "tableRows": "123"
+                          },
+                          {
+                            "name": "ledger"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/941/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "SUCCESS",
+              "title": "OK",
+              "target": "instances/ready/databases/alpha",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "fa7ce5a199b45e8fce159081208e384ae62ca31ee35ca9001e9cb6bafa48b5eb",
+              "sqlSummaryReport": {
+                "statementTypes": [
+                  "INSERT"
+                ],
+                "affectedRows": "4"
+              }
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "Insert release anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert release connect",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "file": "first.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "ERROR",
+                  "code": 1,
+                  "title": "NAMING_IDENTIFIER_CASE",
+                  "content": "Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES",
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "2",
+              "riskLevel": "LOW"
+            },
+            {
+              "file": "batch.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "ERROR",
+                  "code": 1,
+                  "title": "NAMING_IDENTIFIER_CASE",
+                  "content": "Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES",
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "4",
+              "riskLevel": "LOW"
+            }
+          ],
+          "affectedRows": "6",
+          "riskLevel": "LOW"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert release rest",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "file": "first.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "ERROR",
+                  "code": 1,
+                  "title": "NAMING_IDENTIFIER_CASE",
+                  "content": "Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES",
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "2",
+              "riskLevel": "LOW"
+            },
+            {
+              "file": "batch.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "ERROR",
+                  "code": 1,
+                  "title": "NAMING_IDENTIFIER_CASE",
+                  "content": "Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES",
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "4",
+              "riskLevel": "LOW"
+            }
+          ],
+          "affectedRows": "6",
+          "riskLevel": "LOW"
+        },
+        "cookies": []
+      },
+      "audit": null
     }
   ],
   "web": [
@@ -1466,6 +1631,12 @@
       "backend": "go",
       "binary": false,
       "method": "GetPlanCheckRun",
+      "id": 941
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun",
       "id": 51
     },
     {
@@ -1507,6 +1678,12 @@
       "backend": "rust",
       "binary": false,
       "method": "GetPlanCheckRun",
+      "id": 941
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun",
       "id": 51
     },
     {
@@ -1548,6 +1725,12 @@
       "backend": "go",
       "binary": true,
       "method": "GetPlanCheckRun",
+      "id": 941
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun",
       "id": 51
     },
     {
@@ -1584,6 +1767,12 @@
       "backend": "rust",
       "binary": true,
       "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun",
+      "id": 941
     },
     {
       "backend": "rust",

@@ -1,4 +1,5 @@
 //! Evaluate workspace approval rules in source order, then project fallback.
+use crate::auth::projections::reports::Batch;
 use crate::auth::{projects::resource_ids, settings::update::approval_environment};
 use crate::store::request::Error;
 use bytebase_cel::{MapActivation, Value as Cel};
@@ -99,12 +100,112 @@ async fn create(
     ))
 }
 
+// Approval must consume the statistics from the completed generation,
+// even when a later sync has already changed the metadata.
+fn report_for<'a>(
+    reports: &'a [Value],
+    instance: &str,
+    database: &str,
+    sha: &str,
+) -> Result<&'a Value, Error> {
+    let entry = reports
+        .iter()
+        .rev()
+        .find(|item| {
+            item["type"] == "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT"
+                && item["sheetSha256"] == sha
+                && item["target"]
+                    .as_str()
+                    .and_then(super::super::reports::parts)
+                    .is_some_and(|(_, i, d)| i == instance && d == database)
+        })
+        .ok_or_else(incomplete)?;
+    if entry["status"] != "SUCCESS" {
+        return Err(incomplete());
+    }
+    entry.get("sqlSummaryReport").ok_or_else(incomplete)
+}
+
+fn expand(
+    mut vars: MapActivation,
+    batch: &Batch,
+    engine: &str,
+    report: &Value,
+    targets: &mut Vec<MapActivation>,
+) -> Result<(), Error> {
+    let rows = batch.affected_rows(engine).ok_or_else(incomplete)? as i64;
+    let count = |value: &Value| match value {
+        Value::Null => Ok(0i64),
+        Value::String(text) => text.parse::<i64>().map_err(|_| incomplete()),
+        _ => value.as_i64().ok_or_else(incomplete),
+    };
+    if count(&report["affectedRows"])? != rows {
+        return Err(incomplete());
+    }
+    vars.insert("statement.affected_rows", rows);
+    let types = &report["statementTypes"];
+    match batch {
+        Batch::Constants => {
+            if matches!(engine, "MYSQL" | "MARIADB")
+                && *types == serde_json::json!(["STATEMENT_TYPE_UNSPECIFIED"])
+            {
+                vars.insert("statement.sql_type", "STATEMENT_TYPE_UNSPECIFIED");
+            } else if engine != "POSTGRES" || !types.is_null() {
+                return Err(incomplete());
+            }
+            vars.insert("statement.table_rows", 0i64);
+            targets.push(vars);
+        }
+        Batch::Values { tables, .. } => {
+            if *types != serde_json::json!(["INSERT"]) {
+                return Err(incomplete());
+            }
+            let [database] = report["changedResources"]["databases"]
+                .as_array()
+                .ok_or_else(incomplete)?
+                .as_slice()
+            else {
+                return Err(incomplete());
+            };
+            let [schema] = database["schemas"]
+                .as_array()
+                .ok_or_else(incomplete)?
+                .as_slice()
+            else {
+                return Err(incomplete());
+            };
+            let entries = schema["tables"].as_array().ok_or_else(incomplete)?;
+            if entries.len() != tables.len() {
+                return Err(incomplete());
+            }
+            let mut total = 0i64;
+            for (item, name) in entries.iter().zip(tables) {
+                if item["name"].as_str() != Some(name.as_str()) {
+                    return Err(incomplete());
+                }
+                total = total
+                    .checked_add(count(&item["tableRows"])?)
+                    .ok_or_else(incomplete)?;
+            }
+            vars.insert("statement.sql_type", "INSERT");
+            vars.insert("statement.table_rows", total);
+            for name in tables {
+                let mut table_vars = vars.clone();
+                table_vars.insert("resource.table_name", name.as_str());
+                targets.push(table_vars);
+            }
+        }
+    }
+    Ok(())
+}
+
 async fn changes(
     tx: &Transaction<'_>,
     workspace: &str,
     project: &str,
     cfg: &Value,
     targets: &mut Vec<MapActivation>,
+    reports: &[Value],
 ) -> Result<(), Error> {
     let sha = cfg["sheetSha256"].as_str().unwrap_or_default();
     let mut statement = String::new();
@@ -117,12 +218,12 @@ async fn changes(
             .await?
             .ok_or_else(incomplete)?
             .get(0);
-        // Smaller nonempty sheets need engine-specific classification.
-        // Defer instead of assigning low risk with missing statement types.
-        if !statement.is_empty() && statement.len() <= 2 * 1024 * 1024 {
-            return Err(incomplete());
-        }
     }
+    let batch = if !statement.is_empty() && statement.len() <= 2 * 1024 * 1024 {
+        Some(Batch::parse(&statement).ok_or_else(incomplete)?)
+    } else {
+        None
+    };
     let statement = Cel::from(statement);
     for target in cfg["targets"].as_array().into_iter().flatten() {
         let (owner, instance, db) =
@@ -140,14 +241,13 @@ async fn changes(
             .await?
             .ok_or_else(incomplete)?;
         let engine = row.get::<_, Option<&str>>(1).ok_or_else(incomplete)?;
-        targets.push(base(
-            project,
-            instance,
-            db,
-            row.get(0),
-            engine,
-            statement.clone(),
-        ));
+        let vars = base(project, instance, db, row.get(0), engine, statement.clone());
+        if let Some(batch) = &batch {
+            let report = report_for(reports, instance, db, sha)?;
+            expand(vars, batch, engine, report, targets)?;
+        } else {
+            targets.push(vars);
+        }
     }
     Ok(())
 }
@@ -159,6 +259,7 @@ pub(super) async fn find(
     config: &Value,
     labels: &[String],
     workflow: &Value,
+    reports: &[Value],
 ) -> Result<Value, Error> {
     let mut targets = vec![];
     let mut source = None;
@@ -168,7 +269,7 @@ pub(super) async fn find(
             targets.push(create(tx, workspace, project, cfg).await?);
         } else if let Some(cfg) = spec.get("changeDatabaseConfig") {
             source.get_or_insert(CHANGE);
-            changes(tx, workspace, project, cfg, &mut targets).await?;
+            changes(tx, workspace, project, cfg, &mut targets, reports).await?;
         } else {
             return Err(incomplete());
         }
@@ -204,6 +305,44 @@ pub(super) async fn find(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn approval_reports_bind_to_target_sheet_and_latest_result() {
+        let item = json!({"type":"PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT","status":"SUCCESS",
+            "target":"projects/alpha/instances/one/databases/db","sheetSha256":"abc",
+            "sqlSummaryReport":{"affectedRows":"1"}});
+        let reports = [item.clone()];
+        assert!(report_for(&reports, "one", "db", "abc").is_ok());
+        assert!(report_for(&reports, "two", "db", "abc").is_err());
+        assert!(report_for(&reports, "one", "db", "xyz").is_err());
+        let mut error = item.clone();
+        error["status"] = json!("ERROR");
+        assert!(report_for(&[item, error], "one", "db", "abc").is_err());
+    }
+
+    #[test]
+    fn missing_or_mismatched_insert_data_never_selects_a_fallback() {
+        let batch = Batch::parse("INSERT INTO public.accounts (id) VALUES (1)").unwrap();
+        let mut targets = Vec::new();
+        for report in [
+            json!({}),
+            json!({"affectedRows":"1","statementTypes":["INSERT"]}),
+            json!({"affectedRows":"1","statementTypes":["INSERT"],
+            "changedResources":{"databases":[{"schemas":[{"tables":[{"name":"other"}]}]}]}}),
+        ] {
+            assert!(
+                expand(
+                    MapActivation::new(),
+                    &batch,
+                    "POSTGRES",
+                    &report,
+                    &mut targets
+                )
+                .is_err()
+            );
+            assert!(targets.is_empty());
+        }
+    }
 
     #[test]
     fn unsupported_expression_does_not_skip_approval() {

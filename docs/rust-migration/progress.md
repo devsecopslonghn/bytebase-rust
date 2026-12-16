@@ -3185,3 +3185,10 @@ modes remain open. Full CI pending.
 MySQL and MariaDB constant batches are eligible for plan reports and
 release checks with a supported admin source. Nonconstant statements and
 engine-specific release rules remain open. Full CI pending.
+
+### 2026-12-17 INSERT VALUES summaries
+
+Plan reports and versioned release checks count bounded INSERT VALUES
+batches for PostgreSQL, MySQL and MariaDB. Current reports supply
+approval variables for direct targets. Other DML estimates and
+over-limit release findings remain open. Full CI pending.

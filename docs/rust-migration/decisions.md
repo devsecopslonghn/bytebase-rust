@@ -3166,3 +3166,13 @@ verified driver contract remain unsupported.
 Use the existing bounded constant grammar on synchronized MySQL and
 MariaDB targets. Leave release checks with engine-specific advisor rules
 unsupported until their findings can be compared with the pinned parser.
+
+### INSERT VALUES summaries
+
+Limit VALUES summaries to up to 32 INSERT statements
+with at most 32 rows each. Require explicit public qualification for
+PostgreSQL and unqualified MySQL or MariaDB tables. Keep mixed statements,
+expressions, upserts and unhandled advisor rules outside this
+path. Counting never executes the supplied SQL.
+Defer approval for unsupported small sheets or missing report data.
+Using a partial set of variables could incorrectly select a fallback.

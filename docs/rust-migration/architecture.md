@@ -2891,3 +2891,16 @@ Plan and release SQL summaries share driver selection. MySQL and
 MariaDB validate connection options lazily for constant projections after
 project and schema resolution. PostgreSQL tenant checks verify the owner
 on a live connection.
+
+### INSERT VALUES summaries
+
+A shared batch parser validates each VALUES tuple before plan checks
+or versioned releases count affected rows. Plan checks read the target
+table statistic from synchronized metadata. GetPlanCheckRun exposes
+the statement type and affected rows. CheckRelease aggregates the counts
+of unapplied files after driver validation.
+
+Under the existing issue and plan locks, approval finding reads the
+finished generation and version. It binds reports by instance, database
+and sheet digest. Each changed table gets a separate CEL activation
+with the same total table rows and affected rows for that report.

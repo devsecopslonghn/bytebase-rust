@@ -439,7 +439,9 @@ def editor(urls, ports):
                  "SELECT 1 UNION ALL SELECT 2; DELETE FROM orders", "SELECT 1 UNION ALL SELECT 2 ORDER BY 3"):
         guard=invoke(urls[1],ports[1],name=SCOPED,statement=stmt)
         assert guard['reply']['body']['code']=='unimplemented' and not guard['history'],guard
+    from verify_plan_reports import insert_reports
     records.extend(summary_checks(urls,ports,SCOPED))
+    records.extend(insert_reports(urls,ports,SCOPED))
     return records
 
 
@@ -449,10 +451,8 @@ def summary_checks(urls,ports,target):
     import hashlib
     from verify_login import call, sql
     from verify_plan_create import change
-    from verify_project_create import snapshot
-    from verify_releases import state as release_state
+    from verify_plan_reports import check_files
     from verify_task_pg import wait_for
-    from verify_roles import rest_call
     statement="SELECT NULL, TRUE, -1.25; SELECT 42;"
     digest=hashlib.sha256(statement.encode()).hexdigest()
     cfg=json.dumps(dict(specs=[change(targets=[target],sheetSha256=digest)]))
@@ -477,24 +477,7 @@ def summary_checks(urls,ports,target):
     assert reports[0]==reports[1],reports
     records=[reports[0]]
     release=dict(type='VERSIONED',files=[dict(version='1',path='constants.sql',statement=base64.b64encode(statement.encode()).decode())])
-    for mode in ['anonymous','connect','rest']:
-        answers=[]
-        for url,port in zip(urls,ports):
-            sql(url,'DELETE FROM audit_log')
-            before=release_state(url)
-            body=dict(release=release,targets=[target])
-            if mode=='rest':
-                reply=rest_call(port,'POST','/v1/projects/alpha/releases:check',body,headers)
-            else:
-                reply=call(port,dict(parent='projects/alpha',**body),'','/bytebase.v1.ReleaseService/CheckRelease',
-                           {} if mode=='anonymous' else headers)
-            assert reply['status']==(401 if mode=='anonymous' else 200),reply
-            if mode!='anonymous':
-                assert reply['body'].get('riskLevel')=='LOW',reply
-            assert release_state(url)==before
-            answers.append(dict(name='InnoDB release '+mode,reply=reply,audit=snapshot(url)['audit']))
-        assert answers[0]==answers[1],answers
-        records.append(answers[0])
+    records.extend(check_files(urls,ports,target,release,'InnoDB',[0]))
     return records
 
 

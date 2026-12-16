@@ -108,13 +108,67 @@ fn advice(
 
 pub(in crate::auth) use crate::auth::projections::constant_projections;
 
+use crate::auth::projections::reports::Batch;
+
+// Fetch only the matching statistics. Large synchronized schemas stay in
+// the metadata database, including when a plan spans multiple targets.
+async fn changed_tables(
+    db: &RequestDb,
+    instance: &str,
+    database: &str,
+    schema: &str,
+    tables: &[String],
+) -> Option<Value> {
+    let metadata = db
+        .query_static(
+            "SELECT t->>'name',COALESCE(t->>'rowCount',t->>'row_count','0')
+         FROM db_schema ds, json_array_elements(ds.metadata->'schemas') s,
+              json_array_elements(s->'tables') t
+         WHERE ds.instance=$1 AND ds.db_name=$2
+           AND COALESCE(NULLIF(ds.metadata->>'name',''),$2)=$2
+           AND COALESCE(s->>'name','')=$3 AND t->>'name'=ANY($4::text[])",
+            vec![
+                Box::new(instance.to_owned()),
+                Box::new(database.to_owned()),
+                Box::new(schema.to_owned()),
+                Box::new(tables.to_vec()),
+            ],
+        )
+        .await
+        .ok()?;
+    let mut stats = HashMap::new();
+    for row in &metadata {
+        let count = row.get::<_, &str>(1).parse::<i64>().ok()?;
+        stats.insert(row.get::<_, &str>(0), count);
+    }
+    let changed: Vec<_> = tables
+        .iter()
+        .map(|table| {
+            let mut item = json!({"name":table});
+            if let Some(count) = stats.get(table.as_str()).filter(|&&n| n != 0) {
+                item["tableRows"] = json!(count.to_string());
+            }
+            item
+        })
+        .collect();
+    let mut group = json!({"tables":changed});
+    if !schema.is_empty() {
+        group["name"] = json!(schema);
+    }
+    Some(json!({"databases":[{"name":database,"schemas":[group]}]}))
+}
+
 async fn projection_report(
+    db: &RequestDb,
+    batch: &Batch,
     row: &tokio_postgres::Row,
     secret: &str,
     project: &str,
 ) -> Option<Value> {
     let instance: &str = row.get(0);
     let database: &str = row.get(4);
+    let engine = row.get::<_, Option<&str>>(3)?;
+    let rows = batch.affected_rows(engine)?;
     let error =
         |msg: String| json!({"status":"ERROR","title":"Check failed","content":msg,"code":1});
     if !row.get::<_, bool>(6) {
@@ -134,7 +188,6 @@ async fn projection_report(
     if row.get::<_, Option<&str>>(5) != Some(project) {
         return None;
     }
-    let engine = row.get::<_, Option<&str>>(3)?;
     if let Err(message) =
         crate::auth::instances::preview::report_driver(engine, source, secret, database, row.get(8))
             .await?
@@ -142,8 +195,17 @@ async fn projection_report(
         return Some(error(message));
     }
     let mut summary = json!({"changedResources":{}});
-    // The InnoDB classifiers include one distinct unspecified type for SELECT.
-    if matches!(engine, "MYSQL" | "MARIADB") {
+    if let Batch::Values {
+        postgres, tables, ..
+    } = batch
+    {
+        let schema = if *postgres { "public" } else { "" };
+        summary["changedResources"] =
+            changed_tables(db, instance, database, schema, tables).await?;
+        summary["affectedRows"] = json!(rows.to_string());
+        summary["statementTypes"] = json!(["INSERT"]);
+    } else if matches!(engine, "MYSQL" | "MARIADB") {
+        // InnoDB classifiers include one distinct unspecified type for SELECT.
         summary["statementTypes"] = json!(["STATEMENT_TYPE_UNSPECIFIED"]);
     }
     Some(json!({"status":"SUCCESS","title":"OK","sqlSummaryReport":summary}))
@@ -198,7 +260,7 @@ pub(super) async fn evaluate(
         .iter()
         .map(|r| ((r.get::<_, &str>(0), r.get::<_, &str>(4)), r))
         .collect();
-    let mut projection = None;
+    let mut batch = None;
     let mut results = Vec::new();
     for target in targets {
         let (owner, instance, name) = parts(target)?;
@@ -227,15 +289,12 @@ pub(super) async fn evaluate(
             } else if kind == REPORT && covered && !matches!(engine, Ok("SNOWFLAKE")) {
                 let row = index.get(&(instance, name))?;
 
-                if projection.is_none() {
+                if batch.is_none() {
                     let sheets=db.query_static("SELECT content FROM sheet_blob WHERE sha256=decode($1,'hex') AND octet_length(content)<=$2",
                         vec![Box::new(sha.to_owned()),Box::new(MAX_SHEET_BYTES)]).await.ok()?;
-                    projection = Some(constant_projections(sheets.first()?.get(0)));
+                    batch = Some(Batch::parse(sheets.first()?.get(0))?);
                 }
-                if !projection? {
-                    return None;
-                }
-                projection_report(row, secret, project).await?
+                projection_report(db, batch.as_ref()?, row, secret, project).await?
             } else {
                 return None;
             };
