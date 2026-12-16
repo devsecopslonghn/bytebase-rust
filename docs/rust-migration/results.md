@@ -6367,3 +6367,28 @@ rollout preconditions. The Rust contention test kept one writer locked
 on an already blocked plan while the remaining queue progressed. A thread
 introduced during target resolution still prevents a commit.
 See benchmarks/results/m2-rollout-thread-hold-* for timing and suite totals.
+
+### 2026-12-16 Redis collections
+
+[CI 49749563999](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49749563999) passed all seven jobs on
+07f2e71a3c50ddaf90db467d0911ca552490a9a7 in 31 min 6 s.
+
+[CI 49754945905](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49754945905) on 4cead6534ef73b49c10e2bfec092742d49ce93f4 was pending at local freeze.
+
+On base 4cead65, incremental check took 16 s and 16 focused tests
+took 80 s. The debug build took 85 s. The debug comparison took
+10 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (551 passed, 5 ignored). One release build took 705 s.
+The 3 affected suites took 119 s on that release, with 402 paired
+cases, 96 Connect-Web calls and 29 Rust checks. Full CI pending.
+
+The first debug fixture expected a database that had not been synchronized.
+Explicit SyncInstance exposed a missing default workspace project. Seeding
+that project fixed the isolated fixture. The successful 10 s comparison
+reused both binaries. It followed two failed fixture attempts.
+Compared the pinned Go Redis driver and Rust against standalone Valkey.
+Checked hashes, lists, sets and sorted sets, wrong types, command ordering,
+audit, history, authentication, mutual TLS and Connect-Web. Other Redis
+topologies, arbitrary binary values and unbounded scans remain outside
+this comparison.
+See benchmarks/results/m2-redis-collections-* for timing and suite totals.

@@ -43,11 +43,11 @@ databases 4
 save ""
 appendonly no
 user default off
-user preview on >synthetic-cache +ping +client|setname +info +config|get +select +get +mget +exists +strlen ~fixture ~absent
+user preview on >synthetic-cache +ping +client|setname +info +config|get +select +get +mget +exists +strlen +hget +hmget +hlen +hexists +hstrlen +llen +lindex +scard +sismember +zcard +zscore ~fixture ~absent ~hash ~queue ~members ~scores
 user limited on >synthetic-cache +ping +client|setname +info +select
 user no_ping on >synthetic-cache +client|setname +info +select
 user unnamed on >synthetic-cache +ping +info +select
-user seed on >synthetic-cache +ping +select +set ~fixture
+user seed on >synthetic-cache +ping +select +set +hset +rpush +sadd +zadd ~fixture ~hash ~queue ~members ~scores
 ''')
     with (root/'target.log').open('w') as log:
         proc = subprocess.Popen([server,config],cwd=root,env=env,stdout=log,stderr=log)
@@ -149,6 +149,10 @@ def verify(root, source, urls, ports, number, run):
 def editor(ports,urls,desc,run):
     from verify_sql_query import checked, invoke
     assert run('-n','3','SET','fixture','database-three')=='OK'
+    assert run('-n','1','HSET','hash','city','Đà Nẵng','empty','')=='2'
+    assert run('-n','1','RPUSH','queue','one','two')=='2'
+    assert run('-n','1','SADD','members','one','two')=='2'
+    assert run('-n','1','ZADD','scores','1.25','one','2','two')=='2'
     name='projects/alpha/instances/local/databases/'
     records=[]
     for label,n,statement,count,options in [
@@ -159,6 +163,14 @@ def editor(ports,urls,desc,run):
         ('array','1','MGET fixture absent',2,{}),
         ('Redis limit','1','MGET fixture absent',2,dict(limit=1)),
         ('batch','1','EXISTS absent\nGET fixture',1,{}),
+        ('hash fields','1','HMGET hash city absent empty city',4,dict(limit=1)),
+        ('hash on another database','3','HGET hash city',1,dict(rest=True)),
+        ('hash lengths','1','HLEN hash\nHSTRLEN hash city\nHEXISTS hash empty',1,{}),
+        ('list','1','LLEN queue\nLINDEX queue -1\nLINDEX queue 3',1,{}),
+        ('set','1','SCARD members\nSISMEMBER members one\nSISMEMBER members nobody',1,{}),
+        ('scores','1','ZCARD scores\nZSCORE scores one\nZSCORE scores absent',1,{}),
+        ('field member','1','HGET hash city',1,dict(subject=USER)),
+        ('hash anonymous','1','HGET hash city',0,dict(subject=None)),
         ('member','1','GET fixture',1,dict(subject=USER)),
         ('anonymous','1','GET fixture',0,dict(subject=None)),
         ('unavailable source','1','GET fixture',0,dict(dataSourceId='unknown')),
@@ -174,9 +186,28 @@ def editor(ports,urls,desc,run):
         if label=='REST other database':
             assert pair[0]['reply']['body']['results'][0]['rows'][0]['values'][1]==dict(stringValue='database-three')
         records.append(dict(name=label,**pair[0]))
-    for statement in ['GET fixture\nSET fixture changed','SELECT 3\nGET fixture','GET fixture; GET absent']:
+    for statement in ['HGET hash city\nHSET hash city changed','HMGET hash','LINDEX queue 01',
+                      'SMEMBERS members','GET fixture\nSET fixture changed','SELECT 3\nGET fixture','GET fixture; GET absent']:
         denied=invoke(urls[1],ports[1],name=name+'1',statement=statement)
         assert denied['reply']['status']==501 and not denied['history'],denied
+    for command in ['GET hash','HMGET fixture city empty']:
+        statement='GET fixture\n'+command+'\nGET absent'
+        pair=[invoke(url,port,name=name+'1',statement=statement) for url,port in zip(urls,ports)]
+        for observation in pair:
+            reply=observation['reply']
+            assert reply['status']==200,observation
+            first,wrong=reply['body']['results']
+            assert first['rows'][0]['values'][1]==dict(stringValue='synthetic'),observation
+            assert wrong['statement']==command and wrong['error'].startswith('WRONGTYPE ') and not wrong.get('rows'),observation
+            history,=observation['history']
+            audit,=observation['audit']
+            assert history[-1].pop('duration').endswith('s')
+            logged=audit['response']['results']
+            assert len(logged)==2 and logged[1]['error']==wrong['error']
+            for entry,result in zip(logged,[first,wrong],strict=True):
+                assert 'rows' not in entry and entry.pop('latency')==result.pop('latency')
+        assert pair[0]==pair[1],pair
+        records.append(dict(name=command+' stops batch',**pair[0]))
     web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
         f'http://127.0.0.1:{ports[0]}',f'http://127.0.0.1:{ports[1]}',desc,'REDIS'],input=jwt(OWNER),text=True))
     return records,web
@@ -336,9 +367,26 @@ def main():
             cases,web=verify(root,source,urls,[go,rust],number,run)
             secure=root/'tls'
             secure.mkdir()
-            with target(secure,args.prefix.resolve(),tls=True) as (tls_port,_):
+            with target(secure,args.prefix.resolve(),tls=True) as (tls_port,secure_run):
                 cases.extend(tls_changes(secure,urls,[go,rust],tls_port))
-    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=3,status='passed',services_cleaned=True)
+                from verify_sql_query import invoke,checked
+                assert secure_run('-n','1','HSET','hash','city','secure')=='1'
+                pair=[]
+                for url,port in zip(urls,[go,rust],strict=True):
+                    # Shared instances discover databases under the workspace default project.
+                    sql(url,"""INSERT INTO project(workspace,resource_id,name)
+                        VALUES ('ws-a','default-ws-a','Default') ON CONFLICT DO NOTHING""")
+                    synced=call(port,dict(name='instances/cache'),'','/bytebase.v1.InstanceService/SyncInstance',
+                                {'Authorization':'Bearer '+jwt(OWNER)})
+                    assert synced['status']==200,synced
+                    assert sql(url,"""UPDATE db SET project='alpha' WHERE instance='cache' AND name='1' AND NOT deleted RETURNING 1""")=='1'
+                    observation=checked(invoke(url,port,name='instances/cache/databases/1',statement='HGET hash city'))
+                    assert observation['reply']['body']['results'][0]['rows'][0]['values'][1]==dict(stringValue='secure')
+                    assert '-----BEGIN' not in json.dumps(observation) and 'synthetic-cache' not in json.dumps(observation)
+                    pair.append(observation)
+                assert pair[0]==pair[1]
+                cases.append(dict(name='mutual TLS hash',**pair[0]))
+    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=7,status='passed',services_cleaned=True)
     Path('benchmarks/results/redis-discovery-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases,web=web),indent=2)+'\n')
     print(summary)
 

@@ -32,6 +32,11 @@ for(const binary of [false,true]){
       const row=result.rows[0].values.map(v=>[v.kind.case,String(v.kind.value)]);
       assert.deepEqual(row,[["int32Value","1"],["stringValue","synthetic"]]);
       records.push({backend,binary,name,columns:result.columnNames,types:result.columnTypeNames,row});
+      const [fields]=(await client.query({name,statement:"HMGET hash city absent empty city"},opts)).results;
+      assert.equal(fields.rowsCount,4n);
+      assert.deepEqual(fields.rows.map(r=>r.values[1].kind.case),["stringValue","nullValue","stringValue","stringValue"]);
+      assert.deepEqual(fields.rows.map(r=>r.values[1].kind.value),["Đà Nẵng",0,"","Đà Nẵng"]);
+      records.push({backend,binary,name,columns:fields.columnNames,types:fields.columnTypeNames,fields:4});
       continue;
     }
     if(engine==="MYSQL" || engine==="MARIADB"){

@@ -1384,7 +1384,8 @@
         "Scope Get and Search to the creator, with concrete parents for Search",
         "Check bb.queryHistories.list at project or workspace scope for List and filter by creator",
         "Preserve timestamp and resource ordering, page tokens, typed filters and literal whitespace-normalized statement search",
-        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit."
+        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
+        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1405,7 +1406,9 @@
         "benchmarks/connect-web-client/history.mjs",
         "benchmarks/results/history-cases.json",
         "benchmarks/verify_redis_discovery.py",
-        "benchmarks/results/m2-redis-editor-affected.json"
+        "benchmarks/results/m2-redis-editor-affected.json",
+        "benchmarks/connect-web-client/sql-query.mjs",
+        "benchmarks/results/m2-redis-collections-affected.json"
       ],
       "status": "implementing"
     },
@@ -2150,7 +2153,8 @@
         "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit.",
         "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports.",
         "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
-        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit."
+        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
+        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2198,7 +2202,8 @@
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-mariadb-editor-affected.json",
         "benchmarks/verify_redis_discovery.py",
-        "benchmarks/results/m2-redis-editor-affected.json"
+        "benchmarks/results/m2-redis-editor-affected.json",
+        "benchmarks/results/m2-redis-collections-affected.json"
       ],
       "status": "implementing"
     },
@@ -4438,7 +4443,8 @@
         "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys.",
         "Validate and persist standalone Redis connections while preserving masked credentials.",
         "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
-        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery."
+        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
+        "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4464,7 +4470,9 @@
         "benchmarks/results/m2-redis-lifecycle-affected.json",
         "benchmarks/results/m2-redis-editor-affected.json",
         "benchmarks/verify_task_executor.py",
-        "benchmarks/results/m2-task-prerequisites-affected.json"
+        "benchmarks/results/m2-task-prerequisites-affected.json",
+        "benchmarks/connect-web-client/sql-query.mjs",
+        "benchmarks/results/m2-redis-collections-affected.json"
       ],
       "status": "implementing"
     },

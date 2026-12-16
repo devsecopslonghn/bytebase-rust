@@ -2988,3 +2988,8 @@ a policy requires a primary key. Full CI pending.
 
 An open thread blocks automatic rollout before the writer lock. Review
 restart and the transaction guard remain active. Full CI pending.
+
+### 2026-12-16 Redis collections
+
+Redis editor reads include bounded collection lookups and partial batch
+results on wrong types. Full CI pending.

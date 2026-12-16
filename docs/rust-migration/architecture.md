@@ -2623,3 +2623,10 @@ The automatic rollout worker reads open thread state with the plan.
 It can still start a missing or stale review. An inline review can resolve
 the thread, so the worker refreshes that decision before building tasks.
 The transaction checks again for changes during target resolution.
+
+### Redis collection reads
+
+Standalone Redis editor queries validate the whole batch before
+selecting the authorized database. HMGET numbers fields in request order,
+including duplicates, nulls and empty strings. A WRONGTYPE result stops
+later commands and keeps prior rows. Audit excludes result rows.

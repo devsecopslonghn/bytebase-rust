@@ -2895,3 +2895,11 @@ Skip target resolution and writer locks when a current review already
 holds the rollout. An automatic attempt that becomes stale or returns
 to draft rolls back without notifying the task scheduler. Manual requests
 retain the original failed precondition errors.
+
+### Redis collection reads
+
+Limit collection reads to explicit fields, members, list positions,
+scores and counts. Keep the existing eight command and sixteen argument
+limits. Do not accept scans, mutations, arbitrary key lists or connection
+state changes. Recognize the specific wrong-type reply without relaying
+other server text.

@@ -6,25 +6,48 @@ use connectrpc::ConnectError;
 use serde_json::{Value, json};
 use std::time::Instant;
 
-fn parse(statement: &str) -> Option<Vec<&[u8]>> {
+#[derive(Clone, Copy)]
+enum Reply {
+    Bulk,
+    Integer,
+    Array(usize),
+}
+
+fn parse(statement: &str) -> Option<(Vec<&[u8]>, Reply)> {
+    // Bound allocation even if a line has thousands of operands.
     let args: Vec<_> = statement
         .split_ascii_whitespace()
+        .take(18)
         .map(str::as_bytes)
         .collect();
     let (verb, keys) = args.split_first()?;
-    match *verb {
-        b"GET" | b"STRLEN" if keys.len() == 1 => {}
-        b"EXISTS" | b"MGET" if (1..=16).contains(&keys.len()) => {}
-        _ => return None,
-    }
-    keys.iter()
-        .all(|key| {
+    if !(1..=16).contains(&keys.len())
+        || !keys.iter().all(|key| {
             key.len() <= 512
                 && key
                     .iter()
                     .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(b))
         })
-        .then_some(args)
+    {
+        return None;
+    }
+    let reply = match (*verb, keys) {
+        (b"GET", [_]) | (b"HGET" | b"ZSCORE", [_, _]) => Reply::Bulk,
+        (b"LINDEX", [_, index]) => {
+            let raw = std::str::from_utf8(index).ok()?;
+            if raw.parse::<i64>().ok()?.to_string() != raw {
+                return None;
+            }
+            Reply::Bulk
+        }
+        (b"STRLEN" | b"HLEN" | b"LLEN" | b"SCARD" | b"ZCARD", [_])
+        | (b"HEXISTS" | b"HSTRLEN" | b"SISMEMBER", [_, _])
+        | (b"EXISTS", _) => Reply::Integer,
+        (b"MGET", _) => Reply::Array(keys.len()),
+        (b"HMGET", [_, fields @ ..]) if !fields.is_empty() => Reply::Array(fields.len()),
+        _ => return None,
+    };
+    Some((args, reply))
 }
 
 pub(in crate::auth) fn statements(script: &str) -> Option<Vec<&str>> {
@@ -38,13 +61,12 @@ pub(in crate::auth) fn statements(script: &str) -> Option<Vec<&str>> {
     }
     let mut keys = 0;
     for line in &lines {
-        keys += parse(line)?.len() - 1;
+        keys += parse(line)?.0.len() - 1;
     }
     (keys <= 16).then_some(lines)
 }
 
-async fn scalar(stream: &mut Session, integer: bool) -> Result<Value, ConnectError> {
-    let header = line(stream).await?;
+async fn scalar(stream: &mut Session, header: &str, integer: bool) -> Result<Value, ConnectError> {
     if integer {
         let n = header
             .strip_prefix(':')
@@ -54,7 +76,7 @@ async fn scalar(stream: &mut Session, integer: bool) -> Result<Value, ConnectErr
     } else if header == "$-1" {
         Ok(json!({"nullValue":null}))
     } else {
-        Ok(json!({"stringValue":bulk(stream,&header).await?}))
+        Ok(json!({"stringValue":bulk(stream,header).await?}))
     }
 }
 
@@ -67,24 +89,44 @@ pub(in crate::auth) async fn read(
     let mut stream = database_session(source, secret, Operation::Query, database).await?;
     let mut results = Vec::new();
     for statement in statements {
-        let args = parse(statement).ok_or_else(failed)?;
-        let array = args[0] == b"MGET";
-        let count = if array { args.len() - 1 } else { 1 };
+        let (args, reply) = parse(statement).ok_or_else(failed)?;
         let started = Instant::now();
         command(&mut stream, &args).await?;
-        if array && line(&mut stream).await? != format!("*{count}") {
-            return Err(failed());
-        }
+        let header = line(&mut stream).await?;
         let mut rows = Vec::new();
-        for i in 1..=count {
-            let value = scalar(&mut stream, matches!(args[0], b"EXISTS" | b"STRLEN")).await?;
-            // The pinned Redis driver preserves each MGET element regardless of SQL LIMIT.
-            rows.push(json!({"values":[{"int32Value":i},value]}));
+        let mut result = json!({"statement":statement,"columnNames":["#","Value"],"columnTypeNames":["INT","TEXT"]});
+        // A Redis command error preserves prior results but stops the batch.
+        // Only forward this fixed diagnostic, never arbitrary server text.
+        const WRONG_TYPE: &str =
+            "WRONGTYPE Operation against a key holding the wrong kind of value";
+        let rejected = header.strip_prefix('-') == Some(WRONG_TYPE);
+        if rejected {
+            result["error"] = json!(WRONG_TYPE);
+        } else if let Reply::Array(count) = reply {
+            if header != format!("*{count}") {
+                return Err(failed());
+            }
+            for i in 1..=count {
+                let header = line(&mut stream).await?;
+                let value = scalar(&mut stream, &header, false).await?;
+                rows.push(json!({"values":[{"int32Value":i},value]}));
+            }
+        } else {
+            let value = scalar(&mut stream, &header, matches!(reply, Reply::Integer)).await?;
+            rows.push(json!({"values":[{"int32Value":1},value]}));
         }
         let elapsed = started.elapsed();
-        results.push(json!({"statement":statement,"columnNames":["#","Value"],"columnTypeNames":["INT","TEXT"],
-            "rowsCount":rows.len().to_string(),"rows":rows,
-            "latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos())}));
+        result["rowsCount"] = json!(rows.len().to_string());
+        result["rows"] = Value::Array(rows);
+        result["latency"] = json!(format!(
+            "{}.{:09}s",
+            elapsed.as_secs(),
+            elapsed.subsec_nanos()
+        ));
+        results.push(result);
+        if rejected {
+            break;
+        }
     }
     serde_json::from_value(json!({"results":results})).map_err(|_| failed())
 }
@@ -92,6 +134,14 @@ pub(in crate::auth) async fn read(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn field_replies_and_signed_indexes_are_bounded() {
+        assert!(matches!(parse("HMGET h a b a"), Some((_, Reply::Array(3)))));
+        assert!(statements("LINDEX l -1\nSCARD s\nHGET h x\nZSCORE z m").is_some());
+        assert!(statements(&format!("HMGET h {}", "a ".repeat(16))).is_none());
+        assert!(statements(&format!("HMGET h {}", "a ".repeat(15))).is_some());
+    }
+
     #[test]
     fn validate_the_batch_and_reject_database_switches() {
         assert_eq!(
@@ -102,6 +152,17 @@ mod tests {
             "",
             "GET",
             "GET x y",
+            "LINDEX x 00",
+            "LINDEX x -0",
+            "LINDEX x 9223372036854775808",
+            "ZCARD z extra",
+            "SISMEMBER s",
+            "HEXISTS h",
+            "HMGET h",
+            "HGET h first\nHSET h first changed",
+            "LRANGE l 0 -1",
+            "SMEMBERS s",
+            "HGETALL h",
             "GET a\nSET b c",
             "SELECT 2\nGET b",
             "MGET x;GET y",
