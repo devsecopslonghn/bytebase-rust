@@ -2226,7 +2226,8 @@
         "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching.",
         "Query and export PostgreSQL BYTEA, BIT, VARBIT and TIMESTAMPTZ literals with typed nulls and exact grant matching.",
         "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
-        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats."
+        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
+        "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2250,7 +2251,8 @@
         "src/auth/instances/create.rs",
         "src/auth/instances/update.rs",
         "src/auth/instances/redis/editor.rs",
-        "src/auth/instances/redis.rs"
+        "src/auth/instances/redis.rs",
+        "src/auth/database_target.rs"
       ],
       "checks": [
         "benchmarks/verify_sql_query.py",
@@ -2282,7 +2284,8 @@
         "benchmarks/results/m2-mysql-binary-affected.json",
         "benchmarks/results/m2-editor-precision-affected.json",
         "benchmarks/measure_sql_query.py",
-        "benchmarks/results/sql-query-pilot.json"
+        "benchmarks/results/sql-query-pilot.json",
+        "benchmarks/results/m2-editor-roundtrips-affected.json"
       ],
       "status": "implementing"
     },
@@ -4212,7 +4215,8 @@
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
         "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
         "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
-        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats."
+        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
+        "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4247,7 +4251,8 @@
         "src/auth/review_run/worker/rules.rs",
         "src/auth/rollouts.rs",
         "src/auth/rollouts/runs/rollback/mysql.rs",
-        "src/auth/projections.rs"
+        "src/auth/projections.rs",
+        "src/auth/database_target.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -4287,7 +4292,8 @@
         "benchmarks/results/m2-review-filters-affected.json",
         "benchmarks/results/m2-mysql-binary-affected.json",
         "benchmarks/verify_sql_query.py",
-        "benchmarks/results/m2-editor-precision-affected.json"
+        "benchmarks/results/m2-editor-precision-affected.json",
+        "benchmarks/results/m2-editor-roundtrips-affected.json"
       ],
       "status": "implementing"
     },
@@ -4484,7 +4490,8 @@
         "Review, run and archive bounded MySQL and MariaDB primary key ranges. Preserve overlapping updates, deduplicated before images, cancellation and restart behavior.",
         "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
         "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
-        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats."
+        "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
+        "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4520,7 +4527,8 @@
         "src/auth/rollouts/sheet.rs",
         "src/auth/database/definition.rs",
         "src/auth/database/definition/mysql.rs",
-        "src/auth/review_run/worker/projections.rs"
+        "src/auth/review_run/worker/projections.rs",
+        "src/auth/database_target.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -4587,7 +4595,8 @@
         "benchmarks/results/m2-mysql-key-ranges-affected.json",
         "benchmarks/results/m2-review-filters-affected.json",
         "benchmarks/results/m2-mysql-binary-affected.json",
-        "benchmarks/results/m2-editor-precision-affected.json"
+        "benchmarks/results/m2-editor-precision-affected.json",
+        "benchmarks/results/m2-editor-roundtrips-affected.json"
       ],
       "status": "implementing"
     },
@@ -4728,7 +4737,8 @@
         "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
         "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
         "PostgreSQL conflict updates in task sheets and versioned releases with rollback, contention, cancellation and recovery.",
-        "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings."
+        "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings.",
+        "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4757,7 +4767,8 @@
         "src/auth/review_run/worker/findings.rs",
         "src/auth/review_run/worker/projections.rs",
         "src/auth/rollouts/scheduler/postgres/declarative.rs",
-        "src/auth/sql_query/mysql.rs"
+        "src/auth/sql_query/mysql.rs",
+        "src/auth/database_target.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -4815,7 +4826,8 @@
         "benchmarks/results/task-versioned-cases.json",
         "benchmarks/results/m2-task-upserts-affected.json",
         "benchmarks/measure_sql_query.py",
-        "benchmarks/results/sql-query-pilot.json"
+        "benchmarks/results/sql-query-pilot.json",
+        "benchmarks/results/m2-editor-roundtrips-affected.json"
       ],
       "status": "implementing"
     },

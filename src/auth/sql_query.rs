@@ -171,6 +171,21 @@ fn resolve_source<'a>(sources: &'a [Value], id: &str) -> Result<&'a Value, Conne
     resolve_source(sources, selected)
 }
 
+// Never materialize row values in the audit JSON. Detach the wire vectors
+// without cloning their contents and restore them before returning to RPC.
+fn audit_response(response: &mut QueryResponse) -> Value {
+    let rows: Vec<_> = response
+        .results
+        .iter_mut()
+        .map(|result| std::mem::take(&mut result.rows))
+        .collect();
+    let audit = json!(&*response);
+    for (result, original) in response.results.iter_mut().zip(rows) {
+        result.rows = original;
+    }
+    audit
+}
+
 impl AuthService {
     pub(super) async fn sql_query(
         &self,
@@ -182,23 +197,13 @@ impl AuthService {
         let target = self
             .editor_target(&ctx, started, QUERY, &req.name, &request)
             .await?;
-        let result = self
+        let mut result = self
             .project_constants(&ctx, &target, &req, QUERY, |r, _| Ok(r))
             .await;
         let audit = result
-            .as_ref()
-            .map(|response| {
-                let mut value = json!(response);
-                if let Some(results) = value["results"].as_array_mut() {
-                    for result in results {
-                        if let Some(fields) = result.as_object_mut() {
-                            fields.remove("rows");
-                        }
-                    }
-                }
-                value
-            })
-            .map_err(Clone::clone);
+            .as_mut()
+            .map(audit_response)
+            .map_err(|err| err.clone());
         let denial = audit
             .as_ref()
             .is_ok_and(|body| {
@@ -559,28 +564,29 @@ async fn read(
         .map_err(internal)?;
     // Resolve the editor's fixed set of cast names against built-ins even
     // when the target role places an application schema before pg_catalog.
+    const SETTINGS: &str = "SET LOCAL search_path = pg_catalog, pg_temp; SET LOCAL DateStyle = 'ISO, YMD'; SET LOCAL extra_float_digits = 3; SET LOCAL standard_conforming_strings = on; SET LOCAL bytea_output = hex";
+    let mut zone = chrono_tz::UTC;
     if statements.iter().any(|s| s.contains("::")) {
-        tx.batch_execute("SET LOCAL search_path = pg_catalog, pg_temp; SET LOCAL DateStyle = 'ISO, YMD'; SET LOCAL extra_float_digits = 3; SET LOCAL standard_conforming_strings = on; SET LOCAL bytea_output = hex")
-            .await.map_err(internal)?;
+        if statements.iter().any(|s| {
+            let lower = s.to_ascii_lowercase();
+            lower.contains("timestamptz") || lower.contains(" with time zone")
+        }) {
+            // One fixed batch reads the original display zone before switching
+            // the wire representation to UTC. User SQL stays separate.
+            let setup = format!("{SETTINGS}; SHOW TimeZone; SET LOCAL TIME ZONE 'UTC'");
+            let messages = tx.simple_query(&setup).await.map_err(internal)?;
+            let name = messages
+                .iter()
+                .find_map(|message| match message {
+                    SimpleQueryMessage::Row(row) => row.get(0),
+                    _ => None,
+                })
+                .ok_or_else(unsupported)?;
+            zone = name.parse().unwrap_or(chrono_tz::UTC);
+        } else {
+            tx.batch_execute(SETTINGS).await.map_err(internal)?;
+        }
     }
-    // Match Omni's session zone for display, but read the instant in UTC.
-    // Every accepted input carries its own explicit offset.
-    let zone = if statements.iter().any(|s| {
-        let lower = s.to_ascii_lowercase();
-        lower.contains("timestamptz") || lower.contains(" with time zone")
-    }) {
-        let name: String = tx
-            .query_one("SHOW TimeZone", &[])
-            .await
-            .map_err(internal)?
-            .get(0);
-        tx.batch_execute("SET LOCAL TIME ZONE 'UTC'")
-            .await
-            .map_err(internal)?;
-        name.parse::<chrono_tz::Tz>().unwrap_or(chrono_tz::UTC)
-    } else {
-        chrono_tz::UTC
-    };
     let mut results = Vec::with_capacity(statements.len());
     for statement in statements {
         let sql = match explain {
@@ -590,12 +596,10 @@ async fn read(
         };
         let statement = sql.as_ref();
         let start = Instant::now();
-        let execution = async {
-            let prepared = tx.prepare(statement).await?;
-            let rows = tx.simple_query(statement).await?;
-            Ok::<_, tokio_postgres::Error>((prepared, rows))
-        }
-        .await;
+        // Pipeline description and text execution for this statement only.
+        // The server processes them in order in the read-only transaction.
+        // Never queue the next statement before handling this one's errors.
+        let execution = tokio::try_join!(biased; tx.prepare(statement), tx.simple_query(statement));
         let (prepared, messages) = match execution {
             Ok(pair) => pair,
             Err(error) => {
@@ -735,6 +739,32 @@ fn zoned_timestamp(text: &str, zone: chrono_tz::Tz, accuracy: i32) -> Result<Val
 #[cfg(test)]
 mod tests {
     use super::projection_statements;
+
+    #[test]
+    fn audit_omits_every_row_without_changing_the_response() {
+        let mut response: super::QueryResponse = serde_json::from_value(serde_json::json!({
+            "appliedAccessGrant":"projects/p/accessGrants/1",
+            "results":[
+                {"rowsCount":"1","rows":[{"values":[{"stringValue":"private"}]}]},
+                {"error":"failed"},
+                {"rowsCount":"1","rows":[{"values":[{"bytesValue":"AP8="}]}]}
+            ]
+        }))
+        .unwrap();
+        let original = serde_json::to_value(&response).unwrap();
+        let audit = super::audit_response(&mut response);
+        assert_eq!(original, serde_json::to_value(&response).unwrap());
+        assert_eq!(audit["appliedAccessGrant"], original["appliedAccessGrant"]);
+        assert_eq!(audit["results"][0]["rowsCount"], "1");
+        assert_eq!(audit["results"][1]["error"], "failed");
+        assert!(
+            audit["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|r| r.get("rows").is_none())
+        );
+    }
 
     #[test]
     fn session_zone_tracks_each_instant() {

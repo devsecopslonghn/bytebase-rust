@@ -3102,3 +3102,10 @@ Measure process RSS and PSS at idle and every ten timed requests.
 Reject samples with child processes. Keep raw cgroup memory separate because
 the application shares its cgroup. Compare complete responses after removing
 the server timer and retain all paired runs.
+
+### SQL editor request overhead
+
+Cache the fixed database lookup statement on each metadata connection.
+Keep all workspace, project and database parameters request-specific and
+recheck authorization. Avoid caching query results or managed connections.
+The paired pilot uses the same workload and sampling as the initial run.

@@ -3129,3 +3129,8 @@ updates remains open. Full CI pending.
 Measured the authenticated SQL editor on PostgreSQL with matched rows,
 history and audit. Broader workloads and production concurrency remain open.
 Full CI pending.
+
+### 2026-12-17 SQL editor request overhead
+
+PostgreSQL editor statements pipeline description and execution. The
+audit serializer omits rows before JSON conversion. Full CI pending.

@@ -54,8 +54,8 @@ impl AuthService {
                 (Some(p), i, d)
             };
         let rows = db
-            .query(
-                LOOKUP.into(),
+            .query_static(
+                LOOKUP,
                 vec![
                     Box::new(claims.workspace_id.clone()),
                     Box::new(instance.to_owned()),

@@ -6980,3 +6980,20 @@ PostgreSQL, the Python client and browsers. Shared cgroup readings include
 other processes. Sampling can miss peaks between observations. This pilot
 covers a single client and a literal SELECT on a free workspace.
 See benchmarks/results/sql-query-pilot.json. Full CI pending.
+
+### 2026-12-17 SQL editor request overhead
+
+
+[CI 49879132780](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49879132780) on 5ab657d828923542994541d92345a106a5dfaae9 was pending at local freeze.
+
+On base 5ab657d, incremental check took 9 s and 24 focused tests
+took 65 s. The debug build took 69 s. The debug comparison took
+104 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (580 passed, 5 ignored). One release build took 724 s.
+The 12 affected suites took 189 s on that release, with 1027 paired
+cases, 292 Connect-Web calls and 87 Rust checks. Full CI pending.
+
+Compared query results and redacted audit across the SQL editor, grants,
+catalog reads, schema export, revisions and changelog. The MySQL and MariaDB
+suites used --editor-only and --schema-only respectively.
+See benchmarks/results/m2-editor-roundtrips-* for timing and suite totals.

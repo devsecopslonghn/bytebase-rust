@@ -2830,3 +2830,10 @@ target. PostgreSQL resolves unique key waits and supplies the affected count.
 The SQL editor pilot launches one application at a time against paired
 metadata databases and separate PostgreSQL targets. It uses the real
 Connect handler and checks persisted effects after each timed interval.
+
+### SQL editor request overhead
+
+SQL editor audit serialization temporarily detaches the result row vectors
+and restores them before returning the RPC. PostgreSQL session setup reads the
+display zone and selects UTC in one fixed batch. Each read-only statement
+pipelines its description and execution before the next statement is sent.
