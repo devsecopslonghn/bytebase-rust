@@ -6068,3 +6068,11 @@ Compared synchronized temporal metadata, explicit nullability, automatic
 updates and invisible columns. Replayed the dump and checked stored defaults
 and the visible columns of a SELECT query.
 See benchmarks/results/m2-mariadb-temporal-* for timing and suite totals.
+
+### 2026-12-16 Periodic MariaDB runner version
+
+[Run 49712886001](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49712886001)
+identified the missing Rust target as scheduled-maria. HA downloaded
+MariaDB 11.8.6 on Ubuntu 26.04. The catalog driver accepts 10.11.
+Pin HA to Ubuntu 24.04 alongside catalog. The local 10.11.19 comparison
+passed with all four schemas. The corrected CI run is pending.
