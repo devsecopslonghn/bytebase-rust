@@ -36,6 +36,27 @@ fn mysql_cast(value: &str, ty: &str) -> Option<&'static str> {
     }
 }
 
+// Keep network input to ordinary IP notation. CIDR requires a network
+// address, while INET may preserve host bits alongside the prefix.
+fn network(value: &str, subnet: bool) -> bool {
+    let (address, prefix) = match value.split_once('/') {
+        Some((address, mask)) if !mask.is_empty() && mask.bytes().all(|c| c.is_ascii_digit()) => {
+            let Ok(bits) = mask.parse::<u32>() else {
+                return false;
+            };
+            (address, Some(bits))
+        }
+        Some(_) => return false,
+        None => (value, None),
+    };
+    let (width, zeros) = match address.parse::<std::net::IpAddr>() {
+        Ok(std::net::IpAddr::V4(ip)) => (32, ip.to_bits().trailing_zeros()),
+        Ok(std::net::IpAddr::V6(ip)) => (128, ip.to_bits().trailing_zeros()),
+        Err(_) => return false,
+    };
+    prefix.is_none_or(|bits| bits <= width && (!subnet || width - bits <= zeros))
+}
+
 // A typed NULL participates in UNION type resolution. Keep the accepted
 // input formats independent of DateStyle and reject unsupported casts
 // before sending any part of a batch to the target.
@@ -97,6 +118,31 @@ fn cast_class(value: &str, ty: &str) -> Option<&'static str> {
             Some("bool")
         }
         "text" | "varchar" if null || quoted.is_some() => Some("text"),
+        "json" | "jsonb"
+            if null
+                || quoted.is_some_and(|s| {
+                    serde_json::from_str::<serde_json::Value>(&s.replace("''", "'")).is_ok()
+                }) =>
+        {
+            Some(if ty.eq_ignore_ascii_case("jsonb") {
+                "jsonb"
+            } else {
+                "json"
+            })
+        }
+        "inet" if null || quoted.is_some_and(|s| network(s, false)) => Some("inet"),
+        "cidr" if null || quoted.is_some_and(|s| network(s, true)) => Some("cidr"),
+        "macaddr"
+            if null
+                || quoted.is_some_and(|s| {
+                    s.len() == 17
+                        && s.split(':').all(|part| {
+                            part.len() == 2 && part.bytes().all(|b| b.is_ascii_hexdigit())
+                        })
+                }) =>
+        {
+            Some("macaddr")
+        }
         "uuid" if null || quoted.is_some_and(|s| UUID.is_match(s)) => Some("uuid"),
         "time" if null || quoted.is_some_and(|s| TIME.is_match(s)) => Some("time"),
         "timestamp"
@@ -220,7 +266,8 @@ fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
                 keys += 1;
                 if (mysql && key.get(2).is_some())
                     || keys > 16
-                    || key[1].parse::<usize>().ok()? > columns.len()
+                    // Plain JSON has no PostgreSQL ordering operator.
+                    || *columns.get(key[1].parse::<usize>().ok()?.checked_sub(1)?)? == Some("json")
                 {
                     return None;
                 }
@@ -278,6 +325,32 @@ fn visit<'a>(sql: &'a str, select: &Regex, mut accept: impl FnMut(&'a str) -> bo
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn validate_json_and_network_literals_before_execution() {
+        for sql in [
+            r#"SELECT '{"name":"O''Brien","k":[1,true]}'::jsonb ORDER BY 1;"#,
+            "SELECT NULL::json, '[]'::JSONB UNION ALL SELECT 'null'::json, NULL::jsonb ORDER BY 2;",
+            "SELECT '192.0.2.1/24'::inet, '2001:db8::/32'::cidr, '02:AA:bb:cc:00:11'::macaddr;",
+        ] {
+            assert!(super::projection_statements(sql).is_some(), "{sql}");
+            assert!(super::mysql_projections(sql).is_none());
+            assert!(!super::constant_projections(sql));
+        }
+        for sql in [
+            "SELECT 1; SELECT '{bad}'::json;",
+            "SELECT 'null'::json ORDER BY 1;",
+            "SELECT '{}'::json UNION ALL SELECT '{}'::jsonb;",
+            "SELECT '192.0.2.3/24'::cidr;",
+            "SELECT '1.2.3.4/33'::inet;",
+            "SELECT '2001:db8::1/129'::inet;",
+            "SELECT 'invalid'::macaddr;",
+            "SELECT 1::jsonb;",
+            "SELECT '[]'::jsonb FROM items;",
+        ] {
+            assert!(super::projection_statements(sql).is_none(), "{sql}");
+        }
+    }
+
     #[test]
     fn typed_editor_literals_preserve_union_classes() {
         for sql in [

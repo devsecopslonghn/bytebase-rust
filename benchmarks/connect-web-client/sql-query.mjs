@@ -136,6 +136,11 @@ for(const binary of [false,true]){
     assert.equal(set.rows[1].values[0].kind.value,9007199254740993n);
     assert.equal(set.rows[1].values[1].kind.value,"two");
     records.push({backend,binary,columns:set.columnNames,types:set.columnTypeNames,sql:set.statement});
+    const [structured]=(await client.query({name:"instances/shared/databases/alpha",
+      statement:`SELECT '{"k":true}'::jsonb AS doc, '192.0.2.5'::inet AS addr, NULL::jsonb AS missing;`},opts)).results;
+    const cells=structured.rows[0].values.map(v=>[v.kind.case,v.kind.value]);
+    assert.deepEqual(cells,[["stringValue",'{"k": true}'],["stringValue","192.0.2.5"],["nullValue",0]]);
+    records.push({backend,binary,cells,types:structured.columnTypeNames});
     const plan=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 42;",explain:true,queryOption:{explainFormat:2}},opts);
     const resultPlan=plan.results[0];
     assert.equal(resultPlan.queryPlan.format,2);

@@ -2213,7 +2213,8 @@
         "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
         "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
         "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
-        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering."
+        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering.",
+        "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2263,7 +2264,8 @@
         "benchmarks/verify_redis_discovery.py",
         "benchmarks/results/m2-redis-editor-affected.json",
         "benchmarks/results/m2-redis-collections-affected.json",
-        "benchmarks/results/m2-redis-export-affected.json"
+        "benchmarks/results/m2-redis-export-affected.json",
+        "benchmarks/results/m2-editor-json-network-affected.json"
       ],
       "status": "implementing"
     },
@@ -4543,7 +4545,10 @@
         "backend/runner/reviewrun/rule_review.go",
         "backend/runner/plancheck/derive.go",
         "backend/runner/reviewrun/rule_executor.go",
-        "backend/store/policy.go"
+        "backend/store/policy.go",
+        "backend/api/v1/sql_service.go",
+        "backend/api/v1/sql_service_export.go",
+        "frontend/src/stores/app/sql.ts"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -4568,7 +4573,10 @@
         "GetDefaultReviewRulePolicy",
         "executeLogger.CommandResponse",
         "executeLogger.TransactionControl",
-        "isAllDML"
+        "isAllDML",
+        "SQLService.Query",
+        "SQLService.Export",
+        "doExport"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4596,7 +4604,8 @@
         "Review fresh PostgreSQL previews and single-column inline key corrections under default and inherited policies.",
         "Review integer PostgreSQL UPDATE and DELETE statements under full policies only after validating every synchronized target.",
         "Resolve bounded integer, boolean and text writes across multiple public tables on every sampled PostgreSQL schema before claiming the review.",
-        "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback."
+        "Qualified PostgreSQL inserts with default values and optional ON CONFLICT DO NOTHING. Compare prior backup, command results, unique key contention and rollback.",
+        "Query and export PostgreSQL JSON, JSONB, INET, CIDR and MACADDR literals with typed nulls and exact grant matching."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4672,7 +4681,8 @@
         "benchmarks/results/m2-review-typed-writes-affected.json",
         "benchmarks/verify_task_pg_commit.py",
         "benchmarks/results/task-pg-commit-cases.json",
-        "benchmarks/results/m2-task-inserts-affected.json"
+        "benchmarks/results/m2-task-inserts-affected.json",
+        "benchmarks/results/m2-editor-json-network-affected.json"
       ],
       "status": "implementing"
     },

@@ -3076,9 +3076,14 @@ Default PostgreSQL review accepts typed writes across bounded public relations.
 ### 2026-12-16 PostgreSQL defaults and unique conflicts
 
 PostgreSQL Task Executor handles bounded inserts using DEFAULT and ON CONFLICT
-DO NOTHING. Conflict updates and query sources remain deferred. Full CI pending.
+DO NOTHING. Conflict updates and query sources remain deferred. [CI on 2256bd9](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49830982530) passed all seven jobs in 0:31:38.
 
 ### 2026-12-16 Full policy MySQL and MariaDB writes
 
 MySQL and MariaDB reviews resolve bounded writes on synchronized InnoDB tables.
+[CI on 2256bd9](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49830982530) passed all seven jobs in 0:31:38.
+
+### 2026-12-16 Structured PostgreSQL editor values
+
+Query and Export accept bounded PostgreSQL JSON and network literals.
 Full CI pending.

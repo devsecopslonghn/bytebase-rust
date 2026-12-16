@@ -6748,7 +6748,7 @@ took 35 s. The debug build took 40 s. The debug comparison took
 38 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (567 passed, 5 ignored). One release build took 723 s.
 The 9 affected suites took 367 s on that release, with 215 paired
-cases, 8 Connect-Web calls and 10 Rust checks. Full CI pending.
+cases, 8 Connect-Web calls and 10 Rust checks. [CI on 2256bd9](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49830982530) passed all seven jobs in 0:31:38.
 
 Compared committed rows, affected counts, task attempts, prior backup events,
 rollback after a duplicate key, changelog and webhook records with pinned Go.
@@ -6767,7 +6767,7 @@ took 6 s. The debug build took 13 s. The debug comparison took
 9 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (568 passed, 5 ignored). One release build took 725 s.
 The 6 affected suites took 276 s on that release, with 445 paired
-cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+cases, 20 Connect-Web calls and 88 Rust checks. [CI on 2256bd9](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49830982530) passed all seven jobs in 0:31:38.
 
 Grouped with 8105cd8 for CI. On 86a63bb the five differential jobs took 15 min 19 s
 to 18 min 29 s. The total of 28 min 25 s was 108 s shorter than 0690989.
@@ -6778,3 +6778,23 @@ public qualifier. Expanded the DML schema lookup and retained the bounded per-en
 reference checks. Compared missing WHERE, ordinary and null-safe comparisons, posted and retained
 findings and corrections on each engine and a shared sheet across both engines.
 See benchmarks/results/m2-review-mysql-writes-* for timing and suite totals.
+
+### 2026-12-16 Structured PostgreSQL editor values
+
+
+[CI 49830982530](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49830982530) passed all seven jobs on
+2256bd996dd6f39e43b29e239134a628ad339590 in 31 min 38 s.
+
+On base 2256bd9, incremental check took 4 s and 18 focused tests
+took 51 s. The debug build took 54 s. The debug comparison took
+11 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (569 passed, 5 ignored). One release build took 729 s.
+The 5 affected suites took 1213 s on that release, with 507 paired
+cases, 132 Connect-Web calls and 43 Rust checks. This elapsed time
+includes approximately 1036 s from dispatch to lock acquisition for 4 suites
+observed at one-second intervals. Full CI pending.
+
+Compared structured projections, REST limits, binary and JSON Connect-Web,
+query history, audit redaction and exact access grants. Compared CSV, JSON, SQL
+and XLSX exports against pinned Go. The MySQL comparison covers the editor only.
+See benchmarks/results/m2-editor-json-network-* for timing and suite totals.

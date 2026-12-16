@@ -431,6 +431,12 @@ def grant_cases(urls,ports,reader):
             assert reply['body'].get('appliedAccessGrant')==applied
         records.append(dict(label=label,**value))
 
+    structured="""SELECT '{"key":1}'::jsonb AS doc, '192.0.2.5'::inet AS addr;"""
+    grant('viewer-structured',creator=USER,statement=structured,export=True)
+    check('structured read','viewer-structured',subject=USER,statement=structured)
+    check('structured export','viewer-structured',subject=USER,statement=structured,export=True)
+    denied('changed document',statement=structured.replace(':1',':2'))
+    denied('changed address',statement=structured.replace('192.0.2.5','192.0.2.6'),export=True)
     typed='SELECT 7::smallint AS n;'
     grant('viewer-type',creator=USER,statement=typed,export=True)
     check('typed read','viewer-type',subject=USER,statement=typed)
@@ -459,7 +465,30 @@ def grant_cases(urls,ports,reader):
     return records
 
 
-def exercise(root, go, rust, source):
+DOCUMENTS = ("""SELECT '{"z":2, "a":"O''Brien; Hà Nội"}'::json AS original, """
+             """'{"z":2, "a":[true,null]}'::jsonb AS normalized, 'null'::jsonb AS scalar """
+             """UNION ALL SELECT NULL::json, NULL::jsonb, 'false'::jsonb;""")
+ADDRESSES = ("SELECT '192.0.2.18/24'::inet AS host_ip, '2001:db8::/32'::cidr AS subnet, "
+             "'02:AA:bb:00:11:FF'::macaddr AS mac UNION ALL SELECT '2001:db8::1'::inet, "
+             "'192.0.2.0/24'::cidr, NULL::macaddr ORDER BY 1;")
+
+
+def structured_cases(urls,ports):
+    records=[]
+    for label,statement in [('documents',DOCUMENTS),('addresses',ADDRESSES)]:
+        for rest in (False,True):
+            opts=dict(statement=statement,name=SCOPED if rest else NAME,rest=rest,limit=int(rest))
+            answers=[checked(invoke(url,port,**opts),1 if rest else 2) for url,port in zip(urls,ports)]
+            assert answers[0]==answers[1] and answers[0]['reply']['status']==200,(label,answers)
+            records.append(dict(label=label+(' REST' if rest else ''),**answers[0]))
+        for fmt in ('CSV','JSON','SQL','XLSX'):
+            record=compare_export(fmt+' '+label,urls,ports,format=fmt,statement=statement)
+            assert record['reply']['status']==200,record
+            records.append(record)
+    return records
+
+
+def exercise(root, go, rust, source,structured_only=False):
     with ExitStack() as stack:
         numbers = []
         for side in ('reference', 'candidate'):
@@ -470,7 +499,10 @@ def exercise(root, go, rust, source):
         prepare(urls,numbers)
         for url in urls:
             seed_policy(url,'FREE')
-        records = [compare_export(label,urls,[g,r],**opts) for label,opts in export_cases()]
+        records = structured_cases(urls,[g,r])
+        if structured_only:
+            return records,[]
+        records.extend(compare_export(label,urls,[g,r],**opts) for label,opts in export_cases())
         check_downloads(records,f'postgresql://preview@/alpha?host={root}/candidate&port={numbers[1]}')
         reader=root/'zip-read'
         subprocess.run(['go','build','-mod=readonly','-o',reader,
@@ -532,6 +564,10 @@ def exercise(root, go, rust, source):
         for label, statement in [('unknown cast','SELECT NULL::custom;'),
                                  ('cast batch',"SELECT 1; SELECT 't'::regclass;"),
                                  ('cast expression','SELECT 1::integer + 1;'),
+                                 ('invalid document batch',"SELECT 1; SELECT '{oops}'::jsonb;"),
+                                 ('invalid network',"SELECT '192.0.2.1/24'::cidr;"),
+                                 ('invalid hardware address',"SELECT 'bad'::macaddr;"),
+                                 ('invalid plain JSON sort',"SELECT '{}'::json ORDER BY 1;"),
                                  ('invalid date',"SELECT '2023-02-29'::date;"),
                                  ('cast table','SELECT 1::int FROM accounts;'),
                                  ('invalid key','SELECT 1 ORDER BY 2;'),
@@ -571,7 +607,7 @@ def exercise(root, go, rust, source):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==52
+        assert len(web)==56
         return records,web
 
 
@@ -700,15 +736,19 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ('source','binary','go-binary'):
         parser.add_argument('--'+key, type=Path, required=True)
+    parser.add_argument('--structured-only',action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=args.source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=args.source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-query-') as tmp:
-        cases_run,web = exercise(Path(tmp), args.go_binary.resolve(), args.binary.resolve(),args.source.resolve())
+        cases_run,web = exercise(Path(tmp), args.go_binary.resolve(), args.binary.resolve(),args.source.resolve(),args.structured_only)
+        if args.structured_only:
+            print(dict(source=PIN,cases=len(cases_run),web_calls=0,scope='structured-only',status='passed'))
+            return
         licensed = Path(tmp)/'licensed'
         licensed.mkdir()
         cases_run.extend(licensed_routes(licensed,args.source.resolve()))
-    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=18,status='passed',services_cleaned=True)
+    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=22,status='passed',services_cleaned=True)
     Path('benchmarks/results/sql-query-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=cases_run,web=web),indent=2)+'\n')
     print(summary)

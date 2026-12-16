@@ -642,6 +642,10 @@ async fn read(
                         | &Type::TEXT
                         | &Type::NUMERIC
                         | &Type::XML
+                        | &Type::INET
+                        | &Type::CIDR
+                        | &Type::MACADDR
+                        | &Type::JSONB
                         | &Type::JSON,
                         Some(text),
                     ) => {

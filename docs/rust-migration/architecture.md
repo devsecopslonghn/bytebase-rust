@@ -2758,3 +2758,10 @@ follows the existing prior backup path without copying rows.
 Default review accepts bounded writes to synchronized InnoDB tables with
 an unnamed schema. MySQL and MariaDB share reference checks. Each engine
 retains its own findings and review identities.
+
+### Structured PostgreSQL editor values
+
+The editor validates each structured literal before starting a read-only
+transaction. PostgreSQL formats values using its own type output functions.
+The response and exporters preserve their text form and distinguish JSON null
+from SQL NULL. Existing access grants continue to bind the full statement.

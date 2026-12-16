@@ -3036,3 +3036,10 @@ targets. Handle ordinary equality, NULL tests and null-safe equality.
 Keep PostgreSQL qualification, arithmetic and concatenation out of the
 MySQL grammar. Other storage engines, generated fields and SQL mode
 dependent expressions remain deferred.
+
+### Structured PostgreSQL editor values
+
+Allow bounded literal projections with JSON, JSONB, INET, CIDR and MACADDR.
+Reject backslash escapes, invalid documents, CIDR inputs containing host bits
+and ordering by plain JSON. Keep table access, expressions and arbitrary
+type names outside the constant projection path.
