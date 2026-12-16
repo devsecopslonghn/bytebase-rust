@@ -3034,3 +3034,8 @@ and SQL renderer with DiffSchema. Full CI pending.
 
 ReviewRun and direct sheet tasks now accept the bounded public
 schema comment preview. Full CI pending.
+
+### 2026-12-16 ReviewRun grouping by database engine
+
+ReviewRun handles bounded mixed-engine target groups within a single
+specification. Full CI pending.

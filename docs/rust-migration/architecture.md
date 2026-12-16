@@ -2691,3 +2691,10 @@ ReviewRun and the PostgreSQL task parser recognize the exact trailing
 comment reset emitted by DiffSchema. The review keeps the sheet hash
 and anchors missing-key findings to the CREATE. The executor records
 separate command ranges including the original statement separators.
+
+### Reviews across multiple database engines
+
+The single-spec ReviewRun worker reads engines in sampled target
+order. It groups targets by the first appearance of each engine and
+moves each schema with its target. Each group has separate fingerprints.
+A run is claimed only when every sampled group can be evaluated.

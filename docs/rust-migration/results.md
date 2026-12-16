@@ -6580,3 +6580,26 @@ thread states, audit and the list RPC. Scheduled DiffSchema output
 as a regular sheet. Checked exact command ranges, managed comment,
 schema projection, dump, changelog and a subsequent typed edit.
 See benchmarks/results/m2-preview-review-* for timing and suite totals.
+
+### 2026-12-16 ReviewRun grouping by database engine
+
+
+[CI 49787643341](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49787643341) passed all seven jobs on
+83dc4ec99bbf53b925c696bdc74cb12583772270 in 27 min 36 s.
+
+On base 28ddbc1, incremental check took 3 s and 27 focused tests
+took 40 s. The debug build took 47 s. The debug comparison took
+7 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (559 passed, 5 ignored). One release build took 706 s.
+The 6 affected suites took 253 s on that release, with 377 paired
+cases, 20 Connect-Web calls and 73 Rust checks. Full CI pending.
+
+Grouped with 28ddbc1 for full CI. The redistributed CI on 83dc4ec
+finished 4 min 31 s sooner than on 759439b. This is a single observation
+across revisions. The longest differential job was HA at 18 min 10 s.
+
+Compared MySQL and MariaDB targets on the same sheet, including
+reversed and interleaved targets, sampling, missing WHERE, NULL comparisons,
+primary key findings and corrections. Checked completion payloads, comment
+identity, thread states, audit and list responses.
+See benchmarks/results/m2-mixed-review-* for timing and suite totals.

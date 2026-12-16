@@ -94,7 +94,7 @@ def preview_policy(urls):
                      WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
 
 
-def verify(root, urls, ports, source, preview_only=False):
+def verify(root, urls, ports, source, preview_only=False, mixed_only=False):
     prepare(urls)
     synced_targets(urls, 'syntax')
     enable_rule(urls)
@@ -237,6 +237,38 @@ def verify(root, urls, ports, source, preview_only=False):
         run(MYSQL_FILTER,dict(attempt=str(len(cases)),postedCount=1),1,targets)
         run(MYSQL_FILTER,dict(attempt=str(len(cases)),keptCount=1),1,targets)
         run(MYSQL_FIX,dict(attempt=str(len(cases)),supersededCount=1),0,targets)
+
+    def mixed_engines():
+        # Identical SQL across dialects posts one finding per engine.
+        # Sampling is applied to the plan before grouping and fingerprinting.
+        mysql='instances/mysql/databases/app'
+        maria='instances/maria/databases/app'
+        targets=[maria,mysql]
+        def check(statement,dbs,opened,**counts):
+            expected=dict(counts)
+            if cases:
+                expected['attempt']=str(len(cases))
+            run(statement,expected,opened,dbs)
+        mysql_policy(urls)
+        check(MYSQL_FILTER,targets,2,postedCount=2)
+        check(MYSQL_FILTER,targets[::-1],2,keptCount=2)
+        for url in urls:
+            sql(url,"UPDATE project SET setting=jsonb_set(setting,'{ciSamplingSize}','1') WHERE resource_id='alpha'")
+        check(MYSQL_FILTER,targets,1,keptCount=1,supersededCount=1)
+        for url in urls:
+            sql(url,"UPDATE project SET setting=setting-'ciSamplingSize' WHERE resource_id='alpha'")
+        check(MYSQL_FIX,targets,0,supersededCount=1)
+        check('DELETE FROM accounts;',targets[::-1],2,postedCount=2)
+        check('DELETE FROM accounts WHERE id=1;',targets,0,supersededCount=2)
+        preview_policy(urls)
+        for url in urls:
+            sql(url,"""INSERT INTO db(instance,project,name) VALUES ('maria','alpha','sibling');
+                INSERT INTO db_schema(instance,db_name) VALUES ('maria','sibling')""")
+        interleaved=targets+['instances/maria/databases/sibling']
+        create='CREATE TABLE ledger (id INT, amount BIGINT NOT NULL DEFAULT 0) ENGINE=InnoDB;'
+        check(create,interleaved,2,postedCount=2)
+        check(create,interleaved[::-1],2,keptCount=2)
+        check(create.replace('id INT','id INT PRIMARY KEY'),interleaved,0,supersededCount=2)
 
     def nested_conditions():
         for targets, statement, corrected in [
@@ -407,12 +439,17 @@ def verify(root, urls, ports, source, preview_only=False):
         mysql_policy(urls)
         correction(304, 'mysql', MYSQL_FILTER, MYSQL_FIX)
 
+    if mixed_only:
+        maria_target(urls)
+        mixed_engines()
+        return cases,[],history
     if preview_only:
         preview_policy(urls)
         preview_cases(['instances/pg/databases/app'])
         mysql_keys()
         nested_conditions()
         maria_findings()
+        mixed_engines()
         column_drops()
         mysql_correction()
         return cases,[],history
@@ -698,6 +735,7 @@ def verify(root, urls, ports, source, preview_only=False):
     mysql_keys()
     nested_conditions()
     maria_findings()
+    mixed_engines()
     column_drops()
 
     enable_rule(urls)
@@ -711,20 +749,22 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
-    parser.add_argument('--preview-only', action='store_true')
+    scope=parser.add_mutually_exclusive_group()
+    scope.add_argument('--preview-only', action='store_true')
+    scope.add_argument('--mixed-only', action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     with tempfile.TemporaryDirectory(prefix='bb-finding-') as tmp:
         root = Path(tmp)
         with servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='review-findings') as (urls, g, r):
-            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only)
+            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only, args.mixed_only)
     # Each correction initially leaves a thread open. An expected hold
     # must not be reported as a failed background rollout check.
     log=Path('benchmarks/results/review-findings-rust.log').read_text()
     assert 'failed to check rollout after rollout request' not in log
-    if args.preview_only:
-        print(dict(scope='preview-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
+    if args.preview_only or args.mixed_only:
+        print(dict(scope='preview-only' if args.preview_only else 'mixed-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
         return
     binaries = [args.go_binary.resolve(), args.binary.resolve()]
 

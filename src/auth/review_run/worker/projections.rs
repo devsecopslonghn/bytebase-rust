@@ -7,9 +7,12 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
  (jsonb_array_length(sample.targets) BETWEEN 1 AND 16
    AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE","DISALLOW_DROP_CONSTRAINT","DISALLOW_RENAME","REQUIRE_PRIMARY_KEY",1,5,6,7,8,9,10,11]'
  ) IS TRUE, (pol.payload->'rules')::text,
- ARRAY(SELECT DISTINCT ins.metadata->>'engine' FROM instance ins JOIN db d ON d.instance=ins.resource_id
-     WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT d.deleted AND d.project=r.project
-     AND (sample.targets) ? (COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name)),
+ ARRAY(SELECT ins.metadata->>'engine'
+     FROM jsonb_array_elements_text(sample.targets) WITH ORDINALITY AS t(target,ord)
+     JOIN db d ON d.project=r.project AND NOT d.deleted
+     JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
+     WHERE jsonb_array_length(sample.targets)<=16 AND t.target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
+     ORDER BY t.ord),
  CASE WHEN (b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %' OR b.content LIKE '% DROP COLUMN %') AND jsonb_array_length(sample.targets) <= 16
  THEN ARRAY(SELECT CASE WHEN octet_length(ds.metadata::text) <= 65536 THEN ds.metadata::text ELSE 'null' END
      FROM jsonb_array_elements_text(sample.targets) WITH ORDINALITY AS t(target,ord)
@@ -127,22 +130,9 @@ impl Cursor {
                 let findings=if constant_projections(row.get(2)) {Vec::new()}
                 else if row.get::<_,bool>(6) {
                     let Some(spec)=row.get::<_,Option<&str>>(3).filter(|s| !s.is_empty()) else {continue};
-                    let engines:Vec<String>=row.get(8);
-                    let [engine]=engines.as_slice() else {continue};
-                    let mut targets:Vec<String>=row.get(5);
-                    let sql:&str=row.get(2);
-                    // Keep the target engine distinct until the entire sheet is
-                    // known to use the common MariaDB and MySQL rule subset.
-                    let Some(dialect)=review_dialect(engine,sql) else {continue};
-                    let mut absent=false;
-                    let schemas=row.get::<_,Option<Vec<String>>>(9);
-                    if let Some(schemas)=schemas.as_ref().filter(|_|sql.contains("CREATE TABLE ")) {
-                        let Some(eligible)=creation_targets(sql,dialect,&targets,schemas) else {continue};
-                        absent=eligible.is_empty();
-                        if !absent {targets=eligible;}
-                    }
-                    let Some(results)=super::findings::evaluate(sql,spec,row.get(4),targets,row.get(7),engine,schemas.as_deref()) else {continue};
-                    if absent {Vec::new()} else {results}
+                    let Some(results)=evaluate_units(row.get(2),spec,row.get(4),row.get(7),
+                        row.get(5),row.get(8),row.get(9)) else {continue};
+                    results
                 } else {continue};
                 let changed=tx.query_opt("UPDATE review_run SET status='RUNNING',updated_at=now(),replica_id=$3
                     WHERE project=$1 AND issue_id=$2 AND status='AVAILABLE' RETURNING attempt",
@@ -159,6 +149,77 @@ impl Cursor {
         *self = next;
         Ok(job)
     }
+}
+
+// Go groups one spec by engine in first-target order. Keep each catalog
+// attached to its target and stage every result before claiming the run.
+// An unsupported unit must never resolve another engine's open threads.
+fn evaluate_units(
+    sql: &str,
+    spec: &str,
+    sha: &str,
+    policy: &str,
+    targets: Vec<String>,
+    engines: Vec<String>,
+    schemas: Option<Vec<String>>,
+) -> Option<Vec<serde_json::Value>> {
+    struct Unit {
+        engine: String,
+        targets: Vec<String>,
+        schemas: Vec<String>,
+    }
+    if targets.is_empty()
+        || targets.len() != engines.len()
+        || schemas.as_ref().is_some_and(|s| s.len() != targets.len())
+        || targets
+            .iter()
+            .collect::<std::collections::HashSet<_>>()
+            .len()
+            != targets.len()
+    {
+        return None;
+    }
+    let mut catalogs = schemas.map(Vec::into_iter);
+    let mut units: Vec<Unit> = Vec::new();
+    for (target, engine) in targets.into_iter().zip(engines) {
+        let unit = if let Some(index) = units.iter().position(|u| u.engine == engine) {
+            &mut units[index]
+        } else {
+            units.push(Unit {
+                engine,
+                targets: Vec::new(),
+                schemas: Vec::new(),
+            });
+            units.last_mut()?
+        };
+        unit.targets.push(target);
+        if let Some(iter) = &mut catalogs {
+            unit.schemas.push(iter.next()?);
+        }
+    }
+    let mut findings = Vec::new();
+    for Unit {
+        engine,
+        mut targets,
+        schemas,
+    } in units
+    {
+        let dialect = review_dialect(&engine, sql)?;
+        let schemas = catalogs.as_ref().map(|_| schemas.as_slice());
+        let mut absent = false;
+        if sql.contains("CREATE TABLE ") {
+            let eligible = creation_targets(sql, dialect, &targets, schemas?)?;
+            absent = eligible.is_empty();
+            if !absent {
+                targets = eligible;
+            }
+        }
+        let results = super::findings::evaluate(sql, spec, sha, targets, policy, &engine, schemas)?;
+        if !absent {
+            findings.extend(results);
+        }
+    }
+    Some(findings)
 }
 
 // The PostgreSQL scan stops at a missing explicit namespace. An existing
@@ -248,6 +309,28 @@ fn creation_targets(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn mixed_engine_reviews_are_atomic_and_keep_engine_identity() {
+        let review = |engines: &[&str], schemas| {
+            super::evaluate_units(
+                "DELETE FROM accounts;",
+                "spec",
+                "hash",
+                "[1,6]",
+                vec!["a".into(), "b".into(), "c".into()],
+                engines.iter().map(|e| e.to_string()).collect(),
+                schemas,
+            )
+        };
+        let ordered = ["MYSQL", "MARIADB", "MYSQL"];
+        let findings = review(&ordered, None).unwrap();
+        assert_eq!(findings.len(), 2);
+        assert_ne!(findings[0], findings[1]);
+        assert!(review(&ordered, Some(vec!["{}".into()])).is_none());
+        assert!(review(&ordered[..2], None).is_none());
+        assert!(review(&["MYSQL", "MARIADB", "POSTGRES"], None).is_none());
+    }
+
     #[test]
     fn maria_review_does_not_claim_dialect_specific_batches() {
         assert_eq!(

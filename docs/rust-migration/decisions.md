@@ -2965,3 +2965,10 @@ previews remain separate from executable task eligibility.
 Accept only the exact public schema comment reset by itself or after
 a complete supported preview. Reject unknown tails and autocommit mode.
 The prefix still passes the existing executor checks before claim.
+
+### Reviews across multiple database engines
+
+Group by the original engine even for common MySQL and MariaDB
+statements. Evaluate each dialect independently. Defer the whole run
+when a dialect or target is unsupported. This avoids closing existing
+threads on partial evidence. Multiple specs remain outside this path.
