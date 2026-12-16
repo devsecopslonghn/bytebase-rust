@@ -3116,3 +3116,11 @@ Require canonical integer endpoints with the same origin and a maximum
 of sixteen positions across a batch. Defer open-ended, score-based and
 nested replies. Keep numeric ranks, TYPE and expiry reads on the authorized
 database and validate the response shape for each command.
+
+### MySQL and MariaDB duplicate key updates
+
+Require a single primary index on id for duplicate key updates to
+existing tables. Keep secondary indexes out until index conflict selection
+is covered. Reject key changes and repeated targets. A mixed sheet with
+an upsert cannot use the plain insert exemption for prior backup. Rollback
+preview still requires a supported before image.

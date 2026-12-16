@@ -6991,7 +6991,7 @@ took 65 s. The debug build took 69 s. The debug comparison took
 104 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (580 passed, 5 ignored). One release build took 724 s.
 The 12 affected suites took 189 s on that release, with 1027 paired
-cases, 292 Connect-Web calls and 87 Rust checks. Full CI pending.
+cases, 292 Connect-Web calls and 87 Rust checks. [CI on 22a18fb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49886065850) passed all seven jobs in 0:29:56.
 
 Compared query results and redacted audit across the SQL editor, grants,
 catalog reads, schema export, revisions and changelog. The MySQL and MariaDB
@@ -7029,7 +7029,7 @@ lower throughput and 8.75% higher p95 than Go. Median PSS stayed near
 Positive percentages indicate a lower Rust value, including lower throughput.
 The two runs used separate application processes and separate synthetic
 databases. Differences between runs include host variation. Raw samples
-are in benchmarks/results/sql-query-roundtrips.json. Full CI pending.
+are in benchmarks/results/sql-query-roundtrips.json. [CI on 22a18fb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49886065850) passed all seven jobs in 0:29:56.
 
 ### 2026-12-17 Redis editor collection windows
 
@@ -7050,3 +7050,22 @@ expiry, partial errors, history and redacted audit on standalone Valkey.
 Included revocation, changed statements, cross-database denial, CSV, JSON,
 XLSX, REST and Connect-Web. MySQL used --editor-only, MariaDB --schema-only.
 See benchmarks/results/m2-redis-ranges-* for timing and suite totals.
+
+### 2026-12-17 MySQL and MariaDB duplicate key updates
+
+
+Prior grouped CI pending.
+
+On base 9fdfed9, incremental check took 17 s and 93 focused tests
+took 82 s. The debug build took 88 s. The debug comparison took
+26 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (582 passed, 5 ignored). One release build took 726 s.
+The 8 affected suites took 907 s on that release, with 605 paired
+cases, 24 Connect-Web calls and 29 Rust checks. Full CI pending.
+
+Compared insert and conflict branches in one statement, rollback after a
+subsequent duplicate insert, cancellation during a row lock wait and a
+versioned release updating only the listed field. Recovery assertions use
+the four crash task IDs so the new successful tasks cannot count as abandoned.
+The serializable crash case includes a conflict update alongside a debit and journal increment. The Rust tests cover mixed backup exclusion, rollback preview rejection and secondary indexes.
+See benchmarks/results/m2-mysql-upserts-* for timing and suite totals.

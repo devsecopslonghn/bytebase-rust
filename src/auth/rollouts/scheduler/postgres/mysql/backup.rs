@@ -111,6 +111,9 @@ impl Script {
             };
             let (line, column) = advance(from, raw);
             pos = (line, column + 1);
+            if command.is_upsert() {
+                return None;
+            }
             // Plain inserts occupy a segment but have no prior rows.
             let cmd = raw.trim_ascii_start();
             if cmd.starts_with("INSERT INTO ") {

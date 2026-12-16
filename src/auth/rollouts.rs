@@ -90,6 +90,32 @@ pub(super) fn mysql_update(head: &str) -> Option<(&str, Vec<&str>)> {
     Some((name, fields))
 }
 
+pub(super) const MYSQL_DUPLICATE: &str = " ON DUPLICATE KEY UPDATE ";
+
+// Rollback reconstruction still accepts only plain inserts. An upsert can
+// change existing rows even when every supplied key is explicit.
+pub(super) fn mysql_write_insert(body: &str) -> Option<(&str, Vec<&str>)> {
+    let Some((insert, assignments)) = body.split_once(MYSQL_DUPLICATE) else {
+        return mysql_insert(body);
+    };
+    let (table, columns) = mysql_insert(insert)?;
+    let mut updated = Vec::new();
+    for assignment in assignments.split(',') {
+        let (field, value) = assignment.split_once('=')?;
+        let field = field.trim_matches(' ');
+        let source = value
+            .trim_matches(' ')
+            .strip_prefix("VALUES(")?
+            .strip_suffix(')')?;
+        if field == "id" || field != source || !columns.contains(&field) || updated.contains(&field)
+        {
+            return None;
+        }
+        updated.push(field);
+    }
+    Some((table, columns))
+}
+
 // Review and execution must agree on the entire INSERT. The caller
 // supplies a single statement without its trailing semicolon.
 pub(super) fn mysql_insert(body: &str) -> Option<(&str, Vec<&str>)> {

@@ -3133,13 +3133,19 @@ history and audit. Broader workloads and production concurrency remain open.
 ### 2026-12-17 SQL editor request overhead
 
 PostgreSQL editor statements pipeline description and execution. The
-audit serializer omits rows before JSON conversion. Full CI pending.
+audit serializer omits rows before JSON conversion. [CI on 22a18fb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49886065850) passed all seven jobs in 0:29:56.
 
 ### 2026-12-17 SQL editor pilot after request changes
 
-Repeated the one-client PostgreSQL pilot and preserved both raw datasets. Full CI pending.
+Repeated the one-client PostgreSQL pilot and preserved both raw datasets. [CI on 22a18fb](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49886065850) passed all seven jobs in 0:29:56.
 
 ### 2026-12-17 Redis editor collection windows
 
 Standalone Redis editor reads include bounded LRANGE, ZRANGE, ZREVRANGE,
 ZRANK, ZREVRANK, TYPE, TTL and PTTL. Full CI pending.
+
+### 2026-12-17 MySQL and MariaDB duplicate key updates
+
+Task sheets, versioned files and ReviewRun support bounded ON DUPLICATE
+KEY UPDATE with same-column VALUES assignments. Prior backup and rollback
+preview for these statements remain open. Full CI pending.

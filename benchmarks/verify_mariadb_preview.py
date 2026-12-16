@@ -271,7 +271,7 @@ def workers(root, prefix, go, rust, *, create=True, dml=True, backup=True):
             records.extend(create_databases(root,prefix,go,rust,ports,engine='MARIADB'))
         if dml:
             data=transactions(root,prefix,go,rust,ports,[root/'go-target',root/'rust-target'],engine='MARIADB')
-            assert len(data)==24,len(data)
+            assert len(data)==27,len(data)
             records.extend(data)
         if backup:
             records.extend(backups(root,prefix,go,rust,ports,False,engine='MARIADB'))

@@ -972,7 +972,11 @@ def crash_transfer(root,urls,managed,binaries,phase):
                 add(url,task,'-- txn-mode=off\nUPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE transfers SET amount=amount + 3 WHERE id=1;')
                 continue
             journal='UPDATE transfers SET amount=amount + 3 WHERE id BETWEEN 1 AND 2; '
-            add(url,task,f'-- {directive}\n{journal}UPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
+            # Crash after the serializable transaction commits. A replay would
+            # debit account 1 and credit the journal twice.
+            credit=('INSERT INTO accounts (id, balance) VALUES (2, 8) ON DUPLICATE KEY UPDATE balance=VALUES(balance);'
+                    if phase==2 else 'UPDATE accounts SET balance=balance + 3 WHERE id=2;')
+            add(url,task,f'-- {directive}\n{journal}UPDATE accounts SET balance=balance - 3 WHERE id=1; {credit}')
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,"SELECT count(*) FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND objid=707070 AND NOT granted",'1')
             assert execute('SELECT id,balance FROM accounts ORDER BY id')==expected
@@ -993,10 +997,10 @@ def crash_transfer(root,urls,managed,binaries,phase):
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,f'SELECT status FROM task_run WHERE id={task}','FAILED')
             state=json.loads(sql(url,f"""SELECT json_build_object(
-                'runs',(SELECT json_agg(json_build_array(id,status,result) ORDER BY id) FROM task_run WHERE id>20),
+                'runs',(SELECT json_agg(json_build_array(id,status,result) ORDER BY id) FROM task_run WHERE id BETWEEN 21 AND 24),
                 'history',(SELECT json_agg(json_build_array(status,payload) ORDER BY created_at) FROM changelog WHERE status='PENDING'),
                 'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id={task}),
-                'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id>20),
+                'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id BETWEEN 21 AND 24),
                 'audit',(SELECT count(*) FROM audit_log))"""))
             state['rows']=execute('SET innodb_lock_wait_timeout=5; SELECT id,balance FROM accounts ORDER BY id FOR UPDATE')
             state['journal']=execute('SET innodb_lock_wait_timeout=5; SELECT amount FROM transfers WHERE id=1 FOR UPDATE')
@@ -1049,7 +1053,7 @@ def crash_transfer(root,urls,managed,binaries,phase):
 
 def dml_summary(cases):
     recovery=[c for c in cases if 'mutual_tls' in c]
-    assert len(cases)==24 and [c['mutual_tls'] for c in recovery]==[False,False,True,True]
+    assert len(cases)==27 and [c['mutual_tls'] for c in recovery]==[False,False,True,True]
     return dict(source=PIN,scope='dml-only',cases=len(cases),web_calls=0,status='passed',
                 services_cleaned=True,mutual_tls=[c['name'] for c in recovery if c['mutual_tls']])
 
@@ -1137,7 +1141,10 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                 (1,'INSERT INTO accounts (id, balance) VALUES (1, 42);','DONE','1\t42'),
                 (2,'UPDATE accounts SET balance=25 WHERE id BETWEEN 1 AND 2; INSERT INTO accounts (id, balance) VALUES (2, 7);','DONE','1\t25\n2\t7'),
                 (3,'DELETE FROM accounts WHERE id >= 2 AND id <= 3; INSERT INTO transfers (id, amount) VALUES (1, 5); INSERT INTO accounts (id, balance) VALUES (1, 8);','FAILED','1\t25\n2\t7'),
-                (4,'DELETE FROM accounts WHERE id=2; DELETE FROM accounts WHERE id=9;','DONE','1\t25')]:
+                (4,'DELETE FROM accounts WHERE id=2; DELETE FROM accounts WHERE id=9;','DONE','1\t25'),
+                (81,'INSERT INTO accounts (id, balance) VALUES (1, 26),(3, 7) ON DUPLICATE KEY UPDATE balance=VALUES(balance);','DONE','1\t26\n3\t7'),
+                (82,'INSERT INTO accounts (id, balance) VALUES (1, 41) ON DUPLICATE KEY UPDATE balance=VALUES(balance); INSERT INTO accounts (id, balance) VALUES (3, 5);','FAILED','1\t26\n3\t7'),
+                (83,'INSERT INTO accounts (id, balance) VALUES (1, 25) ON DUPLICATE KEY UPDATE balance=VALUES(balance); DELETE FROM accounts WHERE id=3;','DONE','1\t25')]:
             for url in urls:
                 add(url,i,stmt)
             compare(i,status,expected)
@@ -1151,7 +1158,9 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
             for number,prefix_sql,expected in [(5,'','1\t25'),(8,'-- txn-mode=off\n','1\t25\n3\t7')]:
                 prefix_sql+='INSERT INTO transfers (id, amount) VALUES (3, 7); '
                 for url in urls:
-                    add(url,number,prefix_sql+'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=1 WHERE id=1;')
+                    blocked=('INSERT INTO accounts (id, balance) VALUES (1, 1) ON DUPLICATE KEY UPDATE balance=VALUES(balance);'
+                             if number==5 else 'UPDATE accounts SET balance=1 WHERE id=1;')
+                    add(url,number,prefix_sql+'INSERT INTO accounts (id, balance) VALUES (3, 7); '+blocked)
                 parent=f'projects/alpha/plans/{number}/rollout/stages/prod/tasks/-'
                 for url,port,(_,execute,*_) in zip(urls,[g,r],managed):
                     deadline=time.monotonic()+15
@@ -1246,7 +1255,7 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                     ('000a','CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL, tax INT NOT NULL DEFAULT 0, points BIGINT NOT NULL DEFAULT 0) ENGINE=InnoDB;'),
                     ('000b','ALTER TABLE credits ADD COLUMN fee INT NOT NULL DEFAULT 0;'),
                     ('000c','INSERT INTO credits (id, amount) VALUES (1, 4); UPDATE credits SET fee=1, tax=3 WHERE id=1; INSERT INTO credits (fee, id, amount, points) VALUES (-5,2,12,55), (8,3,22,77);'),
-                    ('000d','INSERT INTO credits (tax, id, amount, fee) VALUES (DEFAULT,4,24,DEFAULT),(5,5,17,8); UPDATE credits SET fee=DEFAULT, points=12 WHERE id=5;'),
+                    ('000d','INSERT INTO credits (tax, id, amount, fee) VALUES (DEFAULT,4,24,DEFAULT),(5,5,17,8); UPDATE credits SET fee=DEFAULT, points=12 WHERE id=5; INSERT INTO credits (id, amount, tax) VALUES (5, 99, 6) ON DUPLICATE KEY UPDATE tax=VALUES(tax);'),
                     ('001','UPDATE ledger SET amount=amount - 2 WHERE id=1;'),
                     ('002','INSERT INTO ledger (id, amount, fee) VALUES (3, 8, -2), (2, 2, 5);'),
                     ('003','ALTER TABLE ledger ADD INDEX by_amount (amount);')]:
@@ -1295,7 +1304,7 @@ def transactions(root,prefix,go,rust,ports,targets,engine='MYSQL'):
                 data['fees']=execute('SELECT id,fee FROM ledger ORDER BY id')
                 assert data['fees']==('1\t0\n2\t0' if number==18 else '1\t0\n2\t5\n3\t-2'),data
                 data['credits']=execute('SELECT * FROM credits ORDER BY id')
-                assert data['credits']=='1\t4\t3\t0\t1\n2\t12\t0\t55\t-5\n3\t22\t0\t77\t8\n4\t24\t0\t0\t0\n5\t17\t5\t12\t0',data
+                assert data['credits']=='1\t4\t3\t0\t1\n2\t12\t0\t55\t-5\n3\t22\t0\t77\t8\n4\t24\t0\t0\t0\n5\t17\t6\t12\t0',data
                 assert not execute('SHOW TABLES FROM bbdataarchive')
                 results.append(data)
             assert results[0]==results[1],results
@@ -1332,7 +1341,7 @@ def main():
             return
         if args.dml_only:
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,backup=False)
-            assert len(cases)==27
+            assert len(cases)==30  # 27 DML cases and three sync denials.
             print(dict(dml_summary(cases[:-3]),cases=len(cases),sync_denial=3))
             return
         if args.create_only:

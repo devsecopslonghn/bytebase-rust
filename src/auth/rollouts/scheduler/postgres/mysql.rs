@@ -40,6 +40,12 @@ pub(super) struct Script {
     isolation: Option<mysql_async::IsolationLevel>,
 }
 
+impl Command {
+    fn is_upsert(&self) -> bool {
+        self.sql.contains(crate::auth::rollouts::MYSQL_DUPLICATE)
+    }
+}
+
 fn driver_error(e: mysql_async::Error) -> Error {
     match e {
         mysql_async::Error::Server(server)
@@ -150,7 +156,7 @@ impl Script {
             let keys;
             let (name, columns) = if body.starts_with("INSERT INTO ") {
                 keys = Vec::new();
-                crate::auth::rollouts::mysql_insert(body)?
+                crate::auth::rollouts::mysql_write_insert(body)?
             } else {
                 let (head, predicate) = body.split_once(" WHERE ")?;
                 keys = crate::auth::rollouts::mysql_keys(predicate)?;
@@ -257,6 +263,15 @@ impl Script {
     fn supports_table(&self, t: &serde_json::Value, written: &[String], extra: &[&str]) -> bool {
         t["engine"] == "InnoDB"
             && t["indexes"].as_array().is_some_and(|indexes| {
+                // A secondary key could redirect an update to a different row.
+                if indexes.len() != 1
+                    && self
+                        .commands
+                        .iter()
+                        .any(|c| t["name"] == c.table && c.is_upsert())
+                {
+                    return false;
+                }
                 indexes
                     .iter()
                     .any(|k| k["primary"] == true && k["expressions"] == json!(["id"]))
@@ -799,6 +814,39 @@ mod tests {
                 Script::parse(&format!("{sql} INSERT INTO ledger {bad};")).is_none(),
                 "{bad}"
             );
+        }
+    }
+
+    #[test]
+    fn duplicate_keys_update_only_supplied_nonkey_columns() {
+        let parse = |update: &str| {
+            Script::parse(&format!(
+                "DELETE FROM accounts WHERE id=2; INSERT INTO accounts (balance,id,tax) VALUES (DEFAULT,1,7), (3,4,5) ON DUPLICATE KEY UPDATE {update};"
+            ))
+        };
+        let script = parse("tax = VALUES(tax), balance=VALUES(balance)").unwrap();
+        assert!(script.backup_plan("alpha").is_none());
+        let mut table = json!({"name":"accounts","engine":"InnoDB",
+            "indexes":[{"primary":true,"expressions":["id"]}],
+            "columns":[{"name":"id","type":"int"},{"name":"balance","type":"bigint"},{"name":"tax","type":"int"}]});
+        let supports = |t: &serde_json::Value| {
+            script.supports(&json!({"schemas":[{"tables":[t]}]}).to_string())
+        };
+        assert!(supports(&table));
+        table["indexes"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"unique":true,"expressions":["tax"]}));
+        assert!(!supports(&table));
+        for bad in [
+            "id=VALUES(id)",
+            "tax=VALUES(balance)",
+            "fee=VALUES(fee)",
+            "tax=VALUES(tax)+1",
+            "tax=VALUES(tax),tax=VALUES(tax)",
+            "tax=VALUES(tax),",
+        ] {
+            assert!(parse(bad).is_none(), "{bad}");
         }
     }
 

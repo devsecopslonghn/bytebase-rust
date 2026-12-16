@@ -294,6 +294,7 @@ mod tests {
         for extra in [
             "INSERT INTO t SELECT * FROM other;",
             "INSERT INTO t (id, amount) VALUES (1, 2) ON DUPLICATE KEY UPDATE amount=3;",
+            "INSERT INTO t (id, amount) VALUES (1, 2) ON DUPLICATE KEY UPDATE amount=VALUES(amount);",
         ] {
             assert!(changes(&format!("{update}{extra}"), &item, "db", false).is_err());
         }

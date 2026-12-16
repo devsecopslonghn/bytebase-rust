@@ -305,7 +305,7 @@ pub(super) fn creations<'a>(
                     }
                     continue;
                 }
-                if let Some((name, columns)) = crate::auth::rollouts::mysql_insert(body) {
+                if let Some((name, columns)) = crate::auth::rollouts::mysql_write_insert(body) {
                     let table = tables.get(name)?;
                     if !columns.into_iter().all(|c| table.columns.contains(c)) {
                         return None;

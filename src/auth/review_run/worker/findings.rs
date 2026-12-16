@@ -153,7 +153,7 @@ pub(super) fn evaluate(
             super::projections::upsert(line)?;
             continue;
         } else if engine == "MYSQL" && body.starts_with("INSERT INTO ") {
-            crate::auth::rollouts::mysql_insert(body)?;
+            crate::auth::rollouts::mysql_write_insert(body)?;
             continue;
         } else if body.contains(" WHERE ") {
             filtered(body, engine)?

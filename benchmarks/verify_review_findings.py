@@ -238,6 +238,8 @@ def verify(root, urls, ports, source, scope=None):
             dict(attempt=str(len(cases)),supersededCount=1),0,targets)
         defaults='INSERT INTO credits (points, id, amount) VALUES (DEFAULT, 2, 27), (9, 3, 8);'
         run(create+'\n'+defaults,dict(attempt=str(len(cases))),0,targets)
+        upsert=defaults[:-1]+' ON DUPLICATE KEY UPDATE points=VALUES(points), amount=VALUES(amount);'
+        run(create+'\n'+insert+'\n'+upsert,dict(attempt=str(len(cases))),0,targets)
         mysql_policy(urls)
         for predicate in ['id BETWEEN 1 AND 3','id >= 2 AND id <= 4']:
             run(f'UPDATE credits SET points=1 WHERE {predicate};',dict(attempt=str(len(cases))),0,targets)

@@ -2844,3 +2844,10 @@ Redis editor range reads validate inclusive indexes and reserve their
 maximum row count before dialing. MGET and HMGET still require an exact
 reply length. List and sorted set windows may return fewer rows. Missing
 ranks use a null cell and expiration sentinels remain signed strings.
+
+### MySQL and MariaDB duplicate key updates
+
+ReviewRun and Task Executor parse the entire INSERT before accepting
+ON DUPLICATE KEY UPDATE. Each assigned column must occur in the input and
+refer to its own VALUES expression. The server executes the original SQL
+so affected row counts, lock waits and rollback follow InnoDB semantics.
