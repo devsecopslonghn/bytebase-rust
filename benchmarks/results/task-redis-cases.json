@@ -1,0 +1,657 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 7,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "run": [
+        "DONE",
+        {},
+        true
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          false
+        ]
+      ],
+      "logs": [
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 17
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          }
+        ]
+      ],
+      "schema": {
+        "name": "1"
+      },
+      "values": [
+        "",
+        "first",
+        ""
+      ]
+    },
+    {
+      "run": [
+        "DONE",
+        {},
+        true
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          false
+        ]
+      ],
+      "logs": [
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 18
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 29,
+                "start": 19
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 38,
+                "start": 30
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 59,
+                "start": 39
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          }
+        ]
+      ],
+      "schema": {
+        "name": "1"
+      },
+      "values": [
+        "",
+        "second",
+        "separate"
+      ]
+    },
+    {
+      "run": [
+        "FAILED",
+        {
+          "detail": "WRONGTYPE Operation against a key holding the wrong kind of value"
+        },
+        true
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          false
+        ]
+      ],
+      "logs": [
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 19
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 37,
+                "start": 20
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "error": "WRONGTYPE Operation against a key holding the wrong kind of value"
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          }
+        ]
+      ],
+      "schema": {
+        "name": "1"
+      },
+      "values": [
+        "",
+        "partial",
+        "separate"
+      ]
+    },
+    {
+      "run": [
+        "DONE",
+        {},
+        true
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          false
+        ]
+      ],
+      "logs": [
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 11
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 32,
+                "start": 12
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          }
+        ]
+      ],
+      "schema": {
+        "name": "1"
+      },
+      "values": [
+        "",
+        "finished",
+        "separate"
+      ]
+    },
+    {
+      "run": [
+        "CANCELED",
+        {},
+        false
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          false
+        ]
+      ],
+      "logs": null,
+      "schema": {
+        "name": "1"
+      },
+      "values": [
+        "",
+        "finished",
+        "separate"
+      ]
+    },
+    {
+      "run": [
+        "DONE",
+        {},
+        true
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          false
+        ]
+      ],
+      "logs": [
+        [
+          true,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 21
+              }
+            }
+          }
+        ],
+        [
+          true,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          }
+        ]
+      ],
+      "schema": {
+        "name": "1"
+      },
+      "values": [
+        "",
+        "restarted",
+        "separate"
+      ]
+    },
+    {
+      "run": [
+        "FAILED",
+        {
+          "detail": "Task run abandoned: owning replica stopped responding"
+        },
+        true
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          false
+        ]
+      ],
+      "logs": null,
+      "schema": {
+        "name": "1"
+      },
+      "values": [
+        "",
+        "restarted",
+        "separate"
+      ]
+    }
+  ]
+}

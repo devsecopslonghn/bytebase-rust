@@ -453,6 +453,9 @@ impl Attempt {
             }
             self.baseline(db, snapshot).await?;
         }
+        if let super::Work::Redis(script) = &self.work {
+            return script.run(self, db, secret, canceled).await;
+        }
         if let super::Work::Mysql(script) = &self.work {
             return script.run(self, db, secret, canceled).await;
         }
@@ -522,7 +525,7 @@ impl Attempt {
         };
         let generated;
         let script = match &self.work {
-            super::Work::Create(_) | super::Work::Mysql(_) => {
+            super::Work::Create(_) | super::Work::Mysql(_) | super::Work::Redis(_) => {
                 unreachable!("handled before baseline")
             }
             super::Work::Single(script) => script,

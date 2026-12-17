@@ -342,6 +342,47 @@ pub(in crate::auth) async fn schema(
     .map_err(|_| failed())?
 }
 
+/// A task owns its connection so SELECT affects only subsequent commands
+/// in this script. Never reconnect after a write with an unknown outcome.
+pub(in crate::auth) struct Migration(Session);
+impl Migration {
+    pub(in crate::auth) async fn open(
+        source: &Value,
+        secret: &str,
+        database: &str,
+    ) -> Result<Self, ConnectError> {
+        database_session(source, secret, Operation::Query, database)
+            .await
+            .map(Self)
+    }
+
+    pub(in crate::auth) async fn execute(&mut self, args: &[&[u8]]) -> Result<(), String> {
+        let failed = || "Redis command failed".to_owned();
+        command(&mut self.0, args).await.map_err(|_| failed())?;
+        let header = line(&mut self.0).await.map_err(|_| failed())?;
+        match header.as_str() {
+            "+OK" | "$-1" => Ok(()),
+            _ if header.starts_with('-') => Err(header[1..].to_owned()),
+            _ => {
+                // Read commands can return binary values. Drain without
+                // materializing them or writing their contents to task logs.
+                let len = header
+                    .strip_prefix('$')
+                    .and_then(|s| s.parse::<u64>().ok())
+                    .filter(|n| *n <= 64 * 1024 * 1024)
+                    .ok_or_else(failed)?;
+                let copied = tokio::io::copy(&mut (&mut self.0).take(len), &mut tokio::io::sink())
+                    .await
+                    .map_err(|_| failed())?;
+                if copied != len || !line(&mut self.0).await.map_err(|_| failed())?.is_empty() {
+                    return Err(failed());
+                }
+                Ok(())
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

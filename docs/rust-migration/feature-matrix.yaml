@@ -1874,7 +1874,8 @@
         "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
         "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
-        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file."
+        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file.",
+        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1926,7 +1927,9 @@
         "src/auth/review_run/worker/rules.rs",
         "src/auth/rollouts/create/automatic.rs",
         "src/auth/rollouts/scheduler/postgres/declarative.rs",
-        "src/auth/database/diff.rs"
+        "src/auth/database/diff.rs",
+        "src/auth/instances/redis.rs",
+        "src/auth/rollouts/scheduler/postgres/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -2016,7 +2019,10 @@
         "benchmarks/verify_task_pg_backup.py",
         "benchmarks/verify_task_ddl.py",
         "benchmarks/results/m2-tenant-migrations-affected.json",
-        "benchmarks/results/m2-tenant-provisioning-affected.json"
+        "benchmarks/results/m2-tenant-provisioning-affected.json",
+        "benchmarks/verify_task_redis.py",
+        "benchmarks/verify_redis_discovery.py",
+        "benchmarks/results/m2-redis-task-affected.json"
       ],
       "status": "implementing"
     },
@@ -3869,7 +3875,8 @@
         "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
         "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
-        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file."
+        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file.",
+        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart."
       ],
       "dependencies": [
         "metadata",
@@ -3917,7 +3924,9 @@
         "src/auth/database/definition.rs",
         "src/auth/database/definition/mysql.rs",
         "src/auth/rollouts/runs/rollback.rs",
-        "src/auth/rollouts/scheduler/postgres/declarative.rs"
+        "src/auth/rollouts/scheduler/postgres/declarative.rs",
+        "src/auth/instances/redis.rs",
+        "src/auth/rollouts/scheduler/postgres/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -4036,7 +4045,10 @@
         "benchmarks/results/m2-prior-backup-errors-affected.json",
         "benchmarks/results/m2-task-tenant-affected.json",
         "benchmarks/results/m2-tenant-migrations-affected.json",
-        "benchmarks/results/m2-tenant-provisioning-affected.json"
+        "benchmarks/results/m2-tenant-provisioning-affected.json",
+        "benchmarks/verify_task_redis.py",
+        "benchmarks/verify_redis_discovery.py",
+        "benchmarks/results/m2-redis-task-affected.json"
       ],
       "status": "implementing"
     },
@@ -5136,7 +5148,8 @@
         "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
         "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering.",
         "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup.",
-        "Bound Redis list and sorted set windows, preserve missing ranks, key types and signed expiry values under database-scoped authorization."
+        "Bound Redis list and sorted set windows, preserve missing ranks, key types and signed expiry values under database-scoped authorization.",
+        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -5155,7 +5168,9 @@
         "src/auth/sql_query.rs",
         "src/auth/rollouts/scheduler/executor.rs",
         "src/auth/cleaner.rs",
-        "src/auth/sql_query/export.rs"
+        "src/auth/sql_query/export.rs",
+        "src/auth/rollouts/scheduler/postgres.rs",
+        "src/auth/rollouts/scheduler/postgres/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_redis_discovery.py",
@@ -5168,7 +5183,9 @@
         "benchmarks/results/m2-redis-collections-affected.json",
         "benchmarks/results/m2-redis-export-affected.json",
         "benchmarks/results/m2-task-admin-source-affected.json",
-        "benchmarks/results/m2-redis-ranges-affected.json"
+        "benchmarks/results/m2-redis-ranges-affected.json",
+        "benchmarks/verify_task_redis.py",
+        "benchmarks/results/m2-redis-task-affected.json"
       ],
       "status": "implementing"
     },

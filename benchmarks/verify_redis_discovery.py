@@ -48,6 +48,7 @@ user preview on >synthetic-cache +ping +client|setname +info +config|get +select
 user limited on >synthetic-cache +ping +client|setname +info +select
 user no_ping on >synthetic-cache +client|setname +info +select
 user unnamed on >synthetic-cache +ping +info +select
+user migration on >synthetic-cache +ping +client|setname +info +config|get +select +get +set +hget ~fixture ~absent ~hash
 user seed on >synthetic-cache +ping +select +get +set +hset +rpush +sadd +zadd ~fixture ~hash ~queue ~members ~scores
 ''')
     with (root/'target.log').open('w') as log:

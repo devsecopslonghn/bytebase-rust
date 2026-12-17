@@ -394,6 +394,7 @@ jobs:
             for pkg in *.deb; do dpkg-deb -x "$pkg" .; rm -- "$pkg"; done
           )
           python3 benchmarks/verify_redis_discovery.py --prefix "$root/usr" --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+          python3 benchmarks/verify_task_redis.py --prefix "$root/usr" --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_database_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_ai_chat.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_im_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"

@@ -1,10 +1,11 @@
-//! Bounded PostgreSQL, MySQL and MariaDB execution for backed, project-scoped migration sheets.
+//! Bounded PostgreSQL, MySQL, MariaDB and Redis execution for backed, project-scoped migration sheets.
 mod backup;
 mod baseline;
 mod create;
 mod declarative;
 mod execute;
 mod mysql;
+mod redis;
 mod release;
 use crate::auth::signals;
 
@@ -53,7 +54,8 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  LEFT JOIN sheet_blob b ON b.sha256=ref.sha256
  LEFT JOIN release v ON v.project=t.project AND NOT v.deleted
     AND t.payload->>'release'='projects/'||t.project||'/releases/'||v.release_id
- WHERE r.status='AVAILABLE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')
+ WHERE r.status='AVAILABLE' AND (i.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')
+   OR (i.metadata->>'engine'='REDIS' AND t.type='DATABASE_MIGRATE' AND NOT t.payload ? 'release'))
  AND ((t.type='DATABASE_MIGRATE' AND d.instance IS NOT NULL AND t.environment=COALESCE(d.environment,i.environment))
    OR (t.type='DATABASE_CREATE' AND t.db_name IS NOT NULL AND t.environment IS NOT NULL
        AND octet_length(pl.config::text)<=32768 AND NOT t.payload ? 'release'
@@ -78,6 +80,7 @@ const CLAIM: &str =
 enum Work {
     Create(create::Database),
     Mysql(mysql::Script),
+    Redis(redis::Script),
     Single(execute::Script),
     Versioned(release::Release),
     Declarative(declarative::Change),
@@ -135,6 +138,18 @@ impl Attempt {
             // Each file records a revision, regardless of the task backup flag.
             let release = release::Release::load(tx, &row, retries, mysql).await?;
             (Work::Versioned(release), backup::Plan::Disabled)
+        } else if meta["engine"] == "REDIS" {
+            let sql: &str = row.get(7);
+            if Sha256::digest(sql.as_bytes())[..] != *row.get::<_, &[u8]>(8)
+                || (row.get::<_, &str>(11).parse::<bool>().ok()?
+                    && !row.get::<_, &str>(12).parse::<bool>().ok()?)
+            {
+                return None;
+            }
+            (
+                Work::Redis(redis::Script::parse(sql)?),
+                backup::Plan::Disabled,
+            )
         } else if maria || meta["engine"] == "MYSQL" {
             let backup = row.get::<_, &str>(11).parse::<bool>().ok()?
                 && !row.get::<_, &str>(12).parse::<bool>().ok()?;
@@ -184,7 +199,9 @@ impl Attempt {
             && row.get::<_, &str>(24).parse::<bool>().ok()?;
         let database: String = row.get(5);
         let id: i64 = row.get(1);
-        let config = if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
+        let config = if matches!(work, Work::Redis(_)) {
+            None
+        } else if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
             if !matches!(work, Work::Create(_) | Work::Mysql(_) | Work::Versioned(_)) {
                 return None;
             }
@@ -405,7 +422,7 @@ impl AuthService {
         };
         let post_sync = match &job.work {
             Work::Create(_) => false,
-            Work::Mysql(_) => true,
+            Work::Mysql(_) | Work::Redis(_) => true,
             Work::Single(script) => script.changes_schema,
             Work::Versioned(_) | Work::Declarative(_) => true,
         };
@@ -414,6 +431,17 @@ impl AuthService {
             // managed I/O. Revalidate the exact candidate before claiming.
             tx.rollback().await?;
             let inspect = async {
+                if matches!(job.work, Work::Redis(_)) {
+                    return Ok(crate::auth::instances::redis::schema(
+                        &job.source,
+                        &self.secret,
+                        &job.instance,
+                        &job.database,
+                    )
+                    .await
+                    .ok()
+                    .map(Ok));
+                }
                 if job.config.is_none() {
                     let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
                     let Ok(snapshot) = crate::auth::instances::mysql::inspect_schema(

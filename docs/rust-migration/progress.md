@@ -3191,10 +3191,16 @@ engine-specific release rules remain open. [CI on 73983eb](https://github.com/de
 Plan reports and versioned release checks count bounded INSERT VALUES
 batches for PostgreSQL, MySQL and MariaDB. Current reports supply
 approval variables for direct targets. Other DML estimates and
-over-limit release findings remain open. Full CI pending.
+over-limit release findings remain open. [CI on 9427d13](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49929657085) passed all seven jobs in 0:32:45.
 
 ### 2026-12-17 PostgreSQL VALUES review
 
 The PostgreSQL review worker resolves typed VALUES on synchronized
 tables. Reports and approval recognize the same literal boundaries.
 General expressions and unsupported schemas remain open. Full CI pending.
+
+### 2026-12-17 Redis migration scripts
+
+The task executor supports a bounded subset of standalone Redis
+migration scripts. Cluster, Sentinel, general syntax, mid-command crash
+reconciliation and releases remain open. Full CI pending.

@@ -2911,3 +2911,11 @@ The PostgreSQL VALUES parser returns borrowed column and literal pairs,
 a row count and the remaining input. Plan checks use the count.
 ReviewRun checks every value against each target catalog before it
 can supersede a finding. Approval uses the completed report.
+
+### Redis migration scripts
+
+Redis migrations share the task claim, generation check, cancellation
+registration and changelog lifecycle with SQL tasks. The worker validates
+all commands before claiming and opens a dedicated RESP2 connection for
+the sheet. SELECT changes only that connection. Final schema sync uses
+the original database, even after a command fails.

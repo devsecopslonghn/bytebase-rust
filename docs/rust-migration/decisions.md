@@ -3184,3 +3184,12 @@ and statement separators. Support explicit public tables, up to 16
 columns and 32 tuples per statement. Defer expressions, unresolved
 column types and default substitution during review. Conflict updates
 still require a validated key.
+
+### Redis migration scripts
+
+Support up to 64 simple ASCII SET, GET, HGET and SELECT commands
+within an 8 KiB sheet on a standalone instance. Record byte ranges and
+errors. Drain read replies without retaining values. Stop on the first
+error. Commands already accepted by Redis remain committed. Never retry
+a write after losing its response. Leave unsupported scripts, releases
+and prior backup requests outside this path.

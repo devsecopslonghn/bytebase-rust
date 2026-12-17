@@ -7191,7 +7191,7 @@ took 50 s. The debug build took 52 s. The debug comparison took
 137 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (585 passed, 5 ignored). One release build took 728 s.
 The 10 affected suites took 304 s, including licensed loopback tests, with 514 paired
-cases, 180 Connect-Web calls and 52 Rust checks. Full CI pending.
+cases, 180 Connect-Web calls and 52 Rust checks. [CI on 9427d13](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49929657085) passed all seven jobs in 0:32:45.
 
 A first PostgreSQL debug run stopped on the JSON metadata column.
 Switched to json_array_elements for schema and table lookup.
@@ -7222,3 +7222,21 @@ boolean and NULL values, and mixed write batches. Checked thread posting,
 retention, supersession, restart and approval selection. Licensed rule
 tests use the workspace loopback server and a temporary signing key.
 See benchmarks/results/m2-insert-review-* for timing and suite totals.
+
+### 2026-12-17 Redis migration scripts
+
+
+[CI 49935468872](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49935468872) on 14db48e7ed31ea4a09afabd23ed63092c1102685 was pending at local freeze.
+
+On base 14db48e, incremental check took 4 s and 64 focused tests
+took 43 s. The debug build took 48 s. The debug comparison took
+31 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (587 passed, 5 ignored). One release build took 728 s.
+The 8 affected suites took 980 s, including standalone loopback tests, with 238 paired
+cases, 36 Connect-Web calls and 24 Rust checks. Full CI pending.
+
+Compared independent Valkey targets using the pinned Go and Rust servers.
+Checked initial baseline, command offsets, missing keys, session-local SELECT,
+partial effects after WRONGTYPE, canceled work, queued work on restart
+and expiry of a stale owner. Verified schema and changelog state.
+See benchmarks/results/m2-redis-task-* for timing and suite totals.
