@@ -287,6 +287,10 @@ def verify(root, urls, ports, source, scope=None):
                 expected['attempt']=str(len(cases))
             run(statement,expected,opened,dbs)
         mysql_policy(urls)
+        combined=MYSQL_FILTER+'\nDELETE FROM accounts;'
+        check(combined,targets,4,postedCount=4)
+        check(combined,targets[::-1],4,keptCount=4)
+        check(MYSQL_FIX+'\nDELETE FROM accounts WHERE id=1;',targets,0,supersededCount=4)
         check(MYSQL_FILTER,targets,2,postedCount=2)
         check(MYSQL_FILTER,targets[::-1],2,keptCount=2)
         for url in urls:

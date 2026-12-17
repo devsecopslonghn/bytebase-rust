@@ -3104,12 +3104,16 @@
         "FailStalePlanCheckRuns",
         "FailStaleReviewRuns",
         "RolloutCreator.reviewBlocksRollout",
-        "RolloutCreator.hasOpenThread"
+        "RolloutCreator.hasOpenThread",
+        "Scheduler.runReviewRunOnce",
+        "Scheduler.completeReviewRun",
+        "Store.CompleteReviewRun"
       ],
       "contracts": [
         "Distinct Plan/Issue/Rollout/Stage/Task/Task Run; approval, retries, crash windows and restart recovery",
         "Cancel a blocked web token purge at shutdown. Across restart and a longer row lock, finish retention before stale task, plan check and review scans while preserving live owners and approval versions.",
-        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets."
+        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets.",
+        "Keep admitted completions alive across a lock exceeding the scan timeout. Check the owner and attempt at commit and cancel the transaction on shutdown."
       ],
       "dependencies": [
         "metadata",
@@ -3121,7 +3125,9 @@
         "src/auth/cleaner.rs",
         "src/store/request.rs",
         "src/auth/rollouts/create/automatic.rs",
-        "src/auth/rollouts/create/write.rs"
+        "src/auth/rollouts/create/write.rs",
+        "src/auth/review_run/worker.rs",
+        "src/auth/review_run/completion.rs"
       ],
       "checks": [
         "benchmarks/verify_retention.py",
@@ -3134,7 +3140,10 @@
         "benchmarks/results/m2-cleaner-contention-timings.json",
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-rollout-thread-hold-affected.json"
+        "benchmarks/results/m2-rollout-thread-hold-affected.json",
+        "benchmarks/verify_review_contention.py",
+        "benchmarks/verify_review_start.py",
+        "benchmarks/results/m2-review-order-affected.json"
       ],
       "status": "implementing"
     },
@@ -3448,7 +3457,9 @@
         "backend/api/v1/rollout_service.go",
         "proto/v1/v1/rollout_service.proto",
         "frontend/src/routes/project/plan-detail/components/PlanDetailRollbackSheet.tsx",
-        "backend/component/review/evaluator.go"
+        "backend/component/review/evaluator.go",
+        "backend/runner/reviewrun/result_order.go",
+        "backend/runner/reviewrun/review_executor.go"
       ],
       "source_symbols": [
         "Scheduler.scheduleReviewRuns",
@@ -3488,7 +3499,10 @@
         "GetDefaultReviewRulePolicy",
         "DatabaseMigrateExecutor.runVersionedRelease",
         "RolloutService.PreviewTaskRunRollback",
-        "expandCELVars"
+        "expandCELVars",
+        "Scheduler.runReviewRunOnce",
+        "sortReviewResults",
+        "priorityRank"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -3543,7 +3557,9 @@
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
         "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
         "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts.",
-        "Resolve direct ReviewRun targets and account for sampling before skipping engines without standard reviewers."
+        "Resolve direct ReviewRun targets and account for sampling before skipping engines without standard reviewers.",
+        "Keep admitted completions alive across a lock exceeding the scan timeout. Check the owner and attempt at commit and cancel the transaction on shutdown.",
+        "Persist new threads in spec, statement line and priority order. Retain first-target ordering for ties across engines."
       ],
       "dependencies": [
         "metadata"
@@ -3647,7 +3663,9 @@
         "benchmarks/verify_plan_rules.py",
         "benchmarks/results/m2-insert-review-affected.json",
         "benchmarks/results/m2-release-limits-affected.json",
-        "benchmarks/results/m2-check-capabilities-affected.json"
+        "benchmarks/results/m2-check-capabilities-affected.json",
+        "benchmarks/verify_review_contention.py",
+        "benchmarks/results/m2-review-order-affected.json"
       ],
       "status": "implementing"
     },

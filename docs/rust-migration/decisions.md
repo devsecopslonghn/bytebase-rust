@@ -3285,3 +3285,11 @@ Only those children see the fixture endpoint at 127.0.0.2. The target
 uses a disposable certificate and SCRAM credentials. On a runner without
 user namespaces this comparison must run locally. The ordinary provider
 and authorization comparisons run on every CI runner.
+
+### Review completion under contention
+
+Waiting for a reviewer to release a comment row can outlast a scan.
+A failed completion on a live replica is ineligible for heartbeat recovery.
+Use the scheduler lifetime for the write, as in the Go runner. Retain the
+two-writer cap and shutdown cancellation. Two indefinitely held locks can
+still occupy both writers until release or shutdown.

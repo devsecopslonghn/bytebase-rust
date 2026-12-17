@@ -131,7 +131,8 @@ impl AuthService {
             unsynced::process(&db, replica.clone()).await?
         {
             if completed {
-                self.check_review_rollout(&db, project, issue).await?;
+                self.check_review_rollout(&self.review_db(), project, issue)
+                    .await?;
             }
             return Ok(true);
         } else if let Some(job) = cursor.claim(&db, &replica).await? {
@@ -145,7 +146,11 @@ impl AuthService {
     }
 
     async fn complete_review(&self, claim: Claim, replica: String) -> Result<(), Error> {
-        let db = self.review_db();
+        // The scheduler owns an admitted completion until shutdown. Expiring
+        // the scan deadline while waiting for an earlier finding would orphan
+        // a RUNNING attempt on a live replica. JoinSet bounds the borrowers
+        // and dropping it cancels RequestDb, including the open transaction.
+        let db = RequestDb::new(self.pool.clone(), None);
         let Claim {
             project,
             issue,
@@ -167,7 +172,8 @@ impl AuthService {
             })
             .await?;
         if completed {
-            self.check_review_rollout(&db, project, issue).await?;
+            self.check_review_rollout(&self.review_db(), project, issue)
+                .await?;
         }
         Ok(())
     }

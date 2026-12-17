@@ -3254,3 +3254,10 @@ ImportInstances validates the full request, then resolves credentials
 and validates and registers each entry independently. Compared local
 TLS imports and failures on both servers. Live Neon and interruption
 during a committed write remain open. Full CI pending.
+
+### 2026-12-17 Review ordering and blocked completion
+
+ReviewRun now posts findings by plan specification, statement line
+and priority across engines. A held comment no longer abandons a live
+attempt at the scanner deadline. The worker still checks the owner and
+attempt before commit. Full CI pending.

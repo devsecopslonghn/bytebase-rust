@@ -3002,3 +3002,16 @@ an immediate schema sync. A workspace advisory lock serializes the write
 and quota check. No metadata connection is held during provider requests
 or target validation. Each success commits independently. The response
 retains input order even when provider requests finish out of order.
+
+### Review completion under contention
+
+The projection query reads specifications in plan order. Before
+assigning issue comment creation timestamps, merge the findings from all
+engines in a specification by statement line and priority. A stable sort
+keeps ties in first-target order. Existing fingerprints retain thread
+identity across retries.
+
+The scanner uses a short database deadline. A claimed run completes in
+a separate transaction tied to the worker lifetime. The result writer
+locks prior findings in resource order, then checks replica and attempt
+before committing. Rollout lookup starts with a fresh query deadline.

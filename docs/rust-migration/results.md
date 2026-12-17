@@ -7417,3 +7417,30 @@ manual passwords, partial success, failed authentication, metadata
 rollback, duplicate registration and concurrent writes. Two previously
 reviewed SQLSTATE 42P18 differences in instance filtering remain excluded.
 See benchmarks/results/m2-neon-import-* for timing and suite totals.
+
+### 2026-12-17 Review ordering and blocked completion
+
+
+[CI 50008357022](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/50008357022) on 9fb70b375ec45027952662238b5eb87502106d22 was pending at local freeze.
+
+On base 9fb70b3, incremental check took 3 s and 36 focused tests
+took 45 s. The debug build took 49 s. The debug comparison took
+40 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (598 passed, 5 ignored). One release build took 738 s.
+The 6 affected suites took 312 s, including standalone loopback tests, with 487 paired
+cases, 16 Connect-Web calls and 89 Rust checks. Full CI pending.
+
+Before the change, the mixed MySQL and MariaDB probe on 9fb70b3
+recorded statement lines 1,2,1,2 in Rust and 1,1,2,2 in Go. A 22 second
+lock on an earlier finding left Rust attempt 2 RUNNING after release.
+The pinned Go server finished it. Reproduced with the debug binaries
+using the mixed subset of verify_review_findings.py and
+verify_review_contention.py.
+
+After the change, compared database and ListIssueComments ordering,
+target reversal, supersession and sampling. The locked attempt retained
+its heartbeat, another issue finished while it waited, and releasing
+the finding allowed exactly one completion. Verified replacement,
+shutdown cancellation, restart recovery and automatic rollout gates.
+Holding both writers indefinitely can still delay other completions.
+See benchmarks/results/m2-review-order-* for timing and suite totals.

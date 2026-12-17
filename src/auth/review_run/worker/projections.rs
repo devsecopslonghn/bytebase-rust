@@ -702,7 +702,26 @@ fn evaluate_units(
             findings.extend(results);
         }
     }
+    // The outer query already yields specs in plan order. Reconcile lines
+    // across engine groups before POST assigns issue comment timestamps.
+    order_findings(&mut findings);
     Some(findings)
+}
+
+fn order_findings(findings: &mut [serde_json::Value]) {
+    // Keep the first-target order when both anchor and priority tie.
+    findings.sort_by_key(|item| {
+        let line = item["statementAnchor"]["startPosition"]["line"]
+            .as_u64()
+            .unwrap_or_default();
+        let priority = match item["reviewMetadata"]["priority"].as_str() {
+            Some("P0") => 0,
+            Some("P1") => 1,
+            Some("P2") => 2,
+            _ => 3,
+        };
+        (line, priority)
+    });
 }
 
 // The PostgreSQL scan stops at a missing explicit namespace. An existing
@@ -992,6 +1011,29 @@ mod tests {
         assert!(!super::independent(
             "CREATE TABLE public.items (id integer);"
         ));
+    }
+
+    #[test]
+    fn order_across_engines_preserves_ties_and_puts_missing_priority_last() {
+        let finding = |line: usize, priority: &str, id: usize| {
+            serde_json::json!({
+                "statementAnchor":{"startPosition":{"line":line}},
+                "reviewMetadata":{"priority":priority},"id":id,
+            })
+        };
+        let mut rows = [
+            finding(3, "P0", 0),
+            finding(2, "P1", 1),
+            finding(2, "", 2),
+            finding(2, "P0", 3),
+            finding(2, "P1", 4),
+            finding(2, "P2", 5),
+        ];
+        super::order_findings(&mut rows);
+        assert_eq!(
+            rows.map(|item| item["id"].as_u64().unwrap()),
+            [3, 1, 4, 5, 2, 0]
+        );
     }
 
     #[test]
