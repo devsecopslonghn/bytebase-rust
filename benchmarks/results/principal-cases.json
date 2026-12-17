@@ -1,0 +1,1476 @@
+[
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "b@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "user \"b@example.com\" is not a member of workspace \"ws-a\""
+    },
+    "rust": {
+      "error": "user \"b@example.com\" is not a member of workspace \"ws-a\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "missing@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"missing@example.com\" not exists in the access token"
+    },
+    "rust": {
+      "error": "principal \"missing@example.com\" not exists in the access token"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "deleted@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"deleted@example.com\" has been deactivated by administrators"
+    },
+    "rust": {
+      "error": "principal \"deleted@example.com\" has been deactivated by administrators"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "",
+      "saas": true
+    },
+    "go": {
+      "error": "empty workspace in the token"
+    },
+    "rust": {
+      "error": "empty workspace in the token"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-b",
+      "saas": true
+    },
+    "go": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-b\""
+    },
+    "rust": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-b\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "A@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"A@example.com\" not exists in the access token"
+    },
+    "rust": {
+      "error": "principal \"A@example.com\" not exists in the access token"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "ghost@service.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"ghost@service.bytebase.com\" not exists in the access token"
+    },
+    "rust": {
+      "error": "principal \"ghost@service.bytebase.com\" not exists in the access token"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-a\""
+    },
+    "rust": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-a\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "ci@service.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "ci@service.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "CI",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "SERVICE_ACCOUNT"
+    },
+    "rust": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "ci@service.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "CI",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "SERVICE_ACCOUNT"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "ci@service.bytebase.com",
+      "workspace": "ws-b",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"ci@service.bytebase.com\" does not belong to workspace \"ws-b\""
+    },
+    "rust": {
+      "error": "principal \"ci@service.bytebase.com\" does not belong to workspace \"ws-b\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "build@app.service.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "build@app.service.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "Project CI",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "SERVICE_ACCOUNT"
+    },
+    "rust": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "build@app.service.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "Project CI",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "SERVICE_ACCOUNT"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "build@app.service.bytebase.com",
+      "workspace": "ws-b",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"build@app.service.bytebase.com\" does not belong to workspace \"ws-b\""
+    },
+    "rust": {
+      "error": "principal \"build@app.service.bytebase.com\" does not belong to workspace \"ws-b\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "job@workload.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "job@workload.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "Job",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "WORKLOAD_IDENTITY"
+    },
+    "rust": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "job@workload.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "Job",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "WORKLOAD_IDENTITY"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "job@workload.bytebase.com",
+      "workspace": "ws-b",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"job@workload.bytebase.com\" does not belong to workspace \"ws-b\""
+    },
+    "rust": {
+      "error": "principal \"job@workload.bytebase.com\" does not belong to workspace \"ws-b\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "job@app.workload.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "job@app.workload.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "Project Job",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "WORKLOAD_IDENTITY"
+    },
+    "rust": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "job@app.workload.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "Project Job",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "WORKLOAD_IDENTITY"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "job@app.workload.bytebase.com",
+      "workspace": "ws-b",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"job@app.workload.bytebase.com\" does not belong to workspace \"ws-b\""
+    },
+    "rust": {
+      "error": "principal \"job@app.workload.bytebase.com\" does not belong to workspace \"ws-b\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "CI@service.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "ci@service.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "CI",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "SERVICE_ACCOUNT"
+    },
+    "rust": {
+      "created_us": -62135596800000000,
+      "deleted": false,
+      "email": "ci@service.bytebase.com",
+      "id": 0,
+      "mfa": {},
+      "name": "CI",
+      "password_hash": "",
+      "phone": "",
+      "profile": {},
+      "type": "SERVICE_ACCOUNT"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "CI@service.bytebase.com",
+      "workspace": "ws-b",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"ci@service.bytebase.com\" does not belong to workspace \"ws-b\""
+    },
+    "rust": {
+      "error": "principal \"ci@service.bytebase.com\" does not belong to workspace \"ws-b\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "ci@SERVICE.BYTEBASE.COM",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"ci@SERVICE.BYTEBASE.COM\" not exists in the access token"
+    },
+    "rust": {
+      "error": "principal \"ci@SERVICE.BYTEBASE.COM\" not exists in the access token"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "job@workload.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "failed to find principal \"job@workload.bytebase.com\" in the access token"
+    },
+    "rust": {
+      "error": "failed to find principal \"job@workload.bytebase.com\" in the access token"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "job@workload.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"job@workload.bytebase.com\" has been deactivated by administrators"
+    },
+    "rust": {
+      "error": "principal \"job@workload.bytebase.com\" has been deactivated by administrators"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "ci@service.bytebase.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"ci@service.bytebase.com\" has been deactivated by administrators"
+    },
+    "rust": {
+      "error": "principal \"ci@service.bytebase.com\" has been deactivated by administrators"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": false
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-a\""
+    },
+    "rust": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-a\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-b",
+      "saas": true
+    },
+    "go": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-b\""
+    },
+    "rust": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-b\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "b@example.com",
+      "workspace": "ws-b",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "b@example.com",
+      "id": 102,
+      "mfa": {},
+      "name": "Synthetic B",
+      "password_hash": "test-unused",
+      "phone": "",
+      "profile": {},
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "b@example.com",
+      "id": 102,
+      "mfa": {},
+      "name": "Synthetic B",
+      "password_hash": "test-unused",
+      "phone": "",
+      "profile": {},
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-a\""
+    },
+    "rust": {
+      "error": "user \"a@example.com\" is not a member of workspace \"ws-a\""
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "failed to get workspace IAM policy: failed to unmarshal iam policy for workspaces/ws-a: proto:\u00a0syntax error (line 1:14): unexpected token 42"
+    },
+    "rust": {
+      "error": "failed to get workspace IAM policy: invalid type: integer `42`, expected a list at line 1 column 15"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "failed to find principal \"a@example.com\" in the access token"
+    },
+    "rust": {
+      "error": "failed to find principal \"a@example.com\" in the access token"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "source": "synthetic",
+        "lastLoginWorkspace": "ws-a"
+      },
+      "type": "END_USER"
+    },
+    "rust": {
+      "created_us": 946684800000000,
+      "deleted": false,
+      "email": "a@example.com",
+      "id": 101,
+      "mfa": {
+        "otpSecret": "synthetic-only",
+        "recoveryCodes": [
+          "fixture"
+        ]
+      },
+      "name": "Synthetic A",
+      "password_hash": "test-unused",
+      "phone": "+12025550123",
+      "profile": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a",
+        "source": "synthetic"
+      },
+      "type": "END_USER"
+    }
+  },
+  {
+    "request": {
+      "op": "resolve",
+      "subject": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true
+    },
+    "go": {
+      "error": "principal \"a@example.com\" has been deactivated by administrators"
+    },
+    "rust": {
+      "error": "principal \"a@example.com\" has been deactivated by administrators"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.UserProfile",
+      "json": "{}"
+    },
+    "go": {
+      "message": {}
+    },
+    "rust": {
+      "message": {}
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.UserProfile",
+      "json": "{\"source\":null,\"unknown\":true}"
+    },
+    "go": {
+      "message": {}
+    },
+    "rust": {
+      "message": {}
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.UserProfile",
+      "json": "{\"last_login_workspace\":\"ws-a\",\"lastLoginTime\":\"2025-01-01T01:00:00+01:00\"}"
+    },
+    "go": {
+      "message": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a"
+      }
+    },
+    "rust": {
+      "message": {
+        "lastLoginTime": "2025-01-01T00:00:00Z",
+        "lastLoginWorkspace": "ws-a"
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.UserProfile",
+      "json": "{\"lastLoginTime\":\"2025-01-01T00:00:00.123456789Z\"}"
+    },
+    "go": {
+      "message": {
+        "lastLoginTime": "2025-01-01T00:00:00.123456789Z"
+      }
+    },
+    "rust": {
+      "message": {
+        "lastLoginTime": "2025-01-01T00:00:00.123456789Z"
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.UserProfile",
+      "json": "{\"lastLoginTime\":42}"
+    },
+    "go": {
+      "error": "proto:\u00a0syntax error (line 1:18): unexpected token 42"
+    },
+    "rust": {
+      "error": "invalid type: integer `42`, expected a rfc3339 timestamp string at line 1 column 19"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.UserProfile",
+      "json": "{\"source\":false}"
+    },
+    "go": {
+      "error": "proto:\u00a0(line 1:11): invalid value for string field source: false"
+    },
+    "rust": {
+      "error": "invalid type: boolean `false`, expected a string at line 1 column 15"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.UserProfile",
+      "json": "null"
+    },
+    "go": {
+      "error": "proto:\u00a0syntax error (line 1:1): unexpected token null"
+    },
+    "rust": {
+      "error": "invalid type: null, expected a map at line 1 column 4"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.UserProfile",
+      "json": "[]"
+    },
+    "go": {
+      "error": "proto:\u00a0syntax error (line 1:1): unexpected token ["
+    },
+    "rust": {
+      "error": "invalid type: sequence, expected a map at line 1 column 0"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.MFAConfig",
+      "json": "{\"otp_secret\":\"fixture\",\"recoveryCodes\":[\"one\",\"two\"]}"
+    },
+    "go": {
+      "message": {
+        "otpSecret": "fixture",
+        "recoveryCodes": [
+          "one",
+          "two"
+        ]
+      }
+    },
+    "rust": {
+      "message": {
+        "otpSecret": "fixture",
+        "recoveryCodes": [
+          "one",
+          "two"
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.MFAConfig",
+      "json": "{\"tempOtpSecretCreatedTime\":\"2025-01-01T00:00:00Z\"}"
+    },
+    "go": {
+      "message": {
+        "tempOtpSecretCreatedTime": "2025-01-01T00:00:00Z"
+      }
+    },
+    "rust": {
+      "message": {
+        "tempOtpSecretCreatedTime": "2025-01-01T00:00:00Z"
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.MFAConfig",
+      "json": "{\"recoveryCodes\":null}"
+    },
+    "go": {
+      "message": {}
+    },
+    "rust": {
+      "message": {}
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.MFAConfig",
+      "json": "{\"recoveryCodes\":[42]}"
+    },
+    "go": {
+      "error": "proto:\u00a0(line 1:19): invalid value for string field recoveryCodes: 42"
+    },
+    "rust": {
+      "error": "invalid type: integer `42`, expected a string at line 1 column 20"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.MFAConfig",
+      "json": "{\"otpSecret\":\"a\",\"otp_secret\":\"b\"}"
+    },
+    "go": {
+      "error": "proto:\u00a0(line 1:18): duplicate field \"otp_secret\""
+    },
+    "rust": {
+      "error": "duplicate protobuf field or map key \"otp_secret\" at line 1 column 29"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.IamPolicy",
+      "json": "{\"bindings\":[{\"role\":\"a\",\"role\":\"b\"}]}"
+    },
+    "go": {
+      "error": "proto:\u00a0(line 1:26): duplicate field \"role\""
+    },
+    "rust": {
+      "error": "duplicate protobuf field or map key \"role\" at line 1 column 31"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.IamPolicy",
+      "json": "{\"bindings\":null}"
+    },
+    "go": {
+      "message": {}
+    },
+    "rust": {
+      "message": {}
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.IamPolicy",
+      "json": "{\"bindings\":[{\"members\":[\"users/a@example.com\"],\"condition\":{\"expression\":\"false\"},\"unknown\":42}]}"
+    },
+    "go": {
+      "message": {
+        "bindings": [
+          {
+            "members": [
+              "users/a@example.com"
+            ],
+            "condition": {
+              "expression": "false"
+            }
+          }
+        ]
+      }
+    },
+    "rust": {
+      "message": {
+        "bindings": [
+          {
+            "condition": {
+              "expression": "false"
+            },
+            "members": [
+              "users/a@example.com"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.IamPolicy",
+      "json": "{\"bindings\":42}"
+    },
+    "go": {
+      "error": "proto:\u00a0syntax error (line 1:13): unexpected token 42"
+    },
+    "rust": {
+      "error": "invalid type: integer `42`, expected a list at line 1 column 14"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.GroupPayload",
+      "json": "{\"members\":[{\"role\":\"MEMBER\",\"member\":\"users/a@example.com\"}]}"
+    },
+    "go": {
+      "message": {
+        "members": [
+          {
+            "member": "users/a@example.com",
+            "role": "MEMBER"
+          }
+        ]
+      }
+    },
+    "rust": {
+      "message": {
+        "members": [
+          {
+            "member": "users/a@example.com",
+            "role": "MEMBER"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.GroupPayload",
+      "json": "{\"members\":[{\"role\":99}]}"
+    },
+    "go": {
+      "message": {
+        "members": [
+          {
+            "role": 99
+          }
+        ]
+      }
+    },
+    "rust": {
+      "message": {
+        "members": [
+          {
+            "role": 99
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.GroupPayload",
+      "json": "{\"members\":[{\"role\":\"UNKNOWN\"}]}"
+    },
+    "go": {
+      "message": {
+        "members": [
+          {}
+        ]
+      }
+    },
+    "rust": {
+      "message": {
+        "members": [
+          {}
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.GroupPayload",
+      "json": "{\"members\":[null]}"
+    },
+    "go": {
+      "error": "proto:\u00a0syntax error (line 1:13): unexpected token null"
+    },
+    "rust": {
+      "error": "invalid type: null, expected a map at line 1 column 16"
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.WorkloadIdentityConfig",
+      "json": "{\"provider_type\":\"OIDC\",\"issuerUrl\":\"https://issuer.example.com\",\"allowedAudiences\":[\"test\"]}"
+    },
+    "go": {
+      "message": {
+        "providerType": "OIDC",
+        "issuerUrl": "https://issuer.example.com",
+        "allowedAudiences": [
+          "test"
+        ]
+      }
+    },
+    "rust": {
+      "message": {
+        "allowedAudiences": [
+          "test"
+        ],
+        "issuerUrl": "https://issuer.example.com",
+        "providerType": "OIDC"
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.WorkloadIdentityConfig",
+      "json": "{\"providerType\":99}"
+    },
+    "go": {
+      "message": {
+        "providerType": 99
+      }
+    },
+    "rust": {
+      "message": {
+        "providerType": 99
+      }
+    }
+  },
+  {
+    "request": {
+      "op": "metadata",
+      "type": "bytebase.store.WorkloadIdentityConfig",
+      "json": "{\"providerType\":\"UNKNOWN\"}"
+    },
+    "go": {
+      "message": {}
+    },
+    "rust": {
+      "message": {}
+    }
+  }
+]

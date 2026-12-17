@@ -1,0 +1,3388 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "not started",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {
+            "skipped": true,
+            "skipper": "a@example.com",
+            "skippedReason": "manual"
+          },
+          true
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "failed and canceled",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/3"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {
+            "skipped": true,
+            "skipper": "a@example.com",
+            "skippedReason": "manual"
+          },
+          true
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {
+            "skipped": true,
+            "skipper": "a@example.com",
+            "skippedReason": "manual"
+          },
+          true
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "duplicate and skipped",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/4"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {
+            "skipped": true,
+            "skipper": "a@example.com",
+            "skippedReason": "manual"
+          },
+          true
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "already skipped",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/4"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "done",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "task 1 cannot be skipped in status DONE"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "task 1 cannot be skipped in status DONE"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "The tasks in request cannot be empty"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "The tasks in request cannot be empty"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "not found",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task 90 not found in the rollout"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "task 90 not found in the rollout"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/90"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "other plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task 9 not found in the rollout"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "task 9 not found in the rollout"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/9"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "bad task",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task ID \"-\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid task ID \"-\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/-"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "bad parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid stage suffix \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid stage suffix \"\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "missing plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "rollout (plan) 77 not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "rollout (plan) 77 not found"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/77/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/77/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "limit",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: reason: must be at most 1000 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmASDnN0cmluZy5tYXhfbGVuGh9tdXN0IGJlIGF0IG1vc3QgMTAwMCBjaGFyYWN0ZXJzKg4KDAgDEgZyZWFzb24YCTIdCgwIDhIGc3RyaW5nGAsKDQgDEgdtYXhfbGVuGAQ",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "reason",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 1000 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "concurrent attempt",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "task 7 cannot be skipped because it has a task run in a blocking status"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "task 7 cannot be skipped because it has a task run in a blocking status"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "PENDING",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "task 7 cannot be skipped in status PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "task 7 cannot be skipped in status PENDING"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "AVAILABLE",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "task 7 cannot be skipped in status PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "task 7 cannot be skipped in status PENDING"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "RUNNING",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "task 7 cannot be skipped in status RUNNING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "task 7 cannot be skipped in status RUNNING"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "older blocking attempt",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "task 7 cannot be skipped because it has a task run in a blocking status"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "task 7 cannot be skipped because it has a task run in a blocking status"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "transaction rollback",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to skip tasks: failed to batch skip tasks: ERROR: synthetic fail (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to skip tasks: failed to batch skip tasks: ERROR: synthetic fail (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "project grant",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "manual"
+          },
+          true
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "environment grant",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "manual"
+          },
+          true
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "stored environment",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "not allowed to skip tasks in environment \"test\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "not allowed to skip tasks in environment \"test\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/6"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "WARNING"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {},
+          null
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "OPEN"
+    },
+    {
+      "name": "deferred completion",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchSkipTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/6/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/6/rollout/stages/prod/tasks/9"
+            ],
+            "reason": "manual"
+          },
+          "resource": "projects/alpha/plans/6/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "tasks": [
+        [
+          "alpha",
+          1,
+          {
+            "spec_id": "s1",
+            "sheet_sha256": "abc"
+          },
+          null
+        ],
+        [
+          "alpha",
+          2,
+          {
+            "specId": "s2",
+            "release": "projects/alpha/releases/test",
+            "releaseState": {
+              "computeTime": "2025-01-03T02:00:00Z",
+              "appliedCount": 2,
+              "pendingRanges": [
+                {
+                  "end": 3,
+                  "start": 1
+                },
+                {
+                  "end": 7,
+                  "start": 4
+                }
+              ],
+              "deletedRevisions": [
+                {
+                  "deleter": "a@example.com",
+                  "version": "2",
+                  "deleteTime": "2025-01-02T03:00:00Z"
+                }
+              ]
+            }
+          },
+          null
+        ],
+        [
+          "alpha",
+          3,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          4,
+          {
+            "skipped": true,
+            "skipper": "b@example.com",
+            "skippedReason": "parked"
+          },
+          false
+        ],
+        [
+          "alpha",
+          5,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          6,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          7,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          8,
+          {},
+          null
+        ],
+        [
+          "alpha",
+          9,
+          {
+            "skipped": true,
+            "skipper": "a@example.com",
+            "skippedReason": "manual"
+          },
+          true
+        ],
+        [
+          "hidden",
+          1,
+          {},
+          null
+        ]
+      ],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "issue": "DONE"
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "BatchSkipTasks"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "BatchSkipTasks"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "BatchSkipTasks"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "BatchSkipTasks"
+    }
+  ]
+}

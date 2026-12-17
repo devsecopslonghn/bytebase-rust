@@ -1,0 +1,825 @@
+[
+  {
+    "name": "cli",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token"
+    },
+    "go": {
+      "output": {
+        "cookies": [],
+        "response": {
+          "token": "synthetic.access.token",
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:00.841060376Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": []
+    },
+    "rust": {
+      "output": {
+        "cookies": [],
+        "response": {
+          "token": "synthetic.access.token",
+          "user": {
+            "email": "a@example.com",
+            "name": "users/a@example.com",
+            "profile": {},
+            "state": "ACTIVE",
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:00.863238545Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "web-no-context",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "web": true
+    },
+    "go": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:00 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=hsgGHOCT4Sh_9GJ1fabcumjH0eBniiDthBgg-uVTCs8; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "response": {
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:00.905174100Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "dXSZcUORkV9LdXUlcR9wQ5QoWYQrFzIijw8TKnvEaUk",
+          "email": "a@example.com",
+          "expires_us": 1797659700903618
+        }
+      ]
+    },
+    "rust": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:00 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=oiB1Y1CT7tgLenBm0VpesT1lz92gFr5hXV2DjtzLQLw; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "response": {
+          "user": {
+            "email": "a@example.com",
+            "name": "users/a@example.com",
+            "profile": {},
+            "state": "ACTIVE",
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:00.924466721Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "SOJGaHnq3O07T2gUmZEJnOQhKdbLmx9MmKIqIlUAXAc",
+          "email": "a@example.com",
+          "expires_us": 1797659700922911
+        }
+      ]
+    }
+  },
+  {
+    "name": "web-https",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "web": true,
+      "origin": "https://example.com",
+      "reset": true,
+      "context": "ws-a",
+      "name": "Test User",
+      "phone": "+123",
+      "otp": "fixture",
+      "last": "2022-01-01T00:00:00Z",
+      "changed": "2021-01-01T00:00:00.123Z",
+      "source": "SCIM"
+    },
+    "go": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:00 GMT; HttpOnly; Secure; SameSite=Strict",
+          "refresh-token=GwSSlOkDiLY-bWQ9f1mpFmX6yZeidNYv-tIhfCX0YHk; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+        ],
+        "response": {
+          "requireResetPassword": true,
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "title": "Test User",
+            "mfaEnabled": true,
+            "phone": "+123",
+            "profile": {
+              "lastLoginTime": "2022-01-01T00:00:00Z",
+              "lastChangePasswordTime": "2021-01-01T00:00:00.123Z",
+              "source": "SCIM"
+            },
+            "groups": [
+              "groups/a-group@example.com",
+              "groups/z@example.com",
+              "groups/id-no-email"
+            ],
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "SCIM",
+          "lastLoginTime": "2026-12-12T05:55:00.962574556Z",
+          "lastLoginWorkspace": "ws-a",
+          "lastChangePasswordTime": "2021-01-01T00:00:00.123Z"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "5Cah225qwe9CEoVOPazsIE8Ewz_B-SA5urIRniFytCQ",
+          "email": "a@example.com",
+          "expires_us": 1797659700961117
+        }
+      ]
+    },
+    "rust": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:00 GMT; HttpOnly; Secure; SameSite=Strict",
+          "refresh-token=W8f34Ee-G5jf4zMWvIXnudwMdE2la6PzlC1qk02xsZ0; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+        ],
+        "response": {
+          "requireResetPassword": true,
+          "user": {
+            "email": "a@example.com",
+            "groups": [
+              "groups/a-group@example.com",
+              "groups/z@example.com",
+              "groups/id-no-email"
+            ],
+            "mfaEnabled": true,
+            "name": "users/a@example.com",
+            "phone": "+123",
+            "profile": {
+              "lastChangePasswordTime": "2021-01-01T00:00:00.123Z",
+              "lastLoginTime": "2022-01-01T00:00:00Z",
+              "source": "SCIM"
+            },
+            "state": "ACTIVE",
+            "title": "Test User",
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "SCIM",
+          "lastLoginTime": "2026-12-12T05:55:00.982803028Z",
+          "lastLoginWorkspace": "ws-a",
+          "lastChangePasswordTime": "2021-01-01T00:00:00.123Z"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "tXOGV6ogah2Rz6cdHTg55PeYstBJWLI52NbKhRpHSp0",
+          "email": "a@example.com",
+          "expires_us": 1797659700981679
+        }
+      ]
+    }
+  },
+  {
+    "name": "different-context",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "web": true,
+      "origin": "http://example.com",
+      "context": "ws-b"
+    },
+    "go": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:01 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=gElHZRc8jMajjAC7Cm3T443wHxn60L8YJDaI6acgmHo; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "response": {
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "profile": {},
+            "groups": [
+              "groups/other"
+            ],
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.021383923Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "0bjIinVPn-KJwStuD0AJQvqdBsH9oAdmOqxyp2kjvnc",
+          "email": "a@example.com",
+          "expires_us": 1797659701019861
+        }
+      ]
+    },
+    "rust": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:01 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=Yfsia1B-5phx7iGqCtVWK9KN3sipnOUSNDPZFBwFFF4; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "response": {
+          "user": {
+            "email": "a@example.com",
+            "groups": [
+              "groups/other"
+            ],
+            "name": "users/a@example.com",
+            "profile": {},
+            "state": "ACTIVE",
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.040100780Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "CXMfkrg2cbcMdvJYrQ_DWdhcmw4qEH1h7SJn-pVHSR8",
+          "email": "a@example.com",
+          "expires_us": 1797659701038791
+        }
+      ]
+    }
+  },
+  {
+    "name": "service-account",
+    "request": {
+      "op": "finalize",
+      "kind": "SERVICE_ACCOUNT",
+      "id": 501,
+      "email": "a@service.bytebase.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token"
+    },
+    "go": {
+      "output": {
+        "cookies": [],
+        "response": {
+          "token": "synthetic.access.token"
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "prior"
+        }
+      },
+      "sessions": []
+    },
+    "rust": {
+      "output": {
+        "cookies": [],
+        "response": {
+          "token": "synthetic.access.token"
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "prior"
+        }
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "missing-principal-nonfatal",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 999,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "web": true
+    },
+    "go": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:01 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=AXTxVkAv68ev4udRsPMNJElac3fkHZrtPtWk7JG2YNw; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "response": {
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "prior"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "loYnlV-XSyCqefFKo9RKlQTqXJJRSEmOlOjqssVHpTI",
+          "email": "a@example.com",
+          "expires_us": 1797659701126871
+        }
+      ]
+    },
+    "rust": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:01 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=p56EDWpoRyY4rwHi827NwvePbl1bACkPLgzr3lNZWuA; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "response": {
+          "user": {
+            "email": "a@example.com",
+            "name": "users/a@example.com",
+            "profile": {},
+            "state": "ACTIVE",
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "prior"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "Wx23nUV_bYyx9-aACiAEI4Ic3epfN87bcP0afWaTrBI",
+          "email": "a@example.com",
+          "expires_us": 1797659701145966
+        }
+      ]
+    }
+  },
+  {
+    "name": "profile-write-nonfatal",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "web": true
+    },
+    "go": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:01 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=DHzLCJysGiTMuWoXUnMKxVuIP_ZrV7BJSjJGeZmcrLQ; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "response": {
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "prior"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "GayOs4z8UHxkvNHyxBQaS4JCtx9hTd43bYliVtMDIeU",
+          "email": "a@example.com",
+          "expires_us": 1797659701202826
+        }
+      ]
+    },
+    "rust": {
+      "output": {
+        "cookies": [
+          "access-token=synthetic.access.token; Path=/; Expires=Sat, 19 Dec 2026 05:55:01 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=lSqixuPJjsEr51XGlo2fd-19w4qN54GoRBiqdgNmGx8; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "response": {
+          "user": {
+            "email": "a@example.com",
+            "name": "users/a@example.com",
+            "profile": {},
+            "state": "ACTIVE",
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "prior"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "VM1cdancsD-KBieEhR1qX1bPSIpngP_djdF9TYmDdo0",
+          "email": "a@example.com",
+          "expires_us": 1797659701222296
+        }
+      ]
+    }
+  },
+  {
+    "name": "refresh-error-before-profile",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "web": true
+    },
+    "go": {
+      "output": {
+        "code": "internal",
+        "error": "failed to create refresh token: failed to create web refresh token: ERROR: synthetic failure (SQLSTATE P0001)"
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "prior"
+        }
+      },
+      "sessions": []
+    },
+    "rust": {
+      "output": {
+        "code": "internal",
+        "error": "failed to create refresh token: failed to create web refresh token: ERROR: synthetic failure (SQLSTATE P0001)"
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "source": "prior"
+        }
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "cli-ignores-refresh-error",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token"
+    },
+    "go": {
+      "output": {
+        "cookies": [],
+        "response": {
+          "token": "synthetic.access.token",
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.328203378Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": []
+    },
+    "rust": {
+      "output": {
+        "cookies": [],
+        "response": {
+          "token": "synthetic.access.token",
+          "user": {
+            "email": "a@example.com",
+            "name": "users/a@example.com",
+            "profile": {},
+            "state": "ACTIVE",
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.346447356Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "conversion-error-after-writes",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "web": true,
+      "context": "ws-a"
+    },
+    "go": {
+      "output": {
+        "code": "internal",
+        "error": "failed to convert user: proto:\u00a0syntax error (line 1:13): unexpected token 1"
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.401856201Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "WrpTTXC-ZXyxTDSoc-bTfVaqy-2bfF47nXBSPVyzz_w",
+          "email": "a@example.com",
+          "expires_us": 1797659701400391
+        }
+      ]
+    },
+    "rust": {
+      "output": {
+        "code": "internal",
+        "error": "failed to convert user: invalid type: integer `1`, expected a list at line 1 column 13"
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.420715400Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": [
+        {
+          "hash": "29Qxjha5htR21PB3veMbXBKPieMCRqiT02QTZGq7QyQ",
+          "email": "a@example.com",
+          "expires_us": 1797659701419434
+        }
+      ]
+    }
+  },
+  {
+    "name": "conversion-error-cli",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "context": "ws-a"
+    },
+    "go": {
+      "output": {
+        "code": "internal",
+        "error": "failed to convert user: proto:\u00a0syntax error (line 1:13): unexpected token 1"
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.456639462Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": []
+    },
+    "rust": {
+      "output": {
+        "code": "internal",
+        "error": "failed to convert user: invalid type: integer `1`, expected a list at line 1 column 13"
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.474724463Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "broken-other-workspace",
+    "request": {
+      "op": "finalize",
+      "kind": "END_USER",
+      "id": 501,
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "last_workspace": "old",
+      "token": "synthetic.access.token",
+      "context": "ws-b"
+    },
+    "go": {
+      "output": {
+        "cookies": [],
+        "response": {
+          "token": "synthetic.access.token",
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "profile": {},
+            "groups": [
+              "groups/other"
+            ],
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.511148072Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": []
+    },
+    "rust": {
+      "output": {
+        "cookies": [],
+        "response": {
+          "token": "synthetic.access.token",
+          "user": {
+            "email": "a@example.com",
+            "groups": [
+              "groups/other"
+            ],
+            "name": "users/a@example.com",
+            "profile": {},
+            "state": "ACTIVE",
+            "workspace": "workspaces/ws-a"
+          }
+        }
+      },
+      "profiles": {
+        "b@example.com": {
+          "source": "prior"
+        },
+        "a@example.com": {
+          "lastLoginTime": "2026-12-12T05:55:01.528874632Z",
+          "lastLoginWorkspace": "ws-a"
+        }
+      },
+      "sessions": []
+    }
+  }
+]

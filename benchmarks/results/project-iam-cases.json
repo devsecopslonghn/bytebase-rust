@@ -1,0 +1,1424 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/GetIamPolicy\", user does not have permission \"bb.projects.getIamPolicy\", extra [projects/beta]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvR2V0SWFtUG9saWN5EhhiYi5wcm9qZWN0cy5nZXRJYW1Qb2xpY3kaDXByb2plY3RzL2JldGE",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/GetIamPolicy",
+              "requiredPermissions": [
+                "bb.projects.getIamPolicy"
+              ],
+              "resources": [
+                "projects/beta"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      }
+    },
+    {
+      "name": "other workspace",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "malformed",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid request \"bad\""
+      }
+    },
+    {
+      "name": "prefix",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid prefix \"projects/\" in request \"workspaces/ws-a\""
+      }
+    },
+    {
+      "name": "no policy",
+      "status": 200,
+      "response": {}
+    },
+    {
+      "name": "empty archived",
+      "status": 200,
+      "response": {
+        "etag": "1700000000999"
+      }
+    },
+    {
+      "name": "conditions",
+      "status": 200,
+      "response": {
+        "bindings": [
+          {
+            "role": "roles/projectOwner",
+            "members": [
+              "user:a@example.com",
+              "group:g@example.com",
+              "serviceAccount:robot@service.bytebase.com",
+              "workloadIdentity:w@example.com",
+              "allUsers",
+              "legacy"
+            ],
+            "condition": {}
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database == \"instances/test/databases/one\" && resource.table_name in [\"one\",\"two\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "11",
+              "callExpr": {
+                "function": "_&&_",
+                "args": [
+                  {
+                    "id": "3",
+                    "callExpr": {
+                      "function": "_==_",
+                      "args": [
+                        {
+                          "id": "2",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "1",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "database"
+                          }
+                        },
+                        {
+                          "id": "4",
+                          "constExpr": {
+                            "stringValue": "instances/test/databases/one"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "7",
+                    "callExpr": {
+                      "function": "@in",
+                      "args": [
+                        {
+                          "id": "6",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "5",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "table_name"
+                          }
+                        },
+                        {
+                          "id": "8",
+                          "listExpr": {
+                            "elements": [
+                              {
+                                "id": "9",
+                                "constExpr": {
+                                  "stringValue": "one"
+                                }
+                              },
+                              {
+                                "id": "10",
+                                "constExpr": {
+                                  "stringValue": "two"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "request.time < timestamp(\"2026-01-01T00:00:00Z\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "function": "_<_",
+                "args": [
+                  {
+                    "id": "2",
+                    "selectExpr": {
+                      "operand": {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "request"
+                        }
+                      },
+                      "field": "time"
+                    }
+                  },
+                  {
+                    "id": "4",
+                    "callExpr": {
+                      "function": "timestamp",
+                      "args": [
+                        {
+                          "id": "5",
+                          "constExpr": {
+                            "stringValue": "2026-01-01T00:00:00Z"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.schema_name == \"bb\" || request.time < timestamp(\"2026-01-01T00:00:00Z\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "10",
+              "callExpr": {
+                "function": "_||_",
+                "args": [
+                  {
+                    "id": "3",
+                    "callExpr": {
+                      "function": "_==_",
+                      "args": [
+                        {
+                          "id": "2",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "1",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "schema_name"
+                          }
+                        },
+                        {
+                          "id": "4",
+                          "constExpr": {
+                            "stringValue": "bb"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "7",
+                    "callExpr": {
+                      "function": "_<_",
+                      "args": [
+                        {
+                          "id": "6",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "5",
+                              "identExpr": {
+                                "name": "request"
+                              }
+                            },
+                            "field": "time"
+                          }
+                        },
+                        {
+                          "id": "8",
+                          "callExpr": {
+                            "function": "timestamp",
+                            "args": [
+                              {
+                                "id": "9",
+                                "constExpr": {
+                                  "stringValue": "2026-01-01T00:00:00Z"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.environment_id in [\"prod\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "function": "@in",
+                "args": [
+                  {
+                    "id": "2",
+                    "selectExpr": {
+                      "operand": {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "resource"
+                        }
+                      },
+                      "field": "environment_id"
+                    }
+                  },
+                  {
+                    "id": "4",
+                    "listExpr": {
+                      "elements": [
+                        {
+                          "id": "5",
+                          "constExpr": {
+                            "stringValue": "prod"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database.startsWith(\"instances/\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "target": {
+                  "id": "2",
+                  "selectExpr": {
+                    "operand": {
+                      "id": "1",
+                      "identExpr": {
+                        "name": "resource"
+                      }
+                    },
+                    "field": "database"
+                  }
+                },
+                "function": "startsWith",
+                "args": [
+                  {
+                    "id": "4",
+                    "constExpr": {
+                      "stringValue": "instances/"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database == \"a\" && resource.schema_name == \"s\" && resource.table_name in [\"t\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "15",
+              "callExpr": {
+                "function": "_&&_",
+                "args": [
+                  {
+                    "id": "9",
+                    "callExpr": {
+                      "function": "_&&_",
+                      "args": [
+                        {
+                          "id": "3",
+                          "callExpr": {
+                            "function": "_==_",
+                            "args": [
+                              {
+                                "id": "2",
+                                "selectExpr": {
+                                  "operand": {
+                                    "id": "1",
+                                    "identExpr": {
+                                      "name": "resource"
+                                    }
+                                  },
+                                  "field": "database"
+                                }
+                              },
+                              {
+                                "id": "4",
+                                "constExpr": {
+                                  "stringValue": "a"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "id": "7",
+                          "callExpr": {
+                            "function": "_==_",
+                            "args": [
+                              {
+                                "id": "6",
+                                "selectExpr": {
+                                  "operand": {
+                                    "id": "5",
+                                    "identExpr": {
+                                      "name": "resource"
+                                    }
+                                  },
+                                  "field": "schema_name"
+                                }
+                              },
+                              {
+                                "id": "8",
+                                "constExpr": {
+                                  "stringValue": "s"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "12",
+                    "callExpr": {
+                      "function": "@in",
+                      "args": [
+                        {
+                          "id": "11",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "10",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "table_name"
+                          }
+                        },
+                        {
+                          "id": "13",
+                          "listExpr": {
+                            "elements": [
+                              {
+                                "id": "14",
+                                "constExpr": {
+                                  "stringValue": "t"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "true",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "1",
+              "constExpr": {
+                "boolValue": true
+              }
+            }
+          }
+        ],
+        "etag": "1700000000123"
+      }
+    },
+    {
+      "name": "project grant",
+      "status": 200,
+      "response": {
+        "bindings": [
+          {
+            "role": "roles/projectOwner",
+            "members": [
+              "user:a@example.com",
+              "group:g@example.com",
+              "serviceAccount:robot@service.bytebase.com",
+              "workloadIdentity:w@example.com",
+              "allUsers",
+              "legacy"
+            ],
+            "condition": {}
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database == \"instances/test/databases/one\" && resource.table_name in [\"one\",\"two\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "11",
+              "callExpr": {
+                "function": "_&&_",
+                "args": [
+                  {
+                    "id": "3",
+                    "callExpr": {
+                      "function": "_==_",
+                      "args": [
+                        {
+                          "id": "2",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "1",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "database"
+                          }
+                        },
+                        {
+                          "id": "4",
+                          "constExpr": {
+                            "stringValue": "instances/test/databases/one"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "7",
+                    "callExpr": {
+                      "function": "@in",
+                      "args": [
+                        {
+                          "id": "6",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "5",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "table_name"
+                          }
+                        },
+                        {
+                          "id": "8",
+                          "listExpr": {
+                            "elements": [
+                              {
+                                "id": "9",
+                                "constExpr": {
+                                  "stringValue": "one"
+                                }
+                              },
+                              {
+                                "id": "10",
+                                "constExpr": {
+                                  "stringValue": "two"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "request.time < timestamp(\"2026-01-01T00:00:00Z\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "function": "_<_",
+                "args": [
+                  {
+                    "id": "2",
+                    "selectExpr": {
+                      "operand": {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "request"
+                        }
+                      },
+                      "field": "time"
+                    }
+                  },
+                  {
+                    "id": "4",
+                    "callExpr": {
+                      "function": "timestamp",
+                      "args": [
+                        {
+                          "id": "5",
+                          "constExpr": {
+                            "stringValue": "2026-01-01T00:00:00Z"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.schema_name == \"bb\" || request.time < timestamp(\"2026-01-01T00:00:00Z\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "10",
+              "callExpr": {
+                "function": "_||_",
+                "args": [
+                  {
+                    "id": "3",
+                    "callExpr": {
+                      "function": "_==_",
+                      "args": [
+                        {
+                          "id": "2",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "1",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "schema_name"
+                          }
+                        },
+                        {
+                          "id": "4",
+                          "constExpr": {
+                            "stringValue": "bb"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "7",
+                    "callExpr": {
+                      "function": "_<_",
+                      "args": [
+                        {
+                          "id": "6",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "5",
+                              "identExpr": {
+                                "name": "request"
+                              }
+                            },
+                            "field": "time"
+                          }
+                        },
+                        {
+                          "id": "8",
+                          "callExpr": {
+                            "function": "timestamp",
+                            "args": [
+                              {
+                                "id": "9",
+                                "constExpr": {
+                                  "stringValue": "2026-01-01T00:00:00Z"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.environment_id in [\"prod\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "function": "@in",
+                "args": [
+                  {
+                    "id": "2",
+                    "selectExpr": {
+                      "operand": {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "resource"
+                        }
+                      },
+                      "field": "environment_id"
+                    }
+                  },
+                  {
+                    "id": "4",
+                    "listExpr": {
+                      "elements": [
+                        {
+                          "id": "5",
+                          "constExpr": {
+                            "stringValue": "prod"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database.startsWith(\"instances/\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "target": {
+                  "id": "2",
+                  "selectExpr": {
+                    "operand": {
+                      "id": "1",
+                      "identExpr": {
+                        "name": "resource"
+                      }
+                    },
+                    "field": "database"
+                  }
+                },
+                "function": "startsWith",
+                "args": [
+                  {
+                    "id": "4",
+                    "constExpr": {
+                      "stringValue": "instances/"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database == \"a\" && resource.schema_name == \"s\" && resource.table_name in [\"t\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "15",
+              "callExpr": {
+                "function": "_&&_",
+                "args": [
+                  {
+                    "id": "9",
+                    "callExpr": {
+                      "function": "_&&_",
+                      "args": [
+                        {
+                          "id": "3",
+                          "callExpr": {
+                            "function": "_==_",
+                            "args": [
+                              {
+                                "id": "2",
+                                "selectExpr": {
+                                  "operand": {
+                                    "id": "1",
+                                    "identExpr": {
+                                      "name": "resource"
+                                    }
+                                  },
+                                  "field": "database"
+                                }
+                              },
+                              {
+                                "id": "4",
+                                "constExpr": {
+                                  "stringValue": "a"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "id": "7",
+                          "callExpr": {
+                            "function": "_==_",
+                            "args": [
+                              {
+                                "id": "6",
+                                "selectExpr": {
+                                  "operand": {
+                                    "id": "5",
+                                    "identExpr": {
+                                      "name": "resource"
+                                    }
+                                  },
+                                  "field": "schema_name"
+                                }
+                              },
+                              {
+                                "id": "8",
+                                "constExpr": {
+                                  "stringValue": "s"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "12",
+                    "callExpr": {
+                      "function": "@in",
+                      "args": [
+                        {
+                          "id": "11",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "10",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "table_name"
+                          }
+                        },
+                        {
+                          "id": "13",
+                          "listExpr": {
+                            "elements": [
+                              {
+                                "id": "14",
+                                "constExpr": {
+                                  "stringValue": "t"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "true",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "1",
+              "constExpr": {
+                "boolValue": true
+              }
+            }
+          }
+        ],
+        "etag": "1700000000123"
+      }
+    },
+    {
+      "name": "rest",
+      "status": 200,
+      "response": {
+        "bindings": [
+          {
+            "role": "roles/projectOwner",
+            "members": [
+              "user:a@example.com",
+              "group:g@example.com",
+              "serviceAccount:robot@service.bytebase.com",
+              "workloadIdentity:w@example.com",
+              "allUsers",
+              "legacy"
+            ],
+            "condition": {}
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database == \"instances/test/databases/one\" && resource.table_name in [\"one\",\"two\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "11",
+              "callExpr": {
+                "function": "_&&_",
+                "args": [
+                  {
+                    "id": "3",
+                    "callExpr": {
+                      "function": "_==_",
+                      "args": [
+                        {
+                          "id": "2",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "1",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "database"
+                          }
+                        },
+                        {
+                          "id": "4",
+                          "constExpr": {
+                            "stringValue": "instances/test/databases/one"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "7",
+                    "callExpr": {
+                      "function": "@in",
+                      "args": [
+                        {
+                          "id": "6",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "5",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "table_name"
+                          }
+                        },
+                        {
+                          "id": "8",
+                          "listExpr": {
+                            "elements": [
+                              {
+                                "id": "9",
+                                "constExpr": {
+                                  "stringValue": "one"
+                                }
+                              },
+                              {
+                                "id": "10",
+                                "constExpr": {
+                                  "stringValue": "two"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "request.time < timestamp(\"2026-01-01T00:00:00Z\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "function": "_<_",
+                "args": [
+                  {
+                    "id": "2",
+                    "selectExpr": {
+                      "operand": {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "request"
+                        }
+                      },
+                      "field": "time"
+                    }
+                  },
+                  {
+                    "id": "4",
+                    "callExpr": {
+                      "function": "timestamp",
+                      "args": [
+                        {
+                          "id": "5",
+                          "constExpr": {
+                            "stringValue": "2026-01-01T00:00:00Z"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.schema_name == \"bb\" || request.time < timestamp(\"2026-01-01T00:00:00Z\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "10",
+              "callExpr": {
+                "function": "_||_",
+                "args": [
+                  {
+                    "id": "3",
+                    "callExpr": {
+                      "function": "_==_",
+                      "args": [
+                        {
+                          "id": "2",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "1",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "schema_name"
+                          }
+                        },
+                        {
+                          "id": "4",
+                          "constExpr": {
+                            "stringValue": "bb"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "7",
+                    "callExpr": {
+                      "function": "_<_",
+                      "args": [
+                        {
+                          "id": "6",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "5",
+                              "identExpr": {
+                                "name": "request"
+                              }
+                            },
+                            "field": "time"
+                          }
+                        },
+                        {
+                          "id": "8",
+                          "callExpr": {
+                            "function": "timestamp",
+                            "args": [
+                              {
+                                "id": "9",
+                                "constExpr": {
+                                  "stringValue": "2026-01-01T00:00:00Z"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.environment_id in [\"prod\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "function": "@in",
+                "args": [
+                  {
+                    "id": "2",
+                    "selectExpr": {
+                      "operand": {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "resource"
+                        }
+                      },
+                      "field": "environment_id"
+                    }
+                  },
+                  {
+                    "id": "4",
+                    "listExpr": {
+                      "elements": [
+                        {
+                          "id": "5",
+                          "constExpr": {
+                            "stringValue": "prod"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database.startsWith(\"instances/\")",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "3",
+              "callExpr": {
+                "target": {
+                  "id": "2",
+                  "selectExpr": {
+                    "operand": {
+                      "id": "1",
+                      "identExpr": {
+                        "name": "resource"
+                      }
+                    },
+                    "field": "database"
+                  }
+                },
+                "function": "startsWith",
+                "args": [
+                  {
+                    "id": "4",
+                    "constExpr": {
+                      "stringValue": "instances/"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "resource.database == \"a\" && resource.schema_name == \"s\" && resource.table_name in [\"t\"]",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "15",
+              "callExpr": {
+                "function": "_&&_",
+                "args": [
+                  {
+                    "id": "9",
+                    "callExpr": {
+                      "function": "_&&_",
+                      "args": [
+                        {
+                          "id": "3",
+                          "callExpr": {
+                            "function": "_==_",
+                            "args": [
+                              {
+                                "id": "2",
+                                "selectExpr": {
+                                  "operand": {
+                                    "id": "1",
+                                    "identExpr": {
+                                      "name": "resource"
+                                    }
+                                  },
+                                  "field": "database"
+                                }
+                              },
+                              {
+                                "id": "4",
+                                "constExpr": {
+                                  "stringValue": "a"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "id": "7",
+                          "callExpr": {
+                            "function": "_==_",
+                            "args": [
+                              {
+                                "id": "6",
+                                "selectExpr": {
+                                  "operand": {
+                                    "id": "5",
+                                    "identExpr": {
+                                      "name": "resource"
+                                    }
+                                  },
+                                  "field": "schema_name"
+                                }
+                              },
+                              {
+                                "id": "8",
+                                "constExpr": {
+                                  "stringValue": "s"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "12",
+                    "callExpr": {
+                      "function": "@in",
+                      "args": [
+                        {
+                          "id": "11",
+                          "selectExpr": {
+                            "operand": {
+                              "id": "10",
+                              "identExpr": {
+                                "name": "resource"
+                              }
+                            },
+                            "field": "table_name"
+                          }
+                        },
+                        {
+                          "id": "13",
+                          "listExpr": {
+                            "elements": [
+                              {
+                                "id": "14",
+                                "constExpr": {
+                                  "stringValue": "t"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "role": "roles/sqlEditorUser",
+            "members": [
+              "user:a@example.com"
+            ],
+            "condition": {
+              "expression": "true",
+              "title": "scope"
+            },
+            "parsedExpr": {
+              "id": "1",
+              "constExpr": {
+                "boolValue": true
+              }
+            }
+          }
+        ],
+        "etag": "1700000000123"
+      }
+    },
+    {
+      "name": "rest denied",
+      "status": 403,
+      "response": {
+        "code": 7,
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/GetIamPolicy\", user does not have permission \"bb.projects.getIamPolicy\", extra [projects/beta]",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.ProjectService/GetIamPolicy",
+            "requiredPermissions": [
+              "bb.projects.getIamPolicy"
+            ],
+            "resources": [
+              "projects/beta"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "bindings": 8
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "bindings": 8
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "bindings": 8
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "bindings": 8
+    }
+  ]
+}

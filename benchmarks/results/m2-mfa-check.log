@@ -1,0 +1,38 @@
+    Updating crates.io index
+     Locking 1 package to highest Rust 1.100.1 compatible version
+      Adding data-encoding v2.11.1
+ Downloading crates ...
+  Downloaded data-encoding v2.11.1
+    Checking data-encoding v2.11.1
+    Checking bytebase-rust v0.1.0 (/home/longhn0710/workspace/bytebase-rust)
+error[E0599]: no method named `remove` found for reference `&[prost_reflect::Value]` in the current scope
+   --> src/auth/mfa_credentials.rs:194:15
+    |
+194 |         codes.remove(index);
+    |               ^^^^^^ method not found in `&[prost_reflect::Value]`
+
+error[E0308]: mismatched types
+   --> src/auth/mfa_credentials.rs:196:62
+    |
+196 |             .set_field_by_name("recovery_codes", Value::List(codes));
+    |                                                  ----------- ^^^^^ expected `Vec<Value>`, found `&[Value]`
+    |                                                  |
+    |                                                  arguments to this enum variant are incorrect
+    |
+    = note: expected struct `Vec<prost_reflect::Value>`
+            found reference `&[prost_reflect::Value]`
+note: tuple variant defined here
+   --> /home/longhn0710/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-reflect-0.16.5/src/dynamic/mod.rs:74:5
+    |
+ 74 |     List(Vec<Value>),
+    |     ^^^^
+help: try using a conversion method
+    |
+196 |             .set_field_by_name("recovery_codes", Value::List(codes.to_vec()));
+    |                                                                   +++++++++
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `bytebase-rust` (lib test) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `bytebase-rust` (lib) due to 2 previous errors

@@ -1,0 +1,116 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-17T03:16:33+07:00",
+      "end": "2026-12-17T03:16:37+07:00",
+      "outcome": "pass",
+      "seconds": 4
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-17T03:16:37+07:00",
+      "end": "2026-12-17T03:17:01+07:00",
+      "outcome": "pass",
+      "seconds": 24
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-17T03:17:01+07:00",
+      "end": "2026-12-17T03:17:26+07:00",
+      "outcome": "pass",
+      "seconds": 25
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-17T03:18:22+07:00",
+      "end": "2026-12-17T03:18:22+07:00",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-17T03:18:22+07:00",
+      "end": "2026-12-17T03:18:23+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-17T03:18:23+07:00",
+      "end": "2026-12-17T03:18:24+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-17T03:18:24+07:00",
+      "end": "2026-12-17T03:18:36+07:00",
+      "outcome": "pass",
+      "seconds": 12
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-17T03:18:36+07:00",
+      "end": "2026-12-17T03:19:41+07:00",
+      "outcome": "pass",
+      "seconds": 65
+    },
+    {
+      "name": "release",
+      "start": "2026-12-17T03:19:41+07:00",
+      "end": "2026-12-17T03:31:46+07:00",
+      "outcome": "pass",
+      "seconds": 725
+    }
+  ],
+  "debug": [
+    {
+      "name": "mysql_preview_debug",
+      "start": "2026-12-17T03:17:28+07:00",
+      "end": "2026-12-17T03:18:19+07:00",
+      "outcome": "pass",
+      "seconds": 51
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "task_rollback",
+      "start": "2026-12-17T03:31:47+07:00",
+      "end": "2026-12-17T03:32:01+07:00",
+      "outcome": "pass",
+      "seconds": 14
+    },
+    {
+      "name": "mysql_backup",
+      "start": "2026-12-17T03:32:01+07:00",
+      "end": "2026-12-17T03:35:15+07:00",
+      "outcome": "pass",
+      "seconds": 194
+    },
+    {
+      "name": "mariadb_backup",
+      "start": "2026-12-17T03:35:15+07:00",
+      "end": "2026-12-17T03:38:15+07:00",
+      "outcome": "pass",
+      "seconds": 180
+    },
+    {
+      "name": "task_run_cancel",
+      "start": "2026-12-17T03:38:15+07:00",
+      "end": "2026-12-17T03:38:21+07:00",
+      "outcome": "pass",
+      "seconds": 6
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 857,
+    "debug": 51,
+    "release_verifiers": 394
+  },
+  "binaries": {
+    "bytebase-rust": "37d5d58ddf78b2f5efc0d6d4fc6df12c79e01429d48c8af5756bacb4b14efec9",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "lock_observation": "Sampled at 1 s intervals. Observed waits are lower bounds included in elapsed time. Missing values indicate no complete wait observed."
+}

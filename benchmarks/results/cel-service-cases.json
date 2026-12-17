@@ -1,0 +1,2669 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 103,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "method": "BatchDeparse",
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "empty",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {}
+    },
+    {
+      "name": "REST empty",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {}
+    },
+    {
+      "name": "anonymous",
+      "status": 401,
+      "method": "BatchParse",
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "empty",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {}
+    },
+    {
+      "name": "REST empty",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {}
+    },
+    {
+      "name": "parse resource.database == \"instances/i/databases/d\"",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "3",
+            "callExpr": {
+              "function": "_==_",
+              "args": [
+                {
+                  "id": "2",
+                  "selectExpr": {
+                    "operand": {
+                      "id": "1",
+                      "identExpr": {
+                        "name": "resource"
+                      }
+                    },
+                    "field": "database"
+                  }
+                },
+                {
+                  "id": "4",
+                  "constExpr": {
+                    "stringValue": "instances/i/databases/d"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse resource.database == \"instances/i/databases/d\"",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "resource.database == \"instances/i/databases/d\""
+        ]
+      }
+    },
+    {
+      "name": "parse request.time < timestamp(\"2030-01-01T00:00:00Z\")",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "3",
+            "callExpr": {
+              "function": "_<_",
+              "args": [
+                {
+                  "id": "2",
+                  "selectExpr": {
+                    "operand": {
+                      "id": "1",
+                      "identExpr": {
+                        "name": "request"
+                      }
+                    },
+                    "field": "time"
+                  }
+                },
+                {
+                  "id": "4",
+                  "callExpr": {
+                    "function": "timestamp",
+                    "args": [
+                      {
+                        "id": "5",
+                        "constExpr": {
+                          "stringValue": "2030-01-01T00:00:00Z"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse request.time < timestamp(\"2030-01-01T00:00:00Z\")",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "request.time < timestamp(\"2030-01-01T00:00:00Z\")"
+        ]
+      }
+    },
+    {
+      "name": "parse a == 1 && b > 2 && c.contains(\"foo\")",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "11",
+            "callExpr": {
+              "function": "_&&_",
+              "args": [
+                {
+                  "id": "7",
+                  "callExpr": {
+                    "function": "_&&_",
+                    "args": [
+                      {
+                        "id": "2",
+                        "callExpr": {
+                          "function": "_==_",
+                          "args": [
+                            {
+                              "id": "1",
+                              "identExpr": {
+                                "name": "a"
+                              }
+                            },
+                            {
+                              "id": "3",
+                              "constExpr": {
+                                "int64Value": "1"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "5",
+                        "callExpr": {
+                          "function": "_>_",
+                          "args": [
+                            {
+                              "id": "4",
+                              "identExpr": {
+                                "name": "b"
+                              }
+                            },
+                            {
+                              "id": "6",
+                              "constExpr": {
+                                "int64Value": "2"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "9",
+                  "callExpr": {
+                    "target": {
+                      "id": "8",
+                      "identExpr": {
+                        "name": "c"
+                      }
+                    },
+                    "function": "contains",
+                    "args": [
+                      {
+                        "id": "10",
+                        "constExpr": {
+                          "stringValue": "foo"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a == 1 && b > 2 && c.contains(\"foo\")",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a == 1 && b > 2 && c.contains(\"foo\")"
+        ]
+      }
+    },
+    {
+      "name": "parse a || b && c",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "5",
+            "callExpr": {
+              "function": "_||_",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "a"
+                  }
+                },
+                {
+                  "id": "4",
+                  "callExpr": {
+                    "function": "_&&_",
+                    "args": [
+                      {
+                        "id": "2",
+                        "identExpr": {
+                          "name": "b"
+                        }
+                      },
+                      {
+                        "id": "3",
+                        "identExpr": {
+                          "name": "c"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a || b && c",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a || b && c"
+        ]
+      }
+    },
+    {
+      "name": "parse (a || b) && c",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "5",
+            "callExpr": {
+              "function": "_&&_",
+              "args": [
+                {
+                  "id": "3",
+                  "callExpr": {
+                    "function": "_||_",
+                    "args": [
+                      {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "a"
+                        }
+                      },
+                      {
+                        "id": "2",
+                        "identExpr": {
+                          "name": "b"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "4",
+                  "identExpr": {
+                    "name": "c"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse (a || b) && c",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "(a || b) && c"
+        ]
+      }
+    },
+    {
+      "name": "parse a ? b : c",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "_?_:_",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "a"
+                  }
+                },
+                {
+                  "id": "3",
+                  "identExpr": {
+                    "name": "b"
+                  }
+                },
+                {
+                  "id": "4",
+                  "identExpr": {
+                    "name": "c"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a ? b : c",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a ? b : c"
+        ]
+      }
+    },
+    {
+      "name": "parse a[0]",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "_[_]",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "a"
+                  }
+                },
+                {
+                  "id": "3",
+                  "constExpr": {
+                    "int64Value": "0"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a[0]",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a[0]"
+        ]
+      }
+    },
+    {
+      "name": "parse [1,2,3]",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "listExpr": {
+              "elements": [
+                {
+                  "id": "2",
+                  "constExpr": {
+                    "int64Value": "1"
+                  }
+                },
+                {
+                  "id": "3",
+                  "constExpr": {
+                    "int64Value": "2"
+                  }
+                },
+                {
+                  "id": "4",
+                  "constExpr": {
+                    "int64Value": "3"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse [1,2,3]",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "[1, 2, 3]"
+        ]
+      }
+    },
+    {
+      "name": "parse {\"k\":true}",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "structExpr": {
+              "entries": [
+                {
+                  "id": "2",
+                  "mapKey": {
+                    "id": "3",
+                    "constExpr": {
+                      "stringValue": "k"
+                    }
+                  },
+                  "value": {
+                    "id": "4",
+                    "constExpr": {
+                      "boolValue": true
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse {\"k\":true}",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "{\"k\": true}"
+        ]
+      }
+    },
+    {
+      "name": "parse has(a.b)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "4",
+            "selectExpr": {
+              "operand": {
+                "id": "2",
+                "identExpr": {
+                  "name": "a"
+                }
+              },
+              "field": "b",
+              "testOnly": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse has(a.b)",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "has(a.b)"
+        ]
+      }
+    },
+    {
+      "name": "parse null",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "nullValue": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse null",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "null"
+        ]
+      }
+    },
+    {
+      "name": "parse -5",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "int64Value": "-5"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse -5",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "-5"
+        ]
+      }
+    },
+    {
+      "name": "parse foo(bar)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "callExpr": {
+              "function": "foo",
+              "args": [
+                {
+                  "id": "2",
+                  "identExpr": {
+                    "name": "bar"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse foo(bar)",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "foo(bar)"
+        ]
+      }
+    },
+    {
+      "name": "parse a + 5 * 7",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "_+_",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "a"
+                  }
+                },
+                {
+                  "id": "4",
+                  "callExpr": {
+                    "function": "_*_",
+                    "args": [
+                      {
+                        "id": "3",
+                        "constExpr": {
+                          "int64Value": "5"
+                        }
+                      },
+                      {
+                        "id": "5",
+                        "constExpr": {
+                          "int64Value": "7"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a + 5 * 7",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a + 5 * 7"
+        ]
+      }
+    },
+    {
+      "name": "parse a in [\"a\", \"b\"]",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "@in",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "a"
+                  }
+                },
+                {
+                  "id": "3",
+                  "listExpr": {
+                    "elements": [
+                      {
+                        "id": "4",
+                        "constExpr": {
+                          "stringValue": "a"
+                        }
+                      },
+                      {
+                        "id": "5",
+                        "constExpr": {
+                          "stringValue": "b"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a in [\"a\", \"b\"]",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a in [\"a\", \"b\"]"
+        ]
+      }
+    },
+    {
+      "name": "parse foo.bar.startsWith(\"abc\")",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "3",
+            "callExpr": {
+              "target": {
+                "id": "2",
+                "selectExpr": {
+                  "operand": {
+                    "id": "1",
+                    "identExpr": {
+                      "name": "foo"
+                    }
+                  },
+                  "field": "bar"
+                }
+              },
+              "function": "startsWith",
+              "args": [
+                {
+                  "id": "4",
+                  "constExpr": {
+                    "stringValue": "abc"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse foo.bar.startsWith(\"abc\")",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "foo.bar.startsWith(\"abc\")"
+        ]
+      }
+    },
+    {
+      "name": "parse 1u",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "uint64Value": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse 1u",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "1u"
+        ]
+      }
+    },
+    {
+      "name": "parse 1.25",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "doubleValue": 1.25
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse 1.25",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "1.25"
+        ]
+      }
+    },
+    {
+      "name": "parse false",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "boolValue": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse false",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "parse \"\u65e5\u672c\u8a9e\"",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "stringValue": "\u65e5\u672c\u8a9e"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse \"\u65e5\u672c\u8a9e\"",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "\"\u65e5\u672c\u8a9e\""
+        ]
+      }
+    },
+    {
+      "name": "parse b\"abc\"",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "bytesValue": "YWJj"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse b\"abc\"",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "b\"\\141\\142\\143\""
+        ]
+      }
+    },
+    {
+      "name": "parse !flag",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "callExpr": {
+              "function": "!_",
+              "args": [
+                {
+                  "id": "2",
+                  "identExpr": {
+                    "name": "flag"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse !flag",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "!flag"
+        ]
+      }
+    },
+    {
+      "name": "parse x - (y - z)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "_-_",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "x"
+                  }
+                },
+                {
+                  "id": "4",
+                  "callExpr": {
+                    "function": "_-_",
+                    "args": [
+                      {
+                        "id": "3",
+                        "identExpr": {
+                          "name": "y"
+                        }
+                      },
+                      {
+                        "id": "5",
+                        "identExpr": {
+                          "name": "z"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse x - (y - z)",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "x - (y - z)"
+        ]
+      }
+    },
+    {
+      "name": "parse resource.labels[\"team\"] == \"example\"",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "5",
+            "callExpr": {
+              "function": "_==_",
+              "args": [
+                {
+                  "id": "3",
+                  "callExpr": {
+                    "function": "_[_]",
+                    "args": [
+                      {
+                        "id": "2",
+                        "selectExpr": {
+                          "operand": {
+                            "id": "1",
+                            "identExpr": {
+                              "name": "resource"
+                            }
+                          },
+                          "field": "labels"
+                        }
+                      },
+                      {
+                        "id": "4",
+                        "constExpr": {
+                          "stringValue": "team"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "6",
+                  "constExpr": {
+                    "stringValue": "example"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse resource.labels[\"team\"] == \"example\"",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "resource.labels[\"team\"] == \"example\""
+        ]
+      }
+    },
+    {
+      "name": "parse title.contains(\"\u00e9\")",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "target": {
+                "id": "1",
+                "identExpr": {
+                  "name": "title"
+                }
+              },
+              "function": "contains",
+              "args": [
+                {
+                  "id": "3",
+                  "constExpr": {
+                    "stringValue": "\u00e9"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse title.contains(\"\u00e9\")",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "title.contains(\"\u00e9\")"
+        ]
+      }
+    },
+    {
+      "name": "parse !(a == 2 || b != 3)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "callExpr": {
+              "function": "!_",
+              "args": [
+                {
+                  "id": "8",
+                  "callExpr": {
+                    "function": "_||_",
+                    "args": [
+                      {
+                        "id": "3",
+                        "callExpr": {
+                          "function": "_==_",
+                          "args": [
+                            {
+                              "id": "2",
+                              "identExpr": {
+                                "name": "a"
+                              }
+                            },
+                            {
+                              "id": "4",
+                              "constExpr": {
+                                "int64Value": "2"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "6",
+                        "callExpr": {
+                          "function": "_!=_",
+                          "args": [
+                            {
+                              "id": "5",
+                              "identExpr": {
+                                "name": "b"
+                              }
+                            },
+                            {
+                              "id": "7",
+                              "constExpr": {
+                                "int64Value": "3"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse !(a == 2 || b != 3)",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "!(a == 2 || b != 3)"
+        ]
+      }
+    },
+    {
+      "name": "parse 42 % 5",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "_%_",
+              "args": [
+                {
+                  "id": "1",
+                  "constExpr": {
+                    "int64Value": "42"
+                  }
+                },
+                {
+                  "id": "3",
+                  "constExpr": {
+                    "int64Value": "5"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse 42 % 5",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "42 % 5"
+        ]
+      }
+    },
+    {
+      "name": "parse now()",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "callExpr": {
+              "function": "now"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse now()",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "now()"
+        ]
+      }
+    },
+    {
+      "name": "parse []",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "listExpr": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse []",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "[]"
+        ]
+      }
+    },
+    {
+      "name": "parse {}",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "structExpr": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse {}",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "{}"
+        ]
+      }
+    },
+    {
+      "name": "parse a.b.c >= 10 && size(items) <= 20",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "10",
+            "callExpr": {
+              "function": "_&&_",
+              "args": [
+                {
+                  "id": "4",
+                  "callExpr": {
+                    "function": "_>=_",
+                    "args": [
+                      {
+                        "id": "3",
+                        "selectExpr": {
+                          "operand": {
+                            "id": "2",
+                            "selectExpr": {
+                              "operand": {
+                                "id": "1",
+                                "identExpr": {
+                                  "name": "a"
+                                }
+                              },
+                              "field": "b"
+                            }
+                          },
+                          "field": "c"
+                        }
+                      },
+                      {
+                        "id": "5",
+                        "constExpr": {
+                          "int64Value": "10"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "8",
+                  "callExpr": {
+                    "function": "_<=_",
+                    "args": [
+                      {
+                        "id": "6",
+                        "callExpr": {
+                          "function": "size",
+                          "args": [
+                            {
+                              "id": "7",
+                              "identExpr": {
+                                "name": "items"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "9",
+                        "constExpr": {
+                          "int64Value": "20"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a.b.c >= 10 && size(items) <= 20",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a.b.c >= 10 && size(items) <= 20"
+        ]
+      }
+    },
+    {
+      "name": "parse Foo{bar:1}",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "structExpr": {
+              "messageName": "Foo",
+              "entries": [
+                {
+                  "id": "2",
+                  "fieldKey": "bar",
+                  "value": {
+                    "id": "3",
+                    "constExpr": {
+                      "int64Value": "1"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse Foo{bar:1}",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "Foo{bar: 1}"
+        ]
+      }
+    },
+    {
+      "name": "parse 1.0",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "doubleValue": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse 1.0",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "1.0"
+        ]
+      }
+    },
+    {
+      "name": "parse -1.5",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "constExpr": {
+              "doubleValue": -1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse -1.5",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "-1.5"
+        ]
+      }
+    },
+    {
+      "name": "parse a[0].b",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "4",
+            "selectExpr": {
+              "operand": {
+                "id": "2",
+                "callExpr": {
+                  "function": "_[_]",
+                  "args": [
+                    {
+                      "id": "1",
+                      "identExpr": {
+                        "name": "a"
+                      }
+                    },
+                    {
+                      "id": "3",
+                      "constExpr": {
+                        "int64Value": "0"
+                      }
+                    }
+                  ]
+                }
+              },
+              "field": "b"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a[0].b",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a[0].b"
+        ]
+      }
+    },
+    {
+      "name": "parse a != null",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "_!=_",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "a"
+                  }
+                },
+                {
+                  "id": "3",
+                  "constExpr": {
+                    "nullValue": null
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a != null",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a != null"
+        ]
+      }
+    },
+    {
+      "name": "parse -amount",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "1",
+            "callExpr": {
+              "function": "-_",
+              "args": [
+                {
+                  "id": "2",
+                  "identExpr": {
+                    "name": "amount"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse -amount",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "-amount"
+        ]
+      }
+    },
+    {
+      "name": "parse a && (b && c)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "5",
+            "callExpr": {
+              "function": "_&&_",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "a"
+                  }
+                },
+                {
+                  "id": "4",
+                  "callExpr": {
+                    "function": "_&&_",
+                    "args": [
+                      {
+                        "id": "2",
+                        "identExpr": {
+                          "name": "b"
+                        }
+                      },
+                      {
+                        "id": "3",
+                        "identExpr": {
+                          "name": "c"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a && (b && c)",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a && b && c"
+        ]
+      }
+    },
+    {
+      "name": "parse a || b || c || d || e",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "7",
+            "callExpr": {
+              "function": "_||_",
+              "args": [
+                {
+                  "id": "5",
+                  "callExpr": {
+                    "function": "_||_",
+                    "args": [
+                      {
+                        "id": "3",
+                        "callExpr": {
+                          "function": "_||_",
+                          "args": [
+                            {
+                              "id": "1",
+                              "identExpr": {
+                                "name": "a"
+                              }
+                            },
+                            {
+                              "id": "2",
+                              "identExpr": {
+                                "name": "b"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "4",
+                        "identExpr": {
+                          "name": "c"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "9",
+                  "callExpr": {
+                    "function": "_||_",
+                    "args": [
+                      {
+                        "id": "6",
+                        "identExpr": {
+                          "name": "d"
+                        }
+                      },
+                      {
+                        "id": "8",
+                        "identExpr": {
+                          "name": "e"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a || b || c || d || e",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a || b || c || d || e"
+        ]
+      }
+    },
+    {
+      "name": "parse a && b && c && d",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "5",
+            "callExpr": {
+              "function": "_&&_",
+              "args": [
+                {
+                  "id": "3",
+                  "callExpr": {
+                    "function": "_&&_",
+                    "args": [
+                      {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "a"
+                        }
+                      },
+                      {
+                        "id": "2",
+                        "identExpr": {
+                          "name": "b"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "7",
+                  "callExpr": {
+                    "function": "_&&_",
+                    "args": [
+                      {
+                        "id": "4",
+                        "identExpr": {
+                          "name": "c"
+                        }
+                      },
+                      {
+                        "id": "6",
+                        "identExpr": {
+                          "name": "d"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a && b && c && d",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a && b && c && d"
+        ]
+      }
+    },
+    {
+      "name": "parse a && (b && c && d) && e",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "9",
+            "callExpr": {
+              "function": "_&&_",
+              "args": [
+                {
+                  "id": "7",
+                  "callExpr": {
+                    "function": "_&&_",
+                    "args": [
+                      {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "a"
+                        }
+                      },
+                      {
+                        "id": "6",
+                        "callExpr": {
+                          "function": "_&&_",
+                          "args": [
+                            {
+                              "id": "4",
+                              "callExpr": {
+                                "function": "_&&_",
+                                "args": [
+                                  {
+                                    "id": "2",
+                                    "identExpr": {
+                                      "name": "b"
+                                    }
+                                  },
+                                  {
+                                    "id": "3",
+                                    "identExpr": {
+                                      "name": "c"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "id": "5",
+                              "identExpr": {
+                                "name": "d"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "8",
+                  "identExpr": {
+                    "name": "e"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a && (b && c && d) && e",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a && b && c && d && e"
+        ]
+      }
+    },
+    {
+      "name": "parse a || (b || c) || (d || e)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "9",
+            "callExpr": {
+              "function": "_||_",
+              "args": [
+                {
+                  "id": "5",
+                  "callExpr": {
+                    "function": "_||_",
+                    "args": [
+                      {
+                        "id": "1",
+                        "identExpr": {
+                          "name": "a"
+                        }
+                      },
+                      {
+                        "id": "4",
+                        "callExpr": {
+                          "function": "_||_",
+                          "args": [
+                            {
+                              "id": "2",
+                              "identExpr": {
+                                "name": "b"
+                              }
+                            },
+                            {
+                              "id": "3",
+                              "identExpr": {
+                                "name": "c"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "8",
+                  "callExpr": {
+                    "function": "_||_",
+                    "args": [
+                      {
+                        "id": "6",
+                        "identExpr": {
+                          "name": "d"
+                        }
+                      },
+                      {
+                        "id": "7",
+                        "identExpr": {
+                          "name": "e"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deparse a || (b || c) || (d || e)",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a || b || c || d || e"
+        ]
+      }
+    },
+    {
+      "name": "expand a.all(x,x>0)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "13",
+            "comprehensionExpr": {
+              "iterVar": "x",
+              "iterRange": {
+                "id": "1",
+                "identExpr": {
+                  "name": "a"
+                }
+              },
+              "accuVar": "@result",
+              "accuInit": {
+                "id": "7",
+                "constExpr": {
+                  "boolValue": true
+                }
+              },
+              "loopCondition": {
+                "id": "9",
+                "callExpr": {
+                  "function": "@not_strictly_false",
+                  "args": [
+                    {
+                      "id": "8",
+                      "identExpr": {
+                        "name": "@result"
+                      }
+                    }
+                  ]
+                }
+              },
+              "loopStep": {
+                "id": "11",
+                "callExpr": {
+                  "function": "_&&_",
+                  "args": [
+                    {
+                      "id": "10",
+                      "identExpr": {
+                        "name": "@result"
+                      }
+                    },
+                    {
+                      "id": "5",
+                      "callExpr": {
+                        "function": "_>_",
+                        "args": [
+                          {
+                            "id": "4",
+                            "identExpr": {
+                              "name": "x"
+                            }
+                          },
+                          {
+                            "id": "6",
+                            "constExpr": {
+                              "int64Value": "0"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "result": {
+                "id": "12",
+                "identExpr": {
+                  "name": "@result"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "expand [1,2].exists(x,x==1)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "16",
+            "comprehensionExpr": {
+              "iterVar": "x",
+              "iterRange": {
+                "id": "1",
+                "listExpr": {
+                  "elements": [
+                    {
+                      "id": "2",
+                      "constExpr": {
+                        "int64Value": "1"
+                      }
+                    },
+                    {
+                      "id": "3",
+                      "constExpr": {
+                        "int64Value": "2"
+                      }
+                    }
+                  ]
+                }
+              },
+              "accuVar": "@result",
+              "accuInit": {
+                "id": "9",
+                "constExpr": {
+                  "boolValue": false
+                }
+              },
+              "loopCondition": {
+                "id": "12",
+                "callExpr": {
+                  "function": "@not_strictly_false",
+                  "args": [
+                    {
+                      "id": "11",
+                      "callExpr": {
+                        "function": "!_",
+                        "args": [
+                          {
+                            "id": "10",
+                            "identExpr": {
+                              "name": "@result"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "loopStep": {
+                "id": "14",
+                "callExpr": {
+                  "function": "_||_",
+                  "args": [
+                    {
+                      "id": "13",
+                      "identExpr": {
+                        "name": "@result"
+                      }
+                    },
+                    {
+                      "id": "7",
+                      "callExpr": {
+                        "function": "_==_",
+                        "args": [
+                          {
+                            "id": "6",
+                            "identExpr": {
+                              "name": "x"
+                            }
+                          },
+                          {
+                            "id": "8",
+                            "constExpr": {
+                              "int64Value": "1"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "result": {
+                "id": "15",
+                "identExpr": {
+                  "name": "@result"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "expand a.exists_one(x,x>0)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "17",
+            "comprehensionExpr": {
+              "iterVar": "x",
+              "iterRange": {
+                "id": "1",
+                "identExpr": {
+                  "name": "a"
+                }
+              },
+              "accuVar": "@result",
+              "accuInit": {
+                "id": "7",
+                "constExpr": {
+                  "int64Value": "0"
+                }
+              },
+              "loopCondition": {
+                "id": "8",
+                "constExpr": {
+                  "boolValue": true
+                }
+              },
+              "loopStep": {
+                "id": "13",
+                "callExpr": {
+                  "function": "_?_:_",
+                  "args": [
+                    {
+                      "id": "5",
+                      "callExpr": {
+                        "function": "_>_",
+                        "args": [
+                          {
+                            "id": "4",
+                            "identExpr": {
+                              "name": "x"
+                            }
+                          },
+                          {
+                            "id": "6",
+                            "constExpr": {
+                              "int64Value": "0"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "11",
+                      "callExpr": {
+                        "function": "_+_",
+                        "args": [
+                          {
+                            "id": "9",
+                            "identExpr": {
+                              "name": "@result"
+                            }
+                          },
+                          {
+                            "id": "10",
+                            "constExpr": {
+                              "int64Value": "1"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "12",
+                      "identExpr": {
+                        "name": "@result"
+                      }
+                    }
+                  ]
+                }
+              },
+              "result": {
+                "id": "16",
+                "callExpr": {
+                  "function": "_==_",
+                  "args": [
+                    {
+                      "id": "14",
+                      "identExpr": {
+                        "name": "@result"
+                      }
+                    },
+                    {
+                      "id": "15",
+                      "constExpr": {
+                        "int64Value": "1"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "expand a.map(x,x+1)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "13",
+            "comprehensionExpr": {
+              "iterVar": "x",
+              "iterRange": {
+                "id": "1",
+                "identExpr": {
+                  "name": "a"
+                }
+              },
+              "accuVar": "@result",
+              "accuInit": {
+                "id": "7",
+                "listExpr": {}
+              },
+              "loopCondition": {
+                "id": "8",
+                "constExpr": {
+                  "boolValue": true
+                }
+              },
+              "loopStep": {
+                "id": "11",
+                "callExpr": {
+                  "function": "_+_",
+                  "args": [
+                    {
+                      "id": "9",
+                      "identExpr": {
+                        "name": "@result"
+                      }
+                    },
+                    {
+                      "id": "10",
+                      "listExpr": {
+                        "elements": [
+                          {
+                            "id": "5",
+                            "callExpr": {
+                              "function": "_+_",
+                              "args": [
+                                {
+                                  "id": "4",
+                                  "identExpr": {
+                                    "name": "x"
+                                  }
+                                },
+                                {
+                                  "id": "6",
+                                  "constExpr": {
+                                    "int64Value": "1"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "result": {
+                "id": "12",
+                "identExpr": {
+                  "name": "@result"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "expand a.filter(x,x>0)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "15",
+            "comprehensionExpr": {
+              "iterVar": "x",
+              "iterRange": {
+                "id": "1",
+                "identExpr": {
+                  "name": "a"
+                }
+              },
+              "accuVar": "@result",
+              "accuInit": {
+                "id": "7",
+                "listExpr": {}
+              },
+              "loopCondition": {
+                "id": "8",
+                "constExpr": {
+                  "boolValue": true
+                }
+              },
+              "loopStep": {
+                "id": "13",
+                "callExpr": {
+                  "function": "_?_:_",
+                  "args": [
+                    {
+                      "id": "5",
+                      "callExpr": {
+                        "function": "_>_",
+                        "args": [
+                          {
+                            "id": "4",
+                            "identExpr": {
+                              "name": "x"
+                            }
+                          },
+                          {
+                            "id": "6",
+                            "constExpr": {
+                              "int64Value": "0"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "11",
+                      "callExpr": {
+                        "function": "_+_",
+                        "args": [
+                          {
+                            "id": "9",
+                            "identExpr": {
+                              "name": "@result"
+                            }
+                          },
+                          {
+                            "id": "10",
+                            "listExpr": {
+                              "elements": [
+                                {
+                                  "id": "3",
+                                  "identExpr": {
+                                    "name": "x"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "12",
+                      "identExpr": {
+                        "name": "@result"
+                      }
+                    }
+                  ]
+                }
+              },
+              "result": {
+                "id": "14",
+                "identExpr": {
+                  "name": "@result"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "expand a.map(x,x>0,x+1)",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "18",
+            "comprehensionExpr": {
+              "iterVar": "x",
+              "iterRange": {
+                "id": "1",
+                "identExpr": {
+                  "name": "a"
+                }
+              },
+              "accuVar": "@result",
+              "accuInit": {
+                "id": "10",
+                "listExpr": {}
+              },
+              "loopCondition": {
+                "id": "11",
+                "constExpr": {
+                  "boolValue": true
+                }
+              },
+              "loopStep": {
+                "id": "16",
+                "callExpr": {
+                  "function": "_?_:_",
+                  "args": [
+                    {
+                      "id": "5",
+                      "callExpr": {
+                        "function": "_>_",
+                        "args": [
+                          {
+                            "id": "4",
+                            "identExpr": {
+                              "name": "x"
+                            }
+                          },
+                          {
+                            "id": "6",
+                            "constExpr": {
+                              "int64Value": "0"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "14",
+                      "callExpr": {
+                        "function": "_+_",
+                        "args": [
+                          {
+                            "id": "12",
+                            "identExpr": {
+                              "name": "@result"
+                            }
+                          },
+                          {
+                            "id": "13",
+                            "listExpr": {
+                              "elements": [
+                                {
+                                  "id": "8",
+                                  "callExpr": {
+                                    "function": "_+_",
+                                    "args": [
+                                      {
+                                        "id": "7",
+                                        "identExpr": {
+                                          "name": "x"
+                                        }
+                                      },
+                                      {
+                                        "id": "9",
+                                        "constExpr": {
+                                          "int64Value": "1"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "15",
+                      "identExpr": {
+                        "name": "@result"
+                      }
+                    }
+                  ]
+                }
+              },
+              "result": {
+                "id": "17",
+                "identExpr": {
+                  "name": "@result"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "batch",
+      "status": 200,
+      "method": "BatchParse",
+      "body": {
+        "expressions": [
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "_+_",
+              "args": [
+                {
+                  "id": "1",
+                  "identExpr": {
+                    "name": "a"
+                  }
+                },
+                {
+                  "id": "3",
+                  "identExpr": {
+                    "name": "b"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "2",
+            "callExpr": {
+              "function": "_==_",
+              "args": [
+                {
+                  "id": "1",
+                  "constExpr": {
+                    "int64Value": "1"
+                  }
+                },
+                {
+                  "id": "3",
+                  "constExpr": {
+                    "int64Value": "1"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "2",
+            "callExpr": {
+              "target": {
+                "id": "1",
+                "identExpr": {
+                  "name": "x"
+                }
+              },
+              "function": "contains",
+              "args": [
+                {
+                  "id": "3",
+                  "constExpr": {
+                    "stringValue": "hello"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "1",
+            "constExpr": {
+              "boolValue": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "batch text",
+      "status": 200,
+      "method": "BatchDeparse",
+      "body": {
+        "expressions": [
+          "a + b",
+          "1 == 1",
+          "x.contains(\"hello\")",
+          "true"
+        ]
+      }
+    },
+    {
+      "name": "invalid ",
+      "status": 400,
+      "method": "BatchParse",
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse expression: ERROR: <input>:1:0: Syntax error: mismatched input '<EOF>' expecting {'[', '{', '(', '.', '-', '!', 'true', 'false', 'null', NUM_FLOAT, NUM_INT, NUM_UINT, STRING, BYTES, IDENTIFIER}"
+      }
+    },
+    {
+      "name": "invalid a &&",
+      "status": 400,
+      "method": "BatchParse",
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse expression: ERROR: <input>:1:5: Syntax error: mismatched input '<EOF>' expecting {'[', '{', '(', '.', '-', '!', 'true', 'false', 'null', NUM_FLOAT, NUM_INT, NUM_UINT, STRING, BYTES, IDENTIFIER}\n | a &&\n | ....^"
+      }
+    },
+    {
+      "name": "invalid a ==",
+      "status": 400,
+      "method": "BatchParse",
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse expression: ERROR: <input>:1:5: Syntax error: mismatched input '<EOF>' expecting {'[', '{', '(', '.', '-', '!', 'true', 'false', 'null', NUM_FLOAT, NUM_INT, NUM_UINT, STRING, BYTES, IDENTIFIER}\n | a ==\n | ....^"
+      }
+    },
+    {
+      "name": "invalid (",
+      "status": 400,
+      "method": "BatchParse",
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse expression: ERROR: <input>:1:2: Syntax error: mismatched input '<EOF>' expecting {'[', '{', '(', '.', '-', '!', 'true', 'false', 'null', NUM_FLOAT, NUM_INT, NUM_UINT, STRING, BYTES, IDENTIFIER}\n | (\n | .^"
+      }
+    },
+    {
+      "name": "empty tree",
+      "status": 400,
+      "method": "BatchDeparse",
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to deparse expression: unsupported expression: &{0 <nil>}"
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

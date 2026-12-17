@@ -1,0 +1,1392 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "plain",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/plain",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/plain",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          null,
+          null,
+          "plain",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/plain",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/plain",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          null,
+          null,
+          "plain",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "REST inferred",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "unsupport update_mask: \"name\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupport update_mask: \"name\""
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited"
+            },
+            "updateMask": "comment,name"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "REST state",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/root",
+          "comment": "initial",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00Z",
+          "creator": "users/a@example.com",
+          "threadState": "RESOLVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/root",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/root",
+            "comment": "initial",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "2025-01-02T00:00:00Z",
+            "creator": "users/a@example.com",
+            "threadState": "RESOLVED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "initial"
+          },
+          "RESOLVED",
+          null,
+          "root",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "edit root",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/root",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "OPEN"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/root",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/root",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "OPEN"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          "OPEN",
+          null,
+          "root",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "edit reply",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/reply",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "root": "projects/alpha/issues/1/issueComments/root"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/reply",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/reply",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "root": "projects/alpha/issues/1/issueComments/root"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          null,
+          "root",
+          "reply",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "edit bot",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "comment bot in project alpha is a review result; its text belongs to the reviewer and only its thread state can change"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "comment bot in project alpha is a review result; its text belongs to the reviewer and only its thread state can change"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/bot",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "edit event",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "comment event in project alpha is missing or a pure event; nothing was updated"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "comment event in project alpha is missing or a pure event; nothing was updated"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/event",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "edit hybrid",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/hybrid",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "reviewSubmission": {}
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/hybrid",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/hybrid",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "reviewSubmission": {}
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited",
+            "reviewSubmission": {}
+          },
+          null,
+          null,
+          "hybrid",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "edit empty",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/empty",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/empty",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/empty",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          null,
+          null,
+          "empty",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "edit missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue comment not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "issue comment not found"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/missing",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "missing body",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "issue_comment is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "issue_comment is required"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "missing mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "update_mask is required"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "empty text",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "issue comment is empty"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "issue comment is empty"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "long text",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: issue_comment.comment: must be at most 65536 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CncSDnN0cmluZy5tYXhfbGVuGiBtdXN0IGJlIGF0IG1vc3QgNjU1MzYgY2hhcmFjdGVycyokChMIAhINaXNzdWVfY29tbWVudBgLCg0IAhIHY29tbWVudBgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "issue_comment",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "comment",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 65536 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changes": []
+    },
+    {
+      "name": "unknown path",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupport update_mask: \"creator\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupport update_mask: \"creator\""
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited"
+            },
+            "updateMask": "creator"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "invalid combined",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupport update_mask: \"creator\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupport update_mask: \"creator\""
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/root",
+              "comment": "edited"
+            },
+            "updateMask": "comment,creator"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "bad state",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "thread_state must be OPEN or RESOLVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "thread_state must be OPEN or RESOLVED"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/root",
+              "comment": "edited"
+            },
+            "updateMask": "threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "plain state",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "only thread roots can be resolved or reopened"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "only thread roots can be resolved or reopened"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited",
+              "threadState": "OPEN"
+            },
+            "updateMask": "threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "resolve",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/root",
+          "comment": "initial",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00Z",
+          "creator": "users/a@example.com",
+          "threadState": "RESOLVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/root",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/root",
+            "comment": "initial",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "2025-01-02T00:00:00Z",
+            "creator": "users/a@example.com",
+            "threadState": "RESOLVED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "initial"
+          },
+          "RESOLVED",
+          null,
+          "root",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "review state",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/bot",
+          "comment": "automatic",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00Z",
+          "threadState": "RESOLVED",
+          "reviewMetadata": {
+            "title": "check"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/bot",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/bot",
+            "comment": "automatic",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "2025-01-02T00:00:00Z",
+            "threadState": "RESOLVED",
+            "reviewMetadata": {
+              "title": "check"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          null,
+          {
+            "comment": "automatic",
+            "reviewMetadata": {
+              "title": "check"
+            }
+          },
+          "RESOLVED",
+          null,
+          "bot",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "review both",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "comment bot in project alpha is missing or not a thread root; nothing was updated"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "comment bot in project alpha is missing or not a thread root; nothing was updated"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/bot",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "comment,threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "both",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/root",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "RESOLVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/root",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "comment,threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/root",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "RESOLVED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          "RESOLVED",
+          null,
+          "root",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "wrong parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "issue comment \"projects/alpha/issues/1/issueComments/plain\" does not belong to parent \"projects/alpha/issues/2\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "issue comment \"projects/alpha/issues/1/issueComments/plain\" does not belong to parent \"projects/alpha/issues/2\""
+          },
+          "request": {
+            "parent": "projects/alpha/issues/2",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/2",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "invalid id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid parent \"projects/alpha/issues/x\": invalid issue ID \"x\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid parent \"projects/alpha/issues/x\": invalid issue ID \"x\""
+          },
+          "request": {
+            "parent": "projects/alpha/issues/x",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/x",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "create",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "edited",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "OPEN"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/missing",
+              "comment": "edited",
+              "threadState": "OPEN"
+            },
+            "updateMask": "creator",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "edited",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "OPEN"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          "OPEN",
+          null,
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "create member",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "user does not have permission \"bb.issueComments.create\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "user does not have permission \"bb.issueComments.create\""
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/missing",
+              "comment": "edited"
+            },
+            "updateMask": "comment",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "WARNING"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "edit member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/plain",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/plain",
+              "comment": "edited"
+            },
+            "updateMask": "comment"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/plain",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          null,
+          null,
+          "plain",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changes": []
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.IssueService/UpdateIssueComment\", user does not have permission \"bb.issueComments.update\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiwvYnl0ZWJhc2UudjEuSXNzdWVTZXJ2aWNlL1VwZGF0ZUlzc3VlQ29tbWVudBIXYmIuaXNzdWVDb21tZW50cy51cGRhdGUaD3Byb2plY3RzL2hpZGRlbg",
+              "debug": {
+                "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+                "requiredPermissions": [
+                  "bb.issueComments.update"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changes": []
+    },
+    {
+      "name": "linked plan edit and resolve",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/root",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "RESOLVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/root",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "comment,threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/root",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "RESOLVED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          "RESOLVED",
+          null,
+          "root",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "linked review resolution",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/bot",
+          "comment": "automatic",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00Z",
+          "threadState": "RESOLVED",
+          "reviewMetadata": {
+            "title": "check"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/bot",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/bot",
+            "comment": "automatic",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "2025-01-02T00:00:00Z",
+            "threadState": "RESOLVED",
+            "reviewMetadata": {
+              "title": "check"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          null,
+          {
+            "comment": "automatic",
+            "reviewMetadata": {
+              "title": "check"
+            }
+          },
+          "RESOLVED",
+          null,
+          "bot",
+          true
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateIssueComment"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateIssueComment"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateIssueComment"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateIssueComment"
+    }
+  ]
+}

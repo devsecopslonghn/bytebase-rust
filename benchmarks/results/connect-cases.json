@@ -1,0 +1,1881 @@
+[
+  {
+    "configuration": "default",
+    "request": {
+      "name": "json-empty",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "json-values",
+      "body": {
+        "base64": "eyJuYW1lIjogIm5vcm1hbCIsICJuZXN0ZWQiOiBbdHJ1ZSwgbnVsbCwgeyJ2YWx1ZSI6IDEuNX1dfQ=="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1",
+        "Authorization": "Bearer synthetic"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          "Bearer synthetic"
+        ]
+      },
+      "body": {
+        "name": "normal",
+        "nested": [
+          true,
+          null,
+          {
+            "value": 1.5
+          }
+        ]
+      },
+      "wire_bytes": 55
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          "Bearer synthetic"
+        ]
+      },
+      "body": {
+        "name": "normal",
+        "nested": [
+          true,
+          null,
+          {
+            "value": 1.5
+          }
+        ]
+      },
+      "wire_bytes": 52
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "denied",
+      "body": {
+        "base64": "eyJuYW1lIjoiZGVuaWVkIn0="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 403,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "permission_denied",
+        "message": "synthetic denied"
+      },
+      "wire_bytes": 57
+    },
+    "rust": {
+      "status": 403,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "permission_denied",
+        "message": "synthetic denied"
+      },
+      "wire_bytes": 57
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "integer-json",
+      "body": {
+        "base64": "IjkyMjMzNzIwMzY4NTQ3NzU4MDci"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      },
+      "path": "/migration.probe.Transport/Integer"
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": "9223372036854775807",
+      "wire_bytes": 21
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": "9223372036854775807",
+      "wire_bytes": 21
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "integer-binary",
+      "body": {
+        "base64": "CP//////////fw=="
+      },
+      "headers": {
+        "Content-Type": "application/proto",
+        "Connect-Protocol-Version": "1"
+      },
+      "path": "/migration.probe.Transport/Integer"
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/proto"
+        ]
+      },
+      "body": {
+        "base64": "CP//////////fw=="
+      },
+      "wire_bytes": 10
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/proto"
+        ]
+      },
+      "body": {
+        "base64": "CP//////////fw=="
+      },
+      "wire_bytes": 10
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "proto-empty",
+      "body": {
+        "base64": ""
+      },
+      "headers": {
+        "Content-Type": "application/proto",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/proto"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/proto"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "missing-version",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "wrong-version",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "2"
+      }
+    },
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "Connect-Protocol-Version must be \"1\": got \"2\""
+      },
+      "wire_bytes": 89
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported protocol version"
+      },
+      "wire_bytes": 68
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "missing-content-type",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {}
+    },
+    "go": {
+      "status": 415,
+      "headers": {},
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 415,
+      "headers": {},
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "wrong-content-type",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "text/plain"
+      }
+    },
+    "go": {
+      "status": 415,
+      "headers": {},
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 415,
+      "headers": {},
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "json-charset",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json; charset=utf-8"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "malformed-json",
+      "body": {
+        "base64": "ew=="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto:\u00a0unexpected EOF"
+      },
+      "wire_bytes": 114
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode JSON: EOF while parsing an object at line 1 column 1"
+      },
+      "wire_bytes": 109
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "json-null",
+      "body": {
+        "base64": "bnVsbA=="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto:\u00a0syntax error (line 1:1): unexpected token null"
+      },
+      "wire_bytes": 146
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode JSON: invalid type: null, expected a JSON object at line 1 column 4"
+      },
+      "wire_bytes": 124
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "malformed-proto",
+      "body": {
+        "base64": "/w=="
+      },
+      "headers": {
+        "Content-Type": "application/proto",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto:\u00a0cannot parse invalid wire-format data"
+      },
+      "wire_bytes": 137
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode proto: unexpected end of buffer"
+      },
+      "wire_bytes": 88
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "wrong-method",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      },
+      "method": "PUT"
+    },
+    "go": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "get-non-idempotent",
+      "body": {
+        "base64": ""
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      },
+      "method": "GET"
+    },
+    "go": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 405,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unknown",
+        "message": "GET requests are only supported for idempotent methods"
+      },
+      "wire_bytes": 85
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "head",
+      "body": {
+        "base64": ""
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      },
+      "method": "HEAD"
+    },
+    "go": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "gzip-request",
+      "body": {
+        "base64": "H4sIAAAAAAACA6tWykvMTVWyUkqvyixQqgUAk7B/FQ8AAAA="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Content-Encoding": "gzip",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "content-encoding": [
+          "gzip"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "name": "gzip"
+      },
+      "wire_bytes": 40
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "name": "gzip"
+      },
+      "wire_bytes": 15
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "gzip-response",
+      "body": {
+        "base64": "eyJuYW1lIjogImNvbXByZXNzZWQiLCAiZGF0YSI6ICJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept-Encoding": "gzip",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "content-encoding": [
+          "gzip"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "name": "compressed"
+      },
+      "wire_bytes": 68
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "content-encoding": [
+          "gzip"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "name": "compressed",
+        "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "wire_bytes": 71
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "unknown-encoding",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Content-Encoding": "br",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 501,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unimplemented",
+        "message": "unknown compression \"br\": supported encodings are gzip"
+      },
+      "wire_bytes": 93
+    },
+    "rust": {
+      "status": 501,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unimplemented",
+        "message": "unsupported compression encoding: br"
+      },
+      "wire_bytes": 73
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "deadline",
+      "body": {
+        "base64": "eyJuYW1lIjoic2xlZXAifQ=="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Timeout-Ms": "5",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 504,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "deadline_exceeded",
+        "message": "context deadline exceeded"
+      },
+      "wire_bytes": 66
+    },
+    "rust": {
+      "status": 504,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "deadline_exceeded",
+        "message": "request timeout"
+      },
+      "wire_bytes": 56
+    }
+  },
+  {
+    "configuration": "default",
+    "request": {
+      "name": "large-message",
+      "body": {
+        "bytes": 4194317,
+        "sha256": "79a6e621f2093642dc3478b8e09593f91c7223f610b359126e47f21367fd28aa"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "semantic_bytes": 4194316,
+        "semantic_sha256": "085ca174bfa2e26938419eb68d27ec9fa8538cd68f19adf3751ad72c5952d3fc"
+      },
+      "wire_bytes": 4194316
+    },
+    "rust": {
+      "status": 429,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "resource_exhausted",
+        "message": "request body size exceeds limit 4194304"
+      },
+      "wire_bytes": 81
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "json-empty",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "json-values",
+      "body": {
+        "base64": "eyJuYW1lIjogIm5vcm1hbCIsICJuZXN0ZWQiOiBbdHJ1ZSwgbnVsbCwgeyJ2YWx1ZSI6IDEuNX1dfQ=="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1",
+        "Authorization": "Bearer synthetic"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          "Bearer synthetic"
+        ]
+      },
+      "body": {
+        "name": "normal",
+        "nested": [
+          true,
+          null,
+          {
+            "value": 1.5
+          }
+        ]
+      },
+      "wire_bytes": 55
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          "Bearer synthetic"
+        ]
+      },
+      "body": {
+        "nested": [
+          true,
+          null,
+          {
+            "value": 1.5
+          }
+        ],
+        "name": "normal"
+      },
+      "wire_bytes": 52
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "denied",
+      "body": {
+        "base64": "eyJuYW1lIjoiZGVuaWVkIn0="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 403,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "permission_denied",
+        "message": "synthetic denied"
+      },
+      "wire_bytes": 57
+    },
+    "rust": {
+      "status": 403,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "permission_denied",
+        "message": "synthetic denied"
+      },
+      "wire_bytes": 57
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "integer-json",
+      "body": {
+        "base64": "IjkyMjMzNzIwMzY4NTQ3NzU4MDci"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      },
+      "path": "/migration.probe.Transport/Integer"
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": "9223372036854775807",
+      "wire_bytes": 21
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": "9223372036854775807",
+      "wire_bytes": 21
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "integer-binary",
+      "body": {
+        "base64": "CP//////////fw=="
+      },
+      "headers": {
+        "Content-Type": "application/proto",
+        "Connect-Protocol-Version": "1"
+      },
+      "path": "/migration.probe.Transport/Integer"
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/proto"
+        ]
+      },
+      "body": {
+        "base64": "CP//////////fw=="
+      },
+      "wire_bytes": 10
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/proto"
+        ]
+      },
+      "body": {
+        "base64": "CP//////////fw=="
+      },
+      "wire_bytes": 10
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "proto-empty",
+      "body": {
+        "base64": ""
+      },
+      "headers": {
+        "Content-Type": "application/proto",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/proto"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/proto"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "missing-version",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "wrong-version",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "2"
+      }
+    },
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "Connect-Protocol-Version must be \"1\": got \"2\""
+      },
+      "wire_bytes": 89
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported protocol version"
+      },
+      "wire_bytes": 68
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "missing-content-type",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {}
+    },
+    "go": {
+      "status": 415,
+      "headers": {},
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 415,
+      "headers": {},
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "wrong-content-type",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "text/plain"
+      }
+    },
+    "go": {
+      "status": 415,
+      "headers": {},
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 415,
+      "headers": {},
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "json-charset",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json; charset=utf-8"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json; charset=utf-8"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {},
+      "wire_bytes": 2
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "malformed-json",
+      "body": {
+        "base64": "ew=="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto:\u00a0unexpected EOF"
+      },
+      "wire_bytes": 114
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode JSON: EOF while parsing an object at line 1 column 1"
+      },
+      "wire_bytes": 109
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "json-null",
+      "body": {
+        "base64": "bnVsbA=="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto:\u00a0syntax error (line 1:1): unexpected token null"
+      },
+      "wire_bytes": 146
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode JSON: invalid type: null, expected a JSON object at line 1 column 4"
+      },
+      "wire_bytes": 124
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "malformed-proto",
+      "body": {
+        "base64": "/w=="
+      },
+      "headers": {
+        "Content-Type": "application/proto",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto:\u00a0cannot parse invalid wire-format data"
+      },
+      "wire_bytes": 137
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode proto: unexpected end of buffer"
+      },
+      "wire_bytes": 88
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "wrong-method",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      },
+      "method": "PUT"
+    },
+    "go": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "get-non-idempotent",
+      "body": {
+        "base64": ""
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      },
+      "method": "GET"
+    },
+    "go": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "head",
+      "body": {
+        "base64": ""
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      },
+      "method": "HEAD"
+    },
+    "go": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    },
+    "rust": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      },
+      "wire_bytes": 0
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "gzip-request",
+      "body": {
+        "base64": "H4sIAAAAAAACA6tWykvMTVWyUkqvyixQqgUAk7B/FQ8AAAA="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Content-Encoding": "gzip",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "content-encoding": [
+          "gzip"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "name": "gzip"
+      },
+      "wire_bytes": 40
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "content-encoding": [
+          "gzip"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "name": "gzip"
+      },
+      "wire_bytes": 35
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "gzip-response",
+      "body": {
+        "base64": "eyJuYW1lIjogImNvbXByZXNzZWQiLCAiZGF0YSI6ICJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept-Encoding": "gzip",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "content-encoding": [
+          "gzip"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "name": "compressed"
+      },
+      "wire_bytes": 68
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "content-encoding": [
+          "gzip"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "name": "compressed"
+      },
+      "wire_bytes": 71
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "unknown-encoding",
+      "body": {
+        "base64": "e30="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Content-Encoding": "br",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 501,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unimplemented",
+        "message": "unknown compression \"br\": supported encodings are gzip"
+      },
+      "wire_bytes": 93
+    },
+    "rust": {
+      "status": 501,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unimplemented",
+        "message": "unsupported compression encoding: br"
+      },
+      "wire_bytes": 73
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "deadline",
+      "body": {
+        "base64": "eyJuYW1lIjoic2xlZXAifQ=="
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Timeout-Ms": "5",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 504,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "deadline_exceeded",
+        "message": "context deadline exceeded"
+      },
+      "wire_bytes": 66
+    },
+    "rust": {
+      "status": 504,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "deadline_exceeded",
+        "message": "request timeout"
+      },
+      "wire_bytes": 56
+    }
+  },
+  {
+    "configuration": "source-settings",
+    "request": {
+      "name": "large-message",
+      "body": {
+        "bytes": 4194317,
+        "sha256": "79a6e621f2093642dc3478b8e09593f91c7223f610b359126e47f21367fd28aa"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1"
+      }
+    },
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "semantic_bytes": 4194316,
+        "semantic_sha256": "085ca174bfa2e26938419eb68d27ec9fa8538cd68f19adf3751ad72c5952d3fc"
+      },
+      "wire_bytes": 4194316
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "semantic_bytes": 4194316,
+        "semantic_sha256": "085ca174bfa2e26938419eb68d27ec9fa8538cd68f19adf3751ad72c5952d3fc"
+      },
+      "wire_bytes": 4194316
+    }
+  }
+]

@@ -1,0 +1,976 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "enqueue",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "REST duplicate",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1",
+            "specId": "s"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "empty spec id",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1",
+            "specId": ""
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "unused spec selector",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1",
+            "specId": "other"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to create plan check run: project archived is deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/archived",
+          "status": {
+            "code": 13,
+            "message": "failed to create plan check run: project archived is deleted"
+          },
+          "request": {
+            "name": "projects/archived/plans/1"
+          },
+          "resource": "projects/archived/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "project member",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.PlanService/RunPlanChecks\", user does not have permission \"bb.planCheckRuns.run\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiYvYnl0ZWJhc2UudjEuUGxhblNlcnZpY2UvUnVuUGxhbkNoZWNrcxIUYmIucGxhbkNoZWNrUnVucy5ydW4aD3Byb2plY3RzL2hpZGRlbg",
+              "debug": {
+                "method": "/bytebase.v1.PlanService/RunPlanChecks",
+                "requiredPermissions": [
+                  "bb.planCheckRuns.run"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "invalid ID",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan ID \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid plan ID \"bad\""
+          },
+          "request": {
+            "name": "projects/alpha/plans/bad"
+          },
+          "resource": "projects/alpha/plans/bad",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "plan not found"
+          },
+          "request": {
+            "name": "projects/alpha/plans/77"
+          },
+          "resource": "projects/alpha/plans/77",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "release",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "cannot run plan checks because plan \"Plan 3\" has release"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "cannot run plan checks because plan \"Plan 3\" has release"
+          },
+          "request": {
+            "name": "projects/alpha/plans/3"
+          },
+          "resource": "projects/alpha/plans/3",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "create database only",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/4"
+          },
+          "resource": "projects/alpha/plans/4",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "frozen",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot run plan checks because plan \"Plan 5\" already has a rollout"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot run plan checks because plan \"Plan 5\" already has a rollout"
+          },
+          "request": {
+            "name": "projects/alpha/plans/5"
+          },
+          "resource": "projects/alpha/plans/5",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "deleted plan",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/2"
+          },
+          "resource": "projects/alpha/plans/2",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "active",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "RUNNING",
+          {
+            "error": "keep",
+            "approvalInputVersion": "7"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "spec edit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "title": "Plan 1",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "new",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<time>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "specs": [
+                {
+                  "id": "new",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/local/databases/demo"
+                    ]
+                  }
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "title": "Plan 1",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "new",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/demo"
+                  ]
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<time>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "8"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "concurrent edit",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "FAILED",
+          {
+            "approvalInputVersion": "8"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "retry",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "9"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "missing group",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get database group \"projects/alpha/databaseGroups/set\": not_found: database group \"set\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to get database group \"projects/alpha/databaseGroups/set\": not_found: database group \"set\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "DONE",
+          {
+            "approvalInputVersion": "9"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "empty group",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "DONE",
+          {
+            "approvalInputVersion": "9"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "sampled group",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "10"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "group membership changed",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "FAILED",
+          {
+            "approvalInputVersion": "10"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "re-evaluated group",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "10"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "RunPlanChecks"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "RunPlanChecks"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "RunPlanChecks"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "RunPlanChecks"
+    }
+  ]
+}

@@ -1,0 +1,3342 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 26,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "title",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "title": "New title",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "  New title  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "title": "New title",
+            "description": "sample",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "New title",
+          "sample",
+          false,
+          null,
+          true
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "description",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "title": "Plan 1",
+          "description": "  text  ",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "  New title  ",
+              "description": "  text  "
+            },
+            "updateMask": "description"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "title": "Plan 1",
+            "description": "  text  ",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "  text  ",
+          false,
+          null,
+          true
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "delete",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "DELETED",
+          "title": "Plan 1",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "state": "DELETED",
+              "title": "  New title  "
+            },
+            "updateMask": "state"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "DELETED",
+            "title": "Plan 1",
+            "description": "sample",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          true,
+          null,
+          true
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "restore",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/2",
+          "state": "ACTIVE",
+          "title": "Plan 2",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/2",
+              "state": "ACTIVE",
+              "title": "  New title  "
+            },
+            "updateMask": "state"
+          },
+          "resource": "projects/alpha/plans/2",
+          "response": {
+            "name": "projects/alpha/plans/2",
+            "state": "ACTIVE",
+            "title": "Plan 2",
+            "description": "sample",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          false,
+          null,
+          true
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "blank",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "description": "sample",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "",
+          "sample",
+          false,
+          null,
+          true
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "enforced",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "project \"projects/alpha\" requires a manual plan title (enforce_issue_title is enabled)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "project \"projects/alpha\" requires a manual plan title (enforce_issue_title is enabled)"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "draft metadata",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/4",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/104",
+          "title": "New title",
+          "description": "new body",
+          "specs": [
+            {
+              "id": "s3",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8",
+                "owner": "owner",
+                "environment": "environments/prod"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/b@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/4",
+              "title": "  New title  ",
+              "description": "new body"
+            },
+            "updateMask": "title,description"
+          },
+          "resource": "projects/alpha/plans/4",
+          "response": {
+            "name": "projects/alpha/plans/4",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/104",
+            "title": "New title",
+            "description": "new body",
+            "specs": [
+              {
+                "id": "s3",
+                "createDatabaseConfig": {
+                  "target": "instances/local",
+                  "database": "demo",
+                  "characterSet": "UTF8",
+                  "owner": "owner",
+                  "environment": "environments/prod"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "New title",
+          "new body",
+          false,
+          "b@example.com",
+          true
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "New title",
+          "new body",
+          "OPEN",
+          "'body':4 'new':1,3 'title':2",
+          true
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "draft delete",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/4",
+          "state": "DELETED",
+          "issue": "projects/alpha/issues/104",
+          "title": "Plan 4",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "s3",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8",
+                "owner": "owner",
+                "environment": "environments/prod"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "issueStatus": "CANCELED",
+          "lastPlanEditor": "users/b@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/4",
+              "state": "DELETED",
+              "title": "  New title  "
+            },
+            "updateMask": "state"
+          },
+          "resource": "projects/alpha/plans/4",
+          "response": {
+            "name": "projects/alpha/plans/4",
+            "state": "DELETED",
+            "issue": "projects/alpha/issues/104",
+            "title": "Plan 4",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "s3",
+                "createDatabaseConfig": {
+                  "target": "instances/local",
+                  "database": "demo",
+                  "characterSet": "UTF8",
+                  "owner": "owner",
+                  "environment": "environments/prod"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "issueStatus": "CANCELED",
+            "lastPlanEditor": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          true,
+          "b@example.com",
+          true
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "CANCELED",
+          "'before':2 'initial':1",
+          true
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "rollback after plan update",
+      "reply": {
+        "status": 409,
+        "body": {
+          "code": "aborted",
+          "message": "linked draft issue was submitted while the Plan was being updated"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 10,
+            "message": "linked draft issue was submitted while the Plan was being updated"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/4",
+              "title": "simulate submission"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/4",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "creator without project role",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/hidden/plans/8",
+          "state": "ACTIVE",
+          "title": "New title",
+          "description": "sample",
+          "creator": "users/b@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "lastPlanEditor": "users/b@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/hidden",
+          "request": {
+            "plan": {
+              "name": "projects/hidden/plans/8",
+              "title": "  New title  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/hidden/plans/8",
+          "response": {
+            "name": "projects/hidden/plans/8",
+            "state": "ACTIVE",
+            "title": "New title",
+            "description": "sample",
+            "creator": "users/b@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "lastPlanEditor": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "New title",
+          "sample",
+          false,
+          null,
+          true
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "noncreator without project role",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to update plan"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/hidden",
+          "status": {
+            "code": 7,
+            "message": "permission denied to update plan"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/hidden/plans/7",
+              "title": "  New title  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/hidden/plans/7",
+          "severity": "WARNING"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "outside workspace",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "submitted",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5",
+          "state": "DELETED",
+          "issue": "projects/alpha/issues/105",
+          "title": "New title",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "planCheckRunStatusCount": {
+            "DONE": 1,
+            "ERROR": 1,
+            "SUCCESS": 1,
+            "WARNING": 2
+          },
+          "hasRollout": true,
+          "approvalStatus": "SKIPPED",
+          "rolloutStageSummaries": [
+            {
+              "stage": "projects/alpha/plans/5/rollout/stages/test",
+              "taskStatusCounts": [
+                {
+                  "status": "DONE",
+                  "count": 1
+                },
+                {
+                  "status": "FAILED",
+                  "count": 1
+                },
+                {
+                  "status": "CANCELED",
+                  "count": 1
+                },
+                {
+                  "status": "SKIPPED",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "stage": "projects/alpha/plans/5/rollout/stages/prod",
+              "taskStatusCounts": [
+                {
+                  "status": "NOT_STARTED",
+                  "count": 1
+                },
+                {
+                  "status": "DONE",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "issueStatus": "DONE",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/5",
+              "state": "DELETED",
+              "title": "  New title  "
+            },
+            "updateMask": "title,state"
+          },
+          "resource": "projects/alpha/plans/5",
+          "response": {
+            "name": "projects/alpha/plans/5",
+            "state": "DELETED",
+            "issue": "projects/alpha/issues/105",
+            "title": "New title",
+            "description": "sample",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "planCheckRunStatusCount": {
+              "DONE": 1,
+              "ERROR": 1,
+              "SUCCESS": 1,
+              "WARNING": 2
+            },
+            "hasRollout": true,
+            "approvalStatus": "SKIPPED",
+            "rolloutStageSummaries": [
+              {
+                "stage": "projects/alpha/plans/5/rollout/stages/test",
+                "taskStatusCounts": [
+                  {
+                    "status": "DONE",
+                    "count": 1
+                  },
+                  {
+                    "status": "FAILED",
+                    "count": 1
+                  },
+                  {
+                    "status": "CANCELED",
+                    "count": 1
+                  },
+                  {
+                    "status": "SKIPPED",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "stage": "projects/alpha/plans/5/rollout/stages/prod",
+                "taskStatusCounts": [
+                  {
+                    "status": "NOT_STARTED",
+                    "count": 1
+                  },
+                  {
+                    "status": "DONE",
+                    "count": 2
+                  }
+                ]
+              }
+            ],
+            "issueStatus": "DONE",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "New title",
+          "sample",
+          true,
+          null,
+          true
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "REST draft",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/4",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/104",
+          "title": "New title",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "s3",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8",
+                "owner": "owner",
+                "environment": "environments/prod"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/b@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/4",
+              "title": "  New title  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/4",
+          "response": {
+            "name": "projects/alpha/plans/4",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/104",
+            "title": "New title",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "s3",
+                "createDatabaseConfig": {
+                  "target": "instances/local",
+                  "database": "demo",
+                  "characterSet": "UTF8",
+                  "owner": "owner",
+                  "environment": "environments/prod"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "New title",
+          "sample",
+          false,
+          "b@example.com",
+          true
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "New title",
+          "before",
+          "OPEN",
+          "'before':3 'new':1 'title':2",
+          true
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "REST inferred",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "invalid update_mask path \"name\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid update_mask path \"name\""
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "  New title  "
+            },
+            "updateMask": "name,title"
+          },
+          "resource": "projects/alpha/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "release",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "disallowed to update the plan specs because the plan is created from a release"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "disallowed to update the plan specs because the plan is created from a release"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/3",
+              "title": "  New title  "
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/3",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "create database",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "disallowed to update the plan specs for CREATE_DATABASE plans"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "disallowed to update the plan specs for CREATE_DATABASE plans"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/4",
+              "title": "  New title  "
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/4",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "rollout",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "cannot update specs for plan that has a rollout"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "cannot update specs for plan that has a rollout"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/5",
+              "title": "  New title  "
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/5",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "title": "New title",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "  New title  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "title": "New title",
+            "description": "sample",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "New title",
+          "sample",
+          false,
+          null,
+          true
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "invalid",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid update_mask path \"creator\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid update_mask path \"creator\""
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "  New title  "
+            },
+            "updateMask": "creator"
+          },
+          "resource": "projects/alpha/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "missing mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "  New title  "
+            }
+          },
+          "resource": "projects/alpha/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan \"projects/alpha/plans/99\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "plan \"projects/alpha/plans/99\" not found"
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/99",
+              "title": "  New title  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/99",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "invalid ID",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "invalid plan ID \"abc\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "invalid plan ID \"abc\""
+          },
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/abc",
+              "title": "  New title  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/abc",
+          "severity": "INFO"
+        }
+      ],
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "length",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: plan.title: must be at most 200 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmoSDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjAwIGNoYXJhY3RlcnMqGQoKCAESBHBsYW4YCwoLCAUSBXRpdGxlGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 1,
+                          "fieldName": "plan",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 5,
+                          "fieldName": "title",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 200 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "description length",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: plan.description: must be at most 10000 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CnISDnN0cmluZy5tYXhfbGVuGiBtdXN0IGJlIGF0IG1vc3QgMTAwMDAgY2hhcmFjdGVycyofCgoIARIEcGxhbhgLChEIBhILZGVzY3JpcHRpb24YCTIdCgwIDhIGc3RyaW5nGAsKDQgDEgdtYXhfbGVuGAQ",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 1,
+                          "fieldName": "plan",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 6,
+                          "fieldName": "description",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 10000 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "plans": [
+        [
+          1,
+          "Plan 1",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          2,
+          "Plan 2",
+          "sample",
+          true,
+          null,
+          false
+        ],
+        [
+          3,
+          "Plan 3",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          4,
+          "Plan 4",
+          "sample",
+          false,
+          "b@example.com",
+          false
+        ],
+        [
+          5,
+          "Plan 5",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          6,
+          "Plan 6",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          7,
+          "Plan 7",
+          "sample",
+          false,
+          null,
+          false
+        ],
+        [
+          8,
+          "Plan 8",
+          "sample",
+          false,
+          null,
+          false
+        ]
+      ],
+      "issues": [
+        [
+          104,
+          "Initial",
+          "before",
+          "OPEN",
+          null,
+          false
+        ],
+        [
+          105,
+          "Initial",
+          "before",
+          "DONE",
+          null,
+          false
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdatePlan"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdatePlan"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdatePlan"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdatePlan"
+    }
+  ]
+}

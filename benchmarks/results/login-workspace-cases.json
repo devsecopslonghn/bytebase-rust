@@ -1,0 +1,967 @@
+[
+  {
+    "name": "no-workspace-no-provision",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER"
+    },
+    "go": {
+      "workspace": ""
+    },
+    "rust": {
+      "workspace": ""
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "no-membership-no-provision",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": ""
+    },
+    "rust": {
+      "workspace": ""
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "first-by-created",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "preferred-before-last",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-hint"
+    },
+    "rust": {
+      "workspace": "ws-hint"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "last-before-first",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "last_workspace": "ws-last",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "bad-hint-falls-to-last",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "missing",
+      "last_workspace": "ws-last",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "nonmember-hint-falls-to-last",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-other",
+      "last_workspace": "ws-last",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "bad-last-falls-to-first",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "last_workspace": "missing",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "deleted-hint-falls-to-last",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-deleted",
+      "last_workspace": "ws-last",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "deleted-last-falls-to-first",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "last_workspace": "ws-deleted",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "hint-case-sensitive",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "WS-HINT",
+      "last_workspace": "ws-last",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "email-case-sensitive",
+    "request": {
+      "op": "select",
+      "email": "A@EXAMPLE.COM",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last",
+      "saas": false
+    },
+    "go": {
+      "workspace": ""
+    },
+    "rust": {
+      "workspace": ""
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "first-by-created",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "preferred-before-last",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-hint"
+    },
+    "rust": {
+      "workspace": "ws-hint"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "last-before-first",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "last_workspace": "ws-last",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "bad-hint-falls-to-last",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "missing",
+      "last_workspace": "ws-last",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "nonmember-hint-falls-to-last",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-other",
+      "last_workspace": "ws-last",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "bad-last-falls-to-first",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "last_workspace": "missing",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "deleted-hint-falls-to-last",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-deleted",
+      "last_workspace": "ws-last",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "deleted-last-falls-to-first",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "last_workspace": "ws-deleted",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "hint-case-sensitive",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "WS-HINT",
+      "last_workspace": "ws-last",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "email-case-sensitive",
+    "request": {
+      "op": "select",
+      "email": "A@EXAMPLE.COM",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last",
+      "saas": true
+    },
+    "go": {
+      "workspace": ""
+    },
+    "rust": {
+      "workspace": ""
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "conditional-preference-false",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "conditional-preference-true",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-hint"
+    },
+    "rust": {
+      "workspace": "ws-hint"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "conditional-preference-request.time < timestamp(\"2000-01-01T00:00:00Z\")",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "conditional-preference-resource.database == \"x\"",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-hint"
+    },
+    "rust": {
+      "workspace": "ws-hint"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "conditional-preference-resource.database == \"x\" && false",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "conditional-preference-1/0 == 0",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "conditional-preference-undeclared == \"x\"",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "both-candidates-ineligible",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "group-scoped-preferred",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint"
+    },
+    "go": {
+      "workspace": "ws-hint"
+    },
+    "rust": {
+      "workspace": "ws-hint"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "other-scope-group-denied",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-other",
+      "last_workspace": "ws-hint"
+    },
+    "go": {
+      "workspace": "ws-hint"
+    },
+    "rust": {
+      "workspace": "ws-hint"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "other-group-user-allowed",
+    "request": {
+      "op": "select",
+      "email": "b@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-other"
+    },
+    "go": {
+      "workspace": "ws-other"
+    },
+    "rust": {
+      "workspace": "ws-other"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "group-membership-revoked",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint"
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "other-group-unaffected",
+    "request": {
+      "op": "select",
+      "email": "b@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-other"
+    },
+    "go": {
+      "workspace": "ws-other"
+    },
+    "rust": {
+      "workspace": "ws-other"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "selfhosted-all-users",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint"
+    },
+    "go": {
+      "workspace": "ws-hint"
+    },
+    "rust": {
+      "workspace": "ws-hint"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "saas-excludes-all-users",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "sa-owner-ignores-hints",
+    "request": {
+      "op": "select",
+      "email": "CI@SERVICE.BYTEBASE.COM",
+      "kind": "SERVICE_ACCOUNT",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-other"
+    },
+    "rust": {
+      "workspace": "ws-other"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "different-sa-owner",
+    "request": {
+      "op": "select",
+      "email": "other@service.bytebase.com",
+      "kind": "SERVICE_ACCOUNT",
+      "saas": false
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "sa-owner-ignores-hints",
+    "request": {
+      "op": "select",
+      "email": "CI@SERVICE.BYTEBASE.COM",
+      "kind": "SERVICE_ACCOUNT",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-other"
+    },
+    "rust": {
+      "workspace": "ws-other"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "different-sa-owner",
+    "request": {
+      "op": "select",
+      "email": "other@service.bytebase.com",
+      "kind": "SERVICE_ACCOUNT",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "sa-simple-unicode-lowercase",
+    "request": {
+      "op": "select",
+      "email": "C\u0130@SERVICE.BYTEBASE.COM",
+      "kind": "SERVICE_ACCOUNT"
+    },
+    "go": {
+      "workspace": "ws-other"
+    },
+    "rust": {
+      "workspace": "ws-other"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "sa-lookup-does-not-trim",
+    "request": {
+      "op": "select",
+      "email": " CI@SERVICE.BYTEBASE.COM ",
+      "kind": "SERVICE_ACCOUNT"
+    },
+    "go": {
+      "error": "service account \" CI@SERVICE.BYTEBASE.COM \" not found"
+    },
+    "rust": {
+      "error": "service account \" CI@SERVICE.BYTEBASE.COM \" not found"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "missing-service-account",
+    "request": {
+      "op": "select",
+      "email": "missing@service.bytebase.com",
+      "kind": "SERVICE_ACCOUNT"
+    },
+    "go": {
+      "error": "service account \"missing@service.bytebase.com\" not found"
+    },
+    "rust": {
+      "error": "service account \"missing@service.bytebase.com\" not found"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "sa-owner-deletion-not-checked-here",
+    "request": {
+      "op": "select",
+      "email": "ci@service.bytebase.com",
+      "kind": "SERVICE_ACCOUNT"
+    },
+    "go": {
+      "workspace": "ws-other"
+    },
+    "rust": {
+      "workspace": "ws-other"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "workload-login-unsupported",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "WORKLOAD_IDENTITY"
+    },
+    "go": {
+      "error": "unsupported user type WORKLOAD_IDENTITY for login"
+    },
+    "rust": {
+      "error": "unsupported user type WORKLOAD_IDENTITY for login"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "password-then-last-selection",
+    "request": {
+      "op": "password_workspace",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "password": "fixture-password"
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "password-then-preferred-selection",
+    "request": {
+      "op": "password_workspace",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "password": "fixture-password",
+      "preferred": "ws-hint",
+      "saas": true
+    },
+    "go": {
+      "workspace": "ws-hint"
+    },
+    "rust": {
+      "workspace": "ws-hint"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "service-key-then-owning-workspace",
+    "request": {
+      "op": "password_workspace",
+      "email": "CI@SERVICE.BYTEBASE.COM",
+      "kind": "END_USER",
+      "password": "fixture-password"
+    },
+    "go": {
+      "workspace": "ws-other"
+    },
+    "rust": {
+      "workspace": "ws-other"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "ineligible-payload-not-decoded",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "workspace": "ws-last"
+    },
+    "rust": {
+      "workspace": "ws-last"
+    },
+    "comparison": "exact",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "bad-selected-payload",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "kind": "END_USER",
+      "preferred": "ws-hint",
+      "last_workspace": "ws-last"
+    },
+    "go": {
+      "error": "failed to find workspace: failed to unmarshal workspace payload: proto: (line 1:11): invalid value for string field title: 42"
+    },
+    "rust": {
+      "error": "failed to find workspace: failed to unmarshal workspace payload: invalid type: integer `42`, expected a string at line 1 column 12"
+    },
+    "comparison": "error classification, raw messages retained",
+    "metadata_unchanged": true
+  },
+  {
+    "name": "real-sa-read-failure",
+    "request": {
+      "op": "select",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "ci@service.bytebase.com"
+    },
+    "go": {
+      "error": "failed to get service account: ERROR: relation \"service_account\" does not exist (SQLSTATE 42P01)"
+    },
+    "rust": {
+      "error": "failed to get service account: ERROR: relation \"service_account\" does not exist (SQLSTATE 42P01)"
+    }
+  },
+  {
+    "name": "end-user-independent-of-sa-table",
+    "request": {
+      "op": "select",
+      "email": "a@example.com"
+    },
+    "go": {
+      "workspace": "ws-old"
+    },
+    "rust": {
+      "workspace": "ws-old"
+    }
+  },
+  {
+    "name": "real-workspace-read-failure",
+    "request": {
+      "op": "select",
+      "email": "a@example.com",
+      "preferred": "ws-hint"
+    },
+    "go": {
+      "error": "failed to find workspace: failed to find workspaces by member: ERROR: relation \"policy\" does not exist (SQLSTATE 42P01)"
+    },
+    "rust": {
+      "error": "failed to find workspace: failed to find workspaces by member: ERROR: relation \"policy\" does not exist (SQLSTATE 42P01)"
+    }
+  },
+  {
+    "name": "sa-independent-of-policy-table",
+    "request": {
+      "op": "select",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "ci@service.bytebase.com"
+    },
+    "go": {
+      "workspace": "ws-other"
+    },
+    "rust": {
+      "workspace": "ws-other"
+    }
+  }
+]

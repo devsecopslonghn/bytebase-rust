@@ -1,0 +1,639 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 25,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "wildcard",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "projects/- is not supported"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "projects/- is not supported"
+          },
+          "request": {
+            "parent": "projects/-",
+            "sourceFolder": "dir",
+            "targetFolder": "new"
+          },
+          "resource": "projects/-",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "foreign",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "empty source",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation error: source_folder: must be at least 1 characters",
+        "details": [
+          {
+            "type": "buf.validate.Violations",
+            "value": "CmUSDnN0cmluZy5taW5fbGVuGh1tdXN0IGJlIGF0IGxlYXN0IDEgY2hhcmFjdGVycyoVChMIAhINc291cmNlX2ZvbGRlchgJMh0KDAgOEgZzdHJpbmcYCwoNCAISB21pbl9sZW4YBA",
+            "debug": {
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 2,
+                        "fieldName": "source_folder",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 2,
+                        "fieldName": "min_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.min_len",
+                  "message": "must be at least 1 characters"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "too long",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation error: source_folder: must be at most 256 characters",
+        "details": [
+          {
+            "type": "buf.validate.Violations",
+            "value": "CmYSDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU2IGNoYXJhY3RlcnMqFQoTCAISDXNvdXJjZV9mb2xkZXIYCTIdCgwIDhIGc3RyaW5nGAsKDQgDEgdtYXhfbGVuGAQ",
+            "debug": {
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 2,
+                        "fieldName": "source_folder",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 256 characters"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "long target",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation error: target_folder: must be at most 256 characters",
+        "details": [
+          {
+            "type": "buf.validate.Violations",
+            "value": "CmYSDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU2IGNoYXJhY3RlcnMqFQoTCAMSDXRhcmdldF9mb2xkZXIYCTIdCgwIDhIGc3RyaW5nGAsKDQgDEgdtYXhfbGVuGAQ",
+            "debug": {
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "target_folder",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 256 characters"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "slashes",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "source_folder cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "source_folder cannot be empty"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "///",
+            "targetFolder": "new"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "segment",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid folder \"a//b\": empty path segment"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid folder \"a//b\": empty path segment"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "dir",
+            "targetFolder": "a//b"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "recursive",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "cannot move a folder into itself"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "cannot move a folder into itself"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "dir",
+            "targetFolder": "dir/sub"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "same",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "dir",
+            "targetFolder": "/dir/"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unknown",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "ghost",
+            "targetFolder": "new"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "subtree",
+      "status": 200,
+      "body": {
+        "movedCount": 3
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "/dir/",
+            "targetFolder": "/x/y/"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "movedCount": 3
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unfile",
+      "status": 200,
+      "body": {
+        "movedCount": 3
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "x/y"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "movedCount": 3
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "literal wildcard",
+      "status": 200,
+      "body": {
+        "movedCount": 1
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "a_b%",
+            "targetFolder": "ok"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "movedCount": 1
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "anonymous delete",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "editor",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "name": "projects/alpha/savedQueries/direct"
+          },
+          "resource": "projects/alpha/savedQueries/direct",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "absent",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "name": "projects/alpha/savedQueries/missing"
+          },
+          "resource": "projects/alpha/savedQueries/missing",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "archive",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "name": "projects/archived/savedQueries/archive"
+          },
+          "resource": "projects/archived/savedQueries/archive",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "denied",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "name": "projects/alpha/savedQueries/hidden"
+          },
+          "resource": "projects/alpha/savedQueries/hidden",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "grant without delete",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/grant",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "name": "projects/grant/savedQueries/project"
+          },
+          "resource": "projects/grant/savedQueries/project",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "delete with stars",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/savedQueries/own"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "repeat",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "name": "projects/alpha/savedQueries/own"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "admin",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/savedQueries/parent"
+          },
+          "resource": "projects/alpha/savedQueries/parent",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rollback stars",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to delete saved query: ERROR: fixture (SQLSTATE P0001)"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/DeleteSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to delete saved query: ERROR: fixture (SQLSTATE P0001)"
+          },
+          "request": {
+            "name": "projects/alpha/savedQueries/fail"
+          },
+          "resource": "projects/alpha/savedQueries/fail",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rollback folder",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to move folder: failed to move saved query folder: ERROR: fixture (SQLSTATE P0001)"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/MoveMySavedQueries",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to move folder: failed to move saved query folder: ERROR: fixture (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "sourceFolder": "fail",
+            "targetFolder": "new"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

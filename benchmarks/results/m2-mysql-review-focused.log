@@ -1,0 +1,59 @@
+   Compiling bytebase-rust v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.32s
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/9ff18f56f47c56c7/out/bytebase_rust-9ff18f56f47c56c7)
+
+running 52 tests
+test auth::review_run::tests::failed_run_never_reports_success ... ok
+test auth::review_run::worker::findings::tests::compound_conditions_require_complete_terms ... ok
+test auth::review_run::worker::findings::tests::compound_predicates_keep_ranges_and_merge_by_distinct_statement ... ok
+test auth::review_run::worker::findings::tests::constraint_drops_preserve_each_enabled_rule_and_defer_unknown_index_semantics ... ok
+test auth::review_run::worker::findings::tests::defer_partial_or_ambiguous_sheets ... ok
+test auth::review_run::worker::findings::tests::distinguish_clean_disabled_and_unsupported_conditions ... ok
+test auth::review_run::worker::findings::tests::grouping_preserves_first_occurrence_and_all_codes ... ok
+test auth::review_run::worker::findings::tests::named_indexes_follow_schema_order_before_target_sorting ... ok
+test auth::review_run::worker::findings::tests::negated_postgres_predicates_keep_null_comparison_offsets ... ok
+test auth::review_run::worker::findings::tests::postgres_pattern_review_preserves_dialect_and_whole_statement_guards ... ok
+test auth::review_run::worker::findings::tests::primary_key_review_requires_independent_tables ... ok
+test auth::review_run::worker::findings::tests::repeated_statements_are_distinct_and_move_with_the_sheet ... ok
+test auth::review_run::worker::findings::tests::review_typed_additions_requires_the_whole_sheet ... ok
+test auth::review_run::worker::findings::tests::synchronized_primary_key_replacement_retains_only_the_drop ... ok
+test auth::review_run::worker::findings::tests::typed_preview_anchors_the_whole_statement ... ok
+test auth::review_run::worker::projections::tests::named_key_must_be_free_on_every_target_even_when_dropped ... ok
+test auth::review_run::worker::rules::constraints::tests::different_constraint_types_require_separate_target_groups ... ok
+test auth::review_run::worker::rules::constraints::tests::pg_requires_a_constraint_and_defers_uncertain_dependencies ... ok
+test auth::review_run::worker::rules::tests::keep_dialects_separate ... ok
+test auth::review_run::worker::rules::tests::mixed_postgres_keys_use_declared_scalar_columns ... ok
+test auth::review_run::worker::rules::tests::mysql_sized_primary_key_columns ... ok
+test auth::rollouts::create::pipeline::release::tests::contiguous_files_need_one_range ... ok
+test auth::rollouts::runs::rollback::mysql::tests::backup_interval_uses_statement_starts_and_matches_names ... ok
+test auth::rollouts::runs::rollback::statements::tests::no_partial_or_active_comment ... ok
+test auth::rollouts::runs::rollback::statements::tests::selected_range_honors_quoted_delimiters_and_end_column ... ok
+test auth::rollouts::runs::rollback::tests::lookup_obeys_quoted_path_and_shadowing ... ok
+test auth::rollouts::runs::tests::stage_and_task_wildcards_are_independent ... ok
+test auth::rollouts::scheduler::ha::tests::grace_tracks_only_periodic_failures_and_resets_on_success ... ok
+test auth::rollouts::scheduler::postgres::backup::tests::defer_collisions_and_unclassified_writes ... ok
+test auth::rollouts::scheduler::postgres::backup::tests::preserve_relation_spelling_for_each_copy ... ok
+test auth::rollouts::scheduler::postgres::create::tests::only_reconstructed_postgres_database_sheets_are_admitted ... ok
+test auth::rollouts::scheduler::postgres::execute::literal_defaults::constants_preserve_command_boundaries ... ok
+test auth::rollouts::scheduler::postgres::execute::literal_defaults::table_comments_require_whole_commands ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::already_committed_prefix_cannot_be_retried ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::attach_keys_only_to_proven_new_columns ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::composite_keys_only_use_supported_members ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::directives_preserve_sheet_offsets ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::explicit_read_uncommitted_keeps_original_range ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::insert_backup_checks_each_command ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::integer_type_changes_keep_the_whole_sheet_boundary ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::literal_lists_are_bounded_by_the_statement ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::mixed_schema_changes_require_a_complete_supported_sheet ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::negation_preserves_complete_postgres_terms ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::predicates_do_not_expand_assignments_or_allow_partial_sheets ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::quoted_identifiers_and_fixed_point_values ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::quoted_preview_create_preserves_public_schema_boundaries ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::replace_only_explicit_keys_on_fresh_tables ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::text_changes_require_literal_patterns_and_an_entire_sheet ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::text_commands_preserve_byte_ranges_and_retry_boundaries ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::transactional_btree_indexes_require_complete_sheets ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::unique_constraints_require_direct_column_lists ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::validate_all_commands_before_claiming ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 87 filtered out; finished in 0.42s

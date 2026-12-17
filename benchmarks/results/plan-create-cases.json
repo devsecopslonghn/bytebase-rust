@@ -1,0 +1,2975 @@
+{
+  "summary": {
+    "sql_target": "AVAILABLE with worker claims held",
+    "contention": [
+      [
+        110,
+        111
+      ],
+      [
+        110,
+        111
+      ]
+    ],
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "create",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/101",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/101",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "first",
+                "createDatabaseConfig": {
+                  "target": "instances/local",
+                  "database": "demo",
+                  "characterSet": "UTF8"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        101,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/102",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/102",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "first",
+                "createDatabaseConfig": {
+                  "target": "instances/local",
+                  "database": "demo",
+                  "characterSet": "UTF8"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        102,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scoped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/103",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "projects/alpha/instances/scoped",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "projects/alpha/instances/scoped",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/103",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "first",
+                "createDatabaseConfig": {
+                  "target": "projects/alpha/instances/scoped",
+                  "database": "demo",
+                  "characterSet": "UTF8"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        103,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "projects/alpha/instances/scoped",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "allow missing",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/104",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/999",
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/plans/999",
+          "response": {
+            "name": "projects/alpha/plans/104",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "first",
+                "createDatabaseConfig": {
+                  "target": "instances/local",
+                  "database": "demo",
+                  "characterSet": "UTF8"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        104,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/105",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ],
+          "creator": "users/b@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/b@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/105",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "first",
+                "createDatabaseConfig": {
+                  "target": "instances/local",
+                  "database": "demo",
+                  "characterSet": "UTF8"
+                }
+              }
+            ],
+            "creator": "users/b@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.PlanService/CreatePlan\", user does not have permission \"bb.plans.create\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiMvYnl0ZWJhc2UudjEuUGxhblNlcnZpY2UvQ3JlYXRlUGxhbhIPYmIucGxhbnMuY3JlYXRlGg9wcm9qZWN0cy9oaWRkZW4",
+              "debug": {
+                "method": "/bytebase.v1.PlanService/CreatePlan",
+                "requiredPermissions": [
+                  "bb.plans.create"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "enforced title",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "project \"projects/alpha\" requires a manual plan title (enforce_issue_title is enabled)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "project \"projects/alpha\" requires a manual plan title (enforce_issue_title is enabled)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": " ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "title limit",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: plan.title: must be at most 200 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmoSDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjAwIGNoYXJhY3RlcnMqGQoKCAISBHBsYW4YCwoLCAUSBXRpdGxlGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "plan",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 5,
+                          "fieldName": "title",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 200 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: the plan has zero spec"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: the plan has zero spec"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: spec id cannot be empty"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: spec id cannot be empty"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repeated",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: found duplicate spec id first"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: found duplicate spec id first"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                },
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unknown",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: invalid spec type"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: invalid spec type"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "missing"
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mixed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: plan contains multiple types of spec configurations (2), but each plan must contain only one type"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: plan contains multiple types of spec configurations (2), but each plan must contain only one type"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                },
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "multiple create",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: plan contains targets on multiple instances, but only one instance is allowed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: plan contains targets on multiple instances, but only one instance is allowed"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                },
+                {
+                  "id": "second",
+                  "createDatabaseConfig": {
+                    "target": "instances/local",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        105,
+        "Example",
+        "demo",
+        "b@example.com",
+        "b@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty target",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/106",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/106",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "first",
+                "createDatabaseConfig": {
+                  "database": "demo",
+                  "characterSet": "UTF8"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        106,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unscoped",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: not_found: instance \"instances/scoped\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: not_found: instance \"instances/scoped\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/scoped",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        106,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wrong project",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: instance \"projects/hidden/instances/scoped\" (project \"hidden\") does not belong to plan project \"alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: instance \"projects/hidden/instances/scoped\" (project \"hidden\") does not belong to plan project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "projects/hidden/instances/scoped",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        106,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "invalid instance",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: invalid_argument: invalid instance name \"bad\": invalid instance name \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: invalid_argument: invalid instance name \"bad\": invalid instance name \"bad\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "bad",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        106,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missing instance",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: not_found: instance \"instances/missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: not_found: instance \"instances/missing\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/missing",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        106,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deleted instance",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: not_found: instance \"instances/gone\" has been deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: not_found: instance \"instances/gone\" has been deleted"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "first",
+                  "createDatabaseConfig": {
+                    "target": "instances/gone",
+                    "database": "demo",
+                    "characterSet": "UTF8"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        106,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "first",
+              "createDatabaseConfig": {
+                "database": "demo",
+                "characterSet": "UTF8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty change",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/107",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/107",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {}
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        107,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "release",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/108",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/local/databases/demo"
+                ],
+                "release": "projects/alpha/releases/test"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/local/databases/demo"
+                    ],
+                    "release": "projects/alpha/releases/test"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/108",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/demo"
+                  ],
+                  "release": "projects/alpha/releases/test"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        108,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test",
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missing release",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: release test2 not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: release test2 not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "release": "projects/alpha/releases/test2"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        108,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test",
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "foreign release",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: release \"projects/hidden/releases/test\" (project \"hidden\") does not belong to plan project \"alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: release \"projects/hidden/releases/test\" (project \"hidden\") does not belong to plan project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "release": "projects/hidden/releases/test"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        108,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test",
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bad release",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: invalid release name \"missing\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: invalid release name \"missing\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "release": "missing"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        108,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test",
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two releases",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: plan contains multiple change database configs with release, but only one is allowed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: plan contains multiple change database configs with release, but only one is allowed"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "release": "projects/alpha/releases/test"
+                  }
+                },
+                {
+                  "id": "two",
+                  "changeDatabaseConfig": {
+                    "release": "projects/alpha/releases/test"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        108,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test",
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mixed source",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: plan contains both release and sheet based change database configs, but each plan must use only one approach"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: plan contains both release and sheet based change database configs, but each plan must use only one approach"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "sheet": "projects/alpha/sheets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "release": "projects/alpha/releases/test"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        108,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test",
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missing sheet",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: not_found: sheet \"projects/alpha/sheets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: not_found: sheet \"projects/alpha/sheets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "sheet": "projects/alpha/sheets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        108,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test",
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "other project sheet only",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: not_found: sheet \"projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: not_found: sheet \"projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "sheet": "projects/alpha/sheets/E004EBD5B5532A4B85984A62F8AD48A81AA3460C1CA07701F386135D72CDECF5"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        108,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test",
+                "targets": [
+                  "instances/local/databases/demo"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "canonical sheet",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/109",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "sheet": "projects/alpha/sheets/E004EBD5B5532A4B85984A62F8AD48A81AA3460C1CA07701F386135D72CDECF5"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/109",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        109,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bad target",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: invalid target bad"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: invalid target bad"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "bad"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        109,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missing database",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: not_found: database \"instances/local/databases/demo2\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: not_found: database \"instances/local/databases/demo2\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/local/databases/demo2"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        109,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wrong database",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: invalid_argument: database \"instances/local/databases/other\" (project \"hidden\") does not belong to plan project \"alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: invalid_argument: database \"instances/local/databases/other\" (project \"hidden\") does not belong to plan project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/local/databases/other"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        109,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mixed target",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: found databaseTarget and databaseGroupTarget, expect only one kind"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: found databaseTarget and databaseGroupTarget, expect only one kind"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/local/databases/demo",
+                      "projects/alpha/databaseGroups/test"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        109,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mixed specs",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: plan contains both database group and databases, but only one is allowed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: plan contains both database group and databases, but only one is allowed"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/local/databases/demo"
+                    ]
+                  }
+                },
+                {
+                  "id": "two",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "projects/alpha/databaseGroups/test"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        109,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "multiple groups",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: plan contains multiple database groups, but only one is allowed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: plan contains multiple database groups, but only one is allowed"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "projects/alpha/databaseGroups/test",
+                      "projects/alpha/databaseGroups/test2"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        109,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missing group",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to validate plan specs: internal: failed to get database group \"projects/alpha/databaseGroups/test\": not_found: database group \"test\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate plan specs: internal: failed to get database group \"projects/alpha/databaseGroups/test\": not_found: database group \"test\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "projects/alpha/databaseGroups/test"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        109,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "direct SQL target",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/112",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/local/databases/demo"
+                ],
+                "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/local/databases/demo"
+                    ],
+                    "sheet": "projects/alpha/sheets/E004EBD5B5532A4B85984A62F8AD48A81AA3460C1CA07701F386135D72CDECF5"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/112",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/demo"
+                  ],
+                  "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        112,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/local/databases/demo"
+                ],
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ],
+      "queue": [
+        101,
+        "AVAILABLE",
+        {}
+      ]
+    },
+    {
+      "name": "empty group",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/113",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "projects/alpha/databaseGroups/test"
+                ],
+                "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "projects/alpha/databaseGroups/test"
+                    ],
+                    "sheet": "projects/alpha/sheets/E004EBD5B5532A4B85984A62F8AD48A81AA3460C1CA07701F386135D72CDECF5"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/113",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "projects/alpha/databaseGroups/test"
+                  ],
+                  "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        113,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "projects/alpha/databaseGroups/test"
+                ],
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "matched group",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/114",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "projects/alpha/databaseGroups/test"
+                ],
+                "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "projects/alpha/databaseGroups/test"
+                    ],
+                    "sheet": "projects/alpha/sheets/E004EBD5B5532A4B85984A62F8AD48A81AA3460C1CA07701F386135D72CDECF5"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/114",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "projects/alpha/databaseGroups/test"
+                  ],
+                  "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        114,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "projects/alpha/databaseGroups/test"
+                ],
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreatePlan"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreatePlan"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreatePlan"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreatePlan"
+    }
+  ]
+}

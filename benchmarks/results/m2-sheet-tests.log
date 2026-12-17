@@ -1,0 +1,468 @@
+   Compiling bytebase-rust v0.1.0 (/home/longhn0710/workspace/bytebase-rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.34s
+     Running unittests src/lib.rs (target/debug/build/bytebase-cel/3bac2b562b9de1d8/out/bytebase_cel-3bac2b562b9de1d8)
+
+running 331 tests
+test checker::check::tests::test_arity_error_method_extra_args ... ok
+test checker::check::tests::test_arity_error_contains_no_args ... ok
+test ast::tests::test_ast_is_checked ... ok
+test ast::tests::test_ast_result_type ... ok
+test ast::tests::test_ast_to_cel_string ... ok
+test ast::tests::test_ast_to_cel_string_complex ... ok
+test checker::check::tests::test_binary_add_int ... ok
+test checker::check::tests::test_arity_error_size_standalone_no_args ... ok
+test checker::check::tests::test_comparison ... ok
+test checker::check::tests::test_defined_variable ... ok
+test checker::check::tests::test_empty_list ... ok
+test checker::check::tests::test_has_map_field ... ok
+test checker::check::tests::test_has_dyn_field ... ok
+test checker::check::tests::test_has_undefined_field ... ok
+test checker::check::tests::test_has_valid_field ... ok
+test checker::check::tests::test_map_literal ... ok
+test checker::check::tests::test_method_call ... ok
+test checker::check::tests::test_operator_type_mismatch_unchanged ... ok
+test checker::check::tests::test_list_literal ... ok
+test checker::check::tests::test_size_method ... ok
+test checker::check::tests::test_reference_recording ... ok
+test checker::check::tests::test_ternary ... ok
+test checker::errors::tests::test_no_matching_overload ... ok
+test checker::errors::tests::test_type_mismatch ... ok
+test checker::check::tests::test_type_mismatch_addition ... ok
+test checker::check::tests::test_type_mismatch_still_reported_for_correct_arity ... ok
+test checker::errors::tests::test_undeclared_reference ... ok
+test checker::check::tests::test_undefined_variable ... ok
+test checker::errors::tests::test_undefined_field ... ok
+test checker::overload::tests::test_finalize_type ... ok
+test checker::overload::tests::test_dyn_compatible ... ok
+test checker::overload::tests::test_resolve_no_match_arity ... ok
+test checker::overload::tests::test_resolve_generic_overload ... ok
+test checker::overload::tests::test_resolve_method_overload ... ok
+test checker::check::tests::test_literal_types ... ok
+test checker::overload::tests::test_resolve_no_match_call_style ... ok
+test checker::overload::tests::test_resolve_no_match_type_mismatch ... ok
+test checker::overload::tests::test_resolve_simple_overload ... ok
+test checker::overload::tests::test_substitute_type ... ok
+test checker::scope::tests::test_scope_add_and_get ... ok
+test checker::scope::tests::test_scope_stack_cannot_pop_last ... ok
+test checker::scope::tests::test_scope_stack_nested ... ok
+test checker::scope::tests::test_scope_stack_resolve ... ok
+test checker::scope::tests::test_scope_stack_shadowing ... ok
+test checker::standard_library::tests::test_add_operator ... ok
+test checker::standard_library::tests::test_comparison_operators ... ok
+test checker::standard_library::tests::test_contains_is_method_only ... ok
+test checker::standard_library::tests::test_logical_operators ... ok
+test checker::standard_library::tests::test_size_has_both_standalone_and_method ... ok
+test checker::standard_library::tests::test_standard_library_loads ... ok
+test checker::standard_library::tests::test_timestamp_accessors ... ok
+test checker::standard_library::tests::test_type_conversions ... ok
+test env::tests::test_abbrev_error_display ... ok
+test env::tests::test_abbreviations_add ... ok
+test env::tests::test_abbreviations_conflict ... ok
+test env::tests::test_abbreviations_empty_name ... ok
+test env::tests::test_abbreviations_from_qualified_names ... ok
+test env::tests::test_abbreviations_idempotent ... ok
+test env::tests::test_abbreviations_multiple ... ok
+test env::tests::test_abbreviations_new ... ok
+test env::tests::test_abbreviations_resolve_nonexistent ... ok
+test env::tests::test_abbreviations_trailing_dot ... ok
+test env::tests::test_abbreviations_unqualified_name ... ok
+test env::tests::test_add_function ... ok
+test env::tests::test_check ... ok
+test env::tests::test_compile_parse_error ... ok
+test env::tests::test_check_undefined_variable ... ok
+test env::tests::test_container ... ok
+test env::tests::test_compile_success ... ok
+test env::tests::test_env_with_abbreviations ... ok
+test env::tests::test_cel_bind_macro ... ok
+test env::tests::test_encoders_extension_base64 ... ok
+test env::tests::test_math_extension_abs ... ok
+test env::tests::test_methods_for_type_list ... ok
+test env::tests::test_new_env ... ok
+test env::tests::test_math_extension_bit_operations ... ok
+test env::tests::test_methods_for_type_string ... ok
+test env::tests::test_math_extension_least ... ok
+test env::tests::test_parse ... ok
+test env::tests::test_standalone_functions ... ok
+test env::tests::test_math_extension_greatest ... ok
+test env::tests::test_string_extension_char_at ... ok
+test env::tests::test_optionals_extension_of_and_none ... ok
+test env::tests::test_optionals_extension_methods ... ok
+test env::tests::test_string_extension_index_of ... ok
+test env::tests::test_with_standard_library ... ok
+test env::tests::test_with_extension ... ok
+test eval::activation::tests::test_activation_insert_without_suffix ... ok
+test env::tests::test_with_all_extensions ... ok
+test env::tests::test_string_extension_split ... ok
+test env::tests::test_with_variable ... ok
+test env::tests::test_string_extension_join ... ok
+test eval::activation::tests::test_hierarchical_activation ... ok
+test eval::activation::tests::test_empty_activation ... ok
+test env::tests::test_string_extension_substring ... ok
+test eval::activation::tests::test_map_activation ... ok
+test eval::evaluator::tests::test_division_by_zero ... ok
+test eval::evaluator::tests::test_arithmetic ... ok
+test eval::evaluator::tests::test_comparison ... ok
+test eval::evaluator::tests::test_list_operations ... ok
+test eval::evaluator::tests::test_literals ... ok
+test eval::evaluator::tests::test_logical ... ok
+test eval::evaluator::tests::test_map_operations ... ok
+test eval::evaluator::tests::test_overflow ... ok
+test eval::evaluator::tests::test_short_circuit ... ok
+test eval::evaluator::tests::test_member_call_still_works ... ok
+test eval::evaluator::tests::test_string_operations ... ok
+test eval::evaluator::tests::test_namespaced_function_strings_quote ... ok
+test eval::functions::tests::test_function_find_overload ... ok
+test eval::evaluator::tests::test_ternary ... ok
+test eval::evaluator::tests::test_namespaced_function_strings_quote_escape ... ok
+test eval::evaluator::tests::test_variables ... ok
+test eval::functions::tests::test_overload_call ... ok
+test eval::functions::tests::test_registry ... ok
+test eval::functions::tests::test_registry_merge ... ok
+test eval::evaluator::tests::test_type_conversions ... ok
+test eval::time::tests::test_day_of_week ... ok
+test eval::program::tests::test_eval_literal ... ok
+test eval::time::tests::test_format_duration ... ok
+test eval::program::tests::test_eval_with_variables ... ok
+test eval::program::tests::test_reuse_program ... ok
+test eval::time::tests::test_format_timestamp ... ok
+test eval::time::tests::test_parse_duration_compound ... ok
+test eval::time::tests::test_format_duration_with_nanos ... ok
+test eval::time::tests::test_format_timestamp_with_nanos ... ok
+test eval::time::tests::test_parse_duration_fractional ... ok
+test eval::time::tests::test_parse_duration_hours ... ok
+test eval::time::tests::test_parse_duration_milliseconds ... ok
+test eval::time::tests::test_parse_duration_negative ... ok
+test eval::time::tests::test_parse_duration_seconds ... ok
+test eval::time::tests::test_parse_timestamp_basic ... ok
+test eval::time::tests::test_parse_timestamp_with_nanos ... ok
+test eval::time::tests::test_parse_timezone_iana ... ok
+test eval::time::tests::test_parse_timezone_offset ... ok
+test eval::time::tests::test_parse_timestamp_with_offset ... ok
+test eval::time::tests::test_parse_timezone_offset_no_sign ... ok
+test eval::time::tests::test_timestamp_component_extract ... ok
+test eval::value::tests::test_cel_type ... ok
+test eval::value::tests::test_cel_value_to_value ... ok
+test eval::value::tests::test_display ... ok
+test eval::value::tests::test_duration_nanos ... ok
+test eval::value::tests::test_enum_numeric_comparison ... ok
+test eval::value::tests::test_enum_numeric_equality ... ok
+test eval::value::tests::test_from_collections ... ok
+test eval::value::tests::test_from_integer_widening ... ok
+test eval::value::tests::test_from_option ... ok
+test eval::value::tests::test_from_option_in_map ... ok
+test eval::value::tests::test_from_primitives ... ok
+test eval::value::tests::test_map_key_from ... ok
+test eval::value::tests::test_map_key_from_i32_u32 ... ok
+test eval::value::tests::test_map_operations ... ok
+test eval::value::tests::test_optional_value ... ok
+test eval::value::tests::test_try_from_duration ... ok
+test eval::value::tests::test_timestamp_comparison ... ok
+test eval::value::tests::test_try_from_error ... ok
+test eval::value::tests::test_try_from_eval_error ... ok
+test eval::value::tests::test_try_from_list ... ok
+test eval::value::tests::test_try_from_map ... ok
+test eval::value::tests::test_try_from_optional ... ok
+test eval::value::tests::test_try_from_success ... ok
+test eval::value::tests::test_value_comparison ... ok
+test eval::value::tests::test_try_from_timestamp ... ok
+test eval::value::tests::test_value_equality ... ok
+test eval::value::tests::test_value_from_option_cel_optional ... ok
+test ext::encoders_ext::tests::test_base64_decode ... ok
+test ext::encoders_ext::tests::test_all_functions_are_standalone ... ok
+test ext::encoders_ext::tests::test_base64_decode_impl ... ok
+test eval::value::tests::test_value_map_ergonomic ... ok
+test ext::encoders_ext::tests::test_base64_encode ... ok
+test ext::encoders_ext::tests::test_base64_encode_impl ... ok
+test ext::encoders_ext::tests::test_base64_roundtrip ... ok
+test ext::encoders_ext::tests::test_encoders_extension_has_functions ... ok
+test ext::math_ext::tests::test_abs_overflow ... ok
+test ext::math_ext::tests::test_bit_operations ... ok
+test ext::math_ext::tests::test_all_functions_are_standalone ... ok
+test ext::math_ext::tests::test_bitshift_negative ... ok
+test ext::math_ext::tests::test_ceil_impl ... ok
+test ext::math_ext::tests::test_floor_impl ... ok
+test ext::math_ext::tests::test_greatest_basic ... ok
+test ext::math_ext::tests::test_greatest_empty_list ... ok
+test ext::math_ext::tests::test_greatest_mixed_types ... ok
+test ext::math_ext::tests::test_least_basic ... ok
+test ext::math_ext::tests::test_math_extension_has_functions ... ok
+test ext::optionals_ext::tests::test_all_global_functions_are_standalone ... ok
+test ext::math_ext::tests::test_math_abs_overloads ... ok
+test ext::math_ext::tests::test_math_greatest_overloads ... ok
+test ext::math_ext::tests::test_round_half_away_from_zero ... ok
+test ext::optionals_ext::tests::test_all_methods_are_members ... ok
+test ext::optionals_ext::tests::test_optional_none ... ok
+test ext::optionals_ext::tests::test_optional_of ... ok
+test ext::optionals_ext::tests::test_optionals_extension_has_functions ... ok
+test ext::optionals_ext::tests::test_or ... ok
+test ext::optionals_ext::tests::test_or_value ... ok
+test ext::optionals_ext::tests::test_value ... ok
+test ext::string_ext::tests::test_char_at ... ok
+test ext::optionals_ext::tests::test_has_value ... ok
+test ext::string_ext::tests::test_char_at_impl ... ok
+test ext::string_ext::tests::test_format_float ... ok
+test ext::string_ext::tests::test_format_hex_on_strings ... ok
+test ext::string_ext::tests::test_format_basic ... ok
+test ext::string_ext::tests::test_format_scientific ... ok
+test ext::string_ext::tests::test_index_of_overloads ... ok
+test ext::string_ext::tests::test_join_impl ... ok
+test ext::string_ext::tests::test_join_is_member_on_list ... ok
+test ext::string_ext::tests::test_index_of_impl ... ok
+test ext::string_ext::tests::test_lower_ascii_impl ... ok
+test ext::string_ext::tests::test_replace_impl ... ok
+test ext::string_ext::tests::test_reverse_impl ... ok
+test ext::string_ext::tests::test_split_impl ... ok
+test ext::string_ext::tests::test_string_extension_count ... ok
+test ext::string_ext::tests::test_strings_quote_impl ... ok
+test ext::string_ext::tests::test_strings_quote_is_standalone ... ok
+test ext::string_ext::tests::test_substring_impl ... ok
+test ext::string_ext::tests::test_trim_impl ... ok
+test ext::string_ext::tests::test_last_index_of_impl ... ok
+test ext::string_ext::tests::test_upper_ascii_impl ... ok
+test parser::lexer::tests::lex_bytes ... ok
+test parser::lexer::tests::lex_delimiters ... ok
+test parser::lexer::tests::lex_expression ... ok
+test parser::lexer::tests::lex_floats ... ok
+test parser::lexer::tests::lex_identifiers ... ok
+test parser::lexer::tests::lex_integer_overflow ... ok
+test parser::lexer::tests::lex_integers ... ok
+test parser::lexer::tests::lex_keywords ... ok
+test parser::lexer::tests::lex_octal_escapes ... ok
+test parser::lexer::tests::lex_operators ... ok
+test parser::lexer::tests::lex_raw_strings ... ok
+test parser::lexer::tests::lex_reserved_words ... ok
+test parser::lexer::tests::lex_strings ... ok
+test parser::lexer::tests::lex_triple_strings ... ok
+test parser::lexer::tests::lex_unicode_escapes ... ok
+test parser::lexer::tests::lex_unsigned_integers ... ok
+test parser::lexer::tests::lex_with_comments ... ok
+test parser::macros::tests::test_arg_count_exact ... ok
+test parser::macros::tests::test_arg_count_vararg ... ok
+test parser::macros::tests::test_macro_key ... ok
+test parser::macros::tests::test_cel_bind_macro_registered ... ok
+test parser::macros::tests::test_opt_flat_map_macro_registered ... ok
+test parser::macros::tests::test_proto_ext_error_non_qualified ... ok
+test parser::macros::tests::test_opt_map_macro_registered ... ok
+test parser::macros::tests::test_proto_get_ext_expansion ... ok
+test parser::macros::tests::test_proto_has_ext_expansion ... ok
+test parser::macros::tests::test_proto_get_ext_macro_registered ... ok
+test parser::macros::tests::test_proto_has_ext_macro_registered ... ok
+test parser::macros::tests::test_registry_contains ... ok
+test parser::macros::tests::test_registry_contains_opt_macros ... ok
+test parser::macros::tests::test_registry_lookup_exact ... ok
+test parser::macros::tests::test_registry_standard ... ok
+test parser::macros::tests::test_validate_qualified_identifier ... ok
+test parser::macros::tests::test_registry_lookup_vararg ... ok
+test parser::parse::tests::exists_2arg_still_works ... ok
+test parser::parse::tests::expand_all_3arg ... ok
+test parser::parse::tests::expand_exists_3arg ... ok
+test parser::parse::tests::expand_exists_one_3arg ... ok
+test parser::parse::tests::expand_transform_list_3arg ... ok
+test parser::parse::tests::expand_transform_list_4arg ... ok
+test parser::parse::tests::expand_transform_map_3arg ... ok
+test parser::parse::tests::ids_are_depth_first ... ok
+test parser::parse::tests::ids_are_unique_in_expression ... ok
+test parser::parse::tests::expand_transform_map_4arg ... ok
+test parser::parse::tests::ids_reset_per_parse ... ok
+test parser::parse::tests::ids_start_at_one ... ok
+test parser::parse::tests::macro_has_non_field_arg_gives_expansion_error ... ok
+test parser::parse::tests::macro_filter_too_many_args_gives_arity_error ... ok
+test parser::parse::tests::macro_all_zero_args_gives_arity_error ... ok
+test parser::parse::tests::macro_has_too_many_args_gives_arity_error ... ok
+test parser::parse::tests::macro_has_zero_args_gives_arity_error ... ok
+test parser::parse::tests::macro_errors_do_not_produce_undeclared_reference ... ok
+test parser::parse::tests::parse_associativity ... ok
+test parser::parse::tests::parse_binary_ops ... ok
+test parser::parse::tests::parse_call ... ok
+test parser::parse::tests::parse_chained_member_access ... ok
+test parser::parse::tests::parse_identifier ... ok
+test parser::parse::tests::parse_index ... ok
+test parser::parse::tests::parse_list ... ok
+test parser::parse::tests::parse_member_access ... ok
+test parser::parse::tests::parse_map ... ok
+test parser::parse::tests::parse_literals ... ok
+test parser::parse::tests::parse_unary ... ok
+test parser::parse::tests::parse_precedence ... ok
+test parser::parse::tests::parse_ternary ... ok
+test parser::parse::tests::parse_with_custom_macros ... ok
+test types::decls::tests::test_overload_decl_function ... ok
+test types::decls::tests::test_function_decl ... ok
+test parser::parse::tests::wrong_arg_count_returns_error ... ok
+test types::decls::tests::test_overload_decl_method ... ok
+test parser::parse::tests::parse_with_no_macros ... ok
+test types::decls::tests::test_variable_decl ... ok
+test types::proto::tests::test_regular_message_type ... ok
+test types::proto::tests::test_well_known_type_mapping ... ok
+test types::tests::abstract_type_display ... ok
+test types::tests::as_str_backwards_compat ... ok
+test types::tests::assignability_dyn ... ok
+test types::tests::assignability_list ... ok
+test types::tests::assignability_map ... ok
+test types::tests::assignability_same_type ... ok
+test types::tests::equality ... ok
+test types::tests::function_type_display ... ok
+test types::tests::hash_consistency ... ok
+test types::tests::is_collection ... ok
+test types::tests::is_numeric ... ok
+test types::tests::is_primitive ... ok
+test types::tests::list_elem ... ok
+test types::tests::list_type_display ... ok
+test types::tests::map_type_display ... ok
+test types::tests::map_types ... ok
+test types::tests::nested_type_display ... ok
+test types::tests::type_of_display ... ok
+test types::tests::primitive_types_display ... ok
+test types::tests::type_param_does_not_match_arbitrary_types ... ok
+test types::tests::type_param_unification_in_list ... ok
+test types::tests::type_param_unification_works ... ok
+test types::tests::type_var_assignable_from_anything ... ok
+test types::tests::type_var_display ... ok
+test types::tests::unification_context_binds_and_resolves ... ok
+test types::tests::unification_context_resolves_nested ... ok
+test types::tests::wrapper_bidirectional_assignability ... ok
+test unparser::tests::test_complex_expression ... ok
+test unparser::tests::test_has_macro ... ok
+test unparser::tests::test_collections ... ok
+test unparser::tests::test_function_calls ... ok
+test unparser::tests::test_identifiers ... ok
+test unparser::tests::test_index_access ... ok
+test unparser::tests::test_binary ... ok
+test unparser::tests::test_literals ... ok
+test unparser::tests::test_method_calls ... ok
+test unparser::tests::test_precedence ... ok
+test unparser::tests::test_member_access ... ok
+test unparser::tests::test_ternary ... ok
+test unparser::tests::test_unary ... ok
+test unparser::tests::test_string_escaping ... ok
+
+test result: ok. 331 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/f0dfed37996dbdcc/out/bytebase_rust-f0dfed37996dbdcc)
+
+running 22 tests
+test auth::discovery::tests::separate_ttls_and_lru_limits ... ok
+test auth::ldap::tests::protocol_defaults_and_overrides ... ok
+test auth::oidc::tests::required_claims ... ok
+test auth::service::loopback_server ... ignored, started by loopback integration fixtures
+test auth::oidc::tests::subject_binding ... ok
+test auth::wif::tests::github_repository_and_ref_must_both_match ... ok
+test auth::wif::tests::legacy_broad_patterns_cannot_match ... ok
+test auth::wif_keys::cached_exchange_server ... ignored, launched by benchmarks/verify_exchange_cached.py with disposable PostgreSQL
+test auth::wif_keys::tests::discovery_aliases_share_keys_without_extending_lifetime ... ok
+test auth::wif_keys::tests::reject_bad_destinations_before_fetch ... ok
+test auth::wif_keys::tests::retry_invalid_sets_and_keep_usable_keys ... ok
+test sharepoint::graph::fixture::compare ... ignored, requires benchmarks/verify_sharepoint_graph.py loopback fixture
+test auth::signup::tests::password_rules_in_source_order ... ok
+test store::pagination::tests::malformed_base64_offsets_match_go ... ok
+test store::pagination::tests::new_size_wins_and_snapshot_bound_survives ... ok
+test auth::gateway_json::tests::duplicate_alias_retains_source_position ... ok
+test auth::gateway_json::tests::empty_message_rejects_first_extra_key ... ok
+test auth::gateway_json::tests::pending_timestamp_accepts_both_rest_names_and_preserves_microseconds ... ok
+test store::projects::tests::workspace_and_labels_remain_parameters ... ok
+test auth::validation::tests::pinned_login_limits ... ok
+test store::projects::tests::nested_filter_stays_within_parser_limits ... ok
+test sharepoint::graph::fixture::credentials_are_scoped_and_rotation_replaces_the_client ... ok
+
+test result: ok. 19 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running unittests src/main.rs (target/debug/build/bytebase-rust/59bc8013cdbb5219/out/bytebase_rust-59bc8013cdbb5219)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/auth_headers.rs (target/debug/build/bytebase-rust/93c3a118cae2fbc9/out/auth_headers-93c3a118cae2fbc9)
+
+running 2 tests
+test authorization_has_priority_and_malformed_header_does_not_fall_back ... ok
+test source_cookie_helpers_have_different_quoting_and_first_match_rules ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/iam_condition.rs (target/debug/build/bytebase-rust/e9c61bf627159952/out/iam_condition-e9c61bf627159952)
+
+running 1 test
+test residual_unknowns_and_runtime_errors_keep_distinct_source_outcomes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/metadata_json.rs (target/debug/build/bytebase-rust/5b768ba76e0e7531/out/metadata_json-5b768ba76e0e7531)
+
+running 2 tests
+test go_protojson_alias_duplicates_are_rejected_even_when_null ... ok
+test metadata_json_uses_proto_aliases_timestamps_and_unknown_field_rules ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mfa_credentials.rs (target/debug/build/bytebase-rust/075291124b049a17/out/mfa_credentials-075291124b049a17)
+
+running 2 tests
+test historical_base32_padding_cannot_join_independent_secrets ... ok
+test otp_matches_rfc_sha1_and_source_neighbor_steps ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/password_credentials.rs (target/debug/build/bytebase-rust/e01d696b7cfcf796/out/password_credentials-e01d696b7cfcf796)
+
+running 2 tests
+test email_identity_matches_go_simple_case_mapping_and_invalid_syntax_is_rejected ... ok
+test source_hash_parsing_keeps_historical_markers_without_accepting_newer_versions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/session_policy.rs (target/debug/build/bytebase-rust/45a08f69cafd9aa5/out/session_policy-45a08f69cafd9aa5)
+
+running 2 tests
+test public_key_configuration_rejects_non_key_input ... ok
+test pinned_trust_keys_never_grant_on_unverified_claims ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tokens.rs (target/debug/build/bytebase-rust/4f3003a133194be5/out/tokens-4f3003a133194be5)
+
+running 2 tests
+test access_expiration_boundary_and_refresh_extraction_are_distinct ... ok
+test mcp_minting_keeps_resource_scope_and_general_api_refuses_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bytebase_cel
+
+running 29 tests
+test crates/bytebase-cel/src/ast.rs - ast (line 29) ... ignored
+test crates/bytebase-cel/src/ast.rs - ast::Ast::to_cel_string (line 145) ... ok
+test crates/bytebase-cel/src/env.rs - env::Abbreviations::with_abbreviation (line 83) ... ok
+test crates/bytebase-cel/src/env.rs - env::Abbreviations::from_qualified_names (line 126) ... ok
+test crates/bytebase-cel/src/env.rs - env::Abbreviations (line 55) ... ok
+test crates/bytebase-cel/src/ast.rs - ast (line 10) ... ok
+test crates/bytebase-cel/src/env.rs - env::Env (line 227) ... ok
+test crates/bytebase-cel/src/env.rs - env::Env::parse_only (line 603) ... ok
+test crates/bytebase-cel/src/env.rs - env::Env::compile (line 568) ... ok
+test crates/bytebase-cel/src/env.rs - env::Env::with_all_extensions (line 449) ... ok
+test crates/bytebase-cel/src/env.rs - env::Env::program (line 630) ... ok
+test crates/bytebase-cel/src/env.rs - env::Env::with_extension (line 425) ... ok
+test crates/bytebase-cel/src/env.rs - env::Env::with_abbreviations (line 384) ... ok
+test crates/bytebase-cel/src/env.rs - env::Env::with_variable (line 307) ... ok
+test crates/bytebase-cel/src/eval/value.rs - eval::value (line 11) ... ok
+test crates/bytebase-cel/src/ext/mod.rs - ext (line 16) ... ignored
+test crates/bytebase-cel/src/eval/value.rs - eval::value::Value::list (line 668) ... ok
+test crates/bytebase-cel/src/eval/value.rs - eval::value::Value::from_option (line 719) ... ok
+test crates/bytebase-cel/src/eval/mod.rs - eval (line 14) ... ok
+test crates/bytebase-cel/src/eval/value.rs - eval::value (line 34) ... ok
+test crates/bytebase-cel/src/lib.rs - (line 9) ... ok
+test crates/bytebase-cel/src/eval/value.rs - eval::value::Value::map (line 639) ... ok
+test crates/bytebase-cel/src/types/mod.rs - types::CelType::function (line 229) ... ok
+test crates/bytebase-cel/src/types/mod.rs - types::CelType::list (line 168) ... ok
+test crates/bytebase-cel/src/types/mod.rs - types::CelType::map (line 180) ... ok
+test crates/bytebase-cel/src/types/mod.rs - types::CelType::message (line 204) ... ok
+test crates/bytebase-cel/src/types/mod.rs - types::CelType::optional (line 259) ... ok
+test crates/bytebase-cel/src/types/mod.rs - types::CelType::type_of (line 192) ... ok
+test crates/bytebase-cel/src/unparser.rs - unparser (line 10) ... ok
+
+test result: ok. 27 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+   Doc-tests bytebase_rust
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

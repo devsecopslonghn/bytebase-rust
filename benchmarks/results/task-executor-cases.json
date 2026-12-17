@@ -1,0 +1,827 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 51,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "state": {
+    "POSTGRES": {
+      "runs": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          {
+            "detail": "failed to ensure baseline changelog: failed to sync database schema for baseline: admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          2,
+          "FAILED",
+          {
+            "detail": "sheet not found: FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          3,
+          "FAILED",
+          {
+            "detail": "release gone not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          4,
+          "FAILED",
+          {
+            "detail": "release unknown not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          5,
+          "CANCELED",
+          {},
+          null,
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          8,
+          "FAILED",
+          {
+            "detail": "failed to get database driver: admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          20,
+          "FAILED",
+          {
+            "detail": "failed to parse release name \"short\": invalid request \"short\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          21,
+          "FAILED",
+          {
+            "detail": "failed to parse release name \"projects//releases/x\": invalid prefix \"projects/\" in request \"projects//releases/x\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          22,
+          "FAILED",
+          {
+            "detail": "failed to parse release name \"projects/alpha/wrong/x\": invalid prefix \"releases/\" in request \"projects/alpha/wrong/x\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          23,
+          "FAILED",
+          {
+            "detail": "no files found in declarative release"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          24,
+          "FAILED",
+          {
+            "detail": "declarative release should have exactly one file, found 2"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          25,
+          "FAILED",
+          {
+            "detail": "sheet not found: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          26,
+          "FAILED",
+          {
+            "detail": "unsupported release type \"SCHEMA_CHANGE_TYPE_UNSPECIFIED\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          27,
+          "FAILED",
+          {
+            "detail": "failed to get release duplicate: found 2 releases, expect 1"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          28,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "beta",
+          1,
+          "FAILED",
+          {
+            "detail": "sheet not found: bad"
+          },
+          true,
+          true
+        ],
+        [
+          "beta",
+          6,
+          "CANCELED",
+          {},
+          true,
+          true
+        ]
+      ],
+      "logs": [
+        [
+          "alpha",
+          1,
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          "alpha",
+          1,
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {
+              "error": "admin data source not found for instance \"local\""
+            }
+          }
+        ],
+        [
+          "alpha",
+          8,
+          true,
+          {
+            "type": "PRIOR_BACKUP_START",
+            "priorBackupStart": {}
+          }
+        ],
+        [
+          "alpha",
+          8,
+          true,
+          {
+            "type": "PRIOR_BACKUP_END",
+            "priorBackupEnd": {
+              "error": "failed to get database driver: admin data source not found for instance \"local\""
+            }
+          }
+        ],
+        [
+          "alpha",
+          28,
+          true,
+          {
+            "type": "RELEASE_FILE_EXECUTE",
+            "releaseFileExecute": {
+              "version": "v7"
+            }
+          }
+        ]
+      ],
+      "delivery": [
+        [
+          "alpha",
+          1,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          2,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          "alpha",
+          3,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "beta",
+          1,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "history": 2,
+      "audit": 0
+    },
+    "MYSQL": {
+      "runs": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          {
+            "detail": "failed to ensure baseline changelog: failed to sync database schema for baseline: admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          2,
+          "FAILED",
+          {
+            "detail": "sheet not found: FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          3,
+          "FAILED",
+          {
+            "detail": "release gone not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          4,
+          "FAILED",
+          {
+            "detail": "release unknown not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          5,
+          "CANCELED",
+          {},
+          null,
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          8,
+          "FAILED",
+          {
+            "detail": "backup database \"instances/local/databases/bbdataarchive\" not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          9,
+          "FAILED",
+          {
+            "detail": "failed to get database driver: admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          10,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "beta",
+          1,
+          "FAILED",
+          {
+            "detail": "sheet not found: bad"
+          },
+          true,
+          true
+        ],
+        [
+          "beta",
+          6,
+          "CANCELED",
+          {},
+          true,
+          true
+        ]
+      ],
+      "logs": [
+        [
+          "alpha",
+          1,
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          "alpha",
+          1,
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {
+              "error": "admin data source not found for instance \"local\""
+            }
+          }
+        ],
+        [
+          "alpha",
+          8,
+          true,
+          {
+            "type": "PRIOR_BACKUP_START",
+            "priorBackupStart": {}
+          }
+        ],
+        [
+          "alpha",
+          8,
+          true,
+          {
+            "type": "PRIOR_BACKUP_END",
+            "priorBackupEnd": {
+              "error": "backup database \"instances/local/databases/bbdataarchive\" not found"
+            }
+          }
+        ],
+        [
+          "alpha",
+          9,
+          true,
+          {
+            "type": "PRIOR_BACKUP_START",
+            "priorBackupStart": {}
+          }
+        ],
+        [
+          "alpha",
+          9,
+          true,
+          {
+            "type": "PRIOR_BACKUP_END",
+            "priorBackupEnd": {
+              "error": "failed to get database driver: admin data source not found for instance \"local\""
+            }
+          }
+        ]
+      ],
+      "delivery": [
+        [
+          "alpha",
+          1,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          2,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          "alpha",
+          3,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "beta",
+          1,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "history": 2,
+      "audit": 0
+    },
+    "MARIADB": {
+      "runs": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          {
+            "detail": "failed to ensure baseline changelog: failed to sync database schema for baseline: admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          2,
+          "FAILED",
+          {
+            "detail": "sheet not found: FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          3,
+          "FAILED",
+          {
+            "detail": "release gone not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          4,
+          "FAILED",
+          {
+            "detail": "release unknown not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          5,
+          "CANCELED",
+          {},
+          null,
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          8,
+          "FAILED",
+          {
+            "detail": "backup database \"instances/local/databases/bbdataarchive\" not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          9,
+          "FAILED",
+          {
+            "detail": "failed to get database driver: admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          10,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "beta",
+          1,
+          "FAILED",
+          {
+            "detail": "sheet not found: bad"
+          },
+          true,
+          true
+        ],
+        [
+          "beta",
+          6,
+          "CANCELED",
+          {},
+          true,
+          true
+        ]
+      ],
+      "logs": [
+        [
+          "alpha",
+          1,
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          "alpha",
+          1,
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {
+              "error": "admin data source not found for instance \"local\""
+            }
+          }
+        ],
+        [
+          "alpha",
+          8,
+          true,
+          {
+            "type": "PRIOR_BACKUP_START",
+            "priorBackupStart": {}
+          }
+        ],
+        [
+          "alpha",
+          8,
+          true,
+          {
+            "type": "PRIOR_BACKUP_END",
+            "priorBackupEnd": {
+              "error": "backup database \"instances/local/databases/bbdataarchive\" not found"
+            }
+          }
+        ],
+        [
+          "alpha",
+          9,
+          true,
+          {
+            "type": "PRIOR_BACKUP_START",
+            "priorBackupStart": {}
+          }
+        ],
+        [
+          "alpha",
+          9,
+          true,
+          {
+            "type": "PRIOR_BACKUP_END",
+            "priorBackupEnd": {
+              "error": "failed to get database driver: admin data source not found for instance \"local\""
+            }
+          }
+        ]
+      ],
+      "delivery": [
+        [
+          "alpha",
+          1,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          2,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          "alpha",
+          3,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "beta",
+          1,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "history": 2,
+      "audit": 0
+    },
+    "REDIS": {
+      "runs": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          {
+            "detail": "failed to ensure baseline changelog: failed to sync database schema for baseline: admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          2,
+          "FAILED",
+          {
+            "detail": "sheet not found: FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          3,
+          "FAILED",
+          {
+            "detail": "release gone not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          4,
+          "FAILED",
+          {
+            "detail": "release unknown not found"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          5,
+          "CANCELED",
+          {},
+          null,
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          8,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "beta",
+          1,
+          "FAILED",
+          {
+            "detail": "sheet not found: bad"
+          },
+          true,
+          true
+        ],
+        [
+          "beta",
+          6,
+          "CANCELED",
+          {},
+          true,
+          true
+        ]
+      ],
+      "logs": [
+        [
+          "alpha",
+          1,
+          true,
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        [
+          "alpha",
+          1,
+          true,
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {
+              "error": "admin data source not found for instance \"local\""
+            }
+          }
+        ],
+        [
+          "alpha",
+          8,
+          true,
+          {
+            "type": "PRIOR_BACKUP_START",
+            "priorBackupStart": {}
+          }
+        ]
+      ],
+      "delivery": [
+        [
+          "alpha",
+          1,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          2,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          "alpha",
+          3,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "beta",
+          1,
+          "PIPELINE_FAILED"
+        ]
+      ],
+      "history": 2,
+      "audit": 0,
+      "restart": [
+        [
+          "alpha",
+          11,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          12,
+          "FAILED",
+          {
+            "detail": "release gone not found"
+          },
+          true,
+          true
+        ]
+      ]
+    }
+  }
+}

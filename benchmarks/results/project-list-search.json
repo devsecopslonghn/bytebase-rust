@@ -1,0 +1,374 @@
+[
+  {
+    "name": "anonymous",
+    "saas": false,
+    "rest": false,
+    "status": 401,
+    "matched": {
+      "code": "unauthenticated",
+      "message": "access token not found"
+    }
+  },
+  {
+    "name": "all-visible",
+    "saas": false,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty-first",
+    "saas": false,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "nextPageToken": "CAEQAQ=="
+    }
+  },
+  {
+    "name": "visible-second",
+    "saas": false,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAEQAg=="
+    }
+  },
+  {
+    "name": "last",
+    "saas": false,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "group-and-all",
+    "saas": false,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/pr-e",
+          "state": "DELETED",
+          "title": "E",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-order",
+    "saas": false,
+    "rest": true,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-filter",
+    "saas": false,
+    "rest": true,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-hidden",
+    "saas": false,
+    "rest": true,
+    "status": 200,
+    "matched": {}
+  },
+  {
+    "name": "bad-filter",
+    "saas": false,
+    "rest": false,
+    "status": 400,
+    "matched": {
+      "code": "invalid_argument",
+      "message": "unsupport variable \"unsupported\""
+    }
+  },
+  {
+    "name": "admin",
+    "saas": false,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    }
+  },
+  {
+    "name": "anonymous",
+    "saas": true,
+    "rest": false,
+    "status": 401,
+    "matched": {
+      "code": "unauthenticated",
+      "message": "access token not found"
+    }
+  },
+  {
+    "name": "all-visible",
+    "saas": true,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty-first",
+    "saas": true,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "nextPageToken": "CAEQAQ=="
+    }
+  },
+  {
+    "name": "visible-second",
+    "saas": true,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAEQAg=="
+    }
+  },
+  {
+    "name": "last",
+    "saas": true,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "group-and-all",
+    "saas": true,
+    "rest": false,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/pr-e",
+          "state": "DELETED",
+          "title": "E",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-order",
+    "saas": true,
+    "rest": true,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-filter",
+    "saas": true,
+    "rest": true,
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-hidden",
+    "saas": true,
+    "rest": true,
+    "status": 200,
+    "matched": {}
+  },
+  {
+    "name": "bad-filter",
+    "saas": true,
+    "rest": false,
+    "status": 400,
+    "matched": {
+      "code": "invalid_argument",
+      "message": "unsupport variable \"unsupported\""
+    }
+  }
+]

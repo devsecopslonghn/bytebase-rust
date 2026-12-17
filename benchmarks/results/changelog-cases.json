@@ -1,0 +1,546 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 36,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "default",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/c",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "FAILED"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/b",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "PENDING"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "full",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/c",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "FAILED"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/b",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "PENDING"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "schema": "CREATE TABLE m\u1eabu(id INT);",
+            "schemaSize": "27",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "basic single",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/changelogs/a",
+        "createTime": "2024-01-01T00:00:00Z",
+        "status": "DONE",
+        "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+        "planTitle": "Demo plan"
+      }
+    },
+    {
+      "name": "full single",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/changelogs/a",
+        "createTime": "2024-01-01T00:00:00Z",
+        "status": "DONE",
+        "schema": "CREATE TABLE m\u1eabu(id INT);",
+        "schemaSize": "27",
+        "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+        "planTitle": "Demo plan"
+      }
+    },
+    {
+      "name": "member",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/c",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "FAILED"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/b",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "PENDING"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "archived project denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ChangelogService/ListChangelogs\", user does not have permission \"bb.changelogs.list\", extra [projects/archived]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiwvYnl0ZWJhc2UudjEuQ2hhbmdlbG9nU2VydmljZS9MaXN0Q2hhbmdlbG9ncxISYmIuY2hhbmdlbG9ncy5saXN0GhFwcm9qZWN0cy9hcmNoaXZlZA",
+            "debug": {
+              "method": "/bytebase.v1.ChangelogService/ListChangelogs",
+              "requiredPermissions": [
+                "bb.changelogs.list"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deleted",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/gone/changelogs/e",
+            "createTime": "2024-01-04T00:00:00Z",
+            "status": "DONE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "project instance",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo/changelogs/d",
+            "createTime": "2024-01-03T00:00:00Z",
+            "status": "DONE",
+            "schema": "CREATE TABLE t(i INT);",
+            "schemaSize": "22"
+          }
+        ]
+      }
+    },
+    {
+      "name": "project single",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/instances/local/databases/demo/changelogs/d",
+        "createTime": "2024-01-03T00:00:00Z",
+        "status": "DONE",
+        "schema": "CREATE TABLE t(i INT);",
+        "schemaSize": "22"
+      }
+    },
+    {
+      "name": "wrong database",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "changelog \"d\" not found"
+      }
+    },
+    {
+      "name": "wrong instance path",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"local\" not found"
+      }
+    },
+    {
+      "name": "missing database",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database \"instances/shared/databases/unknown\" not found"
+      }
+    },
+    {
+      "name": "foreign",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"foreign\" not found"
+      }
+    },
+    {
+      "name": "empty",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "name": "page invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      }
+    },
+    {
+      "name": "negative",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/c",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "FAILED"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/b",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "PENDING"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "first page",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/c",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "FAILED"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/b",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "PENDING"
+          }
+        ],
+        "nextPageToken": "CAIQAg=="
+      }
+    },
+    {
+      "name": "second page",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status == \"DONE\"",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "schema": "CREATE TABLE m\u1eabu(id INT);",
+            "schemaSize": "27",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status == \"FAILED\"",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/c",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "FAILED"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status == \"PENDING\"",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/b",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "PENDING"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status == \"unknown\"",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "schema": "CREATE TABLE m\u1eabu(id INT);",
+            "schemaSize": "27",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "has_schema_snapshot == true",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "schema": "CREATE TABLE m\u1eabu(id INT);",
+            "schemaSize": "27",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status == \"DONE\" && has_schema_snapshot == true",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "schema": "CREATE TABLE m\u1eabu(id INT);",
+            "schemaSize": "27",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create_time >= \"2024-01-01T00:00:00Z\" && create_time < \"2024-01-02T00:00:00Z\"",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "schema": "CREATE TABLE m\u1eabu(id INT);",
+            "schemaSize": "27",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create_time <= \"2024-01-02T00:00:00Z\"",
+      "status": 200,
+      "body": {
+        "changelogs": [
+          {
+            "name": "instances/shared/databases/demo/changelogs/c",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "FAILED"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/b",
+            "createTime": "2024-01-02T00:00:00Z",
+            "status": "PENDING"
+          },
+          {
+            "name": "instances/shared/databases/demo/changelogs/a",
+            "createTime": "2024-01-01T00:00:00Z",
+            "status": "DONE",
+            "schema": "CREATE TABLE m\u1eabu(id INT);",
+            "schemaSize": "27",
+            "taskRun": "projects/alpha/rollouts/1/stages/prod/tasks/2/taskRuns/3",
+            "planTitle": "Demo plan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "has_schema_snapshot == false",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"has_schema_snapshot == false\": invalid_argument: \"has_schema_snapshot\" only supports true"
+      }
+    },
+    {
+      "name": "unknown == \"value\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"unknown == \\\"value\\\"\": invalid_argument: unsupport variable unknown"
+      }
+    },
+    {
+      "name": "status != \"DONE\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"status != \\\"DONE\\\"\": invalid_argument: unexpected function _!=_"
+      }
+    },
+    {
+      "name": "status < \"DONE\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"status < \\\"DONE\\\"\": invalid_argument: \">=\", \"<=\", and \"<\" are only supported for \"create_time\""
+      }
+    },
+    {
+      "name": "create_time > \"2024-01-01T00:00:00Z\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"create_time > \\\"2024-01-01T00:00:00Z\\\"\": invalid_argument: unexpected function _>_"
+      }
+    },
+    {
+      "name": "create_time >= 1",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"create_time >= 1\": invalid_argument: expect string, got int64, hint: filter literals should be string"
+      }
+    },
+    {
+      "name": "status == 1",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"status == 1\": invalid_argument: unexpected string but found '\\x01'"
+      }
+    },
+    {
+      "name": "has_schema_snapshot == \"true\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"has_schema_snapshot == \\\"true\\\"\": invalid_argument: unexpected bool but found \"true\""
+      }
+    },
+    {
+      "name": "true",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse the filter \"true\": invalid_argument: unexpected expr kind 5"
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListChangelogs",
+      "count": 2
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetChangelog",
+      "name": "instances/shared/databases/demo/changelogs/a"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListChangelogs",
+      "count": 2
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetChangelog",
+      "name": "instances/shared/databases/demo/changelogs/a"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListChangelogs",
+      "count": 2
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetChangelog",
+      "name": "instances/shared/databases/demo/changelogs/a"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListChangelogs",
+      "count": 2
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetChangelog",
+      "name": "instances/shared/databases/demo/changelogs/a"
+    }
+  ]
+}

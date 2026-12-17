@@ -1,0 +1,1129 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 28,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "denied project",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.IssueService/RunReview\", user does not have permission \"bb.reviewRuns.run\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiMvYnl0ZWJhc2UudjEuSXNzdWVTZXJ2aWNlL1J1blJldmlldxIRYmIucmV2aWV3UnVucy5ydW4aD3Byb2plY3RzL2hpZGRlbg",
+              "debug": {
+                "method": "/bytebase.v1.IssueService/RunReview",
+                "requiredPermissions": [
+                  "bb.reviewRuns.run"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue 399 not found in project alpha"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "issue 399 not found in project alpha"
+          },
+          "request": {
+            "name": "projects/alpha/issues/399/reviewRun"
+          },
+          "resource": "projects/alpha/issues/399/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "invalid id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid issue ID \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid issue ID \"bad\""
+          },
+          "request": {
+            "name": "projects/alpha/issues/bad/reviewRun"
+          },
+          "resource": "projects/alpha/issues/bad/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "invalid suffix",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid review run name \"projects/alpha/issues/301/other\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid review run name \"projects/alpha/issues/301/other\""
+          },
+          "request": {
+            "name": "projects/alpha/issues/301/other"
+          },
+          "resource": "projects/alpha/issues/301/other",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "canceled",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "review runs only on an open issue; issue is CANCELED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "review runs only on an open issue; issue is CANCELED"
+          },
+          "request": {
+            "name": "projects/alpha/issues/302/reviewRun"
+          },
+          "resource": "projects/alpha/issues/302/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "done",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "review runs only on an open issue; issue is DONE"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "review runs only on an open issue; issue is DONE"
+          },
+          "request": {
+            "name": "projects/alpha/issues/303/reviewRun"
+          },
+          "resource": "projects/alpha/issues/303/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "unlinked",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "issue 304 has no SQL to review"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "issue 304 has no SQL to review"
+          },
+          "request": {
+            "name": "projects/alpha/issues/304/reviewRun"
+          },
+          "resource": "projects/alpha/issues/304/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "frozen",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "the plan already has a rollout; its SQL is frozen"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "the plan already has a rollout; its SQL is frozen"
+          },
+          "request": {
+            "name": "projects/alpha/issues/305/reviewRun"
+          },
+          "resource": "projects/alpha/issues/305/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "the plan has no reviewable SQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "the plan has no reviewable SQL"
+          },
+          "request": {
+            "name": "projects/alpha/issues/306/reviewRun"
+          },
+          "resource": "projects/alpha/issues/306/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "release",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "the plan has no reviewable SQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "the plan has no reviewable SQL"
+          },
+          "request": {
+            "name": "projects/alpha/issues/307/reviewRun"
+          },
+          "resource": "projects/alpha/issues/307/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "missing group",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get database group for plan: database group \"projects/alpha/databaseGroups/missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to get database group for plan: database group \"projects/alpha/databaseGroups/missing\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/issues/308/reviewRun"
+          },
+          "resource": "projects/alpha/issues/308/reviewRun",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "first",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/301/reviewRun",
+          "state": "RUNNING",
+          "createTime": "<time>"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/301/reviewRun"
+          },
+          "resource": "projects/alpha/issues/301/reviewRun",
+          "response": {
+            "name": "projects/alpha/issues/301/reviewRun",
+            "state": "RUNNING",
+            "createTime": "<time>"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "alpha",
+            301,
+            "AVAILABLE",
+            0,
+            null,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "replace queued",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/301/reviewRun",
+          "state": "RUNNING",
+          "createTime": "<time>"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/301/reviewRun"
+          },
+          "resource": "projects/alpha/issues/301/reviewRun",
+          "response": {
+            "name": "projects/alpha/issues/301/reviewRun",
+            "state": "RUNNING",
+            "createTime": "<time>"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "alpha",
+            301,
+            "AVAILABLE",
+            1,
+            null,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "replace running",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/301/reviewRun",
+          "state": "RUNNING",
+          "createTime": "<time>"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/301/reviewRun"
+          },
+          "resource": "projects/alpha/issues/301/reviewRun",
+          "response": {
+            "name": "projects/alpha/issues/301/reviewRun",
+            "state": "RUNNING",
+            "createTime": "<time>"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "alpha",
+            301,
+            "AVAILABLE",
+            2,
+            null,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "open draft",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/309/reviewRun",
+          "state": "RUNNING",
+          "createTime": "<time>"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/309/reviewRun"
+          },
+          "resource": "projects/alpha/issues/309/reviewRun",
+          "response": {
+            "name": "projects/alpha/issues/309/reviewRun",
+            "state": "RUNNING",
+            "createTime": "<time>"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "slots": [
+          [
+            "alpha",
+            301,
+            "AVAILABLE",
+            2,
+            null,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            "alpha",
+            309,
+            "AVAILABLE",
+            0,
+            null,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            "hidden",
+            301,
+            "DONE",
+            4,
+            "foreign",
+            {}
+          ]
+        ],
+        "events": 0
+      }
+    },
+    {
+      "name": "poll queued slot",
+      "slots": [
+        [
+          301,
+          "DONE",
+          4,
+          {
+            "approvalInputVersion": "9007199254740993"
+          },
+          true,
+          [
+            [
+              "RESOLVED",
+              {
+                "reviewMetadata": {
+                  "superseded": true,
+                  "fingerprint": "old"
+                }
+              }
+            ],
+            [
+              null,
+              {
+                "reviewRunCompletion": {
+                  "attempt": "4",
+                  "supersededCount": 1
+                }
+              }
+            ]
+          ]
+        ],
+        [
+          309,
+          "DONE",
+          0,
+          {
+            "approvalInputVersion": "9007199254740993"
+          },
+          true,
+          [
+            [
+              null,
+              {
+                "reviewRunCompletion": {}
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "superseded execution rollback",
+      "state": [
+        "AVAILABLE",
+        6,
+        null,
+        "OPEN",
+        1
+      ]
+    },
+    {
+      "name": "review completion absent check",
+      "state": [
+        "DONE",
+        true,
+        1,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion stale failure",
+      "state": [
+        "DONE",
+        true,
+        1,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion current failure",
+      "state": [
+        "OPEN",
+        null,
+        0,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion unresolved thread",
+      "state": [
+        "OPEN",
+        null,
+        0,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            "OPEN",
+            {
+              "comment": "still open"
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion pending approval",
+      "state": [
+        "OPEN",
+        null,
+        0,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion done check",
+      "state": [
+        "DONE",
+        true,
+        1,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "outdated slot 601",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/601/reviewRun",
+          "state": "SUCCEEDED",
+          "outdated": true
+        },
+        "cookies": []
+      },
+      "state": [
+        {
+          "approvalInputVersion": "9007199254740992"
+        },
+        3,
+        true,
+        "RESOLVED",
+        [
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "prior"
+            }
+          },
+          {
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "supersededCount": 1
+            }
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "outdated slot 602",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/602/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "1 of 1 review units failed: instances/gone/databases/app: instance gone not found"
+          },
+          "outdated": true
+        },
+        "cookies": []
+      },
+      "state": [
+        {
+          "code": "UNKNOWN",
+          "error": "1 of 1 review units failed: instances/gone/databases/app: instance gone not found",
+          "approvalInputVersion": "9007199254740992"
+        },
+        3,
+        true,
+        "OPEN",
+        [
+          {
+            "reviewMetadata": {
+              "fingerprint": "prior"
+            }
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "outdated slot 603",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/603/reviewRun",
+          "state": "SUCCEEDED",
+          "outdated": true
+        },
+        "cookies": []
+      },
+      "state": [
+        {},
+        3,
+        true,
+        "RESOLVED",
+        [
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "prior"
+            }
+          },
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "closed"
+            }
+          },
+          {
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "supersededCount": 1
+            }
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "disabled rule policy",
+      "events": [
+        {
+          "reviewRunCompletion": {}
+        },
+        {
+          "reviewRunCompletion": {
+            "attempt": "1"
+          }
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "RunReview"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "RunReview"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "RunReview"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "RunReview"
+    }
+  ]
+}

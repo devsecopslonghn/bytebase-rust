@@ -1,0 +1,3487 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 41,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "all stages",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/201/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/201/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/201/rollout/stages/test/tasks/101",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/201/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/201/rollout/stages/prod/tasks/102",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            101,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            102,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            102,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/201"
+          },
+          "resource": "projects/alpha/plans/201",
+          "response": {
+            "name": "projects/alpha/plans/201/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/201/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/201/rollout/stages/test/tasks/101",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/201/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/201/rollout/stages/prod/tasks/102",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "repeat",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/201/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/201/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/201/rollout/stages/test/tasks/101",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/201/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/201/rollout/stages/prod/tasks/102",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            101,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            102,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            102,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/201"
+          },
+          "resource": "projects/alpha/plans/201",
+          "response": {
+            "name": "projects/alpha/plans/201/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/201/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/201/rollout/stages/test/tasks/101",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/201/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/201/rollout/stages/prod/tasks/102",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty target",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/225/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/225/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/225/rollout/stages/test/tasks/103",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/225/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/225/rollout/stages/prod/tasks/104",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            103,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            104,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            104,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/225",
+            "target": ""
+          },
+          "resource": "projects/alpha/plans/225",
+          "response": {
+            "name": "projects/alpha/plans/225/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/225/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/225/rollout/stages/test/tasks/103",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/225/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/225/rollout/stages/prod/tasks/104",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "one stage",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/202/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/202/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/202/rollout/stages/test/tasks/105",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            105,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/202",
+            "target": "environments/test"
+          },
+          "resource": "projects/alpha/plans/202",
+          "response": {
+            "name": "projects/alpha/plans/202/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/202/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/202/rollout/stages/test/tasks/105",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "add stage",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/202/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/202/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/202/rollout/stages/test/tasks/105",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/202/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/202/rollout/stages/prod/tasks/106",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            105,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            106,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            106,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/202",
+            "target": "environments/prod"
+          },
+          "resource": "projects/alpha/plans/202",
+          "response": {
+            "name": "projects/alpha/plans/202/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/202/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/202/rollout/stages/test/tasks/105",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/202/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/202/rollout/stages/prod/tasks/106",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unknown stage",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/203/rollout",
+          "title": "Example",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/203",
+            "target": "environments/unused"
+          },
+          "resource": "projects/alpha/plans/203",
+          "response": {
+            "name": "projects/alpha/plans/203/rollout",
+            "title": "Example",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid stage",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to filter tasks with stage id: failed to get environment id from \"wrong\": invalid request \"wrong\""
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to filter tasks with stage id: failed to get environment id from \"wrong\": invalid request \"wrong\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/204",
+            "target": "wrong"
+          },
+          "resource": "projects/alpha/plans/204",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no environment",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: cannot create tasks for spec change: all target databases are missing an environment"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/c"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: cannot create tasks for spec change: all target databases are missing an environment"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/205"
+          },
+          "resource": "projects/alpha/plans/205",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "scoped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/206/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/206/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/206/rollout/stages/prod/tasks/107",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "projects/alpha/instances/scoped/databases/d",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "projects/alpha/instances/scoped/databases/d"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            107,
+            "scoped",
+            "d",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            107,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/206"
+          },
+          "resource": "projects/alpha/plans/206",
+          "response": {
+            "name": "projects/alpha/plans/206/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/206/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/206/rollout/stages/prod/tasks/107",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "projects/alpha/instances/scoped/databases/d",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "noncanonical",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: database target \"instances/scoped/databases/d\" is not canonical for its instance"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/scoped/databases/d"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: database target \"instances/scoped/databases/d\" is not canonical for its instance"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/207"
+          },
+          "resource": "projects/alpha/plans/207",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "group",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/208/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/208/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/208/rollout/stages/test/tasks/108",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/208/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/208/rollout/stages/prod/tasks/109",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                },
+                {
+                  "name": "projects/alpha/plans/208/rollout/stages/prod/tasks/110",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "projects/alpha/instances/scoped/databases/d",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "projects/alpha/databaseGroups/all"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            108,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            109,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            110,
+            "scoped",
+            "d",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            109,
+            null,
+            0,
+            "PENDING",
+            {}
+          ],
+          [
+            110,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/208"
+          },
+          "resource": "projects/alpha/plans/208",
+          "response": {
+            "name": "projects/alpha/plans/208/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/208/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/208/rollout/stages/test/tasks/108",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/208/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/208/rollout/stages/prod/tasks/109",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  },
+                  {
+                    "name": "projects/alpha/plans/208/rollout/stages/prod/tasks/110",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "projects/alpha/instances/scoped/databases/d",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing group",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to apply database group spec transformations: database group \"projects/alpha/databaseGroups/missing\" not found"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "projects/alpha/databaseGroups/missing"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to apply database group spec transformations: database group \"projects/alpha/databaseGroups/missing\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/209"
+          },
+          "resource": "projects/alpha/plans/209",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing db",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: database \"instances/local/databases/gone\" not found"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/gone"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: database \"instances/local/databases/gone\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/210"
+          },
+          "resource": "projects/alpha/plans/210",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing sheet",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: failed to get sheet content: sheet not found for sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: failed to get sheet content: sheet not found for sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/211"
+          },
+          "resource": "projects/alpha/plans/211",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan 999 not found in project alpha"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "plan 999 not found in project alpha"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/999"
+          },
+          "resource": "projects/alpha/plans/999",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "project owner",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/212/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/212/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/212/rollout/stages/test/tasks/111",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/212/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/212/rollout/stages/prod/tasks/112",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            111,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            112,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            112,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/212"
+          },
+          "resource": "projects/alpha/plans/212",
+          "response": {
+            "name": "projects/alpha/plans/212/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/212/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/212/rollout/stages/test/tasks/111",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/212/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/212/rollout/stages/prod/tasks/112",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unauthenticated",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": null
+    },
+    {
+      "name": "draft",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot create rollout for a draft issue; submit it first"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": [
+          "OPEN",
+          {
+            "draft": true
+          }
+        ],
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot create rollout for a draft issue; submit it first"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/214"
+          },
+          "resource": "projects/alpha/plans/214",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "requires issue",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot create rollout because the project requires issue approval and the plan has no issue; create an issue for the plan and have it approved"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot create rollout because the project requires issue approval and the plan has no issue; create an issue for the plan and have it approved"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/215"
+          },
+          "resource": "projects/alpha/plans/215",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "pending",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot create rollout because issue approval is required but the issue is not approved"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": [
+          "OPEN",
+          {}
+        ],
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot create rollout because issue approval is required but the issue is not approved"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/216"
+          },
+          "resource": "projects/alpha/plans/216",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "old decision",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot create rollout because issue approval is required but the issue is not approved"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": [
+          "OPEN",
+          {
+            "approval": {
+              "approvalFindingDone": true,
+              "approvalInputVersion": "6"
+            }
+          }
+        ],
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot create rollout because issue approval is required but the issue is not approved"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/217"
+          },
+          "resource": "projects/alpha/plans/217",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "skipped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/218/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/218/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/218/rollout/stages/test/tasks/113",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/218/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/218/rollout/stages/prod/tasks/114",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            113,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            114,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            114,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": [
+          "DONE",
+          {
+            "approval": {
+              "approvalFindingDone": true,
+              "approvalInputVersion": "7"
+            }
+          }
+        ],
+        "events": [
+          [
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/218"
+          },
+          "resource": "projects/alpha/plans/218",
+          "response": {
+            "name": "projects/alpha/plans/218/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/218/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/218/rollout/stages/test/tasks/113",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/218/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/218/rollout/stages/prod/tasks/114",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "APPROVED",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/219/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/219/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/219/rollout/stages/test/tasks/115",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/219/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/219/rollout/stages/prod/tasks/116",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            115,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            116,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            116,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": [
+          "DONE",
+          {
+            "approval": {
+              "approvers": [
+                {
+                  "status": "APPROVED",
+                  "principal": "a@example.com"
+                }
+              ],
+              "approvalTemplate": {
+                "flow": {
+                  "roles": [
+                    "roles/projectOwner"
+                  ]
+                }
+              },
+              "approvalFindingDone": true,
+              "approvalInputVersion": "7"
+            }
+          }
+        ],
+        "events": [
+          [
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/219"
+          },
+          "resource": "projects/alpha/plans/219",
+          "response": {
+            "name": "projects/alpha/plans/219/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/219/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/219/rollout/stages/test/tasks/115",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/219/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/219/rollout/stages/prod/tasks/116",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REJECTED",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot create rollout because issue approval is required but the issue is not approved"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": [
+          "OPEN",
+          {
+            "approval": {
+              "approvers": [
+                {
+                  "status": "REJECTED",
+                  "principal": "a@example.com"
+                }
+              ],
+              "approvalTemplate": {
+                "flow": {
+                  "roles": [
+                    "roles/projectOwner"
+                  ]
+                }
+              },
+              "approvalFindingDone": true,
+              "approvalInputVersion": "7"
+            }
+          }
+        ],
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot create rollout because issue approval is required but the issue is not approved"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/220"
+          },
+          "resource": "projects/alpha/plans/220",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/230/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/230/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/230/rollout/stages/test/tasks/117",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/cf99dc4d7e632cb46748f7aa5a62ff2a043972f040a55a442617804bfacfa6eb"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/230/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/230/rollout/stages/prod/tasks/118",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/cf99dc4d7e632cb46748f7aa5a62ff2a043972f040a55a442617804bfacfa6eb"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "cf99dc4d7e632cb46748f7aa5a62ff2a043972f040a55a442617804bfacfa6eb",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            117,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "cf99dc4d7e632cb46748f7aa5a62ff2a043972f040a55a442617804bfacfa6eb",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            118,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "cf99dc4d7e632cb46748f7aa5a62ff2a043972f040a55a442617804bfacfa6eb",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            118,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/230"
+          },
+          "resource": "projects/alpha/plans/230",
+          "response": {
+            "name": "projects/alpha/plans/230/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/230/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/230/rollout/stages/test/tasks/117",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/cf99dc4d7e632cb46748f7aa5a62ff2a043972f040a55a442617804bfacfa6eb"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/230/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/230/rollout/stages/prod/tasks/118",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/cf99dc4d7e632cb46748f7aa5a62ff2a043972f040a55a442617804bfacfa6eb"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost valid",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/231/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/231/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/231/rollout/stages/test/tasks/119",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/5a1b9d7fdaf9c1f470504e8121b00713158badb5391eaf2b06cba82b5e51a567"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/231/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/231/rollout/stages/prod/tasks/120",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/5a1b9d7fdaf9c1f470504e8121b00713158badb5391eaf2b06cba82b5e51a567"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "5a1b9d7fdaf9c1f470504e8121b00713158badb5391eaf2b06cba82b5e51a567",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            119,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "5a1b9d7fdaf9c1f470504e8121b00713158badb5391eaf2b06cba82b5e51a567",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            120,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "5a1b9d7fdaf9c1f470504e8121b00713158badb5391eaf2b06cba82b5e51a567",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            120,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/231"
+          },
+          "resource": "projects/alpha/plans/231",
+          "response": {
+            "name": "projects/alpha/plans/231/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/231/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/231/rollout/stages/test/tasks/119",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/5a1b9d7fdaf9c1f470504e8121b00713158badb5391eaf2b06cba82b5e51a567"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/231/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/231/rollout/stages/prod/tasks/120",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/5a1b9d7fdaf9c1f470504e8121b00713158badb5391eaf2b06cba82b5e51a567"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost unsupported",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"unknown\":\"1\"]: unsupported flag: unknown"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "68ebc8535cacb0a8205592fb8714a51f2250d2f5396b977876053cb9286618e3",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"unknown\":\"1\"]: unsupported flag: unknown"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/232"
+          },
+          "resource": "projects/alpha/plans/232",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost invalid integer",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"max-lag-millis\":\"invalid\"]: failed to convert max-lag-millis \"invalid\" to int: strconv.ParseInt: parsing \"invalid\": invalid syntax"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "5d607c3f23d58e670f74263ff436da251d25273efede94f44bfa1e968c43722f",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"max-lag-millis\":\"invalid\"]: failed to convert max-lag-millis \"invalid\" to int: strconv.ParseInt: parsing \"invalid\": invalid syntax"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/233"
+          },
+          "resource": "projects/alpha/plans/233",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost overflow",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"chunk-size\":\"9223372036854775808\"]: failed to convert chunk-size \"9223372036854775808\" to int: strconv.ParseInt: parsing \"9223372036854775808\": value out of range"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "e3ec3e9ca6056f774a4e4cdf7b28777254ae70115ecbc4c7900821865d743a90",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"chunk-size\":\"9223372036854775808\"]: failed to convert chunk-size \"9223372036854775808\" to int: strconv.ParseInt: parsing \"9223372036854775808\": value out of range"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/234"
+          },
+          "resource": "projects/alpha/plans/234",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost invalid bool",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"assume-master-host\":\"yes\"]: failed to convert assume-master-host \"yes\" to bool: strconv.ParseBool: parsing \"yes\": invalid syntax"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "618d9f304b534cfa8f144565caabba16351030def8e4d1a95e7a694e705a6a1d",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"assume-master-host\":\"yes\"]: failed to convert assume-master-host \"yes\" to bool: strconv.ParseBool: parsing \"yes\": invalid syntax"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/235"
+          },
+          "resource": "projects/alpha/plans/235",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost invalid float",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"nice-ratio\":\"nice\"]: failed to convert nice-ratio \"nice\" to float: strconv.ParseFloat: parsing \"nice\": invalid syntax"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "e60873980a427864229924be04047d6f25a2fc60509ec89bed5806b75c930afe",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"nice-ratio\":\"nice\"]: failed to convert nice-ratio \"nice\" to float: strconv.ParseFloat: parsing \"nice\": invalid syntax"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/236"
+          },
+          "resource": "projects/alpha/plans/236",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost invalid load",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"max-load\":\"B=none\"]: failed to parse max-load \"B=none\": Error parsing numeric value in load condition: B=none"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "4f0f002b24a785dece2fcbfe84305b3477f5c6c6170eedf751a51d17f071b747",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: invalid ghost flags map[\"max-load\":\"B=none\"]: failed to parse max-load \"B=none\": Error parsing numeric value in load condition: B=none"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/237"
+          },
+          "resource": "projects/alpha/plans/237",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost wrong type",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .chunk-size of type string"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "e616136680693a8c22b957b7f5d97c825f7486909516a358c0d6c6849eb51631",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .chunk-size of type string"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/238"
+          },
+          "resource": "projects/alpha/plans/238",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "gh-ost invalid object",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "0f811971cecf7d15a85f6147e2d6e6717709f85b0cbdcb8a5c30aa6b82942ff8",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/239"
+          },
+          "resource": "projects/alpha/plans/239",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "member without grant",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to create rollout"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to create rollout"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/226"
+          },
+          "resource": "projects/alpha/plans/226",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "draft before permission",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot create rollout for a draft issue; submit it first"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "approvalInputVersion": "7"
+          },
+          false
+        ],
+        "tasks": null,
+        "runs": null,
+        "issue": [
+          "OPEN",
+          {
+            "draft": true
+          }
+        ],
+        "events": null
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot create rollout for a draft issue; submit it first"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/227"
+          },
+          "resource": "projects/alpha/plans/227",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "stored approval aliases",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/228/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/228/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/228/rollout/stages/test/tasks/121",
+                  "specId": "change",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/a",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/228/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/228/rollout/stages/prod/tasks/122",
+                  "specId": "change",
+                  "status": "PENDING",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/b",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "plan": [
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/local/databases/a",
+                    "instances/local/databases/b"
+                  ],
+                  "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+                  "enablePriorBackup": true
+                }
+              }
+            ],
+            "hasRollout": true,
+            "approvalInputVersion": "7"
+          },
+          true
+        ],
+        "tasks": [
+          [
+            121,
+            "local",
+            "a",
+            "test",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ],
+          [
+            122,
+            "local",
+            "b",
+            "prod",
+            "DATABASE_MIGRATE",
+            {
+              "specId": "change",
+              "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a",
+              "enablePriorBackup": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            122,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": [
+          "DONE",
+          {
+            "approval": {
+              "approval_finding_done": true,
+              "approval_input_version": "7"
+            }
+          }
+        ],
+        "events": [
+          [
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/228"
+          },
+          "resource": "projects/alpha/plans/228",
+          "response": {
+            "name": "projects/alpha/plans/228/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/228/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/228/rollout/stages/test/tasks/121",
+                    "specId": "change",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/a",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "projects/alpha/plans/228/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/228/rollout/stages/prod/tasks/122",
+                    "specId": "change",
+                    "status": "PENDING",
+                    "type": "DATABASE_MIGRATE",
+                    "target": "instances/local/databases/b",
+                    "databaseUpdate": {
+                      "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "version",
+      "state": [
+        null,
+        0
+      ],
+      "statuses": [
+        400
+      ],
+      "errors": [
+        {
+          "code": "failed_precondition",
+          "message": "cannot create rollout because issue approval is stale"
+        }
+      ]
+    },
+    {
+      "name": "draft",
+      "state": [
+        null,
+        0
+      ],
+      "statuses": [
+        400
+      ],
+      "errors": [
+        {
+          "code": "failed_precondition",
+          "message": "cannot create rollout for a draft issue; submit it first"
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "state": [
+        true,
+        2
+      ],
+      "statuses": [
+        200,
+        200
+      ],
+      "errors": []
+    },
+    {
+      "name": "rollback",
+      "state": [
+        null,
+        0
+      ],
+      "statuses": [
+        500
+      ],
+      "errors": []
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreateRollout"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreateRollout"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreateRollout"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateRollout"
+    }
+  ]
+}

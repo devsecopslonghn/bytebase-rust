@@ -1,0 +1,407 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 20,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "workspace",
+      "status": 200,
+      "body": {
+        "roles": [
+          {
+            "name": "instances/shared/roles/reader",
+            "roleName": "reader",
+            "attribute": "can_login"
+          },
+          {
+            "name": "instances/shared/roles/simple",
+            "roleName": "simple"
+          },
+          {
+            "name": "instances/shared/roles/empty",
+            "roleName": "empty",
+            "attribute": ""
+          },
+          {
+            "name": "instances/shared/roles/team user",
+            "roleName": "team user",
+            "attribute": "GRANT SELECT ON *.* TO 'reader' IDENTIFIED BY PASSWORD '<redacted>' WITH GRANT OPTION"
+          },
+          {
+            "name": "instances/shared/roles/plugin",
+            "roleName": "plugin",
+            "attribute": "GRANT SELECT ON *.* TO 'service' IDENTIFIED VIA plugin USING '<redacted>'\nGRANT SHOW VIEW ON *.* TO 'service'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "project",
+      "status": 200,
+      "body": {
+        "roles": [
+          {
+            "name": "projects/alpha/instances/local/roles/reader",
+            "roleName": "reader",
+            "attribute": "can_login"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/simple",
+            "roleName": "simple"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/empty",
+            "roleName": "empty",
+            "attribute": ""
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/team user",
+            "roleName": "team user",
+            "attribute": "GRANT SELECT ON *.* TO 'reader' IDENTIFIED BY PASSWORD '<redacted>' WITH GRANT OPTION"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/plugin",
+            "roleName": "plugin",
+            "attribute": "GRANT SELECT ON *.* TO 'service' IDENTIFIED VIA plugin USING '<redacted>'\nGRANT SHOW VIEW ON *.* TO 'service'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rest",
+      "status": 200,
+      "body": {
+        "roles": [
+          {
+            "name": "instances/shared/roles/reader",
+            "roleName": "reader",
+            "attribute": "can_login"
+          },
+          {
+            "name": "instances/shared/roles/simple",
+            "roleName": "simple"
+          },
+          {
+            "name": "instances/shared/roles/empty",
+            "roleName": "empty",
+            "attribute": ""
+          },
+          {
+            "name": "instances/shared/roles/team user",
+            "roleName": "team user",
+            "attribute": "GRANT SELECT ON *.* TO 'reader' IDENTIFIED BY PASSWORD '<redacted>' WITH GRANT OPTION"
+          },
+          {
+            "name": "instances/shared/roles/plugin",
+            "roleName": "plugin",
+            "attribute": "GRANT SELECT ON *.* TO 'service' IDENTIFIED VIA plugin USING '<redacted>'\nGRANT SHOW VIEW ON *.* TO 'service'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "project rest",
+      "status": 200,
+      "body": {
+        "roles": [
+          {
+            "name": "projects/alpha/instances/local/roles/reader",
+            "roleName": "reader",
+            "attribute": "can_login"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/simple",
+            "roleName": "simple"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/empty",
+            "roleName": "empty",
+            "attribute": ""
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/team user",
+            "roleName": "team user",
+            "attribute": "GRANT SELECT ON *.* TO 'reader' IDENTIFIED BY PASSWORD '<redacted>' WITH GRANT OPTION"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/plugin",
+            "roleName": "plugin",
+            "attribute": "GRANT SELECT ON *.* TO 'service' IDENTIFIED VIA plugin USING '<redacted>'\nGRANT SHOW VIEW ON *.* TO 'service'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ignored paging",
+      "status": 200,
+      "body": {
+        "roles": [
+          {
+            "name": "instances/shared/roles/reader",
+            "roleName": "reader",
+            "attribute": "can_login"
+          },
+          {
+            "name": "instances/shared/roles/simple",
+            "roleName": "simple"
+          },
+          {
+            "name": "instances/shared/roles/empty",
+            "roleName": "empty",
+            "attribute": ""
+          },
+          {
+            "name": "instances/shared/roles/team user",
+            "roleName": "team user",
+            "attribute": "GRANT SELECT ON *.* TO 'reader' IDENTIFIED BY PASSWORD '<redacted>' WITH GRANT OPTION"
+          },
+          {
+            "name": "instances/shared/roles/plugin",
+            "roleName": "plugin",
+            "attribute": "GRANT SELECT ON *.* TO 'service' IDENTIFIED VIA plugin USING '<redacted>'\nGRANT SHOW VIEW ON *.* TO 'service'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "refresh rest",
+      "status": 200,
+      "body": {
+        "roles": [
+          {
+            "name": "instances/shared/roles/reader",
+            "roleName": "reader",
+            "attribute": "can_login"
+          },
+          {
+            "name": "instances/shared/roles/simple",
+            "roleName": "simple"
+          },
+          {
+            "name": "instances/shared/roles/empty",
+            "roleName": "empty",
+            "attribute": ""
+          },
+          {
+            "name": "instances/shared/roles/team user",
+            "roleName": "team user",
+            "attribute": "GRANT SELECT ON *.* TO 'reader' IDENTIFIED BY PASSWORD '<redacted>' WITH GRANT OPTION"
+          },
+          {
+            "name": "instances/shared/roles/plugin",
+            "roleName": "plugin",
+            "attribute": "GRANT SELECT ON *.* TO 'service' IDENTIFIED VIA plugin USING '<redacted>'\nGRANT SHOW VIEW ON *.* TO 'service'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid refresh",
+      "status": 400,
+      "body": {
+        "code": 3,
+        "message": "parsing field \"refresh\": strconv.ParseBool: parsing \"yes\": invalid syntax"
+      }
+    },
+    {
+      "name": "invalid page",
+      "status": 400,
+      "body": {
+        "code": 3,
+        "message": "parsing field \"page_size\": strconv.ParseInt: parsing \"abc\": invalid syntax"
+      }
+    },
+    {
+      "name": "empty",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "name": "workspace member",
+      "status": 200,
+      "body": {
+        "roles": [
+          {
+            "name": "instances/shared/roles/reader",
+            "roleName": "reader",
+            "attribute": "can_login"
+          },
+          {
+            "name": "instances/shared/roles/simple",
+            "roleName": "simple"
+          },
+          {
+            "name": "instances/shared/roles/empty",
+            "roleName": "empty",
+            "attribute": ""
+          },
+          {
+            "name": "instances/shared/roles/team user",
+            "roleName": "team user",
+            "attribute": "GRANT SELECT ON *.* TO 'reader' IDENTIFIED BY PASSWORD '<redacted>' WITH GRANT OPTION"
+          },
+          {
+            "name": "instances/shared/roles/plugin",
+            "roleName": "plugin",
+            "attribute": "GRANT SELECT ON *.* TO 'service' IDENTIFIED VIA plugin USING '<redacted>'\nGRANT SHOW VIEW ON *.* TO 'service'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "project owner",
+      "status": 200,
+      "body": {
+        "roles": [
+          {
+            "name": "projects/alpha/instances/local/roles/reader",
+            "roleName": "reader",
+            "attribute": "can_login"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/simple",
+            "roleName": "simple"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/empty",
+            "roleName": "empty",
+            "attribute": ""
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/team user",
+            "roleName": "team user",
+            "attribute": "GRANT SELECT ON *.* TO 'reader' IDENTIFIED BY PASSWORD '<redacted>' WITH GRANT OPTION"
+          },
+          {
+            "name": "projects/alpha/instances/local/roles/plugin",
+            "roleName": "plugin",
+            "attribute": "GRANT SELECT ON *.* TO 'service' IDENTIFIED VIA plugin USING '<redacted>'\nGRANT SHOW VIEW ON *.* TO 'service'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "foreign",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"instances/foreign\" not found"
+      }
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"instances/missing\" not found"
+      }
+    },
+    {
+      "name": "archived project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"archived\" not found"
+      }
+    },
+    {
+      "name": "deleted instance",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "name": "missing prefix",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"instances/local\" not found"
+      }
+    },
+    {
+      "name": "wrong prefix",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"projects/alpha/instances/shared\" not found"
+      }
+    },
+    {
+      "name": "wrong project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"projects/archived/instances/local\" not found"
+      }
+    },
+    {
+      "name": "malformed",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid instance name \"bad\""
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "parent": "instances/shared",
+      "count": 5
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "parent": "projects/alpha/instances/local",
+      "count": 5
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "parent": "instances/shared",
+      "count": 5
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "parent": "projects/alpha/instances/local",
+      "count": 5
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "parent": "instances/shared",
+      "count": 5
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "parent": "projects/alpha/instances/local",
+      "count": 5
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "parent": "instances/shared",
+      "count": 5
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "parent": "projects/alpha/instances/local",
+      "count": 5
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "summary": {
+    "rust_ambiguous_refund_checks": 1,
+    "stripe_cases": 4,
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 22,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "label": "anonymous",
+      "status": 401,
+      "saas": false
+    },
+    {
+      "label": "denied",
+      "status": 403,
+      "saas": false
+    },
+    {
+      "label": "foreign",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "label": "wildcard",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "label": "missing",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "label": "self hosted",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "label": "self hosted REST",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "label": "anonymous",
+      "status": 401,
+      "saas": true
+    },
+    {
+      "label": "denied",
+      "status": 403,
+      "saas": true
+    },
+    {
+      "label": "foreign",
+      "status": 403,
+      "saas": true
+    },
+    {
+      "label": "wildcard",
+      "status": 403,
+      "saas": true
+    },
+    {
+      "label": "missing",
+      "status": 400,
+      "saas": true
+    },
+    {
+      "label": "bad prefix",
+      "status": 400,
+      "saas": true
+    },
+    {
+      "label": "native switch",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "REST",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "web switch",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "unknown session",
+      "status": 401,
+      "saas": true
+    },
+    {
+      "label": "wrong session",
+      "status": 401,
+      "saas": true
+    },
+    {
+      "label": "no workspace left",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "clear refresh",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "local subscription",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "failed write",
+      "status": 500,
+      "saas": true
+    }
+  ],
+  "web": [
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "workspace": "workspaces/ws-b"
+    }
+  ],
+  "stripe": [
+    {
+      "label": "cancel failure",
+      "calls": 1,
+      "refund_attempts": []
+    },
+    {
+      "label": "small credit",
+      "calls": 2,
+      "refund_attempts": []
+    },
+    {
+      "label": "split refund",
+      "calls": 6,
+      "refund_attempts": [
+        "150",
+        "200"
+      ]
+    },
+    {
+      "label": "partial failure",
+      "calls": 6,
+      "refund_attempts": [
+        "150",
+        "350"
+      ]
+    }
+  ]
+}

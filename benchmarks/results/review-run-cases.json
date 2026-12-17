@@ -1,0 +1,239 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "complete",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/reviewRun",
+          "state": "SUCCEEDED",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "endTime": "2025-04-03T00:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "outdated failure",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/2/reviewRun",
+          "state": "FAILED",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "endTime": "2025-04-03T00:00:00Z",
+          "error": {
+            "code": 9,
+            "message": "unsynced"
+          },
+          "outdated": true
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no code",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/3/reviewRun",
+          "state": "FAILED",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "endTime": "2025-04-03T00:00:00Z",
+          "error": {
+            "code": 2,
+            "message": "unknown cause"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "active 4",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/4/reviewRun",
+          "state": "RUNNING",
+          "createTime": "2025-04-02T00:00:00.123456Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "active 5",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/5/reviewRun",
+          "state": "RUNNING",
+          "createTime": "2025-04-02T00:00:00.123456Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing run",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "review run \"projects/alpha/issues/6/reviewRun\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing issue",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "review run \"projects/alpha/issues/99/reviewRun\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "non-numeric",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid issue ID \"abc\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad suffix",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid review run name \"projects/alpha/issues/1/other\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/2/reviewRun",
+          "state": "FAILED",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "endTime": "2025-04-03T00:00:00Z",
+          "error": {
+            "code": 9,
+            "message": "unsynced"
+          },
+          "outdated": true
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": 5,
+          "message": "review run \"projects/alpha/issues/6/reviewRun\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/reviewRun",
+          "state": "SUCCEEDED",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "endTime": "2025-04-03T00:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.IssueService/GetReviewRun\", user does not have permission \"bb.reviewRuns.get\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiYvYnl0ZWJhc2UudjEuSXNzdWVTZXJ2aWNlL0dldFJldmlld1J1bhIRYmIucmV2aWV3UnVucy5nZXQaD3Byb2plY3RzL2hpZGRlbg",
+              "debug": {
+                "method": "/bytebase.v1.IssueService/GetReviewRun",
+                "requiredPermissions": [
+                  "bb.reviewRuns.get"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetReviewRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetReviewRun"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetReviewRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetReviewRun"
+    }
+  ]
+}

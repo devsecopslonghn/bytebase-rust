@@ -1,0 +1,164 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-15T19:17:22+07:00",
+      "end": "2026-12-15T19:17:38+07:00",
+      "outcome": "pass",
+      "seconds": 16
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-15T19:17:38+07:00",
+      "end": "2026-12-15T19:18:57+07:00",
+      "outcome": "pass",
+      "seconds": 79
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-15T19:18:57+07:00",
+      "end": "2026-12-15T19:20:20+07:00",
+      "outcome": "pass",
+      "seconds": 83
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-15T19:22:44+07:00",
+      "end": "2026-12-15T19:22:45+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-15T19:22:45+07:00",
+      "end": "2026-12-15T19:22:46+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-15T19:22:46+07:00",
+      "end": "2026-12-15T19:22:48+07:00",
+      "outcome": "pass",
+      "seconds": 2
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-15T19:22:48+07:00",
+      "end": "2026-12-15T19:23:23+07:00",
+      "outcome": "pass",
+      "seconds": 35
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-15T19:23:23+07:00",
+      "end": "2026-12-15T19:24:35+07:00",
+      "outcome": "pass",
+      "seconds": 72
+    },
+    {
+      "name": "release",
+      "start": "2026-12-15T19:24:35+07:00",
+      "end": "2026-12-15T19:36:10+07:00",
+      "outcome": "pass",
+      "seconds": 695
+    }
+  ],
+  "debug": [
+    {
+      "name": "mysql_preview",
+      "start": "2026-12-15T19:20:23+07:00",
+      "end": "2026-12-15T19:22:40+07:00",
+      "outcome": "pass",
+      "seconds": 137
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "mysql_preview",
+      "start": "2026-12-15T19:36:11+07:00",
+      "end": "2026-12-15T19:39:02+07:00",
+      "outcome": "pass",
+      "seconds": 171
+    },
+    {
+      "name": "rollout_database",
+      "start": "2026-12-15T19:39:02+07:00",
+      "end": "2026-12-15T19:39:26+07:00",
+      "outcome": "pass",
+      "seconds": 24
+    },
+    {
+      "name": "task_pg",
+      "start": "2026-12-15T19:39:26+07:00",
+      "end": "2026-12-15T19:39:58+07:00",
+      "outcome": "pass",
+      "seconds": 32
+    },
+    {
+      "name": "task_ddl",
+      "start": "2026-12-15T19:39:58+07:00",
+      "end": "2026-12-15T19:40:25+07:00",
+      "outcome": "pass",
+      "seconds": 27
+    },
+    {
+      "name": "task_pg_commit",
+      "start": "2026-12-15T19:40:25+07:00",
+      "end": "2026-12-15T19:40:53+07:00",
+      "outcome": "pass",
+      "seconds": 28
+    },
+    {
+      "name": "task_pg_recovery",
+      "start": "2026-12-15T19:40:53+07:00",
+      "end": "2026-12-15T19:41:47+07:00",
+      "outcome": "pass",
+      "seconds": 54
+    },
+    {
+      "name": "task_run_cancel",
+      "start": "2026-12-15T19:41:47+07:00",
+      "end": "2026-12-15T19:41:54+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "task_baseline",
+      "start": "2026-12-15T19:41:54+07:00",
+      "end": "2026-12-15T19:42:39+07:00",
+      "outcome": "pass",
+      "seconds": 45
+    },
+    {
+      "name": "task_executor",
+      "start": "2026-12-15T19:42:39+07:00",
+      "end": "2026-12-15T19:43:12+07:00",
+      "outcome": "pass",
+      "seconds": 33
+    },
+    {
+      "name": "database_sync",
+      "start": "2026-12-15T19:43:12+07:00",
+      "end": "2026-12-15T19:45:03+07:00",
+      "outcome": "pass",
+      "seconds": 111
+    },
+    {
+      "name": "instance_sync",
+      "start": "2026-12-15T19:45:03+07:00",
+      "end": "2026-12-15T19:45:50+07:00",
+      "outcome": "pass",
+      "seconds": 47
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 984,
+    "debug": 137,
+    "release_verifiers": 579
+  },
+  "binaries": {
+    "bytebase-rust": "f691b8922e470b0b5607490b61d33ae9974512c1d6447df71b5e5f2c6b207de1",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  }
+}

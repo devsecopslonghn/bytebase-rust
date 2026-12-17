@@ -1,0 +1,1736 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 37,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "unknown task type",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to list tasks: failed to list tasks: invalid task type string: DATABASE_UPDATE"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to list tasks: failed to list tasks: invalid task type string: DATABASE_UPDATE"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "manual",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "a@example.com",
+          null,
+          {}
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "sorted retry",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/12",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/13",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/11",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/12"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "a@example.com",
+          null,
+          {}
+        ],
+        [
+          11,
+          3,
+          "PENDING",
+          "a@example.com",
+          null,
+          {}
+        ],
+        [
+          12,
+          2,
+          "PENDING",
+          "a@example.com",
+          null,
+          {}
+        ]
+      ],
+      "ids": [
+        101,
+        102,
+        103
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "schedule",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ],
+            "runTime": "2099-03-04T05:06:07.123456789Z",
+            "skipPriorBackup": true
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "a@example.com",
+          "2099-03-04T05:06:07.123456",
+          {
+            "skipPriorBackup": true
+          }
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "gateway",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ],
+            "skipPriorBackup": true
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "a@example.com",
+          null,
+          {
+            "skipPriorBackup": true
+          }
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "other parent stage",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "a@example.com",
+          null,
+          {}
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "missing task",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/99"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "wrong environment",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/7"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "foreign name",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/hidden/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "a@example.com",
+          null,
+          {}
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "done",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/13"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "skipped",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "task 4 has been skipped and cannot be run"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "task 4 has been skipped and cannot be run"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "mixed stages",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "tasks should be in the same environment"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "tasks should be in the same environment"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "missing stage",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "No tasks to run in the stage"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "No tasks to run in the stage"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/bad/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "The tasks in request cannot be empty"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "The tasks in request cannot be empty"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "invalid task",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid rollout task name \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid rollout task name \"bad\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "bad"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "wildcard task",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task ID \"-\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid task ID \"-\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/-"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "invalid parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid rollout stage name \"projects/alpha/plans/5\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid rollout stage name \"projects/alpha/plans/5\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "absent plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "rollout (plan) 77 not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "rollout (plan) 77 not found"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/77/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/77/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "deleted plan",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "No tasks to run in the stage"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "No tasks to run in the stage"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/6/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/6/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "concurrent PENDING",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "concurrent AVAILABLE",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "concurrent RUNNING",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "concurrent DONE",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "concurrent skip",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "concurrent move",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "task alpha/10 changed to instance scoped; retry"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "task alpha/10 changed to instance scoped; retry"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "instance local is archived"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "instance local is archived"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "rollback",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to create pending task runs, error failed to create pending task runs: ERROR: synthetic failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to create pending task runs, error failed to create pending task runs: ERROR: synthetic failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10",
+              "projects/alpha/plans/5/rollout/stages/test/tasks/11"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "approved",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "a@example.com",
+          null,
+          {}
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "unapproved",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot run the tasks because issue approval is required but the issue is not approved"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot run the tasks because issue approval is required but the issue is not approved"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "stale approval",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot run the tasks because issue approval is required but the issue is not approved"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot run the tasks because issue approval is required but the issue is not approved"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "missing issue",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot run the tasks because the project requires issue approval and the plan has no issue"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot run the tasks because the project requires issue approval and the plan has no issue"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "release exception",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "a@example.com",
+          null,
+          {}
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "project permission",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          10,
+          0,
+          "PENDING",
+          "b@example.com",
+          null,
+          {}
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "no grant",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "Not allowed to run tasks"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "Not allowed to run tasks"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/10"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "severity": "WARNING"
+        }
+      ],
+      "runs": [],
+      "ids": [],
+      "ledger": [
+        [
+          "alpha",
+          5,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "name": "environment permission",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/-",
+            "tasks": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/7"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          7,
+          0,
+          "PENDING",
+          "b@example.com",
+          null,
+          {}
+        ]
+      ],
+      "ids": [
+        101
+      ],
+      "ledger": [
+        [
+          "alpha",
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          "hidden",
+          5,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "BatchRunTasks"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "BatchRunTasks"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "BatchRunTasks"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "BatchRunTasks"
+    }
+  ]
+}

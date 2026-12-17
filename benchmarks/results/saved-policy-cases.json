@@ -1,0 +1,820 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 22,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "missing object",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/absent",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/absent",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "not creator",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/hidden",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/hidden",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "editor cannot grant",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/direct",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/direct",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "workspace admin cannot grant",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "policy missing",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "policy cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "policy cannot be empty"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "zero level",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid level \"LEVEL_UNSPECIFIED\""
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid level \"LEVEL_UNSPECIFIED\""
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "members": [
+                    "user:x"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty members",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation error: policy.bindings[0].members: must contain at least 1 item(s)",
+        "details": [
+          {
+            "type": "buf.validate.Violations",
+            "value": "CokBEhJyZXBlYXRlZC5taW5faXRlbXMaH211c3QgY29udGFpbiBhdCBsZWFzdCAxIGl0ZW0ocykqLwoMCAISBnBvbGljeRgLChAIARIIYmluZGluZ3MYCzAACg0IAhIHbWVtYmVycxgJMiEKDggSEghyZXBlYXRlZBgLCg8IARIJbWluX2l0ZW1zGAQ",
+            "debug": {
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 2,
+                        "fieldName": "policy",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 1,
+                        "fieldName": "bindings",
+                        "fieldType": "TYPE_MESSAGE",
+                        "index": "0"
+                      },
+                      {
+                        "fieldNumber": 2,
+                        "fieldName": "members",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 18,
+                        "fieldName": "repeated",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 1,
+                        "fieldName": "min_items",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "repeated.min_items",
+                  "message": "must contain at least 1 item(s)"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "duplicate level",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "duplicate binding for level \"VIEWER\""
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "duplicate binding for level \"VIEWER\""
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                },
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "duplicate member",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "member \"user:a@example.com\" appears at more than one binding"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "member \"user:a@example.com\" appears at more than one binding"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                },
+                {
+                  "level": "EDITOR",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid user:",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid member \"user:\": only \"user:\" and \"group:\" are supported"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid member \"user:\": only \"user:\" and \"group:\" are supported"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid allUsers",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid member \"allUsers\": only \"user:\" and \"group:\" are supported"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid member \"allUsers\": only \"user:\" and \"group:\" are supported"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "allUsers"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid serviceAccount:test",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid member \"serviceAccount:test\": only \"user:\" and \"group:\" are supported"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid member \"serviceAccount:test\": only \"user:\" and \"group:\" are supported"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "serviceAccount:test"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid users/a@example.com",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid member \"users/a@example.com\": only \"user:\" and \"group:\" are supported"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid member \"users/a@example.com\": only \"user:\" and \"group:\" are supported"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "users/a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid group:",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid member \"group:\": only \"user:\" and \"group:\" are supported"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid member \"group:\": only \"user:\" and \"group:\" are supported"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "group:"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing etag",
+      "status": 409,
+      "body": {
+        "code": "aborted",
+        "message": "the saved query policy was modified; refetch and retry"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 10,
+            "message": "the saved query policy was modified; refetch and retry"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "multiple grants",
+      "status": 200,
+      "body": {
+        "bindings": [
+          {
+            "level": "VIEWER",
+            "members": [
+              "user:a@example.com"
+            ]
+          },
+          {
+            "level": "EDITOR",
+            "members": [
+              "group:team@example.com"
+            ]
+          }
+        ],
+        "etag": "a2c8b84174473ae87a4980aa0add0e46613fbac337020f5bce32cf7d47cddbb1"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                },
+                {
+                  "level": "EDITOR",
+                  "members": [
+                    "group:team@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "bindings": [
+              {
+                "level": "VIEWER",
+                "members": [
+                  "user:a@example.com"
+                ]
+              },
+              {
+                "level": "EDITOR",
+                "members": [
+                  "group:team@example.com"
+                ]
+              }
+            ],
+            "etag": "a2c8b84174473ae87a4980aa0add0e46613fbac337020f5bce32cf7d47cddbb1"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "stale etag",
+      "status": 409,
+      "body": {
+        "code": "aborted",
+        "message": "the saved query policy was modified; refetch and retry"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 10,
+            "message": "the saved query policy was modified; refetch and retry"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "idempotent",
+      "status": 200,
+      "body": {
+        "bindings": [
+          {
+            "level": "VIEWER",
+            "members": [
+              "user:a@example.com"
+            ]
+          },
+          {
+            "level": "EDITOR",
+            "members": [
+              "group:team@example.com"
+            ]
+          }
+        ],
+        "etag": "a2c8b84174473ae87a4980aa0add0e46613fbac337020f5bce32cf7d47cddbb1"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                },
+                {
+                  "level": "EDITOR",
+                  "members": [
+                    "group:team@example.com"
+                  ]
+                }
+              ],
+              "etag": "a2c8b84174473ae87a4980aa0add0e46613fbac337020f5bce32cf7d47cddbb1"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "bindings": [
+              {
+                "level": "VIEWER",
+                "members": [
+                  "user:a@example.com"
+                ]
+              },
+              {
+                "level": "EDITOR",
+                "members": [
+                  "group:team@example.com"
+                ]
+              }
+            ],
+            "etag": "a2c8b84174473ae87a4980aa0add0e46613fbac337020f5bce32cf7d47cddbb1"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "etag": "a2c8b84174473ae87a4980aa0add0e46613fbac337020f5bce32cf7d47cddbb1"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rollback",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to set policy: failed to update bindings for saved query own: ERROR: fixture (SQLSTATE P0001)"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to set policy: failed to update bindings for saved query own: ERROR: fixture (SQLSTATE P0001)"
+          },
+          "request": {
+            "resource": "projects/alpha/savedQueries/own",
+            "policy": {
+              "bindings": [
+                {
+                  "level": "VIEWER",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "same etag contenders",
+      "statuses": [
+        200,
+        409
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

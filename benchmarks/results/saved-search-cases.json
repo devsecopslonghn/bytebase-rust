@@ -1,0 +1,689 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 65,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "rows anonymous",
+      "status": 401,
+      "error": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "rows wildcard",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "SearchSavedQueries does not support parent \"projects/-\""
+      }
+    },
+    {
+      "name": "rows missing",
+      "status": 404,
+      "error": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      }
+    },
+    {
+      "name": "rows foreign",
+      "status": 404,
+      "error": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "rows archived",
+      "status": 200,
+      "names": [],
+      "starred": [],
+      "sizes": [],
+      "token": ""
+    },
+    {
+      "name": "rows database scope",
+      "status": 403,
+      "error": {
+        "code": "permission_denied",
+        "message": "permission denied: bb.savedQueries.search"
+      }
+    },
+    {
+      "name": "rows only member",
+      "status": 403,
+      "error": {
+        "code": "permission_denied",
+        "message": "permission denied: bb.savedQueries.search"
+      }
+    },
+    {
+      "name": "rows timed grant",
+      "status": 200,
+      "names": [
+        "expiry"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows project get",
+      "status": 200,
+      "names": [
+        "project"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows only shared",
+      "status": 200,
+      "names": [
+        "ext",
+        "shared",
+        "direct"
+      ],
+      "starred": [],
+      "sizes": [
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows starred",
+      "status": 200,
+      "names": [
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows not shared",
+      "status": 200,
+      "names": [
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows unstarred",
+      "status": 200,
+      "names": [
+        "ext",
+        "shared",
+        "direct"
+      ],
+      "starred": [],
+      "sizes": [
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows creator",
+      "status": 200,
+      "names": [
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows except",
+      "status": 200,
+      "names": [
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows unknown",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "user with email missing not found"
+      }
+    },
+    {
+      "name": "rows exact",
+      "status": 200,
+      "names": [
+        "direct"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows root",
+      "status": 200,
+      "names": [
+        "shared"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows invalid folder",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid folder \"a//b\": empty path segment"
+      }
+    },
+    {
+      "name": "rows contains",
+      "status": 200,
+      "names": [
+        "direct"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows admin",
+      "status": 200,
+      "names": [
+        "ext",
+        "hidden",
+        "machine",
+        "own",
+        "robot",
+        "shared",
+        "stale",
+        "direct"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/direct"
+      ],
+      "sizes": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "rows admin shared",
+      "status": 200,
+      "names": [],
+      "starred": [],
+      "sizes": [],
+      "token": ""
+    },
+    {
+      "name": "folders anonymous",
+      "status": 401,
+      "error": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "folders wildcard",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "SearchSavedQueryFolders does not support parent \"projects/-\""
+      }
+    },
+    {
+      "name": "folders missing",
+      "status": 404,
+      "error": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      }
+    },
+    {
+      "name": "folders foreign",
+      "status": 404,
+      "error": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "folders archived",
+      "status": 200,
+      "paths": []
+    },
+    {
+      "name": "folders database scope",
+      "status": 403,
+      "error": {
+        "code": "permission_denied",
+        "message": "permission denied: bb.savedQueries.search"
+      }
+    },
+    {
+      "name": "folders only member",
+      "status": 403,
+      "error": {
+        "code": "permission_denied",
+        "message": "permission denied: bb.savedQueries.search"
+      }
+    },
+    {
+      "name": "folders timed grant",
+      "status": 200,
+      "paths": [
+        "dir",
+        "dir/sub"
+      ]
+    },
+    {
+      "name": "folders project get",
+      "status": 200,
+      "paths": [
+        "dir",
+        "dir/sub"
+      ]
+    },
+    {
+      "name": "folders only shared",
+      "status": 200,
+      "paths": [
+        "dir",
+        "dir/sub",
+        "team",
+        "team/child",
+        "team/child/leaf"
+      ]
+    },
+    {
+      "name": "folders starred",
+      "status": 200,
+      "paths": [
+        "mine"
+      ]
+    },
+    {
+      "name": "folders not shared",
+      "status": 200,
+      "paths": [
+        "mine"
+      ]
+    },
+    {
+      "name": "folders unstarred",
+      "status": 200,
+      "paths": [
+        "dir",
+        "dir/sub",
+        "team",
+        "team/child",
+        "team/child/leaf"
+      ]
+    },
+    {
+      "name": "folders creator",
+      "status": 200,
+      "paths": [
+        "mine"
+      ]
+    },
+    {
+      "name": "folders except",
+      "status": 200,
+      "paths": [
+        "mine"
+      ]
+    },
+    {
+      "name": "folders unknown",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "user with email missing not found"
+      }
+    },
+    {
+      "name": "folders exact",
+      "status": 200,
+      "paths": [
+        "team",
+        "team/child",
+        "team/child/leaf"
+      ]
+    },
+    {
+      "name": "folders root",
+      "status": 200,
+      "paths": []
+    },
+    {
+      "name": "folders invalid folder",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid folder \"a//b\": empty path segment"
+      }
+    },
+    {
+      "name": "folders contains",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "unsupport variable \"title\""
+      }
+    },
+    {
+      "name": "folders admin",
+      "status": 200,
+      "paths": [
+        "dir",
+        "dir/sub",
+        "hidden",
+        "hidden/branch",
+        "mine",
+        "team",
+        "team/child",
+        "team/child/leaf"
+      ]
+    },
+    {
+      "name": "folders admin shared",
+      "status": 200,
+      "paths": []
+    },
+    {
+      "name": "visible",
+      "status": 200,
+      "names": [
+        "ext",
+        "own",
+        "shared",
+        "direct"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9,
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "visible paths",
+      "status": 200,
+      "paths": [
+        "dir",
+        "dir/sub",
+        "mine",
+        "team",
+        "team/child",
+        "team/child/leaf"
+      ]
+    },
+    {
+      "name": "first",
+      "status": 200,
+      "names": [
+        "ext",
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9,
+        9
+      ],
+      "token": "CAIQAg=="
+    },
+    {
+      "name": "second",
+      "status": 200,
+      "names": [
+        "shared",
+        "direct"
+      ],
+      "starred": [],
+      "sizes": [
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "negative",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "page size cannot be negative"
+      }
+    },
+    {
+      "name": "token",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      }
+    },
+    {
+      "name": "foreign name prefix",
+      "status": 200,
+      "names": [
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "name",
+      "status": 200,
+      "names": [
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "names",
+      "status": 200,
+      "names": [
+        "direct"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "combined",
+      "status": 200,
+      "names": [
+        "ext",
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "name == \"bad\"",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid saved query name \"bad\""
+      }
+    },
+    {
+      "name": "title.contains(\"\")",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "empty value for \"title\""
+      }
+    },
+    {
+      "name": "shared == \"yes\"",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid shared value yes, expect true or false"
+      }
+    },
+    {
+      "name": "starred == 2",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid starred value 2, expect true or false"
+      }
+    },
+    {
+      "name": "foo == \"no\"",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "unsupport variable \"foo\""
+      }
+    },
+    {
+      "name": "name in []",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "empty name filter"
+      }
+    },
+    {
+      "name": "creator in [\"a\"]",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "only \"name\" supports \"in\" filter"
+      }
+    },
+    {
+      "name": "name != \"bad\"",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "only \"creator\" support \"!=\" operator"
+      }
+    },
+    {
+      "name": "creator == \"users/\"",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid empty creator identifier"
+      }
+    },
+    {
+      "name": "creator == false",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid creator value false, expect a string"
+      }
+    },
+    {
+      "name": "preview",
+      "status": 200,
+      "names": [
+        "own"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "sizes": [
+        2097152
+      ],
+      "token": ""
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

@@ -1,0 +1,729 @@
+[
+  {
+    "name": "anonymous",
+    "status": 401,
+    "saas": false,
+    "matched": {
+      "code": "unauthenticated",
+      "message": "access token not found"
+    }
+  },
+  {
+    "name": "service-no-grant",
+    "status": 403,
+    "saas": false,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "non-member",
+    "status": 401,
+    "saas": false,
+    "matched": {
+      "code": "unauthenticated",
+      "message": "user \"b@example.com\" is not a member of workspace \"ws-a\""
+    }
+  },
+  {
+    "name": "rest-page",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    }
+  },
+  {
+    "name": "rest-filter",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/archive",
+          "state": "DELETED",
+          "title": "Hidden",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-snake",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAEQAg=="
+    }
+  },
+  {
+    "name": "rest-pageSize=wrong",
+    "status": 400,
+    "saas": false,
+    "matched": {
+      "code": 3,
+      "message": "parsing field \"page_size\": strconv.ParseInt: parsing \"wrong\": invalid syntax"
+    }
+  },
+  {
+    "name": "rest-showDeleted=maybe",
+    "status": 400,
+    "saas": false,
+    "matched": {
+      "code": 3,
+      "message": "parsing field \"show_deleted\": strconv.ParseBool: parsing \"maybe\": invalid syntax"
+    }
+  },
+  {
+    "name": "rest-pageSize=2147483648",
+    "status": 400,
+    "saas": false,
+    "matched": {
+      "code": 3,
+      "message": "parsing field \"page_size\": strconv.ParseInt: parsing \"2147483648\": value out of range"
+    }
+  },
+  {
+    "name": "rest-filter=x&filter=y",
+    "status": 400,
+    "saas": false,
+    "matched": {
+      "code": 3,
+      "message": "too many values for field \"filter\": x, y"
+    }
+  },
+  {
+    "name": "member",
+    "status": 403,
+    "saas": false,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "denied-rest",
+    "status": 403,
+    "saas": false,
+    "matched": {
+      "code": 7,
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+          "method": "/bytebase.v1.ProjectService/ListProjects",
+          "requiredPermissions": [
+            "bb.projects.list"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "acl-before-page-token",
+    "status": 403,
+    "saas": false,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "dba",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-1",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "project-owner",
+    "status": 403,
+    "saas": false,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing",
+    "status": 403,
+    "saas": false,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "expired",
+    "status": 403,
+    "saas": false,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "future",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-5",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid",
+    "status": 403,
+    "saas": false,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "all",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-7",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "group-id",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-8",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "group-email",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-9",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "custom",
+    "status": 200,
+    "saas": false,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-10",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "other-workspace",
+    "saas": false,
+    "reviewed": "custom role restricted to owning workspace",
+    "go": {
+      "status": 200,
+      "body": {
+        "projects": [
+          {
+            "name": "projects/p-acl-11",
+            "state": "ACTIVE",
+            "title": "Fixture",
+            "executionRetryPolicy": {}
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/ListProjects",
+              "requiredPermissions": [
+                "bb.projects.list"
+              ]
+            }
+          }
+        ]
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "member",
+    "status": 403,
+    "saas": true,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "denied-rest",
+    "status": 403,
+    "saas": true,
+    "matched": {
+      "code": 7,
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+          "method": "/bytebase.v1.ProjectService/ListProjects",
+          "requiredPermissions": [
+            "bb.projects.list"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "acl-before-page-token",
+    "status": 403,
+    "saas": true,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "dba",
+    "status": 200,
+    "saas": true,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-1",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "project-owner",
+    "status": 403,
+    "saas": true,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing",
+    "status": 403,
+    "saas": true,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "expired",
+    "status": 403,
+    "saas": true,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "future",
+    "status": 200,
+    "saas": true,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-5",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid",
+    "status": 403,
+    "saas": true,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "all",
+    "status": 403,
+    "saas": true,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/ListProjects",
+            "requiredPermissions": [
+              "bb.projects.list"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "group-id",
+    "status": 200,
+    "saas": true,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-8",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "group-email",
+    "status": 200,
+    "saas": true,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-9",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "custom",
+    "status": 200,
+    "saas": true,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-acl-10",
+          "state": "ACTIVE",
+          "title": "Fixture",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "other-workspace",
+    "saas": true,
+    "reviewed": "custom role restricted to owning workspace",
+    "go": {
+      "status": 200,
+      "body": {
+        "projects": [
+          {
+            "name": "projects/p-acl-11",
+            "state": "ACTIVE",
+            "title": "Fixture",
+            "executionRetryPolicy": {}
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/ListProjects\", user does not have permission \"bb.projects.list\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvTGlzdFByb2plY3RzEhBiYi5wcm9qZWN0cy5saXN0",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/ListProjects",
+              "requiredPermissions": [
+                "bb.projects.list"
+              ]
+            }
+          }
+        ]
+      },
+      "cookies": []
+    }
+  }
+]

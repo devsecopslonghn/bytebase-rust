@@ -1,0 +1,2653 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 63,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "FREE",
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.AuditLogService/SearchAuditLogs\", user does not have permission \"bb.auditLogs.search\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiwvYnl0ZWJhc2UudjEuQXVkaXRMb2dTZXJ2aWNlL1NlYXJjaEF1ZGl0TG9ncxITYmIuYXVkaXRMb2dzLnNlYXJjaBoOcHJvamVjdHMvYWxwaGE",
+            "debug": {
+              "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+              "requiredPermissions": [
+                "bb.auditLogs.search"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": []
+    },
+    {
+      "plan": "FREE",
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"foreign\" not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "FREE",
+      "name": "feature",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "feature before filter",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "filter": "unknown == \"x\""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "TEAM",
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.AuditLogService/SearchAuditLogs\", user does not have permission \"bb.auditLogs.search\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiwvYnl0ZWJhc2UudjEuQXVkaXRMb2dTZXJ2aWNlL1NlYXJjaEF1ZGl0TG9ncxITYmIuYXVkaXRMb2dzLnNlYXJjaBoOcHJvamVjdHMvYWxwaGE",
+            "debug": {
+              "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+              "requiredPermissions": [
+                "bb.auditLogs.search"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": []
+    },
+    {
+      "plan": "TEAM",
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"foreign\" not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "TEAM",
+      "name": "project",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "workspace",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "wildcard",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/-"
+          },
+          "resource": "projects/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "rest project",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "orderBy": "create_time asc"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "rest workspace",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "orderBy": "create_time desc"
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "method == \"second\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "method == \"second\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "actor == \"users/a@example.com\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "actor == \"users/a@example.com\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "resource == \"projects/alpha\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "resource == \"projects/alpha\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "severity == \"INFO\" || severity == \"WARNING\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "severity == \"INFO\" || severity == \"WARNING\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "mcp == true",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "mcp == true"
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "mcp == false",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "mcp == false"
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "mcp_correlation_id == \"trace\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "mcp_correlation_id == \"trace\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "federated_subject == \"synthetic\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "federated_subject == \"synthetic\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "create_time >= \"2020-01-01T00:00:00Z\" && create_time <= \"2030-01-01T00:00:00Z\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "create_time >= \"2020-01-01T00:00:00Z\" && create_time <= \"2030-01-01T00:00:00Z\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "mcp == \"no\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid mcp value no, expect true or false"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid mcp value no, expect true or false"
+          },
+          "request": {
+            "filter": "mcp == \"no\""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "unknown == 1",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unknown variable unknown"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unknown variable unknown"
+          },
+          "request": {
+            "filter": "unknown == 1"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "actor == 1",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "expect string, got int64, hint: filter literals should be string"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "expect string, got int64, hint: filter literals should be string"
+          },
+          "request": {
+            "filter": "actor == 1"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "method != \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unexpected function _!=_"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unexpected function _!=_"
+          },
+          "request": {
+            "filter": "method != \"x\""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "actor >= \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "\">=\" and \"<=\" are only supported for \"create_time\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "\">=\" and \"<=\" are only supported for \"create_time\""
+          },
+          "request": {
+            "filter": "actor >= \"x\""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "invalid order",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "only support order by \"create_time\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "only support order by \"create_time\""
+          },
+          "request": {
+            "orderBy": "actor desc"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "invalid token",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+          },
+          "request": {
+            "pageToken": "?"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "bounded traversal asc",
+      "pages": 3
+    },
+    {
+      "plan": "TEAM",
+      "name": "bounded traversal desc",
+      "pages": 3
+    },
+    {
+      "plan": "TEAM",
+      "name": "continue go token on other backend"
+    },
+    {
+      "plan": "TEAM",
+      "name": "continue rust token on other backend"
+    },
+    {
+      "plan": "TEAM",
+      "name": "policy denial detail",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:25Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture",
+              "details": [
+                {
+                  "@type": "bytebase.v1.PermissionDeniedDetail",
+                  "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+                  "requiredPermissions": [
+                    "bb.policies.delete"
+                  ]
+                }
+              ]
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.AuditLogService/SearchAuditLogs\", user does not have permission \"bb.auditLogs.search\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiwvYnl0ZWJhc2UudjEuQXVkaXRMb2dTZXJ2aWNlL1NlYXJjaEF1ZGl0TG9ncxITYmIuYXVkaXRMb2dzLnNlYXJjaBoOcHJvamVjdHMvYWxwaGE",
+            "debug": {
+              "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+              "requiredPermissions": [
+                "bb.auditLogs.search"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": []
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"foreign\" not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "project",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "workspace",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "wildcard",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/-"
+          },
+          "resource": "projects/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "rest project",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "orderBy": "create_time asc"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "rest workspace",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "orderBy": "create_time desc"
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "method == \"second\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "method == \"second\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "actor == \"users/a@example.com\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "actor == \"users/a@example.com\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "resource == \"projects/alpha\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "resource == \"projects/alpha\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "severity == \"INFO\" || severity == \"WARNING\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "severity == \"INFO\" || severity == \"WARNING\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "mcp == true",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "mcp == true"
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "mcp == false",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "mcp == false"
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "mcp_correlation_id == \"trace\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "mcp_correlation_id == \"trace\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "federated_subject == \"synthetic\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "federated_subject == \"synthetic\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "create_time >= \"2020-01-01T00:00:00Z\" && create_time <= \"2030-01-01T00:00:00Z\"",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture"
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "workspaces/ws-a/auditLogs/e",
+            "createTime": "2026-12-09T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "workspace",
+            "resource": "projects/alpha"
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "filter": "create_time >= \"2020-01-01T00:00:00Z\" && create_time <= \"2030-01-01T00:00:00Z\""
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "mcp == \"no\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid mcp value no, expect true or false"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid mcp value no, expect true or false"
+          },
+          "request": {
+            "filter": "mcp == \"no\""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "unknown == 1",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unknown variable unknown"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unknown variable unknown"
+          },
+          "request": {
+            "filter": "unknown == 1"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "actor == 1",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "expect string, got int64, hint: filter literals should be string"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "expect string, got int64, hint: filter literals should be string"
+          },
+          "request": {
+            "filter": "actor == 1"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "method != \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unexpected function _!=_"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unexpected function _!=_"
+          },
+          "request": {
+            "filter": "method != \"x\""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "actor >= \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "\">=\" and \"<=\" are only supported for \"create_time\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "\">=\" and \"<=\" are only supported for \"create_time\""
+          },
+          "request": {
+            "filter": "actor >= \"x\""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid order",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "only support order by \"create_time\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "only support order by \"create_time\""
+          },
+          "request": {
+            "orderBy": "actor desc"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid token",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+          },
+          "request": {
+            "pageToken": "?"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "bounded traversal asc",
+      "pages": 4
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "bounded traversal desc",
+      "pages": 4
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "continue go token on other backend"
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "continue rust token on other backend"
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "policy denial detail",
+      "status": 200,
+      "response": {
+        "auditLogs": [
+          {
+            "name": "projects/alpha/auditLogs/a",
+            "createTime": "2026-12-11T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "first",
+            "severity": "INFO",
+            "resource": "projects/alpha",
+            "request": "{}",
+            "serviceData": {
+              "@type": "type.googleapis.com/bytebase.v1.AuditData",
+              "policyDelta": {
+                "bindingDeltas": [
+                  {
+                    "action": "ADD",
+                    "role": "roles/projectOwner",
+                    "member": "users/a@example.com"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/c",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "third",
+            "severity": "ERROR",
+            "resource": "projects/alpha",
+            "federatedIdentity": {
+              "issuer": "local",
+              "subject": "synthetic"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/b",
+            "createTime": "2026-12-10T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "second",
+            "severity": "WARNING",
+            "resource": "projects/alpha",
+            "status": {
+              "code": 3,
+              "message": "fixture",
+              "details": [
+                {
+                  "@type": "bytebase.v1.PermissionDeniedDetail",
+                  "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+                  "requiredPermissions": [
+                    "bb.policies.delete"
+                  ]
+                }
+              ]
+            },
+            "latency": "0.500s",
+            "mcpDelegation": {
+              "scope": "read",
+              "resource": "projects/alpha",
+              "clientId": "client",
+              "correlationId": "trace"
+            }
+          },
+          {
+            "name": "projects/alpha/auditLogs/d",
+            "createTime": "2026-12-03T17:14:35Z",
+            "actor": "users/a@example.com",
+            "method": "old",
+            "severity": "NOTICE",
+            "resource": "projects/alpha"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/SearchAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    },
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

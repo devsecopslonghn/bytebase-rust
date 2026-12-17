@@ -1,0 +1,772 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 7,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "ddl": "",
+      "statement": "INSERT INTO public.t(id) VALUES(1);",
+      "state": {
+        "run": [
+          "FAILED",
+          {
+            "detail": "ERROR: relation \"public.t\" does not exist (SQLSTATE 42P01)"
+          }
+        ],
+        "logs": [
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          },
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 35
+              }
+            }
+          },
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "error": "ERROR: relation \"public.t\" does not exist (SQLSTATE 42P01)"
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "ROLLBACK"
+            }
+          }
+        ],
+        "db": {
+          "syncStatus": "SYNC_STATUS_OK"
+        },
+        "schema": [
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        "history": [
+          [
+            "DONE",
+            {
+              "gitCommit": "unknown"
+            },
+            false
+          ],
+          [
+            "FAILED",
+            {
+              "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+              "gitCommit": "unknown"
+            },
+            true
+          ]
+        ],
+        "sync": [
+          [
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n",
+            "DONE"
+          ]
+        ],
+        "events": [
+          "PIPELINE_FAILED"
+        ]
+      }
+    },
+    {
+      "ddl": "CREATE TABLE accounts(id integer,amount integer,note text);",
+      "statement": "INSERT INTO public.accounts(id,amount) VALUES(1,42);",
+      "state": {
+        "run": [
+          "DONE",
+          {}
+        ],
+        "logs": [
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          },
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 52
+              }
+            }
+          },
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ],
+        "db": {
+          "syncStatus": "SYNC_STATUS_OK"
+        },
+        "schema": [
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "note",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        "history": [
+          [
+            "DONE",
+            {
+              "gitCommit": "unknown"
+            },
+            false
+          ],
+          [
+            "DONE",
+            {
+              "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+              "gitCommit": "unknown"
+            },
+            true
+          ]
+        ],
+        "sync": [
+          [
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        {
+                          "name": "note",
+                          "position": 3,
+                          "nullable": true,
+                          "type": "text"
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\n",
+            "DONE"
+          ]
+        ],
+        "events": [
+          "PIPELINE_COMPLETED"
+        ],
+        "rows": "1|42|"
+      }
+    },
+    {
+      "ddl": "ALTER TABLE accounts ADD PRIMARY KEY(id); CREATE TABLE entries(code integer NOT NULL, label text CONSTRAINT label_required NOT NULL);",
+      "statement": "UPDATE public.accounts SET amount=52 WHERE id=1;",
+      "state": {
+        "run": [
+          "DONE",
+          {}
+        ],
+        "logs": [
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          },
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 48
+              }
+            }
+          },
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ],
+        "db": {
+          "syncStatus": "SYNC_STATUS_OK"
+        },
+        "schema": [
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "accounts",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "note",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "accounts_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "rowCount": "1",
+                    "dataSize": "16384",
+                    "indexSize": "16384",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "entries",
+                    "columns": [
+                      {
+                        "name": "code",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "label",
+                        "position": 2,
+                        "type": "text"
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL,\n    \"label\" text NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        "history": [
+          [
+            "DONE",
+            {
+              "gitCommit": "unknown"
+            },
+            false
+          ],
+          [
+            "DONE",
+            {
+              "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+              "gitCommit": "unknown"
+            },
+            true
+          ]
+        ],
+        "sync": [
+          [
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        {
+                          "name": "note",
+                          "position": 3,
+                          "nullable": true,
+                          "type": "text"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "rowCount": "1",
+                      "dataSize": "16384",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    },
+                    {
+                      "name": "entries",
+                      "columns": [
+                        {
+                          "name": "code",
+                          "position": 1,
+                          "type": "integer"
+                        },
+                        {
+                          "name": "label",
+                          "position": 2,
+                          "type": "text"
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL,\n    \"label\" text NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
+            "DONE"
+          ]
+        ],
+        "events": [
+          "PIPELINE_COMPLETED"
+        ],
+        "rows": "1|52|"
+      }
+    },
+    {
+      "ddl": "",
+      "statement": "UPDATE public.accounts SET amount=60 WHERE id=1;",
+      "state": {
+        "run": [
+          "DONE",
+          {}
+        ],
+        "logs": [
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          },
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 48
+              }
+            }
+          },
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ],
+        "db": {
+          "syncStatus": "SYNC_STATUS_OK"
+        },
+        "schema": [
+          {
+            "name": "newer"
+          },
+          "newer",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        "history": [
+          [
+            "DONE",
+            {
+              "gitCommit": "unknown"
+            },
+            false
+          ],
+          [
+            "DONE",
+            {
+              "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+              "gitCommit": "unknown"
+            },
+            true
+          ]
+        ],
+        "sync": [
+          [
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        },
+                        {
+                          "name": "note",
+                          "position": 3,
+                          "nullable": true,
+                          "type": "text"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "rowCount": "1",
+                      "dataSize": "16384",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    },
+                    {
+                      "name": "entries",
+                      "columns": [
+                        {
+                          "name": "code",
+                          "position": 1,
+                          "type": "integer"
+                        },
+                        {
+                          "name": "label",
+                          "position": 2,
+                          "type": "text"
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL,\n    \"label\" text NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
+            "DONE"
+          ]
+        ],
+        "events": [
+          "PIPELINE_COMPLETED"
+        ],
+        "rows": "1|60|"
+      }
+    },
+    {
+      "rejected": "sync_history",
+      "state": {
+        "result": {
+          "detail": "failed to ensure baseline changelog: failed to sync database schema for baseline: failed to insert sync history for database \"alpha\": failed to insert: ERROR: synthetic write rejected (SQLSTATE P0001)"
+        },
+        "logs": [
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          },
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {
+              "error": "failed to insert sync history for database \"alpha\": failed to insert: ERROR: synthetic write rejected (SQLSTATE P0001)"
+            }
+          }
+        ],
+        "projection": 1,
+        "sync": 0,
+        "history": 0
+      }
+    },
+    {
+      "rejected": "changelog",
+      "state": {
+        "result": {
+          "detail": "failed to ensure baseline changelog: failed to create baseline changelog: failed to insert: ERROR: synthetic write rejected (SQLSTATE P0001)"
+        },
+        "logs": [
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          },
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {
+              "error": "failed to insert: ERROR: synthetic write rejected (SQLSTATE P0001)"
+            }
+          }
+        ],
+        "projection": 1,
+        "sync": 1,
+        "history": 0
+      }
+    },
+    {
+      "interrupted": "changelog",
+      "state": {
+        "result": {
+          "detail": "Task run abandoned: owning replica stopped responding"
+        },
+        "logs": [
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          }
+        ],
+        "projection": 1,
+        "sync": 1,
+        "history": 0
+      }
+    }
+  ]
+}

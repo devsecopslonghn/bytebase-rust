@@ -1,0 +1,2158 @@
+{
+  "summary": {
+    "rust_guards": 5,
+    "web_calls": 28,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 86,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anon",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "views": [
+                {
+                  "name": "active",
+                  "definition": "SELECT id FROM users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "name": "f",
+                  "definition": "select 1"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other",
+              "tables": [
+                {
+                  "name": "one"
+                },
+                {
+                  "name": "two"
+                }
+              ]
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local/databases/demo/metadata",
+          "schemas": [
+            {}
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local/databases/demo/metadata",
+          "schemas": [
+            {}
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "views": [
+                {
+                  "name": "active",
+                  "definition": "SELECT id FROM users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "name": "f",
+                  "definition": "select 1"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other",
+              "tables": [
+                {
+                  "name": "one"
+                },
+                {
+                  "name": "two"
+                }
+              ]
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetDatabaseMetadata\", user does not have permission \"bb.databases.getSchema\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjAvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldERhdGFiYXNlTWV0YWRhdGESFmJiLmRhdGFiYXNlcy5nZXRTY2hlbWEaEXByb2plY3RzL2FyY2hpdmVk",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetDatabaseMetadata",
+                "requiredPermissions": [
+                  "bb.databases.getSchema"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\" with suffix \"/metadata\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "suffix",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"instances/shared/databases/demo/meta\": invalid request \"instances/shared/databases/demo/meta\" with suffix \"/metadata\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "gone",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/gone/metadata"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "retired",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to sync database schema for database \"instances/retired/databases/demo/metadata\", error admin data source not found for instance \"retired\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "archive",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to sync database schema for database \"instances/shared/databases/empty/metadata\", error admin data source not found for instance \"shared\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "schema == \"PUBLIC\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "schema == \"absent\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table == \"USERS\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table == \"User_Log\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table.contains(\"USER\")",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "schema == \"public\" && table.contains(\"Log\")",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other == \"x\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupport variable other"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other.contains(\"x\")",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupport variable other"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table != \"x\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected function _!=_"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "schema == \"x\" || table == \"users\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected function _||_"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table == 1",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected string but found '\\x01'"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table.contains(1)",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "expect string, got int64, hint: filter literals should be string"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "true",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected expr kind 5"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foo",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected expr kind 3"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "views": [
+                {
+                  "name": "active",
+                  "definition": "SELECT id FROM users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "name": "f",
+                  "definition": "select 1"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other",
+              "tables": [
+                {
+                  "name": "one"
+                }
+              ]
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "negative",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "views": [
+                {
+                  "name": "active",
+                  "definition": "SELECT id FROM users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "name": "f",
+                  "definition": "select 1"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other",
+              "tables": [
+                {
+                  "name": "one"
+                },
+                {
+                  "name": "two"
+                }
+              ]
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/DiffMetadata\", user does not have permission \"bb.databases.diffMetadata\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CikvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0RpZmZNZXRhZGF0YRIZYmIuZGF0YWJhc2VzLmRpZmZNZXRhZGF0YRoRcHJvamVjdHMvYXJjaGl2ZWQ",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/DiffMetadata",
+                "requiredPermissions": [
+                  "bb.databases.diffMetadata"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata unsynced",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "schema not found for database \"instances/shared/databases/empty\"; sync the database first"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata no target",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "target_metadata is required"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/DiffSchema\", user does not have permission \"bb.databases.get\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CicvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0RpZmZTY2hlbWESEGJiLmRhdGFiYXNlcy5nZXQaEXByb2plY3RzL2FyY2hpdmVk",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/DiffSchema",
+                "requiredPermissions": [
+                  "bb.databases.get"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema unsynced",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get source schema: database schema not found for shared/empty"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema no target",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get target schema: must set the schema or change history id as the target"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "set default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          "3"
+        ]
+      ]
+    },
+    {
+      "name": "default and add",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text DEFAULT 'O''Brien'::text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          "3"
+        ],
+        [
+          "note",
+          "text",
+          true,
+          "'O''Brien'::text"
+        ]
+      ]
+    },
+    {
+      "name": "required default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL DEFAULT true"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "active",
+          "boolean",
+          false,
+          "true"
+        ]
+      ]
+    },
+    {
+      "name": "create defaults",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL DEFAULT 3,\n    \"note\" text DEFAULT 'O''Brien'::text\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          "3"
+        ],
+        [
+          "note",
+          "text",
+          true,
+          "'O''Brien'::text"
+        ]
+      ]
+    },
+    {
+      "name": "drop defaults",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id DROP DEFAULT;\nALTER TABLE public.reports ALTER COLUMN note DROP DEFAULT"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "change defaults",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 5;\nALTER TABLE public.reports ALTER COLUMN note SET DEFAULT 'abc'::text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          "5"
+        ],
+        [
+          "note",
+          "text",
+          true,
+          "'abc'::text"
+        ]
+      ]
+    },
+    {
+      "name": "drop column and default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports DROP COLUMN note;\nALTER TABLE public.reports ALTER COLUMN id DROP DEFAULT"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "unchanged defaults",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "typed add",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed create",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"price\" numeric(12,2),\n    \"sku\" character varying(24),\n    \"sold\" timestamp(3) with time zone,\n    \"updated\" timestamp without time zone\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "equal",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "add nullable",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "add required",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "active",
+          "boolean",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "relax",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id DROP NOT NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "change type",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id TYPE bigint"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "bigint",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "drop table",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "DROP TABLE \"public\".\"reports\" CASCADE"
+        },
+        "cookies": []
+      },
+      "applied": []
+    },
+    {
+      "name": "create table",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"note\" text\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "add two",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text;\nALTER TABLE public.reports ADD COLUMN flag boolean NOT NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ],
+        [
+          "flag",
+          "boolean",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "scoped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "typed history",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed reverse",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports DROP COLUMN price;\nALTER TABLE public.reports DROP COLUMN sku;\nALTER TABLE public.reports DROP COLUMN sold;\nALTER TABLE public.reports DROP COLUMN updated"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "same project",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "same history",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "history to history",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"note\" text\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "reverse",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports DROP COLUMN note"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "fallback",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing changelog",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get target schema: changelog \"absent\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "unknown db",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "changelog \"instances/shared/databases/absent/changelogs/private\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "changelog \"instances/shared/databases/denied/changelogs/private\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other workspace",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "changelog \"instances/foreign/databases/other/changelogs/private\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "synced typed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone;\nCOMMENT ON SCHEMA \"public\" IS NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "synced comment",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "COMMENT ON SCHEMA \"public\" IS NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed raw",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed raw create",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"price\" numeric(12,2),\n    \"sku\" character varying(24),\n    \"sold\" timestamp(3) with time zone,\n    \"updated\" timestamp without time zone\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed raw unchanged",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "raw equal",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "raw add",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "raw history",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"note\" text\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "raw no schema",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to compute schema diff: database schema not found for shared/empty"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nCOMMENT ON SCHEMA \"public\" IS NULL"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nCOMMENT ON SCHEMA \"public\" IS NULL"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nCOMMENT ON SCHEMA \"public\" IS NULL"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nCOMMENT ON SCHEMA \"public\" IS NULL"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    }
+  ]
+}

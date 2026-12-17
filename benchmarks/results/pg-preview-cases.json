@@ -1,0 +1,378 @@
+{
+  "summary": {
+    "rust_transport_guards": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance name \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "no admin",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "admin data source not found for instance \"shared\""
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "empty stored",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "admin data source not found for instance \"shared\""
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/ListInstanceDatabase\", user does not have permission \"bb.instances.create\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjEvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0xpc3RJbnN0YW5jZURhdGFiYXNlEhNiYi5pbnN0YW5jZXMuY3JlYXRl",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/ListInstanceDatabase",
+                "requiredPermissions": [
+                  "bb.instances.create"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "inline",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            "alpha",
+            "postgres",
+            "team db",
+            "zulu"
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "project",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            "alpha",
+            "postgres",
+            "team db",
+            "zulu"
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            "alpha",
+            "postgres",
+            "team db",
+            "zulu"
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "missing project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "default",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"default-ws-a\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "validate",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/preview",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "preview",
+              "host": "127.0.0.1",
+              "port": "<port>",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "database",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/preview",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "preview",
+              "host": "127.0.0.1",
+              "port": "<port>",
+              "database": "team db",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "inline invalid env",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "stored",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            "alpha",
+            "postgres",
+            "team db",
+            "zulu"
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "retired",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            "alpha",
+            "postgres",
+            "team db",
+            "zulu"
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "stored local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            "alpha",
+            "postgres",
+            "team db",
+            "zulu"
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "validate source team db",
+      "status": 200,
+      "persisted": false
+    },
+    {
+      "name": "validate source alpha",
+      "status": 200,
+      "persisted": false
+    },
+    {
+      "name": "validation error",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "require exactly one admin data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "require exactly one admin data source"
+          },
+          "request": {
+            "instance": {
+              "engine": "POSTGRES"
+            },
+            "instanceId": "preview",
+            "validateOnly": true
+          },
+          "resource": "instances/preview",
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "projects/alpha/instances/local"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "projects/alpha/instances/local"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "projects/alpha/instances/local"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "projects/alpha/instances/local"
+    }
+  ]
+}

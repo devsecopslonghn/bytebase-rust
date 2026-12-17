@@ -1,0 +1,557 @@
+{
+  "summary": {
+    "web_calls": 24,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 72,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "saas": false,
+      "method": "GetCurrentUser",
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "GetCurrentUser",
+      "label": "invalid token",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "GetCurrentUser",
+      "label": "invalid header",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "GetCurrentUser",
+      "label": "deleted caller",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "GetCurrentUser",
+      "label": "machine caller",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetCurrentUser",
+      "label": "current",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetCurrentUser",
+      "label": "REST current",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "single",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "REST single",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "anonymous single",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "denied",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "deleted",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "nonmember",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "missing",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "invalid bad",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "invalid users/",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "invalid roles/a@example.com",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "invalid users/a/b",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "invalid users/invalid",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "invalid users/A@EXAMPLE.COM",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "invalid users/robot@service.bytebase.com",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "invalid users/a@workload.bytebase.com",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "empty batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "anonymous batch",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "denied batch",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "ordered duplicates",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "REST batch",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "first unresolved",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "validate before lookup",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "partial visibility",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "group",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "group batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "conditional",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "conditional batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetUser",
+      "label": "all users",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetUsers",
+      "label": "all users batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetCurrentUser",
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "GetCurrentUser",
+      "label": "invalid token",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "GetCurrentUser",
+      "label": "invalid header",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "GetCurrentUser",
+      "label": "deleted caller",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "GetCurrentUser",
+      "label": "machine caller",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetCurrentUser",
+      "label": "current",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetCurrentUser",
+      "label": "REST current",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "single",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "REST single",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "anonymous single",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "denied",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "deleted",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "nonmember",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "missing",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "invalid bad",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "invalid users/",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "invalid roles/a@example.com",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "invalid users/a/b",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "invalid users/invalid",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "invalid users/A@EXAMPLE.COM",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "invalid users/robot@service.bytebase.com",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "invalid users/a@workload.bytebase.com",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "empty batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "anonymous batch",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "denied batch",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "ordered duplicates",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "REST batch",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "first unresolved",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "validate before lookup",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "partial visibility",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "group",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "group batch",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "conditional",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "conditional batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetUser",
+      "label": "all users",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "BatchGetUsers",
+      "label": "all users batch",
+      "rest": false,
+      "status": 200
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

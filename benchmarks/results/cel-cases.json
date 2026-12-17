@@ -1,0 +1,2414 @@
+[
+  {
+    "id": "UTC/empty",
+    "timezone": "UTC",
+    "request": {
+      "expression": "",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/true",
+    "timezone": "UTC",
+    "request": {
+      "expression": "true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/false",
+    "timezone": "UTC",
+    "request": {
+      "expression": "false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/numeric-nonbool",
+    "timezone": "UTC",
+    "request": {
+      "expression": "1",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/string-nonbool",
+    "timezone": "UTC",
+    "request": {
+      "expression": "\"a\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/null-nonbool",
+    "timezone": "UTC",
+    "request": {
+      "expression": "null",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/list-nonbool",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[]",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/map-nonbool",
+    "timezone": "UTC",
+    "request": {
+      "expression": "{}",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/before-future",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time < timestamp(\"2030-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/after-past",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time > timestamp(\"2020-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/expired",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/future-start",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time > timestamp(\"2030-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/time-exact",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time == timestamp(\"2023-11-14T22:13:20.123456789Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/time-fraction",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time > timestamp(\"2023-11-14T22:13:20.123456788Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/time-arithmetic",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time + duration(\"1h\") < timestamp(\"2030-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/time-zone",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time.getHours(\"UTC\") == 22",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/unknown-resource",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"instances/x/databases/y\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-environment",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.environment_id == \"prod\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-schema",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.schema_name != \"private\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-table",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.table_name.startsWith(\"safe_\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-bare",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-and-false",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" && false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/false-and-unknown",
+    "timezone": "UTC",
+    "request": {
+      "expression": "false && resource.database == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/unknown-or-true",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" || true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/true-or-unknown",
+    "timezone": "UTC",
+    "request": {
+      "expression": "true || resource.database == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/unknown-and-true",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" && true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-or-false",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" || false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/expired-and-unknown",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\") && resource.database == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/unknown-and-expired",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" && request.time < timestamp(\"2020-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/valid-and-unknown",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time < timestamp(\"2030-01-01T00:00:00Z\") && resource.database == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-ternary-same",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" ? true : true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-ternary-mixed",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" ? true : false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-function",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database.matches(\"^[a-z]+$\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-extension",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database.lowerAscii() == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/list-exists",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[1,2,3].exists(x, x == 2)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/list-all",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[1,2,3].all(x, x > 0)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/list-filter",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[1,2,3].filter(x, x > 1).size() == 2",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/list-map",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[1,2,3].map(x, x * 2) == [2,4,6]",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/list-exists-unknown",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[\"x\",\"y\"].exists(x, x == resource.database)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/list-all-unknown",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[\"x\",\"y\"].all(x, x == resource.database)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/list-unknown-or-true",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[\"x\",\"y\"].exists(x, x == resource.database || x == \"y\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/string-ascii",
+    "timezone": "UTC",
+    "request": {
+      "expression": "\"ABC\".lowerAscii() == \"abc\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/string-replace",
+    "timezone": "UTC",
+    "request": {
+      "expression": "\"hello\".replace(\"l\",\"x\") == \"hexxo\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/string-split",
+    "timezone": "UTC",
+    "request": {
+      "expression": "\"a,b\".split(\",\") == [\"a\",\"b\"]",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/string-regex",
+    "timezone": "UTC",
+    "request": {
+      "expression": "\"abc\".matches(\"^a.*\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/string-unicode",
+    "timezone": "UTC",
+    "request": {
+      "expression": "\"\u4f60\u597d\".size() == 2",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/string-join",
+    "timezone": "UTC",
+    "request": {
+      "expression": "[\"a\",\"b\"].join(\"-\") == \"a-b\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/divide-zero",
+    "timezone": "UTC",
+    "request": {
+      "expression": "1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: division by zero",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "division by zero",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/divide-zero-or-true",
+    "timezone": "UTC",
+    "request": {
+      "expression": "1 / 0 == 0 || true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/true-or-divide-zero",
+    "timezone": "UTC",
+    "request": {
+      "expression": "true || 1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/divide-zero-and-false",
+    "timezone": "UTC",
+    "request": {
+      "expression": "1 / 0 == 0 && false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/false-and-divide-zero",
+    "timezone": "UTC",
+    "request": {
+      "expression": "false && 1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/unknown-and-error",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" && 1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/unknown-or-error",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.database == \"x\" || 1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "UTC/undeclared-variable",
+    "timezone": "UTC",
+    "request": {
+      "expression": "unknown == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"unknown == \\\"x\\\"\": ERROR: <input>:1:1: undeclared reference to 'unknown' (in container '')\n | unknown == \"x\"\n | ^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: undeclared reference to 'unknown'",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/undeclared-resource-field",
+    "timezone": "UTC",
+    "request": {
+      "expression": "resource.project_id == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"resource.project_id == \\\"x\\\"\": ERROR: <input>:1:1: undeclared reference to 'resource' (in container '')\n | resource.project_id == \"x\"\n | ^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: undeclared reference to 'resource'; undefined field 'project_id' on type 'error'",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/undeclared-dead-branch",
+    "timezone": "UTC",
+    "request": {
+      "expression": "false && undeclared == 1",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"false && undeclared == 1\": ERROR: <input>:1:10: undeclared reference to 'undeclared' (in container '')\n | false && undeclared == 1\n | .........^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: undeclared reference to 'undeclared'",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/bad-type",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time < \"2030\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"request.time < \\\"2030\\\"\": ERROR: <input>:1:14: found no matching overload for '_<_' applied to '(timestamp, string)'\n | request.time < \"2030\"\n | .............^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: no matching overload for '_<_' with argument types (timestamp, string)",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/bad-logic-type",
+    "timezone": "UTC",
+    "request": {
+      "expression": "1 && true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"1 && true\": ERROR: <input>:1:1: expected type 'bool' but found 'int'\n | 1 && true\n | ^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: no matching overload for '_&&_' with argument types (int, bool)",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/bad-syntax",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time <",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"request.time <\": ERROR: <input>:1:15: Syntax error: mismatched input '<EOF>' expecting {'[', '{', '(', '.', '-', '!', 'true', 'false', 'null', NUM_FLOAT, NUM_INT, NUM_UINT, STRING, BYTES, IDENTIFIER}\n | request.time <\n | ..............^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "parse errors: unexpected end of input",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/bad-timestamp",
+    "timezone": "UTC",
+    "request": {
+      "expression": "request.time < timestamp(\"invalid\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: invalid RFC 3339 timestamp \"invalid\"",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "invalid timestamp format: premature end of input",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/bad-regex",
+    "timezone": "UTC",
+    "request": {
+      "expression": "\"a\".matches(\"[\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: error parsing regexp: missing closing ]: `[`",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "invalid regex: regex parse error:\n    [\n    ^\nerror: unclosed character class",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/int-overflow",
+    "timezone": "UTC",
+    "request": {
+      "expression": "9223372036854775807 + 1 > 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: integer overflow",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "integer addition overflow",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/missing-map-key",
+    "timezone": "UTC",
+    "request": {
+      "expression": "{}[\"x\"] == 1",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: no such key: x",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "key not found: \"x\"",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/has-unknown",
+    "timezone": "UTC",
+    "request": {
+      "expression": "has(resource.database)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"has(resource.database)\": ERROR: <input>:1:5: undeclared reference to 'resource' (in container '')\n | has(resource.database)\n | ....^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: undeclared reference to 'resource'",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/has-map-field",
+    "timezone": "UTC",
+    "request": {
+      "expression": "has({\"a\":1}.a)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "UTC/time-to-string",
+    "timezone": "UTC",
+    "request": {
+      "expression": "string(request.time).startsWith(\"2023-11-14\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/empty",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/true",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/false",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/numeric-nonbool",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "1",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/string-nonbool",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "\"a\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/null-nonbool",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "null",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/list-nonbool",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[]",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/map-nonbool",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "{}",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/before-future",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time < timestamp(\"2030-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/after-past",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time > timestamp(\"2020-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/expired",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/future-start",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time > timestamp(\"2030-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/time-exact",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time == timestamp(\"2023-11-14T22:13:20.123456789Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/time-fraction",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time > timestamp(\"2023-11-14T22:13:20.123456788Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/time-arithmetic",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time + duration(\"1h\") < timestamp(\"2030-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/time-zone",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time.getHours(\"UTC\") == 22",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-resource",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"instances/x/databases/y\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-environment",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.environment_id == \"prod\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-schema",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.schema_name != \"private\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-table",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.table_name.startsWith(\"safe_\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-bare",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-and-false",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" && false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/false-and-unknown",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "false && resource.database == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-or-true",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" || true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/true-or-unknown",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "true || resource.database == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-and-true",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" && true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-or-false",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" || false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/expired-and-unknown",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\") && resource.database == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-and-expired",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" && request.time < timestamp(\"2020-01-01T00:00:00Z\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/valid-and-unknown",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time < timestamp(\"2030-01-01T00:00:00Z\") && resource.database == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-ternary-same",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" ? true : true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-ternary-mixed",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" ? true : false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-function",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database.matches(\"^[a-z]+$\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-extension",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database.lowerAscii() == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/list-exists",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[1,2,3].exists(x, x == 2)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/list-all",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[1,2,3].all(x, x > 0)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/list-filter",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[1,2,3].filter(x, x > 1).size() == 2",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/list-map",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[1,2,3].map(x, x * 2) == [2,4,6]",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/list-exists-unknown",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[\"x\",\"y\"].exists(x, x == resource.database)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/list-all-unknown",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[\"x\",\"y\"].all(x, x == resource.database)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/list-unknown-or-true",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[\"x\",\"y\"].exists(x, x == resource.database || x == \"y\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/string-ascii",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "\"ABC\".lowerAscii() == \"abc\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/string-replace",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "\"hello\".replace(\"l\",\"x\") == \"hexxo\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/string-split",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "\"a,b\".split(\",\") == [\"a\",\"b\"]",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/string-regex",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "\"abc\".matches(\"^a.*\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/string-unicode",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "\"\u4f60\u597d\".size() == 2",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/string-join",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "[\"a\",\"b\"].join(\"-\") == \"a-b\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/divide-zero",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: division by zero",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "division by zero",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/divide-zero-or-true",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "1 / 0 == 0 || true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/true-or-divide-zero",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "true || 1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/divide-zero-and-false",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "1 / 0 == 0 && false",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/false-and-divide-zero",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "false && 1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-and-error",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" && 1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/unknown-or-error",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.database == \"x\" || 1 / 0 == 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "error": "unknown identifier: resource",
+      "kind": "error"
+    },
+    "equal": false
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/undeclared-variable",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "unknown == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"unknown == \\\"x\\\"\": ERROR: <input>:1:1: undeclared reference to 'unknown' (in container '')\n | unknown == \"x\"\n | ^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: undeclared reference to 'unknown'",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/undeclared-resource-field",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "resource.project_id == \"x\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"resource.project_id == \\\"x\\\"\": ERROR: <input>:1:1: undeclared reference to 'resource' (in container '')\n | resource.project_id == \"x\"\n | ^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: undeclared reference to 'resource'; undefined field 'project_id' on type 'error'",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/undeclared-dead-branch",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "false && undeclared == 1",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"false && undeclared == 1\": ERROR: <input>:1:10: undeclared reference to 'undeclared' (in container '')\n | false && undeclared == 1\n | .........^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: undeclared reference to 'undeclared'",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/bad-type",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time < \"2030\"",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"request.time < \\\"2030\\\"\": ERROR: <input>:1:14: found no matching overload for '_<_' applied to '(timestamp, string)'\n | request.time < \"2030\"\n | .............^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: no matching overload for '_<_' with argument types (timestamp, string)",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/bad-logic-type",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "1 && true",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"1 && true\": ERROR: <input>:1:1: expected type 'bool' but found 'int'\n | 1 && true\n | ^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: no matching overload for '_&&_' with argument types (int, bool)",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/bad-syntax",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time <",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"request.time <\": ERROR: <input>:1:15: Syntax error: mismatched input '<EOF>' expecting {'[', '{', '(', '.', '-', '!', 'true', 'false', 'null', NUM_FLOAT, NUM_INT, NUM_UINT, STRING, BYTES, IDENTIFIER}\n | request.time <\n | ..............^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "parse errors: unexpected end of input",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/bad-timestamp",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "request.time < timestamp(\"invalid\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: invalid RFC 3339 timestamp \"invalid\"",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "invalid timestamp format: premature end of input",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/bad-regex",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "\"a\".matches(\"[\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: error parsing regexp: missing closing ]: `[`",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "invalid regex: regex parse error:\n    [\n    ^\nerror: unclosed character class",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/int-overflow",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "9223372036854775807 + 1 > 0",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: integer overflow",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "integer addition overflow",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/missing-map-key",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "{}[\"x\"] == 1",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to eval cel expr: no such key: x",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "key not found: \"x\"",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/has-unknown",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "has(resource.database)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "error": "failed to compile expr \"has(resource.database)\": ERROR: <input>:1:5: undeclared reference to 'resource' (in container '')\n | has(resource.database)\n | ....^",
+      "kind": "error"
+    },
+    "rust": {
+      "error": "check errors: undeclared reference to 'resource'",
+      "kind": "error"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/has-map-field",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "has({\"a\":1}.a)",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": true
+  },
+  {
+    "id": "Asia/Ho_Chi_Minh/time-to-string",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "request": {
+      "expression": "string(request.time).startsWith(\"2023-11-14\")",
+      "seconds": 1700000000,
+      "nanos": 123456789
+    },
+    "go": {
+      "allowed": false,
+      "kind": "value"
+    },
+    "rust": {
+      "allowed": true,
+      "kind": "value"
+    },
+    "equal": false
+  }
+]

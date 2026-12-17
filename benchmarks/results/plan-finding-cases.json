@@ -1,0 +1,215 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 16,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "submitted",
+      "state": [
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        true,
+        "DONE",
+        1
+      ]
+    },
+    {
+      "name": "version zero",
+      "state": [
+        {
+          "approval": {
+            "approvalFindingDone": true
+          },
+          "riskLevel": "LOW"
+        },
+        true,
+        "DONE",
+        1
+      ]
+    },
+    {
+      "name": "draft",
+      "state": [
+        {
+          "draft": true
+        },
+        false,
+        "DONE",
+        0
+      ]
+    },
+    {
+      "name": "keep current",
+      "state": [
+        {
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/owner"
+                ]
+              }
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "HIGH"
+        },
+        false,
+        "DONE",
+        0
+      ]
+    },
+    {
+      "name": "old version",
+      "state": [
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        true,
+        "DONE",
+        1
+      ]
+    },
+    {
+      "name": "stale check",
+      "state": [
+        {},
+        false,
+        "CANCELED",
+        0
+      ]
+    },
+    {
+      "name": "failed check",
+      "state": [
+        {},
+        false,
+        "FAILED",
+        0
+      ]
+    },
+    {
+      "name": "keep metadata",
+      "state": [
+        {
+          "draft": false,
+          "labels": [
+            "red",
+            "blue"
+          ],
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        true,
+        "DONE",
+        1
+      ]
+    },
+    {
+      "name": "missing sheet",
+      "state": [
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        true,
+        "DONE",
+        1
+      ]
+    },
+    {
+      "name": "rollout started",
+      "state": [
+        {},
+        false,
+        "DONE",
+        0
+      ]
+    },
+    {
+      "name": "pending",
+      "state": [
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        true,
+        "DONE",
+        1
+      ]
+    },
+    {
+      "name": "concurrent rerun",
+      "payload": {}
+    },
+    {
+      "name": "concurrent version",
+      "payload": {}
+    },
+    {
+      "name": "concurrent decision",
+      "payload": {
+        "approval": {
+          "approvalInputVersion": "4"
+        }
+      }
+    },
+    {
+      "name": "concurrent labels",
+      "payload": {
+        "labels": [
+          "edited"
+        ]
+      }
+    },
+    {
+      "name": "missing workspace approval",
+      "payload": {}
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetIssue"
+    }
+  ]
+}

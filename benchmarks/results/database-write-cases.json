@@ -1,0 +1,1461 @@
+{
+  "summary": {
+    "rollback": [
+      "project, environment and labels preserved",
+      "project, environment and labels preserved"
+    ],
+    "rust_contention": "stale write rejected",
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 34,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "database must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "database must be set"
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"invalid\": invalid request \"invalid\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "failed to parse \"invalid\": invalid request \"invalid\""
+          },
+          "request": {
+            "database": {
+              "name": "invalid"
+            },
+            "updateMask": "labels"
+          },
+          "resource": "invalid",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "missing mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo"
+            }
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "unknown mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported update mask path \"state\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupported update mask path \"state\""
+          },
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo"
+            },
+            "updateMask": "state"
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/demox\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "gone",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/gone\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/shared/databases/gone\" not found"
+          },
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/gone"
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared/databases/gone",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "retired",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/retired/databases/demo\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/retired/databases/demo\" not found"
+          },
+          "request": {
+            "database": {
+              "name": "instances/retired/databases/demo"
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/retired/databases/demo",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "release": "r1",
+          "labels": {
+            "env": "blue"
+          },
+          "instanceResource": {
+            "engine": "POSTGRES",
+            "name": "instances/shared"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "labels": {
+                "env": "blue"
+              }
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "release": "r1",
+            "labels": {
+              "env": "blue"
+            },
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "redaction",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "release": "r1",
+          "labels": {
+            "x": "y"
+          },
+          "instanceResource": {
+            "engine": "POSTGRES",
+            "name": "instances/shared"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "labels": {
+                "x": "y"
+              },
+              "instanceResource": {
+                "dataSources": [
+                  {
+                    "id": "test",
+                    "username": "ok"
+                  }
+                ]
+              }
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "release": "r1",
+            "labels": {
+              "x": "y"
+            },
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "labels",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "release": "r1",
+          "labels": {
+            "env": "green"
+          },
+          "instanceResource": {
+            "engine": "POSTGRES",
+            "name": "instances/shared"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "labels": {
+                "env": "green"
+              }
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "release": "r1",
+            "labels": {
+              "env": "green"
+            },
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "clear",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "release": "r1",
+          "instanceResource": {
+            "engine": "POSTGRES",
+            "name": "instances/shared"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo"
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "release": "r1",
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "local REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "labels": {
+            "env": "red"
+          },
+          "instanceResource": {
+            "engine": "MYSQL",
+            "name": "projects/alpha/instances/local"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "labels": {
+                "env": "red"
+              }
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/instances/local/databases/demo",
+          "response": {
+            "name": "projects/alpha/instances/local/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "labels": {
+              "env": "red"
+            },
+            "instanceResource": {
+              "engine": "MYSQL",
+              "name": "projects/alpha/instances/local"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "environment bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid request \"bad\""
+          },
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "environment": "bad"
+            },
+            "updateMask": "environment"
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "environment environments/missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "environment \"missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "environment \"missing\" not found"
+          },
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "environment": "environments/missing"
+            },
+            "updateMask": "environment"
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "environment environments/prod",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "release": "r1",
+          "environment": "environments/prod",
+          "effectiveEnvironment": "environments/prod",
+          "instanceResource": {
+            "engine": "POSTGRES",
+            "name": "instances/shared"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "environment": "environments/prod"
+            },
+            "updateMask": "environment"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "release": "r1",
+            "environment": "environments/prod",
+            "effectiveEnvironment": "environments/prod",
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "environment ",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "release": "r1",
+          "instanceResource": {
+            "engine": "POSTGRES",
+            "name": "instances/shared"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "environment": ""
+            },
+            "updateMask": "environment"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "release": "r1",
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "move local bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get projectID from \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "move local projects/missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "move local projects/archived",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "project \"archived\" is deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "project \"archived\" is deleted"
+          },
+          "request": {
+            "database": {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "project": "projects/archived"
+            },
+            "updateMask": "project"
+          },
+          "resource": "projects/alpha/instances/local/databases/demo",
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/archived",
+          "status": {
+            "code": 9,
+            "message": "project \"archived\" is deleted"
+          },
+          "request": {
+            "database": {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "project": "projects/archived"
+            },
+            "updateMask": "project"
+          },
+          "resource": "projects/alpha/instances/local/databases/demo",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "move local projects/beta",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "database on project instance \"local\" cannot move from project \"alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "database on project instance \"local\" cannot move from project \"alpha\""
+          },
+          "request": {
+            "database": {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "project": "projects/beta"
+            },
+            "updateMask": "project"
+          },
+          "resource": "projects/alpha/instances/local/databases/demo",
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/beta",
+          "status": {
+            "code": 9,
+            "message": "database on project instance \"local\" cannot move from project \"alpha\""
+          },
+          "request": {
+            "database": {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "project": "projects/beta"
+            },
+            "updateMask": "project"
+          },
+          "resource": "projects/alpha/instances/local/databases/demo",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "move denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/UpdateDatabase\", user does not have permission \"bb.databases.update\", extra [projects/beta projects/alpha]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CisvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL1VwZGF0ZURhdGFiYXNlEhNiYi5kYXRhYmFzZXMudXBkYXRlGg1wcm9qZWN0cy9iZXRhGg5wcm9qZWN0cy9hbHBoYQ",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+                "requiredPermissions": [
+                  "bb.databases.update"
+                ],
+                "resources": [
+                  "projects/beta",
+                  "projects/alpha"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "move",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/beta",
+          "release": "r1",
+          "environment": "environments/prod",
+          "effectiveEnvironment": "environments/prod",
+          "labels": {
+            "a": "b"
+          },
+          "instanceResource": {
+            "engine": "POSTGRES",
+            "name": "instances/shared"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "project": "projects/beta",
+              "environment": "environments/prod",
+              "labels": {
+                "a": "b"
+              }
+            },
+            "updateMask": "project,labels,environment"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/beta",
+            "release": "r1",
+            "environment": "environments/prod",
+            "effectiveEnvironment": "environments/prod",
+            "labels": {
+              "a": "b"
+            },
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/beta",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "project": "projects/beta",
+              "environment": "environments/prod",
+              "labels": {
+                "a": "b"
+              }
+            },
+            "updateMask": "project,labels,environment"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/beta",
+            "release": "r1",
+            "environment": "environments/prod",
+            "effectiveEnvironment": "environments/prod",
+            "labels": {
+              "a": "b"
+            },
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "member denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/UpdateDatabase\", user does not have permission \"bb.databases.update\", extra [projects/beta]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CisvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL1VwZGF0ZURhdGFiYXNlEhNiYi5kYXRhYmFzZXMudXBkYXRlGg1wcm9qZWN0cy9iZXRh",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+                "requiredPermissions": [
+                  "bb.databases.update"
+                ],
+                "resources": [
+                  "projects/beta"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "back",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "release": "r1",
+          "environment": "environments/prod",
+          "effectiveEnvironment": "environments/prod",
+          "labels": {
+            "a": "b"
+          },
+          "instanceResource": {
+            "engine": "POSTGRES",
+            "name": "instances/shared"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/alpha",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "project": "projects/alpha"
+            },
+            "updateMask": "project"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "release": "r1",
+            "environment": "environments/prod",
+            "effectiveEnvironment": "environments/prod",
+            "labels": {
+              "a": "b"
+            },
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/UpdateDatabase",
+          "parent": "projects/beta",
+          "request": {
+            "database": {
+              "name": "instances/shared/databases/demo",
+              "project": "projects/alpha"
+            },
+            "updateMask": "project"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "name": "instances/shared/databases/demo",
+            "state": "ACTIVE",
+            "project": "projects/alpha",
+            "release": "r1",
+            "environment": "environments/prod",
+            "effectiveEnvironment": "environments/prod",
+            "labels": {
+              "a": "b"
+            },
+            "instanceResource": {
+              "engine": "POSTGRES",
+              "name": "instances/shared"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch -",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "release": "r1",
+              "environment": "environments/prod",
+              "effectiveEnvironment": "environments/prod",
+              "labels": {
+                "b": "-"
+              },
+              "instanceResource": {
+                "engine": "POSTGRES",
+                "name": "instances/shared"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/BatchUpdateDatabases",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "-",
+            "requests": [
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo",
+                  "labels": {
+                    "b": "-"
+                  }
+                },
+                "updateMask": "labels"
+              }
+            ]
+          },
+          "resource": "-",
+          "response": {
+            "databases": [
+              {
+                "name": "instances/shared/databases/demo",
+                "state": "ACTIVE",
+                "project": "projects/alpha",
+                "release": "r1",
+                "environment": "environments/prod",
+                "effectiveEnvironment": "environments/prod",
+                "labels": {
+                  "b": "-"
+                },
+                "instanceResource": {
+                  "engine": "POSTGRES",
+                  "name": "instances/shared"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch instances/shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "release": "r1",
+              "environment": "environments/prod",
+              "effectiveEnvironment": "environments/prod",
+              "labels": {
+                "b": "instances/shared"
+              },
+              "instanceResource": {
+                "engine": "POSTGRES",
+                "name": "instances/shared"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/BatchUpdateDatabases",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "instances/shared",
+            "requests": [
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo",
+                  "labels": {
+                    "b": "instances/shared"
+                  }
+                },
+                "updateMask": "labels"
+              }
+            ]
+          },
+          "resource": "instances/shared",
+          "response": {
+            "databases": [
+              {
+                "name": "instances/shared/databases/demo",
+                "state": "ACTIVE",
+                "project": "projects/alpha",
+                "release": "r1",
+                "environment": "environments/prod",
+                "effectiveEnvironment": "environments/prod",
+                "labels": {
+                  "b": "instances/shared"
+                },
+                "instanceResource": {
+                  "engine": "POSTGRES",
+                  "name": "instances/shared"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch projects/alpha",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid parent \"projects/alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/BatchUpdateDatabases",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid parent \"projects/alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo",
+                  "labels": {
+                    "b": "projects/alpha"
+                  }
+                },
+                "updateMask": "labels"
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "batch projects/alpha/instances/local",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "database \"demo\" does not belong to parent instance"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/BatchUpdateDatabases",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "database \"demo\" does not belong to parent instance"
+          },
+          "request": {
+            "parent": "projects/alpha/instances/local",
+            "requests": [
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo",
+                  "labels": {
+                    "b": "projects/alpha/instances/local"
+                  }
+                },
+                "updateMask": "labels"
+              }
+            ]
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "batch empty",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to check permission for method \"/bytebase.v1.DatabaseService/BatchUpdateDatabases\", extra [], err: no resource found for IAM auth method"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "batch mismatch",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "database \"demo\" does not belong to parent instance"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/BatchUpdateDatabases",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "database \"demo\" does not belong to parent instance"
+          },
+          "request": {
+            "parent": "instances/shared",
+            "requests": [
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo"
+                },
+                "updateMask": "labels"
+              },
+              {
+                "database": {
+                  "name": "projects/alpha/instances/local/databases/demo"
+                },
+                "updateMask": "labels"
+              }
+            ]
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "partial",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported update mask path \"state\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/BatchUpdateDatabases",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupported update mask path \"state\""
+          },
+          "request": {
+            "parent": "instances/shared",
+            "requests": [
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo",
+                  "labels": {
+                    "b": "partial"
+                  }
+                },
+                "updateMask": "labels"
+              },
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo"
+                },
+                "updateMask": "state"
+              }
+            ]
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "release": "r1",
+              "environment": "environments/prod",
+              "effectiveEnvironment": "environments/prod",
+              "instanceResource": {
+                "engine": "POSTGRES",
+                "name": "instances/shared"
+              }
+            },
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "release": "r1",
+              "environment": "environments/prod",
+              "effectiveEnvironment": "environments/prod",
+              "labels": {
+                "b": "done"
+              },
+              "instanceResource": {
+                "engine": "POSTGRES",
+                "name": "instances/shared"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseService/BatchUpdateDatabases",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "instances/shared",
+            "requests": [
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo"
+                },
+                "updateMask": "labels"
+              },
+              {
+                "database": {
+                  "name": "instances/shared/databases/demo",
+                  "labels": {
+                    "b": "done"
+                  }
+                },
+                "updateMask": "labels"
+              }
+            ]
+          },
+          "resource": "instances/shared",
+          "response": {
+            "databases": [
+              {
+                "name": "instances/shared/databases/demo",
+                "state": "ACTIVE",
+                "project": "projects/alpha",
+                "release": "r1",
+                "environment": "environments/prod",
+                "effectiveEnvironment": "environments/prod",
+                "instanceResource": {
+                  "engine": "POSTGRES",
+                  "name": "instances/shared"
+                }
+              },
+              {
+                "name": "instances/shared/databases/demo",
+                "state": "ACTIVE",
+                "project": "projects/alpha",
+                "release": "r1",
+                "environment": "environments/prod",
+                "effectiveEnvironment": "environments/prod",
+                "labels": {
+                  "b": "done"
+                },
+                "instanceResource": {
+                  "engine": "POSTGRES",
+                  "name": "instances/shared"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateDatabase"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "BatchUpdateDatabases"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateDatabase"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "BatchUpdateDatabases"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateDatabase"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "BatchUpdateDatabases"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateDatabase"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "BatchUpdateDatabases"
+    }
+  ]
+}

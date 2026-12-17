@@ -1,0 +1,205 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anon",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schema": "CREATE TABLE demo(id INT);\n-- \u6771\u4eac\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schema": "CREATE TABLE demo(id INT);\n-- \u6771\u4eac\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schema": "CREATE TABLE demo(id INT);\n-- \u6771\u4eac\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schema": "CREATE TABLE demo(id INT);\n-- \u6771\u4eac\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schema": "CREATE TABLE demo(id INT);\n-- \u6771\u4eac\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetDatabaseSchema\", user does not have permission \"bb.databases.getSchema\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ci4vYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldERhdGFiYXNlU2NoZW1hEhZiYi5kYXRhYmFzZXMuZ2V0U2NoZW1hGhFwcm9qZWN0cy9hcmNoaXZlZA",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetDatabaseSchema",
+                "requiredPermissions": [
+                  "bb.databases.getSchema"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\" with suffix \"/schema\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "suffix",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"instances/shared/databases/demo/meta\" with suffix \"/schema\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "gone",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "retired",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to sync database schema for database \"demo\", error admin data source not found for instance \"retired\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "archive",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to sync database schema for database \"empty\", error admin data source not found for instance \"shared\""
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetDatabaseSchema"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetDatabaseSchema"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetDatabaseSchema"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetDatabaseSchema"
+    }
+  ]
+}

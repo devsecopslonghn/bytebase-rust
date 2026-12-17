@@ -1,0 +1,62 @@
+   Compiling bytebase-rust v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 22s
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/97c70b59c8cec470/out/bytebase_rust-97c70b59c8cec470)
+
+running 55 tests
+test auth::ai::tests::decimal_delays_truncate_at_nanoseconds_and_saturate ... ok
+test auth::ai::tests::millisecond_retry_header_has_precedence_even_at_zero ... ok
+test auth::discovery::tests::separate_ttls_and_lru_limits ... ok
+test auth::instances::preview::tests::connection_uses_discrete_parameters ... ok
+test auth::instances::preview::tests::connection_rejects_unsupported_transport_before_dialing ... ok
+test auth::issue_comments::create::tests::columns_count_unicode_scalars_and_lines_include_final_empty_line ... ok
+test auth::issue_comments::create::tests::whole_line_anchor_ends_at_first_column_of_next_line ... ok
+test auth::issues::create::tests::mixed_drafts_and_release_changes_are_invalid ... ok
+test auth::issues::grants::tests::role_patch_keeps_scoped_binding_separate ... ok
+test auth::issues::tests::incomplete_approval_and_rejection ... ok
+test auth::issues::update::tests::equivalent_labels_do_not_generate_history ... ok
+test auth::ldap::tests::protocol_defaults_and_overrides ... ok
+test auth::oidc::tests::required_claims ... ok
+test auth::oidc::tests::subject_binding ... ok
+test auth::plans::update::tests::reordered_specs_do_not_create_activity ... ok
+test auth::plans::worker::approval::rules::tests::fallback_has_only_project_scope ... ok
+test auth::plans::worker::approval::rules::tests::unsupported_expression_does_not_skip_approval ... ok
+test auth::plans::directive::tests::only_first_complete_comment_directive_applies ... ok
+test auth::iam_condition::tests::project_wide_grants_respect_expiry_and_reject_resource_references ... ok
+test auth::plans::worker::reports::tests::report_size_precedes_resolution_but_never_skips_advice ... ok
+test auth::review_run::tests::failed_run_never_reports_success ... ok
+test auth::plans::worker::reports::tests::constant_reports_require_complete_statements ... ok
+test auth::review_run::worker::findings::tests::repeated_statements_are_distinct_and_move_with_the_sheet ... ok
+test auth::review_run::worker::findings::tests::grouping_preserves_first_occurrence_and_all_codes ... ok
+test auth::rollouts::create::pipeline::release::tests::contiguous_files_need_one_range ... ok
+test auth::review_run::worker::findings::tests::defer_partial_or_ambiguous_sheets ... ok
+test auth::review_run::worker::rules::tests::keep_dialects_separate ... ok
+test auth::rollouts::runs::rollback::tests::lookup_obeys_quoted_path_and_shadowing ... ok
+test auth::rollouts::runs::tests::stage_and_task_wildcards_are_independent ... ok
+test auth::rollouts::scheduler::ha::tests::grace_tracks_only_periodic_failures_and_resets_on_success ... ok
+test auth::rollouts::runs::rollback::statements::tests::no_partial_or_active_comment ... ok
+test auth::rollouts::runs::rollback::statements::tests::selected_range_honors_quoted_delimiters_and_end_column ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::already_committed_prefix_cannot_be_retried ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::directives_preserve_sheet_offsets ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::explicit_read_uncommitted_keeps_original_range ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::insert_backup_checks_each_command ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::literal_lists_are_bounded_by_the_statement ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::predicates_do_not_expand_assignments_or_allow_partial_sheets ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::quoted_identifiers_and_fixed_point_values ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::text_commands_preserve_byte_ranges_and_retry_boundaries ... ok
+test auth::rollouts::scheduler::postgres::execute::tests::validate_all_commands_before_claiming ... ok
+test auth::service::loopback_server ... ignored, started by loopback integration fixtures
+test auth::rollouts::scheduler::postgres::backup::tests::defer_collisions_and_unclassified_writes ... ok
+test auth::gateway_json::tests::empty_message_rejects_first_extra_key ... ok
+test auth::gateway_json::tests::duplicate_alias_retains_source_position ... ok
+test auth::gateway_json::tests::pending_timestamp_accepts_both_rest_names_and_preserves_microseconds ... ok
+test auth::wif::tests::legacy_broad_patterns_cannot_match ... ok
+test auth::wif_keys::cached_exchange_server ... ignored, launched by benchmarks/verify_exchange_cached.py with disposable PostgreSQL
+test auth::wif::tests::github_repository_and_ref_must_both_match ... ok
+test auth::validation::tests::pinned_login_limits ... ok
+test auth::wif_keys::tests::retry_invalid_sets_and_keep_usable_keys ... ok
+test auth::wif_keys::tests::discovery_aliases_share_keys_without_extending_lifetime ... ok
+test auth::wif_keys::tests::reject_bad_destinations_before_fetch ... ok
+test auth::signup::tests::password_rules_in_source_order ... ok
+test auth::rollouts::scheduler::postgres::signals::tests::task_signals_match_64_bit_ids_and_ignore_other_runs ... ok
+
+test result: ok. 53 passed; 0 failed; 2 ignored; 0 measured; 15 filtered out; finished in 0.07s

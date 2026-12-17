@@ -1,0 +1,127 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-16T22:18:45+07:00",
+      "end": "2026-12-16T22:18:49+07:00",
+      "outcome": "pass",
+      "seconds": 4
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-16T22:18:49+07:00",
+      "end": "2026-12-16T22:19:40+07:00",
+      "outcome": "pass",
+      "seconds": 51
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-16T22:19:40+07:00",
+      "end": "2026-12-16T22:20:34+07:00",
+      "outcome": "pass",
+      "seconds": 54
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-16T22:20:50+07:00",
+      "end": "2026-12-16T22:20:50+07:00",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-16T22:20:50+07:00",
+      "end": "2026-12-16T22:20:51+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-16T22:20:51+07:00",
+      "end": "2026-12-16T22:20:52+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-16T22:20:52+07:00",
+      "end": "2026-12-16T22:21:01+07:00",
+      "outcome": "pass",
+      "seconds": 9
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-16T22:21:01+07:00",
+      "end": "2026-12-16T22:22:08+07:00",
+      "outcome": "pass",
+      "seconds": 67
+    },
+    {
+      "name": "release",
+      "start": "2026-12-16T22:22:08+07:00",
+      "end": "2026-12-16T22:34:17+07:00",
+      "outcome": "pass",
+      "seconds": 729
+    }
+  ],
+  "debug": [
+    {
+      "name": "structured",
+      "start": "2026-12-16T22:20:36+07:00",
+      "end": "2026-12-16T22:20:47+07:00",
+      "outcome": "pass",
+      "seconds": 11
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "sql_query",
+      "start": "2026-12-16T22:34:18+07:00",
+      "end": "2026-12-16T22:36:08+07:00",
+      "outcome": "pass",
+      "seconds": 110
+    },
+    {
+      "name": "mysql_preview",
+      "start": "2026-12-16T22:36:08+07:00",
+      "end": "2026-12-16T22:38:58+07:00",
+      "outcome": "pass",
+      "seconds": 170,
+      "observed_lock_wait_seconds": 44.2
+    },
+    {
+      "name": "access_grants",
+      "start": "2026-12-16T22:38:58+07:00",
+      "end": "2026-12-16T22:39:58+07:00",
+      "outcome": "pass",
+      "seconds": 60,
+      "observed_lock_wait_seconds": 31.2
+    },
+    {
+      "name": "review_run",
+      "start": "2026-12-16T22:39:58+07:00",
+      "end": "2026-12-16T22:42:22+07:00",
+      "outcome": "pass",
+      "seconds": 144,
+      "observed_lock_wait_seconds": 138.8
+    },
+    {
+      "name": "plan_check_read",
+      "start": "2026-12-16T22:42:22+07:00",
+      "end": "2026-12-16T22:54:31+07:00",
+      "outcome": "pass",
+      "seconds": 729,
+      "observed_lock_wait_seconds": 724.0
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 916,
+    "debug": 11,
+    "release_verifiers": 1213
+  },
+  "binaries": {
+    "bytebase-rust": "15beb743380ea1bb580edb23cdbe8c5b0f28dc31a76340b5d6202bfe680c7cc3",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "lock_observation": "Sampled at 1 s intervals. Observed waits are lower bounds included in elapsed time. Missing values indicate no complete wait observed."
+}

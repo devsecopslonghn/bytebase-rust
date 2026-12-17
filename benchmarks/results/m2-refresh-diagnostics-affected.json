@@ -1,0 +1,110 @@
+{
+  "refresh": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 113,
+    "oracle": "full Go app --ha (cold metadata reads)",
+    "connect_web_calls": 12,
+    "parser_diagnostics_matched": 12,
+    "parser_diagnostic_differences": 0,
+    "services_cleaned": true,
+    "status": "passed",
+    "web_calls": 12
+  },
+  "switch": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 100,
+    "web_flows": 8,
+    "web_calls": 64,
+    "oracle": "full Go app --ha",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "login": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 79,
+    "oracle": "full Go app --ha",
+    "rust": "release Connect server",
+    "rest_cases": 31,
+    "rest_audit_agent_difference": "internal grpc-go vs original HTTP client",
+    "web_flows": 4,
+    "web_calls": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "logout": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "oracle": "full Go app",
+    "connect_web_calls": 8,
+    "audit_and_session_effects": true,
+    "services_cleaned": true,
+    "status": "passed",
+    "web_calls": 8
+  },
+  "oidc_login": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 33,
+    "oracle": "full Go app --ha",
+    "issuer": "loopback only",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "ldap_login": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 28,
+    "oracle": "full Go app --ha",
+    "issuer": "loopback only",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "oauth_login": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 22,
+    "oracle": "full Go app --ha",
+    "issuer": "loopback only",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "workspace_iam": {
+    "invites_per_server": 3,
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 64,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "project_iam": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "user_read": {
+    "web_calls": 24,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 72,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "org_read": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 52,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "auth_info": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 80,
+    "matched": 79,
+    "known_differences": [
+      "abrupt-close"
+    ],
+    "oracle": "full Go app --ha",
+    "rust": "release HTTP server",
+    "web_calls": 16,
+    "status": "reviewed differences",
+    "services_cleaned": true
+  }
+}

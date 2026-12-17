@@ -1,0 +1,2307 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 50,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "missing Update",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "datasource is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "datasource is required"
+          },
+          "request": {
+            "name": "instances/shared",
+            "updateMask": "host"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "denied Update",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/UpdateDataSource\", user does not have permission \"bb.instances.update\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ci0vYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL1VwZGF0ZURhdGFTb3VyY2USE2JiLmluc3RhbmNlcy51cGRhdGU",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+                "requiredPermissions": [
+                  "bb.instances.update"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "deleted Update",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/retired\" has been deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "instance \"instances/retired\" has been deleted"
+          },
+          "request": {
+            "name": "instances/retired",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host"
+          },
+          "resource": "instances/retired",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad Update",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance name \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance name \"bad\""
+          },
+          "request": {
+            "name": "bad",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host"
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "foreign Update",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/foreign\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "missing Add",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "data sources is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "data sources is required"
+          },
+          "request": {
+            "name": "instances/shared"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "denied Add",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/AddDataSource\", user does not have permission \"bb.instances.update\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiovYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0FkZERhdGFTb3VyY2USE2JiLmluc3RhbmNlcy51cGRhdGU",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/AddDataSource",
+                "requiredPermissions": [
+                  "bb.instances.update"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "deleted Add",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/retired\" has been deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "instance \"instances/retired\" has been deleted"
+          },
+          "request": {
+            "name": "instances/retired",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/retired",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad Add",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance name \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance name \"bad\""
+          },
+          "request": {
+            "name": "bad",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "foreign Add",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/foreign\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "missing Remove",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "data sources is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "data sources is required"
+          },
+          "request": {
+            "name": "instances/shared"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "denied Remove",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/RemoveDataSource\", user does not have permission \"bb.instances.update\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ci0vYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL1JlbW92ZURhdGFTb3VyY2USE2JiLmluc3RhbmNlcy51cGRhdGU",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+                "requiredPermissions": [
+                  "bb.instances.update"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "deleted Remove",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/retired\" has been deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "instance \"instances/retired\" has been deleted"
+          },
+          "request": {
+            "name": "instances/retired",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/retired",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad Remove",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance name \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance name \"bad\""
+          },
+          "request": {
+            "name": "bad",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "foreign Remove",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/foreign\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "no mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "empty mask",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": ""
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "unknown",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported update_mask \"id\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unsupported update_mask \"id\""
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "id"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "missing id",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "cannot found data source \"none\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "cannot found data source \"none\""
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "none"
+            },
+            "updateMask": "host"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "RO update",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "credentials",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "sample",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "sample",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "username,password"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "sample",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "port",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "sample",
+              "host": "127.0.0.1",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "port"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "sample",
+                "host": "127.0.0.1",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "clear",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "host": "127.0.0.1",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main"
+            },
+            "updateMask": "password,username"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "host": "127.0.0.1",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "TLS",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "useSsl": true,
+              "verifyTlsCertificate": true,
+              "host": "127.0.0.1",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "useSsl": true,
+              "verifyTlsCertificate": true,
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "useSsl,verifyTlsCertificate"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "useSsl": true,
+                "verifyTlsCertificate": true,
+                "host": "127.0.0.1",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "REST local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local",
+          "state": "ACTIVE",
+          "engine": "MYSQL",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "localhost",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "localhost",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host"
+          },
+          "resource": "projects/alpha/instances/local",
+          "response": {
+            "name": "projects/alpha/instances/local",
+            "state": "ACTIVE",
+            "engine": "MYSQL",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "localhost",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "remove admin",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "only support remove read-only data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "only support remove read-only data source"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "remove missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "data source not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "data source not found"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "none"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "add admin",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "only support adding read-only data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "only support adding read-only data source"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "duplicate",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "data source already exists with the same name"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "data source already exists with the same name"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "second reader",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "require at most one read-only data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "require at most one read-only data source"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "second",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "remove reader",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "useSsl": true,
+              "verifyTlsCertificate": true,
+              "host": "127.0.0.1",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader"
+            }
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "useSsl": true,
+                "verifyTlsCertificate": true,
+                "host": "127.0.0.1",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "REST remove local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local",
+          "state": "ACTIVE",
+          "engine": "MYSQL",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "localhost",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "projects/alpha/instances/local",
+          "response": {
+            "name": "projects/alpha/instances/local",
+            "state": "ACTIVE",
+            "engine": "MYSQL",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "localhost",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "add empty id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "data source id is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "data source id is required"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "add reader",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "REST add local",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": 7,
+          "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "allow missing",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host",
+            "allowMissing": true
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "implicit admin",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "only support adding read-only data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "only support adding read-only data source"
+          },
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "other",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host",
+            "allowMissing": true
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "paid inactive",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "feature \"FEATURE_INSTANCE_READ_ONLY_CONNECTION\" requires an activated instance under the current license: local"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature \"FEATURE_INSTANCE_READ_ONLY_CONNECTION\" requires an activated instance under the current license: local"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host"
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false,
+      "plan": "TEAM"
+    },
+    {
+      "name": "paid change",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "username": "paid",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "username": "paid",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "username"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "username": "paid",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "TEAM"
+    },
+    {
+      "name": "paid remove",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "TEAM"
+    },
+    {
+      "name": "paid add",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "TEAM"
+    },
+    {
+      "name": "paid remove REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "TEAM"
+    },
+    {
+      "name": "paid implicit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host",
+            "allowMissing": true
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "TEAM"
+    },
+    {
+      "name": "paid inactive",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "feature \"FEATURE_INSTANCE_READ_ONLY_CONNECTION\" requires an activated instance under the current license: local"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature \"FEATURE_INSTANCE_READ_ONLY_CONNECTION\" requires an activated instance under the current license: local"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host"
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false,
+      "plan": "ENTERPRISE"
+    },
+    {
+      "name": "paid change",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "username": "paid",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "username": "paid",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "username"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "username": "paid",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "ENTERPRISE"
+    },
+    {
+      "name": "paid remove",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "ENTERPRISE"
+    },
+    {
+      "name": "paid add",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/AddDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "ENTERPRISE"
+    },
+    {
+      "name": "paid remove REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/RemoveDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "ENTERPRISE"
+    },
+    {
+      "name": "paid implicit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "a",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateDataSource",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "dataSource": {
+              "id": "reader",
+              "type": "READ_ONLY",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            },
+            "updateMask": "host",
+            "allowMissing": true
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "a",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "reader",
+                "type": "READ_ONLY",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true,
+      "plan": "ENTERPRISE"
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateDataSource"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "AddDataSource"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "RemoveDataSource"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateDataSource"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "AddDataSource"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "RemoveDataSource"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateDataSource"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "AddDataSource"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "RemoveDataSource"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateDataSource"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "AddDataSource"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "RemoveDataSource"
+    }
+  ]
+}

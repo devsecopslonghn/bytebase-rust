@@ -1,0 +1,44 @@
+name: Prepare isolated differential runner
+description: Verify and install the binaries built once for this workflow run.
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: devsecopslonghn/bytebase
+        ref: 746a8d401e9ecce10deec8e0069efe67660cef11
+        path: reference-source
+    - uses: actions/setup-go@v5
+      with:
+        go-version: '1.27.5'
+        cache-dependency-path: reference-source/go.sum
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - uses: actions/download-artifact@v4
+      with:
+        name: servers-${{ github.sha }}
+        path: ${{ runner.temp }}/servers
+    - shell: bash
+      run: |
+        set -euo pipefail
+        echo "BB_WEB_DESCRIPTOR_DIR=$RUNNER_TEMP/web-descriptors" >> "$GITHUB_ENV"
+        echo "BB_LICENSE_FIXTURE_DIR=$RUNNER_TEMP/licensed-fixture" >> "$GITHUB_ENV"
+        cd "$RUNNER_TEMP/servers"
+        test "$(cat revision)" = "$GITHUB_SHA"
+        test "$(git -C "$GITHUB_WORKSPACE/reference-source" rev-parse HEAD)" = "$(cat reference)"
+        sha256sum -c SHA256SUMS
+        chmod 755 loopback-test
+        echo "BB_LOOPBACK_TEST_BINARY=$RUNNER_TEMP/servers/loopback-test" >> "$GITHUB_ENV"
+        install -Dm755 bytebase-go "$RUNNER_TEMP/bytebase-go"
+        install -Dm755 bytebase-rust "$GITHUB_WORKSPACE/target/release/bytebase-rust"
+        install -Dm755 project_probe "$GITHUB_WORKSPACE/target/release/examples/project_probe"
+        cd "$GITHUB_WORKSPACE"
+        mv benchmarks/results "$RUNNER_TEMP/previous-results"
+        mkdir benchmarks/results
+        cp "$RUNNER_TEMP/servers/"{revision,reference,SHA256SUMS} benchmarks/results/
+        npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
+        if ! ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1; then
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+        fi

@@ -1,0 +1,2343 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "rust_guards": 1,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "phases": [
+    {
+      "accounts": [
+        [
+          1,
+          42
+        ]
+      ],
+      "transfers": null,
+      "attempts": 1
+    },
+    {
+      "accounts": [
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          15
+        ]
+      ],
+      "transfers": [
+        [
+          2,
+          2,
+          "read uncommitted",
+          2
+        ]
+      ],
+      "attempts": 2
+    },
+    {
+      "accounts": [
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          15
+        ]
+      ],
+      "transfers": [
+        [
+          2,
+          2,
+          "read uncommitted",
+          2
+        ]
+      ],
+      "attempts": 4
+    },
+    {
+      "accounts": [
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          15
+        ]
+      ],
+      "transfers": [
+        [
+          2,
+          2,
+          "read uncommitted",
+          2
+        ],
+        [
+          4,
+          1,
+          "read committed",
+          6
+        ]
+      ],
+      "attempts": 6
+    },
+    {
+      "task": 10,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 11,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 12,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 13,
+      "status": "FAILED",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 14,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 15,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 17,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "edited; ok",
+          false
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 18,
+      "status": "FAILED",
+      "rows": [
+        [
+          1,
+          "edited; ok",
+          false
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 19,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 20,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 21,
+      "status": "FAILED",
+      "actors": ""
+    },
+    {
+      "task": 22,
+      "status": "FAILED",
+      "actors": ""
+    },
+    {
+      "task": 23,
+      "status": "DONE",
+      "actors": "2|tenant \"owner"
+    },
+    {
+      "task": 24,
+      "status": "FAILED",
+      "actors": "2|tenant \"owner"
+    },
+    {
+      "task": 25,
+      "status": "DONE",
+      "actors": "2|tenant \"owner\n4|tenant \"owner"
+    },
+    {
+      "task": 26,
+      "status": "DONE",
+      "actors": "2|tenant \"owner\n4|tenant \"owner\n5|task_login"
+    },
+    {
+      "task": 27,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          null,
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 28,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "a,b;c",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 29,
+      "status": "FAILED",
+      "rows": [
+        [
+          1,
+          "a,b;c",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 30,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
+    }
+  ],
+  "state": {
+    "runs": [
+      [
+        1,
+        "FAILED",
+        {
+          "detail": "failed to commit transaction: ERROR: insert or update on table \"transfers\" violates foreign key constraint \"transfers_account_fkey\" (SQLSTATE 23503)"
+        },
+        true
+      ],
+      [
+        2,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        3,
+        "FAILED",
+        {
+          "detail": "failed to commit transaction: ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
+        },
+        true
+      ],
+      [
+        4,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        10,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        11,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        12,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        13,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"tickets_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        14,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        15,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        17,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        18,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"tickets_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        19,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        20,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        21,
+        "FAILED",
+        {
+          "detail": "failed to get driver connection for instance \"local\": failed to set role to database owner \"tenant \\\"owner\": ERROR: permission denied to set role \"tenant \"owner\" (SQLSTATE 42501)"
+        },
+        true
+      ],
+      [
+        22,
+        "FAILED",
+        {
+          "detail": "failed to get database driver: failed to set role to database owner \"tenant \\\"owner\": ERROR: permission denied to set role \"tenant \"owner\" (SQLSTATE 42501)"
+        },
+        true
+      ],
+      [
+        23,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        24,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"tenant_log_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        25,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        26,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        27,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        28,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        29,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"tickets_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        30,
+        "DONE",
+        {},
+        true
+      ]
+    ],
+    "history": [
+      [
+        "DONE",
+        {},
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/10/rollout/stages/prod/tasks/10/taskRuns/10",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/11/rollout/stages/prod/tasks/11/taskRuns/11",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/12/rollout/stages/prod/tasks/12/taskRuns/12",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/19/rollout/stages/prod/tasks/19/taskRuns/19",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/20/rollout/stages/prod/tasks/20/taskRuns/20",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/23/rollout/stages/prod/tasks/23/taskRuns/23",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/24/rollout/stages/prod/tasks/24/taskRuns/24",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/25/rollout/stages/prod/tasks/25/taskRuns/25",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/26/rollout/stages/prod/tasks/26/taskRuns/26",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/27/rollout/stages/prod/tasks/27/taskRuns/27",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/28/rollout/stages/prod/tasks/28/taskRuns/28",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/29/rollout/stages/prod/tasks/29/taskRuns/29",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/30/rollout/stages/prod/tasks/30/taskRuns/30",
+          "gitCommit": "unknown"
+        },
+        true
+      ]
+    ],
+    "logs": [
+      [
+        1,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 48
+            }
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 103,
+              "start": 48
+            }
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT",
+            "error": "ERROR: insert or update on table \"transfers\" violates foreign key constraint \"transfers_account_fkey\" (SQLSTATE 23503)"
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "tx is closed"
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 120,
+              "start": 66
+            }
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 174,
+              "start": 120
+            }
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT",
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "tx is closed"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "RETRY_INFO",
+          "retryInfo": {
+            "error": "failed to commit transaction: ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)",
+            "retryCount": 1,
+            "maximumRetries": 1
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT",
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "tx is closed"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT",
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "tx is closed"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "RETRY_INFO",
+          "retryInfo": {
+            "error": "failed to commit transaction: ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)",
+            "retryCount": 1,
+            "maximumRetries": 1
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        10,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        10,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        }
+      ],
+      [
+        10,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        10,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 42
+            }
+          }
+        }
+      ],
+      [
+        10,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        10,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        11,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        11,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        }
+      ],
+      [
+        11,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        11,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 120
+            }
+          }
+        }
+      ],
+      [
+        11,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "2",
+            "allAffectedRows": [
+              "2"
+            ]
+          }
+        }
+      ],
+      [
+        11,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        12,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        12,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        }
+      ],
+      [
+        12,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        12,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 82
+            }
+          }
+        }
+      ],
+      [
+        12,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        }
+      ],
+      [
+        12,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        13,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        13,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        }
+      ],
+      [
+        13,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        13,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        13,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        13,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 97,
+              "start": 54
+            }
+          }
+        }
+      ],
+      [
+        13,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"tickets_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        13,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        14,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        14,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        }
+      ],
+      [
+        14,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        14,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 96
+            }
+          }
+        }
+      ],
+      [
+        14,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        14,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        15,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        15,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 73
+            }
+          }
+        }
+      ],
+      [
+        15,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        15,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 150
+            }
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "2",
+            "allAffectedRows": [
+              "2"
+            ]
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        18,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        18,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 105
+            }
+          }
+        }
+      ],
+      [
+        18,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        18,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 148,
+              "start": 105
+            }
+          }
+        }
+      ],
+      [
+        18,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        18,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 191,
+              "start": 148
+            }
+          }
+        }
+      ],
+      [
+        18,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"tickets_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        18,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        19,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        19,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 121
+            }
+          }
+        }
+      ],
+      [
+        19,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        19,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        20,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        20,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 100
+            }
+          }
+        }
+      ],
+      [
+        20,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        20,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        22,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        22,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "error": "failed to get database driver: failed to set role to database owner \"tenant \\\"owner\": ERROR: permission denied to set role \"tenant \"owner\" (SQLSTATE 42501)"
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 45
+            }
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        23,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        24,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        24,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 45
+            }
+          }
+        }
+      ],
+      [
+        24,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        24,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 91,
+              "start": 45
+            }
+          }
+        }
+      ],
+      [
+        24,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"tenant_log_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        24,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        25,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 61,
+              "start": 16
+            }
+          }
+        }
+      ],
+      [
+        25,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        26,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        26,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 45
+            }
+          }
+        }
+      ],
+      [
+        26,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        26,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        27,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        27,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 65
+            }
+          }
+        }
+      ],
+      [
+        27,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        27,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        28,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        28,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 65
+            }
+          }
+        }
+      ],
+      [
+        28,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        28,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 50
+            }
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 93,
+              "start": 50
+            }
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"tickets_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        30,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        30,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 50
+            }
+          }
+        }
+      ],
+      [
+        30,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        30,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ]
+    ],
+    "delivery": [
+      [
+        1,
+        "PIPELINE_FAILED"
+      ],
+      [
+        2,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        3,
+        "PIPELINE_FAILED"
+      ],
+      [
+        4,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        10,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        11,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        12,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        13,
+        "PIPELINE_FAILED"
+      ],
+      [
+        14,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        15,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        17,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        18,
+        "PIPELINE_FAILED"
+      ],
+      [
+        19,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        20,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        21,
+        "PIPELINE_FAILED"
+      ],
+      [
+        22,
+        "PIPELINE_FAILED"
+      ],
+      [
+        23,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        24,
+        "PIPELINE_FAILED"
+      ],
+      [
+        25,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        26,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        27,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        28,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        29,
+        "PIPELINE_FAILED"
+      ],
+      [
+        30,
+        "PIPELINE_COMPLETED"
+      ]
+    ],
+    "balance": "42"
+  }
+}

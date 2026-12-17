@@ -1,0 +1,500 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 19,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "CHECKING 1",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Issue 1",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "plan": "projects/alpha/plans/2",
+          "riskLevel": "HIGH",
+          "labels": [
+            "first",
+            "second"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "SKIPPED 2",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/2",
+          "title": "Issue 2",
+          "description": "\u4e16\u754c",
+          "type": "ROLE_GRANT",
+          "status": "CANCELED",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "roleGrant": {
+            "role": "roles/a",
+            "user": "users/a@example.com",
+            "condition": {
+              "expression": "true"
+            },
+            "expiration": "3600s"
+          },
+          "approvalStatus": "SKIPPED"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "PENDING 3",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/3",
+          "title": "Issue 3",
+          "description": "\u4e16\u754c",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/a",
+                "roles/b"
+              ]
+            },
+            "title": "Approve",
+            "description": "two steps"
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "approvalStatus": "PENDING",
+          "accessGrant": "projects/alpha/accessGrants/grant1"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "PENDING 4",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/4",
+          "title": "Issue 4",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "DONE",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/user0@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/a",
+                "roles/b"
+              ]
+            },
+            "title": "Approve",
+            "description": "two steps"
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "PENDING 5",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/5",
+          "title": "Issue 5",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "CANCELED",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/user0@example.com"
+            },
+            {
+              "status": "PENDING",
+              "principal": "users/user1@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/a",
+                "roles/b"
+              ]
+            },
+            "title": "Approve",
+            "description": "two steps"
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "APPROVED 6",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/6",
+          "title": "Issue 6",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/user0@example.com"
+            },
+            {
+              "status": "APPROVED",
+              "principal": "users/user1@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/a",
+                "roles/b"
+              ]
+            },
+            "title": "Approve",
+            "description": "two steps"
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REJECTED 7",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/7",
+          "title": "Issue 7",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "DONE",
+          "approvers": [
+            {
+              "status": "REJECTED",
+              "principal": "users/user0@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/a",
+                "roles/b"
+              ]
+            },
+            "title": "Approve",
+            "description": "two steps"
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "approvalStatus": "REJECTED"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REJECTED 8",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/8",
+          "title": "Issue 8",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "CANCELED",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/user0@example.com"
+            },
+            {
+              "status": "REJECTED",
+              "principal": "users/user1@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/a",
+                "roles/b"
+              ]
+            },
+            "title": "Approve",
+            "description": "two steps"
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "approvalStatus": "REJECTED"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Issue 1",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "plan": "projects/alpha/plans/2",
+          "riskLevel": "HIGH",
+          "labels": [
+            "first",
+            "second"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST approved",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/6",
+          "title": "Issue 6",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/user0@example.com"
+            },
+            {
+              "status": "APPROVED",
+              "principal": "users/user1@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/a",
+                "roles/b"
+              ]
+            },
+            "title": "Approve",
+            "description": "two steps"
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Issue 1",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "plan": "projects/alpha/plans/2",
+          "riskLevel": "HIGH",
+          "labels": [
+            "first",
+            "second"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.IssueService/GetIssue\", user does not have permission \"bb.issues.get\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiIvYnl0ZWJhc2UudjEuSXNzdWVTZXJ2aWNlL0dldElzc3VlEg1iYi5pc3N1ZXMuZ2V0Gg9wcm9qZWN0cy9oaWRkZW4",
+              "debug": {
+                "method": "/bytebase.v1.IssueService/GetIssue",
+                "requiredPermissions": [
+                  "bb.issues.get"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue 99 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid issue ID \"oops\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "negative",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue -1 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"projects/alpha/issues\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "canonical",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Issue 1",
+          "description": "\u4e16\u754c",
+          "type": "DATABASE_CHANGE",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00.123456Z",
+          "updateTime": "2025-02-01T00:00:00Z",
+          "plan": "projects/alpha/plans/2",
+          "riskLevel": "HIGH",
+          "labels": [
+            "first",
+            "second"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetIssue"
+    }
+  ]
+}

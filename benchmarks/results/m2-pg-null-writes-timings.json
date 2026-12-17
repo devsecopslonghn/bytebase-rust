@@ -1,0 +1,175 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-17T15:39:24+07:00",
+      "end": "2026-12-17T15:39:27+07:00",
+      "outcome": "pass",
+      "seconds": 3
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-17T15:39:27+07:00",
+      "end": "2026-12-17T15:40:08+07:00",
+      "outcome": "pass",
+      "seconds": 41
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-17T15:40:08+07:00",
+      "end": "2026-12-17T15:40:55+07:00",
+      "outcome": "pass",
+      "seconds": 47
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-17T15:43:20+07:00",
+      "end": "2026-12-17T15:43:20+07:00",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-17T15:43:20+07:00",
+      "end": "2026-12-17T15:43:20+07:00",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-17T15:43:20+07:00",
+      "end": "2026-12-17T15:43:22+07:00",
+      "outcome": "pass",
+      "seconds": 2
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-17T15:43:22+07:00",
+      "end": "2026-12-17T15:43:32+07:00",
+      "outcome": "pass",
+      "seconds": 10
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-17T15:43:32+07:00",
+      "end": "2026-12-17T15:44:44+07:00",
+      "outcome": "pass",
+      "seconds": 72
+    },
+    {
+      "name": "release",
+      "start": "2026-12-17T15:44:44+07:00",
+      "end": "2026-12-17T15:57:01+07:00",
+      "outcome": "pass",
+      "seconds": 737
+    }
+  ],
+  "debug": [
+    {
+      "name": "insert_commit_debug",
+      "start": "2026-12-17T15:40:57+07:00",
+      "end": "2026-12-17T15:42:44+07:00",
+      "outcome": "pass",
+      "seconds": 107
+    },
+    {
+      "name": "task_pg_backup_debug",
+      "start": "2026-12-17T15:42:44+07:00",
+      "end": "2026-12-17T15:43:01+07:00",
+      "outcome": "pass",
+      "seconds": 17
+    },
+    {
+      "name": "task_rollback_debug",
+      "start": "2026-12-17T15:43:01+07:00",
+      "end": "2026-12-17T15:43:16+07:00",
+      "outcome": "pass",
+      "seconds": 15
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "task_pg_commit",
+      "start": "2026-12-17T15:57:02+07:00",
+      "end": "2026-12-17T15:59:09+07:00",
+      "outcome": "pass",
+      "seconds": 127
+    },
+    {
+      "name": "task_pg_backup",
+      "start": "2026-12-17T15:59:09+07:00",
+      "end": "2026-12-17T15:59:26+07:00",
+      "outcome": "pass",
+      "seconds": 17
+    },
+    {
+      "name": "task_rollback",
+      "start": "2026-12-17T15:59:26+07:00",
+      "end": "2026-12-17T15:59:40+07:00",
+      "outcome": "pass",
+      "seconds": 14
+    },
+    {
+      "name": "task_pg",
+      "start": "2026-12-17T15:59:40+07:00",
+      "end": "2026-12-17T16:00:12+07:00",
+      "outcome": "pass",
+      "seconds": 32
+    },
+    {
+      "name": "task_pg_retry",
+      "start": "2026-12-17T16:00:12+07:00",
+      "end": "2026-12-17T16:00:31+07:00",
+      "outcome": "pass",
+      "seconds": 19
+    },
+    {
+      "name": "task_pg_recovery",
+      "start": "2026-12-17T16:00:31+07:00",
+      "end": "2026-12-17T16:01:39+07:00",
+      "outcome": "pass",
+      "seconds": 68
+    },
+    {
+      "name": "task_pg_concurrent",
+      "start": "2026-12-17T16:01:39+07:00",
+      "end": "2026-12-17T16:02:06+07:00",
+      "outcome": "pass",
+      "seconds": 27
+    },
+    {
+      "name": "task_versioned",
+      "start": "2026-12-17T16:02:06+07:00",
+      "end": "2026-12-17T16:03:00+07:00",
+      "outcome": "pass",
+      "seconds": 54
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 912,
+    "debug": 139,
+    "release_verifiers": 358
+  },
+  "binaries": {
+    "bytebase-rust": "0fe5cb324bf7b7c741035fb59a98b4eeb814b035403d67cb0d198ffae5615260",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "failed_steps": [],
+  "earlier_attempts": {},
+  "first_attempt": [
+    {
+      "name": "check",
+      "start": "2026-12-17T15:38:05+07:00",
+      "end": "2026-12-17T15:38:07+07:00",
+      "outcome": "pass",
+      "seconds": 2
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-17T15:38:07+07:00",
+      "end": "2026-12-17T15:38:47+07:00",
+      "outcome": "fail",
+      "seconds": 40
+    }
+  ]
+}

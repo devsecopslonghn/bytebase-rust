@@ -1,0 +1,1702 @@
+{
+  "summary": {
+    "rust_scope_checks": 2,
+    "web_calls": 32,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 68,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "saas": false,
+      "label": "public default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "bad token default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "anonymous named",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "anonymous list",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "bad token list",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "failed to parse claim"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "named",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "deleted",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "workspace \"workspaces/old\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "absent",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "workspace \"workspaces/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid workspace name: invalid request \"workspaces/ws-a/extra\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "alternate member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/other",
+          "title": "Second"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "allUsers",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/public"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "expired",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/expired"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "unrelated",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/private"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "member list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "workspaces": [
+            {
+              "name": "workspaces/ws-a",
+              "title": "First",
+              "logo": "synthetic-logo"
+            },
+            {
+              "name": "workspaces/other",
+              "title": "Second"
+            },
+            {
+              "name": "workspaces/public"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "member list connect",
+      "reply": {
+        "status": 200,
+        "body": {
+          "workspaces": [
+            {
+              "name": "workspaces/ws-a",
+              "title": "First",
+              "logo": "synthetic-logo"
+            },
+            {
+              "name": "workspaces/other",
+              "title": "Second"
+            },
+            {
+              "name": "workspaces/public"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "service account list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "workspaces": [
+            {
+              "name": "workspaces/public"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": false,
+      "label": "get IAM",
+      "reply": {
+        "status": 200,
+        "body": {
+          "bindings": [
+            {
+              "role": "roles/workspaceAdmin",
+              "members": [
+                "user:a@example.com",
+                "user:deleted@example.com"
+              ],
+              "condition": {}
+            }
+          ],
+          "etag": "1700000000123"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": false,
+      "label": "REST IAM",
+      "reply": {
+        "status": 200,
+        "body": {
+          "bindings": [
+            {
+              "role": "roles/workspaceAdmin",
+              "members": [
+                "user:a@example.com",
+                "user:deleted@example.com"
+              ],
+              "condition": {}
+            }
+          ],
+          "etag": "1700000000123"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": false,
+      "label": "foreign IAM",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "workspace mismatch"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": false,
+      "label": "dash IAM",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "workspace mismatch"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": false,
+      "label": "empty IAM resource",
+      "reply": {
+        "status": 200,
+        "body": {
+          "bindings": [
+            {
+              "role": "roles/workspaceAdmin",
+              "members": [
+                "user:a@example.com",
+                "user:deleted@example.com"
+              ],
+              "condition": {}
+            }
+          ],
+          "etag": "1700000000123"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": false,
+      "label": "IAM denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.WorkspaceService/GetIamPolicy\", user does not have permission \"bb.workspaces.getIamPolicy\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiovYnl0ZWJhc2UudjEuV29ya3NwYWNlU2VydmljZS9HZXRJYW1Qb2xpY3kSGmJiLndvcmtzcGFjZXMuZ2V0SWFtUG9saWN5",
+              "debug": {
+                "method": "/bytebase.v1.WorkspaceService/GetIamPolicy",
+                "requiredPermissions": [
+                  "bb.workspaces.getIamPolicy"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": false,
+      "label": "update denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.WorkspaceService/UpdateWorkspace\", user does not have permission \"bb.workspaces.update\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ci0vYnl0ZWJhc2UudjEuV29ya3NwYWNlU2VydmljZS9VcGRhdGVXb3Jrc3BhY2USFGJiLndvcmtzcGFjZXMudXBkYXRl",
+              "debug": {
+                "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+                "requiredPermissions": [
+                  "bb.workspaces.update"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": false,
+      "label": "absent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "workspace is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace is required"
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "mask missing",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "Updated"
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "mask empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update_mask is required"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "Updated"
+            },
+            "updateMask": ""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "title empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "title cannot be empty"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "title cannot be empty"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a"
+            },
+            "updateMask": "title"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "bad mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported field: \"name\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unsupported field: \"name\""
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "Updated"
+            },
+            "updateMask": "name"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "logo entitlement",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "feature FEATURE_CUSTOM_LOGO is a ENTERPRISE feature, please upgrade to access it"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_CUSTOM_LOGO is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "Updated"
+            },
+            "updateMask": "title,logo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "database error",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to update workspace: failed to update workspace: ERROR: fixture failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "failed to update workspace: failed to update workspace: ERROR: fixture failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "failure"
+            },
+            "updateMask": "title"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "foreign name writes current",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/other",
+          "title": "Updated",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "workspace": {
+              "name": "workspaces/other",
+              "title": "Updated"
+            },
+            "updateMask": "title"
+          },
+          "response": {
+            "name": "workspaces/other",
+            "title": "Updated",
+            "logo": "synthetic-logo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "dash writes current",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/-",
+          "title": "Current",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "workspace": {
+              "name": "workspaces/-",
+              "title": "Current"
+            },
+            "updateMask": "title"
+          },
+          "response": {
+            "name": "workspaces/-",
+            "title": "Current",
+            "logo": "synthetic-logo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "label": "REST title",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "First"
+            },
+            "updateMask": "title"
+          },
+          "response": {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "public default",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "bad token default",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "anonymous named",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "authentication required"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "anonymous list",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "bad token list",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "failed to parse claim"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "named",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "deleted",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "failed to verify workspace membership"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "absent",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "failed to verify workspace membership"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid workspace name: invalid request \"workspaces/ws-a/extra\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "alternate member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/other",
+          "title": "Second"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "allUsers",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "failed to verify workspace membership"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "expired",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "failed to verify workspace membership"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "unrelated",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "failed to verify workspace membership"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "member list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "workspaces": [
+            {
+              "name": "workspaces/ws-a",
+              "title": "First",
+              "logo": "synthetic-logo"
+            },
+            {
+              "name": "workspaces/other",
+              "title": "Second"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "member list connect",
+      "reply": {
+        "status": 200,
+        "body": {
+          "workspaces": [
+            {
+              "name": "workspaces/ws-a",
+              "title": "First",
+              "logo": "synthetic-logo"
+            },
+            {
+              "name": "workspaces/other",
+              "title": "Second"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "service account list",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "saas": true,
+      "label": "get IAM",
+      "reply": {
+        "status": 200,
+        "body": {
+          "bindings": [
+            {
+              "role": "roles/workspaceAdmin",
+              "members": [
+                "user:a@example.com",
+                "user:deleted@example.com"
+              ],
+              "condition": {}
+            }
+          ],
+          "etag": "1700000000123"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": true,
+      "label": "REST IAM",
+      "reply": {
+        "status": 200,
+        "body": {
+          "bindings": [
+            {
+              "role": "roles/workspaceAdmin",
+              "members": [
+                "user:a@example.com",
+                "user:deleted@example.com"
+              ],
+              "condition": {}
+            }
+          ],
+          "etag": "1700000000123"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": true,
+      "label": "foreign IAM",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "workspace mismatch"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": true,
+      "label": "dash IAM",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "workspace mismatch"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": true,
+      "label": "empty IAM resource",
+      "reply": {
+        "status": 200,
+        "body": {
+          "bindings": [
+            {
+              "role": "roles/workspaceAdmin",
+              "members": [
+                "user:a@example.com",
+                "user:deleted@example.com"
+              ],
+              "condition": {}
+            }
+          ],
+          "etag": "1700000000123"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": true,
+      "label": "IAM denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.WorkspaceService/GetIamPolicy\", user does not have permission \"bb.workspaces.getIamPolicy\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiovYnl0ZWJhc2UudjEuV29ya3NwYWNlU2VydmljZS9HZXRJYW1Qb2xpY3kSGmJiLndvcmtzcGFjZXMuZ2V0SWFtUG9saWN5",
+              "debug": {
+                "method": "/bytebase.v1.WorkspaceService/GetIamPolicy",
+                "requiredPermissions": [
+                  "bb.workspaces.getIamPolicy"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": true,
+      "label": "update denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.WorkspaceService/UpdateWorkspace\", user does not have permission \"bb.workspaces.update\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ci0vYnl0ZWJhc2UudjEuV29ya3NwYWNlU2VydmljZS9VcGRhdGVXb3Jrc3BhY2USFGJiLndvcmtzcGFjZXMudXBkYXRl",
+              "debug": {
+                "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+                "requiredPermissions": [
+                  "bb.workspaces.update"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "saas": true,
+      "label": "absent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "workspace is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace is required"
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "mask missing",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "Updated"
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "mask empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update_mask is required"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "Updated"
+            },
+            "updateMask": ""
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "title empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "title cannot be empty"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "title cannot be empty"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a"
+            },
+            "updateMask": "title"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "bad mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported field: \"name\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unsupported field: \"name\""
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "Updated"
+            },
+            "updateMask": "name"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "logo entitlement",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "feature FEATURE_CUSTOM_LOGO is a ENTERPRISE feature, please upgrade to access it"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_CUSTOM_LOGO is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "Updated"
+            },
+            "updateMask": "title,logo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "database error",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to update workspace: failed to update workspace: ERROR: fixture failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "failed to update workspace: failed to update workspace: ERROR: fixture failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "failure"
+            },
+            "updateMask": "title"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "foreign name writes current",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/other",
+          "title": "Updated",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "workspace": {
+              "name": "workspaces/other",
+              "title": "Updated"
+            },
+            "updateMask": "title"
+          },
+          "response": {
+            "name": "workspaces/other",
+            "title": "Updated",
+            "logo": "synthetic-logo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "dash writes current",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/-",
+          "title": "Current",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "workspace": {
+              "name": "workspaces/-",
+              "title": "Current"
+            },
+            "updateMask": "title"
+          },
+          "response": {
+            "name": "workspaces/-",
+            "title": "Current",
+            "logo": "synthetic-logo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "label": "REST title",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "workspaces/ws-a",
+          "title": "First",
+          "logo": "synthetic-logo"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/UpdateWorkspace",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "workspace": {
+              "name": "workspaces/ws-a",
+              "title": "First"
+            },
+            "updateMask": "title"
+          },
+          "response": {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "current": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      },
+      "list": {
+        "workspaces": [
+          {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          {
+            "name": "workspaces/other",
+            "title": "Second"
+          },
+          {
+            "name": "workspaces/public"
+          }
+        ]
+      },
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "user:a@example.com",
+              "user:deleted@example.com"
+            ],
+            "condition": {}
+          }
+        ],
+        "etag": "1700000000123"
+      },
+      "updated": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      }
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "current": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      },
+      "list": {
+        "workspaces": [
+          {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          {
+            "name": "workspaces/other",
+            "title": "Second"
+          },
+          {
+            "name": "workspaces/public"
+          }
+        ]
+      },
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "user:a@example.com",
+              "user:deleted@example.com"
+            ],
+            "condition": {}
+          }
+        ],
+        "etag": "1700000000123"
+      },
+      "updated": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      }
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "current": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      },
+      "list": {
+        "workspaces": [
+          {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          {
+            "name": "workspaces/other",
+            "title": "Second"
+          },
+          {
+            "name": "workspaces/public"
+          }
+        ]
+      },
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "user:a@example.com",
+              "user:deleted@example.com"
+            ],
+            "condition": {}
+          }
+        ],
+        "etag": "1700000000123"
+      },
+      "updated": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      }
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "current": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      },
+      "list": {
+        "workspaces": [
+          {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          {
+            "name": "workspaces/other",
+            "title": "Second"
+          },
+          {
+            "name": "workspaces/public"
+          }
+        ]
+      },
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "user:a@example.com",
+              "user:deleted@example.com"
+            ],
+            "condition": {}
+          }
+        ],
+        "etag": "1700000000123"
+      },
+      "updated": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      }
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "current": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      },
+      "list": {
+        "workspaces": [
+          {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          {
+            "name": "workspaces/other",
+            "title": "Second"
+          }
+        ]
+      },
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "user:a@example.com",
+              "user:deleted@example.com"
+            ],
+            "condition": {}
+          }
+        ],
+        "etag": "1700000000123"
+      },
+      "updated": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      }
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "current": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      },
+      "list": {
+        "workspaces": [
+          {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          {
+            "name": "workspaces/other",
+            "title": "Second"
+          }
+        ]
+      },
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "user:a@example.com",
+              "user:deleted@example.com"
+            ],
+            "condition": {}
+          }
+        ],
+        "etag": "1700000000123"
+      },
+      "updated": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      }
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "current": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      },
+      "list": {
+        "workspaces": [
+          {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          {
+            "name": "workspaces/other",
+            "title": "Second"
+          }
+        ]
+      },
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "user:a@example.com",
+              "user:deleted@example.com"
+            ],
+            "condition": {}
+          }
+        ],
+        "etag": "1700000000123"
+      },
+      "updated": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      }
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "current": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      },
+      "list": {
+        "workspaces": [
+          {
+            "name": "workspaces/ws-a",
+            "title": "First",
+            "logo": "synthetic-logo"
+          },
+          {
+            "name": "workspaces/other",
+            "title": "Second"
+          }
+        ]
+      },
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "user:a@example.com",
+              "user:deleted@example.com"
+            ],
+            "condition": {}
+          }
+        ],
+        "etag": "1700000000123"
+      },
+      "updated": {
+        "name": "workspaces/ws-a",
+        "title": "First",
+        "logo": "synthetic-logo"
+      }
+    }
+  ]
+}

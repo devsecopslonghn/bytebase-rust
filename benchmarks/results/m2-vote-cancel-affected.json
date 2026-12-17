@@ -1,0 +1,284 @@
+{
+  "issue_decisions": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 38,
+    "web_calls": 16,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pg_concurrent": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 1,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pg": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 3,
+    "rust_guards": 4,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pg_retry": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pg_commit": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 4,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pg_recovery": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 4,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_run_cancel": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_session": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 13,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_executor": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 7,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pending": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 60,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_run_read": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 49,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_check_cancel": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 14,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_recovery": {
+    "heartbeat": "registered, refreshed, expired row removed, deregistered",
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 33,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_read": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 19,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_list": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 60,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_edit": {
+    "contention": [
+      {
+        "code": "aborted",
+        "message": "issue draft state changed while metadata was being updated"
+      },
+      {
+        "code": "aborted",
+        "message": "issue draft state changed while metadata was being updated"
+      }
+    ],
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 69,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_draft": {
+    "contention": [
+      [
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/108",
+            "projects/alpha/issues/108"
+          ],
+          "review_attempt": 0
+        },
+        {
+          "codes": [
+            200,
+            409
+          ],
+          "names": [
+            "projects/alpha/issues/109"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/110",
+            "projects/alpha/issues/111"
+          ]
+        }
+      ],
+      [
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/108",
+            "projects/alpha/issues/108"
+          ],
+          "review_attempt": 0
+        },
+        {
+          "codes": [
+            200,
+            409
+          ],
+          "names": [
+            "projects/alpha/issues/109"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/110",
+            "projects/alpha/issues/111"
+          ]
+        }
+      ]
+    ],
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_comment_update": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_comments": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 38,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "approval_write": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 17,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "review_start": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 28,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "review_run": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_automatic": {
+    "rust_guards": 7,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 26,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_create": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 41,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_edit": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 26,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_wakeup": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "audit_search": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 63,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_metadata": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 31,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_schema": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  }
+}

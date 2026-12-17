@@ -1,0 +1,2173 @@
+{
+  "summary": {
+    "quota_races": [
+      [
+        200,
+        429
+      ],
+      [
+        200,
+        429
+      ]
+    ],
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 61,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "sample anonymous",
+      "saas": false,
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample member",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "self-host sample requires embedded PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "self-host sample requires embedded PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample valid parent",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "self-host sample requires embedded PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "self-host sample requires embedded PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample REST",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": 9,
+          "message": "self-host sample requires embedded PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "self-host sample requires embedded PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent ",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"\""
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent malformed",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"malformed\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"malformed\""
+          },
+          "request": {
+            "parent": "malformed"
+          },
+          "resource": "malformed",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/-",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"projects/-\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"projects/-\""
+          },
+          "request": {
+            "parent": "projects/-"
+          },
+          "resource": "projects/-",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/none",
+      "saas": false,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample parent projects/default",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/default-ws-a",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default-ws-a\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default-ws-a\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default-ws-a"
+          },
+          "resource": "projects/default-ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/archived",
+      "saas": false,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/outside",
+      "saas": false,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample consumed projects/archived",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance entitlement is already consumed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance entitlement is already consumed"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample consumed projects/none",
+      "saas": false,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample consumed projects/alpha",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "self-host sample requires embedded PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "self-host sample requires embedded PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample consumed projects/default",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/CreateInstance\", user does not have permission \"bb.instances.create\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CisvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0NyZWF0ZUluc3RhbmNlEhNiYi5pbnN0YW5jZXMuY3JlYXRl",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/CreateInstance",
+                "requiredPermissions": [
+                  "bb.instances.create"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "instance must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "instance must be set"
+          },
+          "request": {},
+          "resource": "instances/",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance ID A"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance ID A"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "A"
+          },
+          "resource": "instances/A",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "short id",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/x",
+          "state": "ACTIVE",
+          "title": "Test",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "test",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "x"
+          },
+          "resource": "instances/x",
+          "response": {
+            "name": "instances/x",
+            "state": "ACTIVE",
+            "title": "Test",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "test",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "parent ",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"\""
+          },
+          "request": {
+            "parent": "",
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"bad\""
+          },
+          "request": {
+            "parent": "bad",
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent projects/-",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"projects/-\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"projects/-\""
+          },
+          "request": {
+            "parent": "projects/-",
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test"
+          },
+          "resource": "projects/-/instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent projects/none",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "parent projects/default",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default",
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test"
+          },
+          "resource": "projects/default/instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent projects/default-ws-a",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default-ws-a\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default-ws-a\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default-ws-a",
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test"
+          },
+          "resource": "projects/default-ws-a/instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent projects/archived",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived",
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test"
+          },
+          "resource": "projects/archived/instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "labels",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid label key \"A\": must start with lowercase letter and contain only lowercase letters, numbers, underscores, and dashes (max 63 chars)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid label key \"A\": must start with lowercase letter and contain only lowercase letters, numbers, underscores, and dashes (max 63 chars)"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ],
+              "labels": {
+                "A": "B"
+              }
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "env missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "environment \"missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "environment \"missing\" not found"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ],
+              "environment": "environments/missing"
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad env",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid request \"bad\""
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ],
+              "environment": "bad"
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "data missing",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "require exactly one admin data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "require exactly one admin data source"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES"
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "invalid type",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid data source type DATA_SOURCE_UNSPECIFIED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid data source type DATA_SOURCE_UNSPECIFIED"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "abc"
+                }
+              ]
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "neon",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "Neon requires TLS"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "Neon requires TLS"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "activation",
+      "reply": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "activation instance count has reached the limit (0)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "activation instance count has reached the limit (0)"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ],
+              "activation": true
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "duplicate",
+      "reply": {
+        "status": 409,
+        "body": {
+          "code": "already_exists",
+          "message": "instance ID \"shared\" already exists"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 6,
+            "message": "instance ID \"shared\" already exists"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "shared"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 409,
+        "body": {
+          "code": "already_exists",
+          "message": "instance ID \"foreign\" already exists"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 6,
+            "message": "instance ID \"foreign\" already exists"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "foreign"
+          },
+          "resource": "instances/foreign",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 409,
+        "body": {
+          "code": "already_exists",
+          "message": "instance ID \"retired\" already exists"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 6,
+            "message": "instance ID \"retired\" already exists"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "retired"
+          },
+          "resource": "instances/retired",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "new",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/test",
+          "state": "ACTIVE",
+          "title": "Test",
+          "engine": "POSTGRES",
+          "externalLink": "https://example.invalid",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "test",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "environment": "environments/prod",
+          "syncInterval": "30s",
+          "syncDatabases": {
+            "databases": [
+              "demo"
+            ]
+          },
+          "labels": {
+            "team": "test"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ],
+              "environment": "environments/prod",
+              "syncInterval": "30s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "team": "test"
+              }
+            },
+            "instanceId": "test"
+          },
+          "resource": "instances/test",
+          "response": {
+            "name": "instances/test",
+            "state": "ACTIVE",
+            "title": "Test",
+            "engine": "POSTGRES",
+            "externalLink": "https://example.invalid",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "test",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "environment": "environments/prod",
+            "syncInterval": "30s",
+            "syncDatabases": {
+              "databases": [
+                "demo"
+              ]
+            },
+            "labels": {
+              "team": "test"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/test-local",
+          "state": "ACTIVE",
+          "title": "Test",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "test",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test-local"
+          },
+          "resource": "projects/alpha/instances/test-local",
+          "response": {
+            "name": "projects/alpha/instances/test-local",
+            "state": "ACTIVE",
+            "title": "Test",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "test",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/test-rest",
+          "state": "ACTIVE",
+          "title": "Test",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "test",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test-rest"
+          },
+          "resource": "instances/test-rest",
+          "response": {
+            "name": "instances/test-rest",
+            "state": "ACTIVE",
+            "title": "Test",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "test",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "REST local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/test-proj",
+          "state": "ACTIVE",
+          "title": "Test",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "test",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test-proj"
+          },
+          "resource": "projects/alpha/instances/test-proj",
+          "response": {
+            "name": "projects/alpha/instances/test-proj",
+            "state": "ACTIVE",
+            "title": "Test",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "test",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "implicit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/test-implicit",
+          "state": "ACTIVE",
+          "title": "Test",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "test",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/test-implicit",
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "instances/test-implicit",
+          "response": {
+            "name": "instances/test-implicit",
+            "state": "ACTIVE",
+            "title": "Test",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "test",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "implicit local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/test-implicit-local",
+          "state": "ACTIVE",
+          "title": "Test",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "test",
+              "host": "127.0.0.1",
+              "port": "1",
+              "authenticationType": "PASSWORD"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "instance": {
+              "name": "projects/alpha/instances/test-implicit-local",
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/instances/test-implicit-local",
+          "response": {
+            "name": "projects/alpha/instances/test-implicit-local",
+            "state": "ACTIVE",
+            "title": "Test",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "test",
+                "host": "127.0.0.1",
+                "port": "1",
+                "authenticationType": "PASSWORD"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "quota",
+      "reply": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "reached the maximum instance count 10"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/CreateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "reached the maximum instance count 10"
+          },
+          "request": {
+            "instance": {
+              "title": "Test",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "test",
+                  "host": "127.0.0.1",
+                  "port": "1"
+                }
+              ]
+            },
+            "instanceId": "test-limit"
+          },
+          "resource": "instances/test-limit",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "sample anonymous",
+      "saas": true,
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample member",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance is not configured"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance is not configured"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample valid parent",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance is not configured"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance is not configured"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample REST",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": 9,
+          "message": "Sample Project Instance is not configured"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance is not configured"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent ",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"\""
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent malformed",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"malformed\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"malformed\""
+          },
+          "request": {
+            "parent": "malformed"
+          },
+          "resource": "malformed",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/-",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"projects/-\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"projects/-\""
+          },
+          "request": {
+            "parent": "projects/-"
+          },
+          "resource": "projects/-",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/none",
+      "saas": true,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample parent projects/default",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/default-ws-a",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default-ws-a\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default-ws-a\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default-ws-a"
+          },
+          "resource": "projects/default-ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/archived",
+      "saas": true,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/outside",
+      "saas": true,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample consumed projects/archived",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance entitlement is already consumed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance entitlement is already consumed"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample consumed projects/none",
+      "saas": true,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample consumed projects/alpha",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance is not configured"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance is not configured"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample consumed projects/default",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "PrepareSampleProjectInstance",
+      "code": 9
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreateInstance",
+      "name": "instances/web-json"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreateInstance",
+      "name": "projects/alpha/instances/web-json-local"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "PrepareSampleProjectInstance",
+      "code": 9
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreateInstance",
+      "name": "instances/web-json"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreateInstance",
+      "name": "projects/alpha/instances/web-json-local"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "PrepareSampleProjectInstance",
+      "code": 9
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreateInstance",
+      "name": "instances/web-binary"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreateInstance",
+      "name": "projects/alpha/instances/web-binary-local"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "PrepareSampleProjectInstance",
+      "code": 9
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateInstance",
+      "name": "instances/web-binary"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateInstance",
+      "name": "projects/alpha/instances/web-binary-local"
+    }
+  ]
+}

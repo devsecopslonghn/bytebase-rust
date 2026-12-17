@@ -1,0 +1,361 @@
+{
+  "summary": {
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 44,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "saas": false,
+      "label": "empty",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "anonymous",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "label": "missing parent",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "invalid prefix",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "invalid path",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "workspace mismatch",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "label": "denied list",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "label": "denied get",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "label": "foreign",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "label": "global",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "label": "wrong prefix",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "malformed name",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "missing",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "label": "oauth",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "rest oauth",
+      "method": "GetIdentityProvider",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "ldap",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "rest ldap",
+      "method": "GetIdentityProvider",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "discovery",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "all",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "query parent",
+      "method": "ListIdentityProviders",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "path parent",
+      "method": "ListIdentityProviders",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "invalid discovery",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "empty",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "anonymous",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "label": "missing parent",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "label": "invalid prefix",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "label": "invalid path",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "label": "workspace mismatch",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "label": "denied list",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "label": "denied get",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "label": "foreign",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "label": "global",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "label": "wrong prefix",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "label": "malformed name",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "label": "missing",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "label": "oauth",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "rest oauth",
+      "method": "GetIdentityProvider",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "ldap",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "rest ldap",
+      "method": "GetIdentityProvider",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "discovery",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "all",
+      "method": "ListIdentityProviders",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "query parent",
+      "method": "ListIdentityProviders",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "path parent",
+      "method": "ListIdentityProviders",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "invalid discovery",
+      "method": "GetIdentityProvider",
+      "rest": false,
+      "status": 200
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

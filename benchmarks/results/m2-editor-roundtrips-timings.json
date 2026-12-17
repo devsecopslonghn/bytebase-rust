@@ -1,0 +1,172 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-17T02:01:42+07:00",
+      "end": "2026-12-17T02:01:51+07:00",
+      "outcome": "pass",
+      "seconds": 9
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-17T02:01:51+07:00",
+      "end": "2026-12-17T02:02:56+07:00",
+      "outcome": "pass",
+      "seconds": 65
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-17T02:02:56+07:00",
+      "end": "2026-12-17T02:04:05+07:00",
+      "outcome": "pass",
+      "seconds": 69
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-17T02:05:56+07:00",
+      "end": "2026-12-17T02:05:57+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-17T02:05:57+07:00",
+      "end": "2026-12-17T02:05:57+07:00",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-17T02:05:57+07:00",
+      "end": "2026-12-17T02:05:59+07:00",
+      "outcome": "pass",
+      "seconds": 2
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-17T02:05:59+07:00",
+      "end": "2026-12-17T02:06:23+07:00",
+      "outcome": "pass",
+      "seconds": 24
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-17T02:06:23+07:00",
+      "end": "2026-12-17T02:07:30+07:00",
+      "outcome": "pass",
+      "seconds": 67
+    },
+    {
+      "name": "release",
+      "start": "2026-12-17T02:07:30+07:00",
+      "end": "2026-12-17T02:19:34+07:00",
+      "outcome": "pass",
+      "seconds": 724
+    }
+  ],
+  "debug": [
+    {
+      "name": "sql_query_debug",
+      "start": "2026-12-17T02:04:09+07:00",
+      "end": "2026-12-17T02:05:53+07:00",
+      "outcome": "pass",
+      "seconds": 104
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "sql_query",
+      "start": "2026-12-17T02:19:35+07:00",
+      "end": "2026-12-17T02:20:29+07:00",
+      "outcome": "pass",
+      "seconds": 54
+    },
+    {
+      "name": "mysql_preview",
+      "start": "2026-12-17T02:20:29+07:00",
+      "end": "2026-12-17T02:20:59+07:00",
+      "outcome": "pass",
+      "seconds": 30
+    },
+    {
+      "name": "mariadb_preview",
+      "start": "2026-12-17T02:20:59+07:00",
+      "end": "2026-12-17T02:21:20+07:00",
+      "outcome": "pass",
+      "seconds": 21
+    },
+    {
+      "name": "access_grants",
+      "start": "2026-12-17T02:21:20+07:00",
+      "end": "2026-12-17T02:21:49+07:00",
+      "outcome": "pass",
+      "seconds": 29
+    },
+    {
+      "name": "redis_discovery",
+      "start": "2026-12-17T02:21:49+07:00",
+      "end": "2026-12-17T02:22:00+07:00",
+      "outcome": "pass",
+      "seconds": 11
+    },
+    {
+      "name": "database_catalog",
+      "start": "2026-12-17T02:22:00+07:00",
+      "end": "2026-12-17T02:22:07+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "database_read",
+      "start": "2026-12-17T02:22:07+07:00",
+      "end": "2026-12-17T02:22:13+07:00",
+      "outcome": "pass",
+      "seconds": 6
+    },
+    {
+      "name": "database_schema",
+      "start": "2026-12-17T02:22:13+07:00",
+      "end": "2026-12-17T02:22:18+07:00",
+      "outcome": "pass",
+      "seconds": 5
+    },
+    {
+      "name": "database_metadata",
+      "start": "2026-12-17T02:22:18+07:00",
+      "end": "2026-12-17T02:22:25+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "schema_export",
+      "start": "2026-12-17T02:22:25+07:00",
+      "end": "2026-12-17T02:22:30+07:00",
+      "outcome": "pass",
+      "seconds": 5
+    },
+    {
+      "name": "changelog",
+      "start": "2026-12-17T02:22:30+07:00",
+      "end": "2026-12-17T02:22:35+07:00",
+      "outcome": "pass",
+      "seconds": 5
+    },
+    {
+      "name": "revisions",
+      "start": "2026-12-17T02:22:35+07:00",
+      "end": "2026-12-17T02:22:44+07:00",
+      "outcome": "pass",
+      "seconds": 9
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 961,
+    "debug": 104,
+    "release_verifiers": 189
+  },
+  "binaries": {
+    "bytebase-rust": "cbfc13137d44537d13b2e1ed41c474ee0b026e8af41bce5db2a63aaeccde9a69",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "lock_observation": "Sampled at 1 s intervals. Observed waits are lower bounds included in elapsed time. Missing values indicate no complete wait observed."
+}

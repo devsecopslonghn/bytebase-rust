@@ -1,0 +1,659 @@
+{
+  "summary": {
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 90,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "label": "anonymous",
+      "method": "ListRoles",
+      "licensed": false,
+      "status": 401,
+      "audits": 0
+    },
+    {
+      "label": "forbidden",
+      "method": "ListRoles",
+      "licensed": false,
+      "status": 403,
+      "audits": 0
+    },
+    {
+      "label": "ordered list",
+      "method": "ListRoles",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "REST list",
+      "method": "ListRoles",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/local",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/updater",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/workspaceAdmin",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/workspaceDBA",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/workspaceMember",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/projectOwner",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/projectDeveloper",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/sqlEditorUser",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/sqlEditorReadUser",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/sqlEditorExporter",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/projectReleaser",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/gitopsServiceAgent",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/projectViewer",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "REST built-in",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "unknown",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 404,
+      "audits": 0
+    },
+    {
+      "label": "other workspace",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 404,
+      "audits": 0
+    },
+    {
+      "label": "malformed ",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "malformed roles/",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "malformed wrong/id",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "malformed roles/id/extra",
+      "method": "GetRole",
+      "licensed": false,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "upsert permission",
+      "method": "UpdateRole",
+      "licensed": false,
+      "status": 403,
+      "audits": 0
+    },
+    {
+      "label": "validation title",
+      "method": "CreateRole",
+      "licensed": false,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "validation description",
+      "method": "UpdateRole",
+      "licensed": false,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "built-in",
+      "method": "DeleteRole",
+      "licensed": false,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "in use",
+      "method": "DeleteRole",
+      "licensed": false,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "unknown delete",
+      "method": "DeleteRole",
+      "licensed": false,
+      "status": 404,
+      "audits": 1
+    },
+    {
+      "label": "foreign delete",
+      "method": "DeleteRole",
+      "licensed": false,
+      "status": 404,
+      "audits": 1
+    },
+    {
+      "label": "REST delete",
+      "method": "DeleteRole",
+      "licensed": false,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "free create",
+      "method": "CreateRole",
+      "licensed": false,
+      "status": 403,
+      "audits": 1
+    },
+    {
+      "label": "free update",
+      "method": "UpdateRole",
+      "licensed": false,
+      "status": 403,
+      "audits": 1
+    },
+    {
+      "label": "anonymous",
+      "method": "ListRoles",
+      "licensed": true,
+      "status": 401,
+      "audits": 0
+    },
+    {
+      "label": "forbidden",
+      "method": "ListRoles",
+      "licensed": true,
+      "status": 403,
+      "audits": 0
+    },
+    {
+      "label": "ordered list",
+      "method": "ListRoles",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "REST list",
+      "method": "ListRoles",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/local",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/updater",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/workspaceAdmin",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/workspaceDBA",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/workspaceMember",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/projectOwner",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/projectDeveloper",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/sqlEditorUser",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/sqlEditorReadUser",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/sqlEditorExporter",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/projectReleaser",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/gitopsServiceAgent",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "roles/projectViewer",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "REST built-in",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "unknown",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 404,
+      "audits": 0
+    },
+    {
+      "label": "other workspace",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 404,
+      "audits": 0
+    },
+    {
+      "label": "malformed ",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "malformed roles/",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "malformed wrong/id",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "malformed roles/id/extra",
+      "method": "GetRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "upsert permission",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 403,
+      "audits": 0
+    },
+    {
+      "label": "validation title",
+      "method": "CreateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "validation description",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 0
+    },
+    {
+      "label": "built-in",
+      "method": "DeleteRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "in use",
+      "method": "DeleteRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "unknown delete",
+      "method": "DeleteRole",
+      "licensed": true,
+      "status": 404,
+      "audits": 1
+    },
+    {
+      "label": "foreign delete",
+      "method": "DeleteRole",
+      "licensed": true,
+      "status": 404,
+      "audits": 1
+    },
+    {
+      "label": "REST delete",
+      "method": "DeleteRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "grant list",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "permission effective",
+      "method": "ListRoles",
+      "licensed": true,
+      "status": 200,
+      "audits": 0
+    },
+    {
+      "label": "revoke list",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "revoke effective",
+      "method": "ListRoles",
+      "licensed": true,
+      "status": 403,
+      "audits": 0
+    },
+    {
+      "label": "built-in",
+      "method": "CreateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "id uppercase",
+      "method": "CreateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "invalid permissions",
+      "method": "CreateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "duplicate foreign id",
+      "method": "CreateRole",
+      "licensed": true,
+      "status": 409,
+      "audits": 1
+    },
+    {
+      "label": "duplicate race",
+      "method": "CreateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 2
+    },
+    {
+      "label": "REST create",
+      "method": "CreateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "missing mask",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "built-in",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "absent",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 404,
+      "audits": 1
+    },
+    {
+      "label": "invalid path",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "upsert",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "title patch",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "invalid grants",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 400,
+      "audits": 1
+    },
+    {
+      "label": "clear grants",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "REST inferred mask",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "REST explicit mask",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    },
+    {
+      "label": "insert failure",
+      "method": "CreateRole",
+      "licensed": true,
+      "status": 500,
+      "audits": 1
+    },
+    {
+      "label": "update failure",
+      "method": "UpdateRole",
+      "licensed": true,
+      "status": 500,
+      "audits": 1
+    },
+    {
+      "label": "delete failure",
+      "method": "DeleteRole",
+      "licensed": true,
+      "status": 500,
+      "audits": 1
+    },
+    {
+      "label": "delete",
+      "method": "DeleteRole",
+      "licensed": true,
+      "status": 200,
+      "audits": 1
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

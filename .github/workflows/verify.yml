@@ -1,0 +1,479 @@
+name: Rust migration checks
+on:
+  push:
+    branches: [master]
+  pull_request:
+concurrency:
+  group: migration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/checkout@v4
+        with:
+          repository: devsecopslonghn/bytebase
+          ref: 746a8d401e9ecce10deec8e0069efe67660cef11
+          path: reference-source
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: reference-source/go.sum
+      - name: Identify Rust dependency build inputs
+        id: rust-inputs
+        run: |
+          fingerprint=$( { rustc -vV; cargo -V; echo "$ImageOS"; } | sha256sum | cut -d' ' -f1)
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+      # Cargo 1.100 keeps compiled dependencies in per-package directories.
+      # Never restore local crates, incremental state or published binaries.
+      - name: Reuse third-party Rust dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            target/debug/build/*
+            target/release/build/*
+            !target/debug/build/bytebase-*
+            !target/release/build/bytebase-*
+          key: rust-deps-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust-inputs.outputs.fingerprint }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', '.cargo/config.toml') }}
+      - name: Isolate results from checked-in evidence
+        run: |
+          echo "BB_WEB_DESCRIPTOR_DIR=$RUNNER_TEMP/web-descriptors" >> "$GITHUB_ENV"
+          mv benchmarks/results "$RUNNER_TEMP/previous-results"
+          mkdir benchmarks/results
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --release --bins --examples
+      - run: python3 benchmarks/verify_http.py --source reference-source --binary target/release/bytebase-rust
+      - run: python3 benchmarks/verify_tokens.py --source reference-source --binary target/release/examples/token_probe
+      - run: python3 benchmarks/verify_wif_policy.py --source reference-source --binary target/release/examples/wif_probe
+      - run: python3 benchmarks/verify_wif_token.py --source reference-source --binary target/release/examples/wif_token_probe
+      - run: python3 benchmarks/verify_cel.py --source reference-source --binary target/release/examples/cel_probe
+      - run: python3 benchmarks/export_cel_patch.py --check
+      - run: python3 benchmarks/verify_cel.py --source reference-source --binary target/release/examples/iam_condition_probe --variant partial --fixtures benchmarks/fixtures/cel-partial-expressions.json
+      - run: python3 benchmarks/verify_cel_limits.py --source reference-source --binary target/release/examples/iam_condition_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cel-candidate-evaluation
+          path: benchmarks/results/cel-*
+      - name: Install disposable PostgreSQL test prerequisite
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+      - run: python3 benchmarks/export_auth_descriptors.py --source reference-source --check
+      - run: python3 benchmarks/export_metadata_descriptors.py --source reference-source --check
+      - name: Build pinned Go reference server
+        working-directory: reference-source
+        run: go build -p=4 -ldflags="-w -s" -o "$RUNNER_TEMP/bytebase-go" ./backend/bin/server/main.go
+      - run: python3 benchmarks/verify_exchange_cached.py --source reference-source
+      - run: python3 benchmarks/verify_sharepoint_graph.py --source reference-source
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exchange-and-graph-differential
+          path: |
+            benchmarks/results/exchange-cached.json
+            benchmarks/results/sharepoint-graph.json
+      - name: Bind release binaries to this run
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/servers"
+          cp target/release/bytebase-rust target/release/examples/project_probe "$RUNNER_TEMP/bytebase-go" "$RUNNER_TEMP/servers/"
+          test_bin=$(PYTHONPATH=benchmarks python3 -c 'from verify_project_delivery import loopback_binary; print(loopback_binary())')
+          strip --strip-debug -o "$RUNNER_TEMP/servers/loopback-test" "$test_bin"
+          "$RUNNER_TEMP/servers/loopback-test" --ignored --list | grep -Fx 'auth::service::loopback_server: test'
+          git rev-parse HEAD > "$RUNNER_TEMP/servers/revision"
+          git -C reference-source rev-parse HEAD > "$RUNNER_TEMP/servers/reference"
+          cd "$RUNNER_TEMP/servers"
+          sha256sum bytebase-go bytebase-rust project_probe loopback-test revision reference > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: servers-${{ github.sha }}
+          path: ${{ runner.temp }}/servers/
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Package release probes for this revision
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/probes"
+          cp target/release/examples/{connect_probe,credential_probe,idp_probe,login_workspace_probe,mfa_probe,principal_probe,session_policy_probe,session_probe,sharepoint_url_probe,workspace_create_probe,workspace_probe} "$RUNNER_TEMP/probes/"
+          cd "$RUNNER_TEMP/probes"
+          cp ../servers/{reference,revision} .
+          sha256sum *_probe revision reference > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probes-${{ github.sha }}
+          path: ${{ runner.temp }}/probes/
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  probes:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
+      - run: python3 benchmarks/verify_task_pg_recovery.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-task-pg-recovery
+          path: |
+            benchmarks/results/task-pg-recovery-cases.json
+            benchmarks/results/task-pg-*.log
+            benchmarks/results/metadata-cancel-*.log
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: probes-${{ github.sha }}
+          path: ${{ runner.temp }}/probes
+      - name: Check release probes against the server revision
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/probes"
+          cmp reference ../servers/reference
+          cmp revision ../servers/revision
+          sha256sum -c SHA256SUMS
+          install -m755 *_probe "$GITHUB_WORKSPACE/target/release/examples/"
+      - run: python3 benchmarks/verify_sessions.py --source reference-source --binary target/release/examples/session_probe
+      - run: python3 benchmarks/verify_idp.py --source reference-source --binary target/release/examples/idp_probe
+      - run: python3 benchmarks/verify_principals.py --source reference-source --binary target/release/examples/principal_probe
+      - run: python3 benchmarks/verify_credentials.py --source reference-source --binary target/release/examples/credential_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: password-credential-lockout-differential
+          path: benchmarks/results/credential-*
+      - run: python3 benchmarks/verify_mfa.py --source reference-source --binary target/release/examples/mfa_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mfa-credential-differential
+          path: benchmarks/results/mfa-*
+      - run: python3 benchmarks/export_workspace_defaults.py --source reference-source --check
+      - run: python3 benchmarks/verify_workspace_creation.py --source reference-source --binary target/release/examples/workspace_create_probe
+      - run: python3 benchmarks/verify_login_provision.py --source reference-source --binary target/release/examples/login_workspace_probe
+      - run: python3 benchmarks/verify_login_policy.py --source reference-source --binary target/release/examples/login_workspace_probe
+      - run: python3 benchmarks/verify_login_finalize.py --source reference-source --binary target/release/examples/login_workspace_probe
+      - run: python3 benchmarks/verify_oidc_login.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_ldap_login.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_rules.py --source reference-source
+      - run: python3 benchmarks/verify_project_delivery.py --source reference-source
+      - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-provision-differential
+          path: |
+            benchmarks/results/workspace-create-*
+            benchmarks/results/idp-store-*
+            benchmarks/results/login-provision-*
+            benchmarks/results/login-policy-*
+            benchmarks/results/login-finalize-*
+            benchmarks/results/oidc-login-*.json
+            benchmarks/results/ldap-login-*.json
+            benchmarks/results/plan-rules-cases.json
+            benchmarks/results/project-delivery-*.json
+            benchmarks/results/sharepoint-url.json
+      - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: login-workspace-differential
+          path: benchmarks/results/login-workspace-*
+      - run: python3 benchmarks/verify_workspaces.py --source reference-source --binary target/release/examples/workspace_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conditional-workspace-differential
+          path: benchmarks/results/workspace-*
+      - run: python3 benchmarks/export_roles.py --source reference-source --check
+      - run: python3 benchmarks/export_license_config.py --source reference-source --check
+      - run: python3 benchmarks/verify_session_policy.py --source reference-source --binary target/release/examples/session_policy_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: session-policy-differential
+          path: benchmarks/results/session-policy-*
+      - run: python3 benchmarks/verify_connect.py --source reference-source --binary target/release/examples/connect_probe --node node
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: connect-runtime-evaluation
+          path: benchmarks/results/connect-*
+      - run: python3 benchmarks/verify_plan_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_check_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_check_cancel.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_edit.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_specs.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_queue.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_worker.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_reports.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_directive.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_wakeup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_finding.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_recovery.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-plans
+          path: benchmarks/results/plan-*-cases.json
+          if-no-files-found: error
+      - run: python3 benchmarks/verify_mysql_preview.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: differential-mysql
+          path: benchmarks/results/mysql-preview-cases.json
+          if-no-files-found: error
+
+  identity:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
+      - run: python3 benchmarks/verify_login.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_oauth_login.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_signup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_switch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_exchange.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_reset.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_mail.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_actuator.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_project_list.py --source reference-source --binary target/release/bytebase-rust --probe target/release/examples/project_probe --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_project_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_project_update.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_project_delete.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_project_iam.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_project_policy.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_project_webhook.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workspace_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workspace_rotate.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workspace_iam.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workspace_leave.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workspace_delete.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_roles.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_group_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_group_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_provider_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_provider_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_provider_test.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_sheet.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_history.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_saved_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_pg_tls.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_pg_preview.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_instance_sources.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_neon.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - name: Check Neon import against loopback PostgreSQL when private namespaces are available
+        run: |
+          if unshare --user --map-root-user --mount --propagation private true; then
+            python3 benchmarks/verify_neon_target.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+          else
+            echo "::notice::Private mount namespace unavailable. Real TLS import requires local verification."
+          fi
+      - run: python3 benchmarks/verify_instance_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_instance_update.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_instance_lifecycle.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_instance_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_metadata.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_schema.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_schema_export.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_sync.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-database-sync
+          path: benchmarks/results/database-sync-cases.json
+          if-no-files-found: error
+      - run: python3 benchmarks/verify_user_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_lifecycle.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_update.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_email.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_password.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_factor.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_logout.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_refresh.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refresh-differential
+          path: benchmarks/results/refresh-*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logout-differential
+          path: benchmarks/results/logout-*
+      - run: python3 benchmarks/verify_service_account.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workload_identity.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_reauth.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-identity
+          path: benchmarks/results/
+          if-no-files-found: error
+
+  rollout:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
+      - run: python3 benchmarks/verify_issue_comment_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_issue_comment_update.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_issue_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_issue_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_issue_edit.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_issue_decisions.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_issue_draft.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_retention.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_rollout_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_rollout_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_rollout_database.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_rollout_automatic.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_rollout_release.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_pending.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_drift.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_executor.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_pg.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_versioned.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_pg_retry.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_pg_concurrent.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_pg_commit.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_run_batch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_session.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_run_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/measure_task_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_run_cancel.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_skip.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_issue_comments.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_start.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_contention.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_restart.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_findings.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_unsynced.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_run.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      # Keep archive, restart and restore checks with task execution.
+      - run: python3 benchmarks/verify_task_pg_backup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_archive_batch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_backup_restart.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_rollback.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-rollout
+          path: benchmarks/results/
+          if-no-files-found: error
+
+  catalog:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
+      - run: python3 benchmarks/verify_instance_sync.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_metadata_startup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: bash benchmarks/prepare_mariadb_ci.sh
+      - name: Compare MariaDB previews and catalog sync
+        run: |
+          python3 benchmarks/verify_mariadb_preview.py --prefix "$BB_MARIADB_PREFIX" --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - name: Compare Redis standalone discovery and schema sync
+        run: |
+          root=$(mktemp -d "$RUNNER_TEMP/redis.XXXXXXXX")
+          (
+            cd "$root"
+            apt-get download redis-server redis-tools liblzf1 libjemalloc2 liblua5.1-0
+            for pkg in *.deb; do dpkg-deb -x "$pkg" .; rm -- "$pkg"; done
+          )
+          python3 benchmarks/verify_redis_discovery.py --prefix "$root/usr" --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+          python3 benchmarks/verify_task_redis.py --prefix "$root/usr" --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_ai_chat.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_im_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_approval_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_semantic_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_profile_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_environment.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_setting_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_settings.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_subscription.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_access_grants.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_releases.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_revisions.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_changelog.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_instance_roles.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_catalog.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_sql_query.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_groups.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_org_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_org_delete.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_org_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_cel_service.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_saved_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_saved_search.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_saved_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_saved_organize.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_saved_policy.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_audit_search.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_audit_export.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_auth_info.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authentication-info-differential
+          path: benchmarks/results/auth-info-*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-catalog
+          path: benchmarks/results/
+          if-no-files-found: error
+
+  ha:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
+      - run: bash benchmarks/prepare_mariadb_ci.sh
+      - run: python3 benchmarks/verify_task_ha.py --periodic --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      # Baseline and DDL checks use the shared build and isolated targets.
+      - run: python3 benchmarks/verify_task_baseline.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_ddl.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-ha
+          path: benchmarks/results/
+          if-no-files-found: error
+
+  migration-slices:
+    needs: [build, probes, identity, rollout, catalog, ha]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every lane to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e 'length == 6 and all(.[]; .result == "success")' <<< "$RESULTS"

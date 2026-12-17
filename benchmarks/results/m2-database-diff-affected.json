@@ -1,0 +1,100 @@
+{
+  "database_metadata": {
+    "rust_guards": 2,
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 69,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_schema": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_read": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 43,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_list": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 58,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_sync": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 22,
+    "web_calls": 8,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_catalog": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "changelog": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 36,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_write": {
+    "rollback": [
+      "project, environment and labels preserved",
+      "project, environment and labels preserved"
+    ],
+    "rust_contention": "stale write rejected",
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 34,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "sql_query": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 114,
+    "web_calls": 20,
+    "rust_guards": 7,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "auth_info": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 60,
+    "matched": 54,
+    "known_differences": [
+      "wrong-type",
+      "duplicate",
+      "unfinished",
+      "empty",
+      "truncated",
+      "abrupt-close"
+    ],
+    "oracle": "full Go app --ha",
+    "rust": "release HTTP server",
+    "web_calls": 16,
+    "status": "reviewed differences",
+    "services_cleaned": true
+  },
+  "logout": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "oracle": "full Go app",
+    "connect_web_calls": 8,
+    "audit_and_session_effects": true,
+    "services_cleaned": true,
+    "status": "passed",
+    "web_calls": 8
+  }
+}

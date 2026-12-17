@@ -1,0 +1,35 @@
+=== RUN   TestFetchJWKSUsesDiscoveryWhenDirectURLIsEmpty
+--- PASS: TestFetchJWKSUsesDiscoveryWhenDirectURLIsEmpty (0.00s)
+=== RUN   TestFetchJWKSUsesDirectURLWithoutDiscovery
+--- PASS: TestFetchJWKSUsesDirectURLWithoutDiscovery (0.00s)
+=== RUN   TestFetchJWKSUsesDiscoveredURLAsCacheKey
+--- PASS: TestFetchJWKSUsesDiscoveredURLAsCacheKey (0.00s)
+=== RUN   TestFetchJWKSReusesCachedDiscoveryResult
+--- PASS: TestFetchJWKSReusesCachedDiscoveryResult (0.00s)
+=== RUN   TestFetchJWKSSeparatesDirectURLCacheEntries
+--- PASS: TestFetchJWKSSeparatesDirectURLCacheEntries (0.00s)
+=== RUN   TestFetchJWKSKeepsIssuerAndDirectURLCacheKeysSeparate
+--- PASS: TestFetchJWKSKeepsIssuerAndDirectURLCacheKeysSeparate (0.00s)
+=== RUN   TestFetchJWKSRejectsInvalidDirectURL
+=== RUN   TestFetchJWKSRejectsInvalidDirectURL/http://keys.example.com/jwks.json
+=== RUN   TestFetchJWKSRejectsInvalidDirectURL/https://localhost/jwks.json
+=== RUN   TestFetchJWKSRejectsInvalidDirectURL/https://127.0.0.1/jwks.json
+=== RUN   TestFetchJWKSRejectsInvalidDirectURL/https://10.0.0.1/jwks.json
+=== RUN   TestFetchJWKSRejectsInvalidDirectURL/https://192.168.1.1/jwks.json
+--- PASS: TestFetchJWKSRejectsInvalidDirectURL (0.00s)
+    --- PASS: TestFetchJWKSRejectsInvalidDirectURL/http://keys.example.com/jwks.json (0.00s)
+    --- PASS: TestFetchJWKSRejectsInvalidDirectURL/https://localhost/jwks.json (0.00s)
+    --- PASS: TestFetchJWKSRejectsInvalidDirectURL/https://127.0.0.1/jwks.json (0.00s)
+    --- PASS: TestFetchJWKSRejectsInvalidDirectURL/https://10.0.0.1/jwks.json (0.00s)
+    --- PASS: TestFetchJWKSRejectsInvalidDirectURL/https://192.168.1.1/jwks.json (0.00s)
+=== RUN   TestFetchJWKSErrorDoesNotIncludeResponseBody
+--- PASS: TestFetchJWKSErrorDoesNotIncludeResponseBody (0.00s)
+=== RUN   TestFetchJWKSKeepsUsableKeysBesideOneItCannotParse
+2026/12/12 14:25:43 WARN Skipping a JWKS key go-jose cannot parse jwksURL=https://keys.example.com/direct.json index=0 error="go-jose/go-jose: unsupported key type, format, curve, or RSA modulus size"
+--- PASS: TestFetchJWKSKeepsUsableKeysBesideOneItCannotParse (0.00s)
+=== RUN   TestFetchJWKSErrorsWhenNoPublishedKeyParses
+2026/12/12 14:25:43 WARN Skipping a JWKS key go-jose cannot parse jwksURL=https://keys.example.com/direct.json index=0 error="go-jose/go-jose: unsupported key type, format, curve, or RSA modulus size"
+2026/12/12 14:25:43 WARN Skipping a JWKS key go-jose cannot parse jwksURL=https://keys.example.com/direct.json index=0 error="go-jose/go-jose: unsupported key type, format, curve, or RSA modulus size"
+--- PASS: TestFetchJWKSErrorsWhenNoPublishedKeyParses (0.00s)
+PASS
+ok  	github.com/bytebase/bytebase/backend/plugin/idp/wif	0.007s

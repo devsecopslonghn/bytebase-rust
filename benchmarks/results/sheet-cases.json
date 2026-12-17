@@ -1,0 +1,816 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SheetService/CreateSheet\", user does not have permission \"bb.sheets.create\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiUvYnl0ZWJhc2UudjEuU2hlZXRTZXJ2aWNlL0NyZWF0ZVNoZWV0EhBiYi5zaGVldHMuY3JlYXRlGg5wcm9qZWN0cy9hbHBoYQ",
+            "debug": {
+              "method": "/bytebase.v1.SheetService/CreateSheet",
+              "requiredPermissions": [
+                "bb.sheets.create"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "archive",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project with resource id \"archive\" had deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/archive",
+          "status": {
+            "code": 5,
+            "message": "project with resource id \"archive\" had deleted"
+          },
+          "request": {
+            "parent": "projects/archive",
+            "sheet": {}
+          },
+          "resource": "projects/archive",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing sheet",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "sheet must be set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "sheet must be set"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unicode",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+        "content": "U0VMRUNUIMOpbMOodmU7",
+        "contentSize": "15"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sheet": {}
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "contentSize": "15"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+        "content": "U0VMRUNUIMOpbMOodmU7",
+        "contentSize": "15"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sheet": {}
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "contentSize": "15"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "read",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+        "content": "U0VMRUNUIMOpbMOodmU7",
+        "contentSize": "15"
+      },
+      "audit": null
+    },
+    {
+      "name": "uppercase",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+        "content": "U0VMRUNUIMOpbMOodmU7",
+        "contentSize": "15"
+      },
+      "audit": null
+    },
+    {
+      "name": "unreferenced",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the sheet"
+      },
+      "audit": null
+    },
+    {
+      "name": "shared blob",
+      "status": 200,
+      "response": {
+        "name": "projects/beta/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+        "content": "U0VMRUNUIMOpbMOodmU7",
+        "contentSize": "15"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/beta",
+          "request": {
+            "parent": "projects/beta",
+            "sheet": {}
+          },
+          "resource": "projects/beta",
+          "response": {
+            "name": "projects/beta/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "contentSize": "15"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest read",
+      "status": 200,
+      "response": {
+        "name": "projects/beta/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+        "content": "U0VMRUNUIMOpbMOodmU7",
+        "contentSize": "15"
+      },
+      "audit": null
+    },
+    {
+      "name": "malformed hash",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the sheet"
+      },
+      "audit": null
+    },
+    {
+      "name": "invalid path",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid request \"projects/alpha\""
+      },
+      "audit": null
+    },
+    {
+      "name": "empty batch",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "requests must be set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "requests must be set"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "mismatch",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "Sheet Parent \"projects/beta\" does not match BatchCreateSheetsRequest.Parent \"projects/alpha\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "Sheet Parent \"projects/beta\" does not match BatchCreateSheetsRequest.Parent \"projects/alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "sheet": {}
+              },
+              {
+                "parent": "projects/beta",
+                "sheet": {}
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "projects/beta",
+          "status": {
+            "code": 3,
+            "message": "Sheet Parent \"projects/beta\" does not match BatchCreateSheetsRequest.Parent \"projects/alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "sheet": {}
+              },
+              {
+                "parent": "projects/beta",
+                "sheet": {}
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "Sheet Parent \"projects/beta\" does not match BatchCreateSheetsRequest.Parent \"projects/alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "sheet": {}
+              },
+              {
+                "parent": "projects/beta",
+                "sheet": {}
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "ordered duplicates",
+      "status": 200,
+      "response": {
+        "sheets": [
+          {
+            "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "content": "U0VMRUNUIMOpbMOodmU7",
+            "contentSize": "15"
+          },
+          {
+            "name": "projects/alpha/sheets/ebbb5b332060a3ede7047bd7528883b0a560e729848f9feb8ff742145e909b01",
+            "content": "U0VMRUNUIDI=",
+            "contentSize": "8"
+          },
+          {
+            "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "content": "U0VMRUNUIMOpbMOodmU7",
+            "contentSize": "15"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              },
+              {
+                "sheet": {}
+              },
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "sheets": [
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              },
+              {
+                "name": "projects/alpha/sheets/ebbb5b332060a3ede7047bd7528883b0a560e729848f9feb8ff742145e909b01",
+                "contentSize": "8"
+              },
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              }
+            ]
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              },
+              {
+                "sheet": {}
+              },
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "sheets": [
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              },
+              {
+                "name": "projects/alpha/sheets/ebbb5b332060a3ede7047bd7528883b0a560e729848f9feb8ff742145e909b01",
+                "contentSize": "8"
+              },
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest batch",
+      "status": 200,
+      "response": {
+        "sheets": [
+          {
+            "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "content": "U0VMRUNUIMOpbMOodmU7",
+            "contentSize": "15"
+          },
+          {
+            "name": "projects/alpha/sheets/ebbb5b332060a3ede7047bd7528883b0a560e729848f9feb8ff742145e909b01",
+            "content": "U0VMRUNUIDI=",
+            "contentSize": "8"
+          },
+          {
+            "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "content": "U0VMRUNUIMOpbMOodmU7",
+            "contentSize": "15"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              },
+              {
+                "sheet": {}
+              },
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "sheets": [
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              },
+              {
+                "name": "projects/alpha/sheets/ebbb5b332060a3ede7047bd7528883b0a560e729848f9feb8ff742145e909b01",
+                "contentSize": "8"
+              },
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              }
+            ]
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              },
+              {
+                "sheet": {}
+              },
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "sheets": [
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              },
+              {
+                "name": "projects/alpha/sheets/ebbb5b332060a3ede7047bd7528883b0a560e729848f9feb8ff742145e909b01",
+                "contentSize": "8"
+              },
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty content",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sheet": {}
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/sheets/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid raw",
+      "status": 400,
+      "response": {
+        "code": 3,
+        "message": "parsing field \"raw\": strconv.ParseBool: parsing \"no\": invalid syntax"
+      },
+      "audit": null
+    },
+    {
+      "name": "repeated raw",
+      "status": 400,
+      "response": {
+        "code": 3,
+        "message": "too many values for field \"raw\": 1, 0"
+      },
+      "audit": null
+    },
+    {
+      "name": "ignore output fields",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/1d6a12252ca55db7a202d76b7afdcdacb9b0c90734f73d9c88f27eba4bf67288",
+        "content": "U0VMRUNUIDM=",
+        "contentSize": "8"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sheet": {
+              "name": "projects/beta/sheets/fake",
+              "contentSize": "999"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/sheets/1d6a12252ca55db7a202d76b7afdcdacb9b0c90734f73d9c88f27eba4bf67288",
+            "contentSize": "8"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "project owner",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+        "content": "U0VMRUNUIMOpbMOodmU7",
+        "contentSize": "15"
+      },
+      "audit": [
+        {
+          "user": "serviceAccounts/robot@service.bytebase.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "sheet": {}
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "contentSize": "15"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "project owner read",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+        "content": "U0VMRUNUIMOpbMOodmU7",
+        "contentSize": "15"
+      },
+      "audit": null
+    },
+    {
+      "name": "other project denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SheetService/GetSheet\", user does not have permission \"bb.sheets.get\", extra [projects/beta]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiIvYnl0ZWJhc2UudjEuU2hlZXRTZXJ2aWNlL0dldFNoZWV0Eg1iYi5zaGVldHMuZ2V0Gg1wcm9qZWN0cy9iZXRh",
+            "debug": {
+              "method": "/bytebase.v1.SheetService/GetSheet",
+              "requiredPermissions": [
+                "bb.sheets.get"
+              ],
+              "resources": [
+                "projects/beta"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "project owner batch",
+      "status": 200,
+      "response": {
+        "sheets": [
+          {
+            "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+            "content": "U0VMRUNUIMOpbMOodmU7",
+            "contentSize": "15"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "serviceAccounts/robot@service.bytebase.com",
+          "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "parent": "projects/alpha",
+                "sheet": {}
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "sheets": [
+              {
+                "name": "projects/alpha/sheets/59d94af8eec15eaf75b9d42189b56305a0056d8b9e6206038501a5c8a10e60b4",
+                "contentSize": "15"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "implicit child parent",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SheetService/BatchCreateSheets\", user does not have permission \"bb.sheets.create\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CisvYnl0ZWJhc2UudjEuU2hlZXRTZXJ2aWNlL0JhdGNoQ3JlYXRlU2hlZXRzEhBiYi5zaGVldHMuY3JlYXRl",
+            "debug": {
+              "method": "/bytebase.v1.SheetService/BatchCreateSheets",
+              "requiredPermissions": [
+                "bb.sheets.create"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "rollback",
+      "status": 500,
+      "response": {
+        "code": "internal",
+        "message": "failed to create sheet: failed to insert sheet blob refs: ERROR: fixture (SQLSTATE P0001)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SheetService/CreateSheet",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to create sheet: failed to insert sheet blob refs: ERROR: fixture (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "sheet": {}
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "large raw=False",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/6aa57462776c6580884a39b256a90e608eea229912931113dd035a0ba36e3294",
+        "contentSize": "2097154",
+        "length": 2097153,
+        "digest": "3d4c066d03616ac00fee62fc5809ebb25e488f60531c473be7273970ab21215d"
+      },
+      "audit": null
+    },
+    {
+      "name": "large raw=True",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/sheets/6aa57462776c6580884a39b256a90e608eea229912931113dd035a0ba36e3294",
+        "contentSize": "2097154",
+        "length": 2097154,
+        "digest": "6aa57462776c6580884a39b256a90e608eea229912931113dd035a0ba36e3294"
+      },
+      "audit": null
+    },
+    {
+      "name": "concurrent shared content",
+      "writes_per_backend": 6,
+      "blobs": 1,
+      "refs": 2
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

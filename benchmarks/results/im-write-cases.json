@@ -1,0 +1,2549 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 37,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "mock": false,
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "mock": false,
+      "name": "member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.set\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIPYmIuc2V0dGluZ3Muc2V0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.set"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.set"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.set\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "mock": false,
+      "name": "mask",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "update mask is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update mask is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            }
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": false,
+      "name": "unknown path",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path value.app_im.teams"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path value.app_im.teams"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appIm.teams"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": false,
+      "name": "unsupported",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported im type WEBHOOK_TYPE_UNSPECIFIED"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unsupported im type WEBHOOK_TYPE_UNSPECIFIED"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {}
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": false,
+      "name": "duplicate",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "duplicate im type SLACK"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "duplicate im type SLACK"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    },
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": false,
+      "name": "ignored provider",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              },
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              },
+              {
+                "type": "TEAMS",
+                "teams": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.lark"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": false,
+      "name": "preview removal",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              },
+              {
+                "type": "TEAMS",
+                "teams": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "mock": false,
+      "name": "remove",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              },
+              {
+                "type": "TEAMS",
+                "teams": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": false,
+      "name": "teams removal",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appImSettingValue.teams"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": false,
+      "name": "all remaining",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appIm.feishu,value.appIm.wecom,value.appIm.dingtalk"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "mock": true,
+      "name": "member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.set\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIPYmIuc2V0dGluZ3Muc2V0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.set"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.set"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.set\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "mask",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "update mask is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update mask is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            }
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "unknown path",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path value.app_im.teams"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path value.app_im.teams"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appIm.teams"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "unsupported",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported im type WEBHOOK_TYPE_UNSPECIFIED"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unsupported im type WEBHOOK_TYPE_UNSPECIFIED"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {}
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "duplicate",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "duplicate im type SLACK"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "duplicate im type SLACK"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    },
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "ignored provider",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              },
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              },
+              {
+                "type": "TEAMS",
+                "teams": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.lark"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "preview removal",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              },
+              {
+                "type": "TEAMS",
+                "teams": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "mock": true,
+      "name": "remove",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              },
+              {
+                "type": "TEAMS",
+                "teams": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "teams removal",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appImSettingValue.teams"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "all remaining",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {}
+              }
+            },
+            "updateMask": "value.appIm.feishu,value.appIm.wecom,value.appIm.dingtalk"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "rejected",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation failed: failed to test auth, error: invalid_auth"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "validation failed: failed to test auth, error: invalid_auth"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "missing-scopes",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation failed: missing the following scopes: users:read.email,channels:manage,groups:write,im:write,chat:write,mpim:write"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "validation failed: missing the following scopes: users:read.email,channels:manage,groups:write,im:write,chat:write,mpim:write"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "unavailable",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation failed: received non-200 status code 503"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "validation failed: received non-200 status code 503"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "preview add",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "mock": true,
+      "name": "add",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "replace",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "SLACK",
+                      "slack": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.slack"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "invalid-agent",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation failed: failed to convert agentID bad to int: strconv.Atoi: parsing \"bad\": invalid syntax"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "validation failed: failed to convert agentID bad to int: strconv.Atoi: parsing \"bad\": invalid syntax"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "WECOM",
+                      "wecom": {
+                        "corpId": "corp",
+                        "agentId": "bad"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.wecom"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "wecom-error",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation failed: failed to refresh token: response errcode 7, errmsg result"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "validation failed: failed to refresh token: response errcode 7, errmsg result"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "WECOM",
+                      "wecom": {
+                        "corpId": "corp",
+                        "agentId": "123"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.wecom"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "wecom-ok",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "WECOM",
+                      "wecom": {
+                        "corpId": "corp",
+                        "agentId": "123"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.wecom"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "feishu-error",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation failed: failed to refresh token: failed to get tenant access token, code 8, msg bad"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "validation failed: failed to refresh token: failed to get tenant access token, code 8, msg bad"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "FEISHU",
+                      "feishu": {
+                        "appId": "feishu-error"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.feishu"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "lark-error",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation failed: failed to get id for user a@example.com: failed to get id by email, code 9, msg missing"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "validation failed: failed to get id for user a@example.com: failed to get id by email, code 9, msg missing"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "LARK",
+                      "lark": {
+                        "appId": "lark-error"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.lark"
+          },
+          "resource": "settings/APP_IM",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "feishu-ok",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "FEISHU",
+                      "feishu": {
+                        "appId": "feishu-ok"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.feishu"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "lark-ok",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "LARK",
+                "lark": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "LARK",
+                      "lark": {
+                        "appId": "lark-ok"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.lark"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "LARK",
+                    "lark": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "teams",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "LARK",
+                "lark": {}
+              },
+              {
+                "type": "TEAMS",
+                "teams": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "TEAMS",
+                      "teams": {
+                        "tenantId": "tenant",
+                        "clientId": "client"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appImSettingValue.teams"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "LARK",
+                    "lark": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mock": true,
+      "name": "dingtalk",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              },
+              {
+                "type": "WECOM",
+                "wecom": {}
+              },
+              {
+                "type": "FEISHU",
+                "feishu": {}
+              },
+              {
+                "type": "LARK",
+                "lark": {}
+              },
+              {
+                "type": "TEAMS",
+                "teams": {}
+              },
+              {
+                "type": "DINGTALK",
+                "dingtalk": {}
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/APP_IM",
+              "value": {
+                "appIm": {
+                  "settings": [
+                    {
+                      "type": "DINGTALK",
+                      "dingtalk": {
+                        "clientId": "ding",
+                        "robotCode": "bot"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.appIm.dingtalk"
+          },
+          "resource": "settings/APP_IM",
+          "response": {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "type": "LARK",
+                    "lark": {}
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  },
+                  {
+                    "type": "DINGTALK",
+                    "dingtalk": {}
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/APP_IM",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "WECOM",
+                    "wecom": {}
+                  },
+                  {
+                    "type": "FEISHU",
+                    "feishu": {}
+                  },
+                  {
+                    "lark": {},
+                    "type": "LARK"
+                  },
+                  {
+                    "type": "TEAMS",
+                    "teams": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateSetting"
+    }
+  ]
+}

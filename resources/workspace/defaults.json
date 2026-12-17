@@ -1,0 +1,175 @@
+{
+  "default_project_id": "default-defaults-export",
+  "policies": [
+    {
+      "kind": "REVIEW_RULE",
+      "payload": {
+        "rules": [
+          "SYNTAX",
+          "WALK_THROUGH",
+          "ONLINE_MIGRATION",
+          "PRIOR_BACKUP",
+          "REQUIRE_IS_NULL",
+          "REQUIRE_WHERE",
+          "DISALLOW_DROP_OBJECT",
+          "DISALLOW_TRUNCATE",
+          "DISALLOW_DROP_CONSTRAINT",
+          "DISALLOW_RENAME",
+          "REQUIRE_PRIMARY_KEY"
+        ]
+      }
+    },
+    {
+      "kind": "MASKING_RULE",
+      "payload": {
+        "rules": [
+          {
+            "algorithm": {
+              "innerOuterMask": {
+                "prefixLen": 2,
+                "substitution": "*",
+                "suffixLen": 4,
+                "type": "INNER"
+              }
+            },
+            "condition": {
+              "expression": "resource.semantic_type == \"bb.email\"",
+              "title": "Mask Email"
+            },
+            "id": "bb-default-email"
+          },
+          {
+            "algorithm": {
+              "innerOuterMask": {
+                "substitution": "*",
+                "suffixLen": 4,
+                "type": "INNER"
+              }
+            },
+            "condition": {
+              "expression": "resource.semantic_type == \"bb.phone\"",
+              "title": "Mask Phone"
+            },
+            "id": "bb-default-phone"
+          },
+          {
+            "algorithm": {
+              "innerOuterMask": {
+                "substitution": "*",
+                "suffixLen": 4,
+                "type": "INNER"
+              }
+            },
+            "condition": {
+              "expression": "resource.semantic_type == \"bb.credit_card\"",
+              "title": "Mask Credit Card"
+            },
+            "id": "bb-default-credit-card"
+          },
+          {
+            "algorithm": {
+              "innerOuterMask": {
+                "substitution": "*",
+                "suffixLen": 4,
+                "type": "INNER"
+              }
+            },
+            "condition": {
+              "expression": "resource.semantic_type == \"bb.bank_account\"",
+              "title": "Mask Bank Account"
+            },
+            "id": "bb-default-bank-account"
+          },
+          {
+            "algorithm": {
+              "fullMask": {
+                "substitution": "******"
+              }
+            },
+            "condition": {
+              "expression": "resource.semantic_type != \"\"",
+              "title": "Mask All Tagged Columns"
+            },
+            "id": "bb-default-semantic-type"
+          }
+        ]
+      }
+    }
+  ],
+  "settings": [
+    {
+      "name": "SYSTEM",
+      "value": {}
+    },
+    {
+      "name": "APP_IM",
+      "value": {}
+    },
+    {
+      "name": "DATA_CLASSIFICATION",
+      "value": {}
+    },
+    {
+      "name": "WORKSPACE_APPROVAL",
+      "value": {
+        "rules": [
+          {
+            "condition": {
+              "expression": "true"
+            },
+            "template": {
+              "description": "Requires project owner approval when no other rules match.",
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "Fallback Rule"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "WORKSPACE_PROFILE",
+      "value": {
+        "enableMetricCollection": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      }
+    },
+    {
+      "name": "MCP",
+      "value": {
+        "capability": "READ_ONLY"
+      }
+    },
+    {
+      "name": "ENVIRONMENT",
+      "value": {
+        "environments": [
+          {
+            "color": {
+              "blue": 0.8980392,
+              "green": 0.27450982,
+              "red": 0.30980393
+            },
+            "id": "test",
+            "title": "Test"
+          },
+          {
+            "color": {
+              "blue": 0.8980392,
+              "green": 0.27450982,
+              "red": 0.30980393
+            },
+            "id": "prod",
+            "title": "Prod"
+          }
+        ]
+      }
+    }
+  ],
+  "source": "746a8d401e9ecce10deec8e0069efe67660cef11"
+}

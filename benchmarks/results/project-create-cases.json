@@ -1,0 +1,655 @@
+{
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "calls": 1,
+      "audits": 0,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "role-denied",
+      "status": 403,
+      "calls": 1,
+      "audits": 0,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/CreateProject\", user does not have permission \"bb.projects.create\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvQ3JlYXRlUHJvamVjdBISYmIucHJvamVjdHMuY3JlYXRl",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/CreateProject",
+              "requiredPermissions": [
+                "bb.projects.create"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-project",
+      "status": 500,
+      "calls": 1,
+      "audits": 0,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "internal",
+        "message": "internal error"
+      }
+    },
+    {
+      "name": "bad-id",
+      "status": 400,
+      "calls": 1,
+      "audits": 1,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid project ID Bad"
+      }
+    },
+    {
+      "name": "reserved",
+      "status": 400,
+      "calls": 1,
+      "audits": 1,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "invalid_argument",
+        "message": "project ID \"default\" is reserved"
+      }
+    },
+    {
+      "name": "reserved-prefix",
+      "status": 400,
+      "calls": 1,
+      "audits": 1,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "invalid_argument",
+        "message": "project ID \"default-test\" is reserved"
+      }
+    },
+    {
+      "name": "bad-key",
+      "status": 400,
+      "calls": 1,
+      "audits": 1,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid label key \"123\": must start with lowercase letter and contain only lowercase letters, numbers, underscores, and dashes (max 63 chars)"
+      }
+    },
+    {
+      "name": "bad-value",
+      "status": 400,
+      "calls": 1,
+      "audits": 1,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid label value \"two words\" for key \"key\": must contain only letters, numbers, underscores, and dashes (max 63 chars)"
+      }
+    },
+    {
+      "name": "too-many",
+      "status": 400,
+      "calls": 1,
+      "audits": 1,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "invalid_argument",
+        "message": "maximum 64 labels allowed, got 65"
+      }
+    },
+    {
+      "name": "color",
+      "status": 400,
+      "calls": 1,
+      "audits": 1,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "invalid_argument",
+        "message": "issue label \"blue\" color invalid"
+      }
+    },
+    {
+      "name": "title",
+      "status": 400,
+      "calls": 1,
+      "audits": 0,
+      "projects": 0,
+      "policies": 0,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation error: project.title: must be at most 200 characters",
+        "details": [
+          {
+            "type": "buf.validate.Violations",
+            "value": "Cm0SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjAwIGNoYXJhY3RlcnMqHAoNCAESB3Byb2plY3QYCwoLCAMSBXRpdGxlGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+            "debug": {
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 1,
+                        "fieldName": "project",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "title",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 200 characters"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "single-char",
+      "status": 200,
+      "calls": 1,
+      "audits": 1,
+      "projects": 1,
+      "policies": 1,
+      "body": {
+        "name": "projects/a",
+        "state": "ACTIVE",
+        "title": "Demo",
+        "executionRetryPolicy": {}
+      }
+    },
+    {
+      "name": "duplicate",
+      "status": 409,
+      "calls": 1,
+      "audits": 1,
+      "projects": 1,
+      "policies": 1,
+      "body": {
+        "code": "already_exists",
+        "message": "project ID \"a\" already exists"
+      }
+    },
+    {
+      "name": "mapping",
+      "status": 200,
+      "calls": 1,
+      "audits": 1,
+      "projects": 2,
+      "policies": 2,
+      "body": {
+        "name": "projects/new-project",
+        "state": "ACTIVE",
+        "title": "Synthetic",
+        "dataClassificationConfigId": "mine",
+        "enforceIssueTitle": true,
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {},
+        "ciSamplingSize": 7,
+        "labels": {
+          "team": "Blue"
+        },
+        "enforceSqlReview": true,
+        "requirePlanCheckNoError": true
+      }
+    },
+    {
+      "name": "rest",
+      "status": 200,
+      "calls": 1,
+      "audits": 1,
+      "projects": 3,
+      "policies": 3,
+      "body": {
+        "name": "projects/from-rest",
+        "state": "ACTIVE",
+        "title": "Synthetic",
+        "dataClassificationConfigId": "mine",
+        "enforceIssueTitle": true,
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {},
+        "ciSamplingSize": 7,
+        "labels": {
+          "team": "Blue"
+        },
+        "enforceSqlReview": true,
+        "requirePlanCheckNoError": true
+      }
+    },
+    {
+      "name": "rest-conflict",
+      "status": 409,
+      "calls": 1,
+      "audits": 1,
+      "projects": 3,
+      "policies": 3,
+      "body": {
+        "code": 6,
+        "message": "project ID \"from-rest\" already exists"
+      }
+    },
+    {
+      "name": "rollback",
+      "status": 500,
+      "calls": 1,
+      "audits": 1,
+      "projects": 3,
+      "policies": 3,
+      "body": {
+        "code": "internal",
+        "message": "ERROR: fixture rollback (SQLSTATE P0001)"
+      }
+    },
+    {
+      "name": "contention",
+      "status": 200,
+      "calls": 6,
+      "audits": 6,
+      "projects": 4,
+      "policies": 4,
+      "body": {
+        "name": "projects/shared",
+        "state": "ACTIVE",
+        "title": "Shared",
+        "executionRetryPolicy": {}
+      }
+    },
+    {
+      "name": "classification",
+      "status": 200,
+      "calls": 1,
+      "audits": 1,
+      "projects": 5,
+      "policies": 5,
+      "body": {
+        "name": "projects/classification",
+        "state": "ACTIVE",
+        "dataClassificationConfigId": "first",
+        "executionRetryPolicy": {}
+      }
+    }
+  ],
+  "state": {
+    "projects": [
+      [
+        "a",
+        "Demo",
+        {},
+        false
+      ],
+      [
+        "binary-project",
+        "Web fixture",
+        {
+          "labels": {
+            "env": "test"
+          },
+          "allowRequestRole": true,
+          "dataClassificationConfigId": "first"
+        },
+        false
+      ],
+      [
+        "classification",
+        "",
+        {
+          "dataClassificationConfigId": "first"
+        },
+        false
+      ],
+      [
+        "from-rest",
+        "Synthetic",
+        {
+          "labels": {
+            "team": "Blue"
+          },
+          "ciSamplingSize": 7,
+          "enforceSqlReview": true,
+          "allowSelfApproval": true,
+          "enforceIssueTitle": true,
+          "requirePlanCheckNoError": true,
+          "dataClassificationConfigId": "mine"
+        },
+        false
+      ],
+      [
+        "json-project",
+        "Web fixture",
+        {
+          "labels": {
+            "env": "test"
+          },
+          "allowRequestRole": true,
+          "dataClassificationConfigId": "first"
+        },
+        false
+      ],
+      [
+        "new-project",
+        "Synthetic",
+        {
+          "labels": {
+            "team": "Blue"
+          },
+          "ciSamplingSize": 7,
+          "enforceSqlReview": true,
+          "allowSelfApproval": true,
+          "enforceIssueTitle": true,
+          "requirePlanCheckNoError": true,
+          "dataClassificationConfigId": "mine"
+        },
+        false
+      ],
+      [
+        "restore-binary",
+        "Archived",
+        {},
+        false
+      ],
+      [
+        "restore-json",
+        "Archived",
+        {},
+        false
+      ],
+      [
+        "shared",
+        "Shared",
+        {},
+        false
+      ]
+    ],
+    "policies": [
+      [
+        "projects/a",
+        {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/a@example.com"
+              ],
+              "condition": {}
+            }
+          ]
+        },
+        true,
+        false
+      ],
+      [
+        "projects/binary-project",
+        {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/a@example.com"
+              ],
+              "condition": {}
+            }
+          ]
+        },
+        true,
+        false
+      ],
+      [
+        "projects/classification",
+        {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/a@example.com"
+              ],
+              "condition": {}
+            }
+          ]
+        },
+        true,
+        false
+      ],
+      [
+        "projects/from-rest",
+        {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/a@example.com"
+              ],
+              "condition": {}
+            }
+          ]
+        },
+        true,
+        false
+      ],
+      [
+        "projects/json-project",
+        {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/a@example.com"
+              ],
+              "condition": {}
+            }
+          ]
+        },
+        true,
+        false
+      ],
+      [
+        "projects/new-project",
+        {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/a@example.com"
+              ],
+              "condition": {}
+            }
+          ]
+        },
+        true,
+        false
+      ],
+      [
+        "projects/shared",
+        {
+          "bindings": [
+            {
+              "role": "roles/projectOwner",
+              "members": [
+                "users/a@example.com"
+              ],
+              "condition": {}
+            }
+          ]
+        },
+        true,
+        false
+      ]
+    ],
+    "audit": [
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.ProjectService/CreateProject",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "project": {
+            "dataClassificationConfigId": "mine"
+          },
+          "projectId": "classification"
+        },
+        "resource": "projects/classification",
+        "response": {
+          "name": "projects/classification",
+          "state": "ACTIVE",
+          "dataClassificationConfigId": "first",
+          "executionRetryPolicy": {}
+        },
+        "severity": "INFO"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.ProjectService/CreateProject",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "project": {
+            "title": "Web fixture",
+            "labels": {
+              "env": "test"
+            },
+            "allowRequestRole": true
+          },
+          "projectId": "json-project"
+        },
+        "resource": "projects/json-project",
+        "response": {
+          "name": "projects/json-project",
+          "state": "ACTIVE",
+          "title": "Web fixture",
+          "dataClassificationConfigId": "first",
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          },
+          "allowRequestRole": true
+        },
+        "severity": "INFO"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.ProjectService/UndeleteProject",
+        "parent": "projects/restore-json",
+        "request": {
+          "name": "projects/restore-json"
+        },
+        "resource": "projects/restore-json",
+        "response": {
+          "name": "projects/restore-json",
+          "state": "ACTIVE",
+          "title": "Archived",
+          "executionRetryPolicy": {}
+        },
+        "severity": "INFO"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.ProjectService/CreateProject",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "project": {
+            "title": "Web fixture",
+            "labels": {
+              "env": "test"
+            },
+            "allowRequestRole": true
+          },
+          "projectId": "binary-project"
+        },
+        "resource": "projects/binary-project",
+        "response": {
+          "name": "projects/binary-project",
+          "state": "ACTIVE",
+          "title": "Web fixture",
+          "dataClassificationConfigId": "first",
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          },
+          "allowRequestRole": true
+        },
+        "severity": "INFO"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.ProjectService/UndeleteProject",
+        "parent": "projects/restore-binary",
+        "request": {
+          "name": "projects/restore-binary"
+        },
+        "resource": "projects/restore-binary",
+        "response": {
+          "name": "projects/restore-binary",
+          "state": "ACTIVE",
+          "title": "Archived",
+          "executionRetryPolicy": {}
+        },
+        "severity": "INFO"
+      }
+    ]
+  },
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "projects/json-project",
+      "restored": "projects/restore-json"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "projects/json-project",
+      "restored": "projects/restore-json"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "projects/binary-project",
+      "restored": "projects/restore-binary"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/binary-project",
+      "restored": "projects/restore-binary"
+    }
+  ]
+}

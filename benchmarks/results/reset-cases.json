@@ -1,0 +1,2224 @@
+[
+  {
+    "name": "email",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "email is required"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "code",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "code is required"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "password",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "new_password is required"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "long-email",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: email: must be at most 254 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "Cl4SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU0IGNoYXJhY3RlcnMqDQoLCAESBWVtYWlsGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 1,
+                          "fieldName": "email",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 254 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "long-code",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: code: must be at most 64 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "ClwSDnN0cmluZy5tYXhfbGVuGh1tdXN0IGJlIGF0IG1vc3QgNjQgY2hhcmFjdGVycyoMCgoIAhIEY29kZRgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "code",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 64 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "long-password",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: new_password: must be at most 72 bytes",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmMSEHN0cmluZy5tYXhfYnl0ZXMaGG11c3QgYmUgYXQgbW9zdCA3MiBieXRlcyoUChIIAxIMbmV3X3Bhc3N3b3JkGAkyHwoMCA4SBnN0cmluZxgLCg8IBRIJbWF4X2J5dGVzGAQ",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "new_password",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 5,
+                          "fieldName": "max_bytes",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_bytes",
+                    "message": "must be at most 72 bytes"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "invalid",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-purpose",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "expired",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "wrong-0",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-1",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          2
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-2",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          3
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-3",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          4
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-4",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          5
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "limited",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "too many attempts, please try again later"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          5
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "unknown",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "user not found"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "policy",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "password must be at least 8 characters long"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 3,
+              "message": "password must be at least 8 characters long"
+            },
+            "request": {
+              "email": "a@example.com"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "policy-spent",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "success",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "other",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": " A@Example.com "
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "replay",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastLoginTime": "<checked>",
+        "lastLoginWorkspace": "ws-a",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "other",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "success",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "other",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": " A@Example.com "
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "replay",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastLoginTime": "<checked>",
+        "lastLoginWorkspace": "ws-a",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "other",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "write-fault",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to update password: ERROR: synthetic reset failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 13,
+              "message": "failed to update password: ERROR: synthetic reset failure (SQLSTATE P0001)"
+            },
+            "request": {
+              "email": "a@example.com"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "revoke-fault",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "one,other,two",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "email",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "email is required"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "code",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "code is required"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "password",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "new_password is required"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "long-email",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: email: must be at most 254 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "Cl4SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU0IGNoYXJhY3RlcnMqDQoLCAESBWVtYWlsGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 1,
+                          "fieldName": "email",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 254 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "long-code",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: code: must be at most 64 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "ClwSDnN0cmluZy5tYXhfbGVuGh1tdXN0IGJlIGF0IG1vc3QgNjQgY2hhcmFjdGVycyoMCgoIAhIEY29kZRgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "code",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 64 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "long-password",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: new_password: must be at most 72 bytes",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmMSEHN0cmluZy5tYXhfYnl0ZXMaGG11c3QgYmUgYXQgbW9zdCA3MiBieXRlcyoUChIIAxIMbmV3X3Bhc3N3b3JkGAkyHwoMCA4SBnN0cmluZxgLCg8IBRIJbWF4X2J5dGVzGAQ",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "new_password",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 5,
+                          "fieldName": "max_bytes",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_bytes",
+                    "message": "must be at most 72 bytes"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "invalid",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-purpose",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "expired",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "wrong-0",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-1",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          2
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-2",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          3
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-3",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          4
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "wrong-4",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          5
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "limited",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "too many attempts, please try again later"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          5
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET",
+          "b2b7d22505c13bb9dc2cd0d7c2b7d422f2df4df52ba119a3b31b84d2c0b62633"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "unknown",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "user not found"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "policy",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "password must be at least 8 characters long"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 3,
+              "message": "password must be at least 8 characters long"
+            },
+            "request": {
+              "email": "a@example.com"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "policy-spent",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "success",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "other",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": " A@Example.com "
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "replay",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "other",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "success",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "other",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": " A@Example.com "
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "replay",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "invalid or expired code"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "other",
+      "audit": [],
+      "attempts": [
+        [
+          "a@example.com",
+          "EMAIL_CODE",
+          1
+        ],
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "write-fault",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to update password: ERROR: synthetic reset failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture"
+      },
+      "sessions": "one,other,two",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 13,
+              "message": "failed to update password: ERROR: synthetic reset failure (SQLSTATE P0001)"
+            },
+            "request": {
+              "email": "a@example.com"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ],
+        [
+          "a@example.com",
+          "PASSWORD",
+          5
+        ]
+      ],
+      "codes": null
+    }
+  },
+  {
+    "name": "revoke-fault",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "profile": {
+        "source": "fixture",
+        "lastChangePasswordTime": "<checked>"
+      },
+      "sessions": "one,other,two",
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ResetPassword",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "attempts": [
+        [
+          "a@example.com",
+          "MFA",
+          2
+        ]
+      ],
+      "codes": null
+    }
+  }
+]

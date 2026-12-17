@@ -1,0 +1,1849 @@
+{
+  "summary": {
+    "reviewed_sql_differences": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 67,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anon",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "instances/shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "engineVersion": "16.4",
+          "externalLink": "https://example.invalid",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "tester",
+              "host": "pg_one",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "environment": "environments/prod",
+          "roles": [
+            {
+              "name": "instances/shared/roles/postgres",
+              "roleName": "postgres",
+              "attribute": "LOGIN"
+            },
+            {
+              "name": "instances/shared/roles/reader",
+              "roleName": "reader",
+              "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+            },
+            {
+              "name": "instances/shared/roles/test",
+              "roleName": "test",
+              "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+            }
+          ],
+          "syncInterval": "300s",
+          "syncDatabases": {
+            "databases": [
+              "demo"
+            ]
+          },
+          "labels": {
+            "stage": "prod"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member instances/shared",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/GetInstance\", user does not have permission \"bb.instances.get\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CigvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0dldEluc3RhbmNlEhBiYi5pbnN0YW5jZXMuZ2V0",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/GetInstance",
+                "requiredPermissions": [
+                  "bb.instances.get"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "projects/alpha/instances/local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local",
+          "state": "ACTIVE",
+          "title": "Local",
+          "engine": "MYSQL",
+          "activation": true
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member projects/alpha/instances/local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local",
+          "state": "ACTIVE",
+          "title": "Local",
+          "engine": "MYSQL",
+          "activation": true
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "instances/local",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/local\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member instances/local",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/local\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "instances/foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member instances/foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "instances/retired",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/retired",
+          "state": "DELETED"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member instances/retired",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/GetInstance\", user does not have permission \"bb.instances.get\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CigvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0dldEluc3RhbmNlEhBiYi5pbnN0YW5jZXMuZ2V0",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/GetInstance",
+                "requiredPermissions": [
+                  "bb.instances.get"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "projects/archived/instances/owned-archive",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member projects/archived/instances/owned-archive",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "projects/alpha/instances/shared",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"projects/alpha/instances/shared\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member projects/alpha/instances/shared",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"projects/alpha/instances/shared\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "instances/missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member instances/missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "invalid",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance name \"invalid\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member invalid",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/GetInstance\", user does not have permission \"bb.instances.get\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CigvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0dldEluc3RhbmNlEhBiYi5pbnN0YW5jZXMuZ2V0",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/GetInstance",
+                "requiredPermissions": [
+                  "bb.instances.get"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "engineVersion": "16.4",
+          "externalLink": "https://example.invalid",
+          "dataSources": [
+            {
+              "id": "main",
+              "type": "ADMIN",
+              "username": "tester",
+              "host": "pg_one",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "environment": "environments/prod",
+          "roles": [
+            {
+              "name": "instances/shared/roles/postgres",
+              "roleName": "postgres",
+              "attribute": "LOGIN"
+            },
+            {
+              "name": "instances/shared/roles/reader",
+              "roleName": "reader",
+              "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+            },
+            {
+              "name": "instances/shared/roles/test",
+              "roleName": "test",
+              "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+            }
+          ],
+          "syncInterval": "300s",
+          "syncDatabases": {
+            "databases": [
+              "demo"
+            ]
+          },
+          "labels": {
+            "stage": "prod"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local",
+          "state": "ACTIVE",
+          "title": "Local",
+          "engine": "MYSQL",
+          "activation": true
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member list",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/ListInstances\", user does not have permission \"bb.instances.list\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiovYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0xpc3RJbnN0YW5jZXMSEWJiLmluc3RhbmNlcy5saXN0",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/ListInstances",
+                "requiredPermissions": [
+                  "bb.instances.list"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "projects/alpha/instances/local",
+              "state": "ACTIVE",
+              "title": "Local",
+              "engine": "MYSQL",
+              "activation": true
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project projects/alpha",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "projects/alpha/instances/local",
+              "state": "ACTIVE",
+              "title": "Local",
+              "engine": "MYSQL",
+              "activation": true
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member project projects/alpha",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "projects/alpha/instances/local",
+              "state": "ACTIVE",
+              "title": "Local",
+              "engine": "MYSQL",
+              "activation": true
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project projects/missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member project projects/missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project projects/archived",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member project projects/archived",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/ListInstances\", user does not have permission \"bb.instances.list\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiovYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0xpc3RJbnN0YW5jZXMSEWJiLmluc3RhbmNlcy5saXN0GhFwcm9qZWN0cy9hcmNoaXZlZA",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/ListInstances",
+                "requiredPermissions": [
+                  "bb.instances.list"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project projects/default",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"default\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member project projects/default",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"default\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project projects/-",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"projects/-\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member project projects/-",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/ListInstances\", user does not have permission \"bb.instances.list\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiovYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0xpc3RJbnN0YW5jZXMSEWJiLmluc3RhbmNlcy5saXN0",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/ListInstances",
+                "requiredPermissions": [
+                  "bb.instances.list"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project invalid",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"invalid\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member project invalid",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/ListInstances\", user does not have permission \"bb.instances.list\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiovYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0xpc3RJbnN0YW5jZXMSEWJiLmluc3RhbmNlcy5saXN0",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/ListInstances",
+                "requiredPermissions": [
+                  "bb.instances.list"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project ",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member project ",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/ListInstances\", user does not have permission \"bb.instances.list\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiovYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0xpc3RJbnN0YW5jZXMSEWJiLmluc3RhbmNlcy5saXN0",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/ListInstances",
+                "requiredPermissions": [
+                  "bb.instances.list"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "first",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/retired",
+              "state": "DELETED"
+            }
+          ],
+          "nextPageToken": "CAEQAQ=="
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "second",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "invalid token",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad order",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid order key \"name\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "order",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/retired",
+              "state": "DELETED"
+            },
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project filter",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "project filter \"projects/other\" does not match parent \"projects/alpha\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "name.contains(\"PG\")",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "name == \"Shared PG\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "resource_id == \"shared\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "resource_id.contains(\"sha\")",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "environment == \"environments/prod\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "environment == \"\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/retired",
+              "state": "DELETED"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "project == \"projects/alpha\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/retired",
+              "state": "DELETED"
+            },
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "engine == \"POSTGRES\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "!(engine in [\"MYSQL\"])",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "engine in []",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "empty value [] for \"engine\" operator"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "engine == \"bad\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid engine filter \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "labels.stage == \"prod\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "labels[\"stage\"] in [\"prod\"]",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "state == \"DELETED\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/retired",
+              "state": "DELETED"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "state == \"BAD\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid state filter \"BAD\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "host == \"pg_one\"",
+      "go": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "ERROR: could not determine data type of parameter $2 (SQLSTATE 42P18)"
+        },
+        "cookies": []
+      },
+      "rust": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "port == \"5432\"",
+      "go": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "ERROR: could not determine data type of parameter $2 (SQLSTATE 42P18)"
+        },
+        "cookies": []
+      },
+      "rust": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "host.contains(\"_one\")",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "port.contains(\"43\")",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Shared PG",
+              "engine": "POSTGRES",
+              "engineVersion": "16.4",
+              "externalLink": "https://example.invalid",
+              "dataSources": [
+                {
+                  "id": "main",
+                  "type": "ADMIN",
+                  "username": "tester",
+                  "host": "pg_one",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "environment": "environments/prod",
+              "roles": [
+                {
+                  "name": "instances/shared/roles/postgres",
+                  "roleName": "postgres",
+                  "attribute": "LOGIN"
+                },
+                {
+                  "name": "instances/shared/roles/reader",
+                  "roleName": "reader",
+                  "attribute": "GRANT SELECT IDENTIFIED BY PASSWORD '<redacted>'"
+                },
+                {
+                  "name": "instances/shared/roles/test",
+                  "roleName": "test",
+                  "attribute": "IDENTIFIED VIA plugin USING '<redacted>'"
+                }
+              ],
+              "syncInterval": "300s",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              },
+              "labels": {
+                "stage": "prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other == \"bad\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupport variable \"other\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other.contains(\"x\")",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupport variable \"other\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "name != \"demo\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected function _!=_"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetInstance"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListInstances"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetInstance"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListInstances"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetInstance"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListInstances"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetInstance"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListInstances"
+    }
+  ]
+}

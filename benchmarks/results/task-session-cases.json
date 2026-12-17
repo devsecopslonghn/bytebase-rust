@@ -1,0 +1,479 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 25,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/GetTaskRunSession\", user does not have permission \"bb.taskRuns.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ci0vYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvR2V0VGFza1J1blNlc3Npb24SEGJiLnRhc2tSdW5zLmxpc3QaD3Byb2plY3RzL2hpZGRlbg",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/GetTaskRunSession",
+                "requiredPermissions": [
+                  "bb.taskRuns.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan 99 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "wrong plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task 1 not found in plan 1"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing task",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task 101 not found in plan 5"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad task",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get task run uid: invalid task ID \"abc\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad run",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get task run uid: invalid task run ID \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "invalid stored task type",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get task: failed to list tasks: invalid task type string: DATABASE_UPDATE"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing admin",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: admin data source not found for instance \"local\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REDIS unsupported Connect",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REDIS unsupported REST",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": 13,
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL missing username",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: user must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL missing host",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: host must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL missing port",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: port must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL unsupported Connect",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MYSQL unsupported REST",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": 13,
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB missing username",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: user must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB missing host",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: host must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB missing port",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get driver: port must be set"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB unsupported Connect",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MARIADB unsupported REST",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": 13,
+          "message": "failed to get session: session monitoring is only supported for PostgreSQL and CockroachDB"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "lock chain",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2/session",
+          "postgres": {
+            "session": {
+              "pid": "bytebase-taskrun-2",
+              "blockedByPids": [
+                "upstream"
+              ],
+              "query": "SELECT pg_advisory_lock(101);",
+              "state": "active",
+              "waitEventType": "Lock",
+              "waitEvent": "advisory",
+              "datname": "postgres",
+              "usename": "preview",
+              "applicationName": "bytebase-taskrun-2",
+              "clientPort": "-1",
+              "backendStart": "<timestamp>",
+              "xactStart": "<timestamp>",
+              "queryStart": "<timestamp>"
+            },
+            "blockingSessions": [
+              {
+                "pid": "upstream",
+                "query": "SELECT pg_advisory_lock(101);",
+                "state": "idle",
+                "waitEventType": "Client",
+                "waitEvent": "ClientRead",
+                "datname": "postgres",
+                "usename": "preview",
+                "applicationName": "upstream",
+                "clientPort": "-1",
+                "backendStart": "<timestamp>",
+                "queryStart": "<timestamp>"
+              }
+            ],
+            "blockedSessions": [
+              {
+                "pid": "downstream",
+                "blockedByPids": [
+                  "bytebase-taskrun-2"
+                ],
+                "query": "SELECT pg_advisory_lock(102);",
+                "state": "active",
+                "waitEventType": "Lock",
+                "waitEvent": "advisory",
+                "datname": "postgres",
+                "usename": "preview",
+                "applicationName": "downstream",
+                "clientPort": "-1",
+                "backendStart": "<timestamp>",
+                "xactStart": "<timestamp>",
+                "queryStart": "<timestamp>"
+              }
+            ]
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2/session",
+          "postgres": {
+            "session": {
+              "pid": "bytebase-taskrun-2",
+              "blockedByPids": [
+                "upstream"
+              ],
+              "query": "SELECT pg_advisory_lock(101);",
+              "state": "active",
+              "waitEventType": "Lock",
+              "waitEvent": "advisory",
+              "datname": "postgres",
+              "usename": "preview",
+              "applicationName": "bytebase-taskrun-2",
+              "clientPort": "-1",
+              "backendStart": "<timestamp>",
+              "xactStart": "<timestamp>",
+              "queryStart": "<timestamp>"
+            },
+            "blockingSessions": [
+              {
+                "pid": "upstream",
+                "query": "SELECT pg_advisory_lock(101);",
+                "state": "idle",
+                "waitEventType": "Client",
+                "waitEvent": "ClientRead",
+                "datname": "postgres",
+                "usename": "preview",
+                "applicationName": "upstream",
+                "clientPort": "-1",
+                "backendStart": "<timestamp>",
+                "queryStart": "<timestamp>"
+              }
+            ],
+            "blockedSessions": [
+              {
+                "pid": "downstream",
+                "blockedByPids": [
+                  "bytebase-taskrun-2"
+                ],
+                "query": "SELECT pg_advisory_lock(102);",
+                "state": "active",
+                "waitEventType": "Lock",
+                "waitEvent": "advisory",
+                "datname": "postgres",
+                "usename": "preview",
+                "applicationName": "downstream",
+                "clientPort": "-1",
+                "backendStart": "<timestamp>",
+                "xactStart": "<timestamp>",
+                "queryStart": "<timestamp>"
+              }
+            ]
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "stage ignored",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/test/tasks/1/taskRuns/2/session",
+          "postgres": {
+            "session": {
+              "pid": "bytebase-taskrun-2",
+              "blockedByPids": [
+                "upstream"
+              ],
+              "query": "SELECT pg_advisory_lock(101);",
+              "state": "active",
+              "waitEventType": "Lock",
+              "waitEvent": "advisory",
+              "datname": "postgres",
+              "usename": "preview",
+              "applicationName": "bytebase-taskrun-2",
+              "clientPort": "-1",
+              "backendStart": "<timestamp>",
+              "xactStart": "<timestamp>",
+              "queryStart": "<timestamp>"
+            },
+            "blockingSessions": [
+              {
+                "pid": "upstream",
+                "query": "SELECT pg_advisory_lock(101);",
+                "state": "idle",
+                "waitEventType": "Client",
+                "waitEvent": "ClientRead",
+                "datname": "postgres",
+                "usename": "preview",
+                "applicationName": "upstream",
+                "clientPort": "-1",
+                "backendStart": "<timestamp>",
+                "queryStart": "<timestamp>"
+              }
+            ],
+            "blockedSessions": [
+              {
+                "pid": "downstream",
+                "blockedByPids": [
+                  "bytebase-taskrun-2"
+                ],
+                "query": "SELECT pg_advisory_lock(102);",
+                "state": "active",
+                "waitEventType": "Lock",
+                "waitEvent": "advisory",
+                "datname": "postgres",
+                "usename": "preview",
+                "applicationName": "downstream",
+                "clientPort": "-1",
+                "backendStart": "<timestamp>",
+                "xactStart": "<timestamp>",
+                "queryStart": "<timestamp>"
+              }
+            ]
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "absent session",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/888/session",
+          "postgres": {}
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetTaskRunSession"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetTaskRunSession"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetTaskRunSession"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetTaskRunSession"
+    }
+  ]
+}

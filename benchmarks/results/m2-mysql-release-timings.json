@@ -1,0 +1,171 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-15T19:45:59+07:00",
+      "end": "2026-12-15T19:46:03+07:00",
+      "outcome": "pass",
+      "seconds": 4
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-15T19:46:03+07:00",
+      "end": "2026-12-15T19:46:14+07:00",
+      "outcome": "pass",
+      "seconds": 11
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-15T19:46:14+07:00",
+      "end": "2026-12-15T19:46:49+07:00",
+      "outcome": "pass",
+      "seconds": 35
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-15T19:52:22+07:00",
+      "end": "2026-12-15T19:52:23+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-15T19:52:23+07:00",
+      "end": "2026-12-15T19:52:24+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-15T19:52:24+07:00",
+      "end": "2026-12-15T19:52:25+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-15T19:52:25+07:00",
+      "end": "2026-12-15T19:52:35+07:00",
+      "outcome": "pass",
+      "seconds": 10
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-15T19:52:35+07:00",
+      "end": "2026-12-15T19:53:44+07:00",
+      "outcome": "pass",
+      "seconds": 69
+    },
+    {
+      "name": "release",
+      "start": "2026-12-15T19:53:44+07:00",
+      "end": "2026-12-15T20:05:19+07:00",
+      "outcome": "pass",
+      "seconds": 695
+    }
+  ],
+  "debug": [
+    {
+      "name": "mysql_preview",
+      "start": "2026-12-15T19:49:48+07:00",
+      "end": "2026-12-15T19:52:19+07:00",
+      "outcome": "pass",
+      "seconds": 151
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "mysql_preview",
+      "start": "2026-12-15T20:05:20+07:00",
+      "end": "2026-12-15T20:08:29+07:00",
+      "outcome": "pass",
+      "seconds": 189
+    },
+    {
+      "name": "task_versioned",
+      "start": "2026-12-15T20:08:29+07:00",
+      "end": "2026-12-15T20:08:55+07:00",
+      "outcome": "pass",
+      "seconds": 26
+    },
+    {
+      "name": "rollout_database",
+      "start": "2026-12-15T20:08:55+07:00",
+      "end": "2026-12-15T20:09:19+07:00",
+      "outcome": "pass",
+      "seconds": 24
+    },
+    {
+      "name": "rollout_create",
+      "start": "2026-12-15T20:09:19+07:00",
+      "end": "2026-12-15T20:09:27+07:00",
+      "outcome": "pass",
+      "seconds": 8
+    },
+    {
+      "name": "task_pg",
+      "start": "2026-12-15T20:09:27+07:00",
+      "end": "2026-12-15T20:09:59+07:00",
+      "outcome": "pass",
+      "seconds": 32
+    },
+    {
+      "name": "task_ddl",
+      "start": "2026-12-15T20:09:59+07:00",
+      "end": "2026-12-15T20:10:28+07:00",
+      "outcome": "pass",
+      "seconds": 29
+    },
+    {
+      "name": "task_pg_commit",
+      "start": "2026-12-15T20:10:28+07:00",
+      "end": "2026-12-15T20:10:55+07:00",
+      "outcome": "pass",
+      "seconds": 27
+    },
+    {
+      "name": "task_pg_recovery",
+      "start": "2026-12-15T20:10:55+07:00",
+      "end": "2026-12-15T20:11:49+07:00",
+      "outcome": "pass",
+      "seconds": 54
+    },
+    {
+      "name": "task_run_cancel",
+      "start": "2026-12-15T20:11:49+07:00",
+      "end": "2026-12-15T20:11:56+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "task_baseline",
+      "start": "2026-12-15T20:11:56+07:00",
+      "end": "2026-12-15T20:12:41+07:00",
+      "outcome": "pass",
+      "seconds": 45
+    },
+    {
+      "name": "task_executor",
+      "start": "2026-12-15T20:12:41+07:00",
+      "end": "2026-12-15T20:13:15+07:00",
+      "outcome": "pass",
+      "seconds": 34
+    },
+    {
+      "name": "task_backup_restart",
+      "start": "2026-12-15T20:13:15+07:00",
+      "end": "2026-12-15T20:13:29+07:00",
+      "outcome": "pass",
+      "seconds": 14
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 827,
+    "debug": 151,
+    "release_verifiers": 489
+  },
+  "binaries": {
+    "bytebase-rust": "65e45e53ece7c5f48ce885c142cde086394babc9b39dc7137281ce41d2413a87",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  }
+}

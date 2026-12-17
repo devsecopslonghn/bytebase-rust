@@ -1,0 +1,1035 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 48,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "audit": null
+    },
+    {
+      "name": "ordinary",
+      "status": 403,
+      "audit": null
+    },
+    {
+      "name": "archived",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived",
+            "savedQuery": {}
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "foreign",
+      "status": 404,
+      "audit": null
+    },
+    {
+      "name": "wildcard",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "project \"-\" not found"
+          },
+          "request": {
+            "parent": "projects/-",
+            "savedQuery": {}
+          },
+          "resource": "projects/-",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "narrow",
+      "status": 403,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/narrow",
+          "status": {
+            "code": 7,
+            "message": "permission denied: bb.savedQueries.create"
+          },
+          "request": {
+            "parent": "projects/narrow",
+            "savedQuery": {}
+          },
+          "resource": "projects/narrow",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "timed",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/timed",
+          "request": {
+            "parent": "projects/timed",
+            "savedQuery": {
+              "title": "time"
+            }
+          },
+          "resource": "projects/timed",
+          "response": {
+            "name": "generated",
+            "project": "projects/timed",
+            "title": "time",
+            "creator": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no message",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "saved query must be set"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "defaults",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {}
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "generated",
+            "project": "projects/alpha",
+            "creator": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "database": "instances/global/databases/demo",
+              "title": "demo",
+              "creator": "users/b@example.com",
+              "starred": true,
+              "folder": "/a/b/"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "generated",
+            "project": "projects/alpha",
+            "database": "instances/global/databases/demo",
+            "title": "demo",
+            "creator": "users/a@example.com",
+            "contentSize": "18",
+            "folder": "a/b"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REST create",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "database": "projects/alpha/instances/local/databases/demo",
+              "title": "x"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "generated",
+            "project": "projects/alpha",
+            "database": "projects/alpha/instances/local/databases/demo",
+            "title": "x",
+            "creator": "users/a@example.com",
+            "contentSize": "18"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid title",
+      "status": 400,
+      "audit": null
+    },
+    {
+      "name": "invalid folder",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid folder \"bad//path\": empty path segment"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "folder": "bad//path"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing database",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/global/databases/missing\" not found in project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "database": "instances/global/databases/missing"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "wrong owner",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/global/databases/other\" not found in project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "database": "instances/global/databases/other"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "project mismatch",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"projects/grant/instances/local/databases/demo\" not found in project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "database": "projects/grant/instances/local/databases/demo"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid database",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to parse \"bad\": invalid request \"bad\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "database": "bad"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "local short form",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "database name \"instances/local/databases/demo\" is not canonical for its instance"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "database": "instances/local/databases/demo"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "workspace long form",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "database name \"projects/alpha/instances/global/databases/demo\" is not canonical for its instance"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "database": "projects/alpha/instances/global/databases/demo"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "anonymous edit",
+      "status": 401,
+      "audit": null
+    },
+    {
+      "name": "empty mask",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "update mask must name at least one field"
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own"
+            }
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/missing"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/savedQueries/missing",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "viewer",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/shared"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/savedQueries/shared",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "hidden",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/hidden"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/savedQueries/hidden",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "archived update",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "cannot find the saved query"
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/archived/savedQueries/archive"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/archived/savedQueries/archive",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid mask",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path \"starred\""
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own"
+            },
+            "updateMask": "starred"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "folder length",
+      "status": 400,
+      "audit": null
+    },
+    {
+      "name": "invalid path",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid folder \"a//b\": empty path segment"
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own",
+              "folder": "a//b"
+            },
+            "updateMask": "folder"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "wrong database",
+      "status": 404,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/global/databases/other\" not found in project \"alpha\""
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own",
+              "database": "instances/global/databases/other"
+            },
+            "updateMask": "database"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "project update",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/grant",
+          "request": {
+            "savedQuery": {
+              "name": "projects/grant/savedQueries/project",
+              "title": "updated"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/grant/savedQueries/project",
+          "response": {
+            "name": "projects/grant/savedQueries/project",
+            "project": "projects/grant",
+            "database": "instances/i/databases/d",
+            "title": "updated",
+            "creator": "users/a@example.com",
+            "contentSize": "9",
+            "folder": "dir/sub"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "editor",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/direct",
+              "title": "edit"
+            },
+            "updateMask": "title,content"
+          },
+          "resource": "projects/alpha/savedQueries/direct",
+          "response": {
+            "name": "projects/alpha/savedQueries/direct",
+            "project": "projects/alpha",
+            "database": "instances/i/databases/d",
+            "title": "edit",
+            "creator": "users/a@example.com",
+            "contentSize": "18",
+            "folder": "dir/sub"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "inferred",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own",
+              "title": "rest"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "name": "projects/alpha/savedQueries/own",
+            "project": "projects/alpha",
+            "database": "instances/i/databases/d",
+            "title": "rest",
+            "creator": "users/b@example.com",
+            "contentSize": "9",
+            "starred": true,
+            "folder": "dir/sub"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unchanged dangling link",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own",
+              "database": "instances/i/databases/d"
+            },
+            "updateMask": "database,content"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "name": "projects/alpha/savedQueries/own",
+            "project": "projects/alpha",
+            "database": "instances/i/databases/d",
+            "title": "rest",
+            "creator": "users/b@example.com",
+            "contentSize": "18",
+            "starred": true,
+            "folder": "dir/sub"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "all",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own",
+              "database": "projects/alpha/instances/local/databases/demo",
+              "title": "all",
+              "folder": "/x/y/"
+            },
+            "updateMask": "title,folder,content,database"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "name": "projects/alpha/savedQueries/own",
+            "project": "projects/alpha",
+            "database": "projects/alpha/instances/local/databases/demo",
+            "title": "all",
+            "creator": "users/b@example.com",
+            "contentSize": "18",
+            "starred": true,
+            "folder": "x/y"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "clear database",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own"
+            },
+            "updateMask": "database"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "name": "projects/alpha/savedQueries/own",
+            "project": "projects/alpha",
+            "title": "all",
+            "creator": "users/b@example.com",
+            "contentSize": "18",
+            "starred": true,
+            "folder": "x/y"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "clear fields",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own"
+            },
+            "updateMask": "title,folder,content"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "name": "projects/alpha/savedQueries/own",
+            "project": "projects/alpha",
+            "creator": "users/b@example.com",
+            "starred": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty name",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "saved query name cannot be empty"
+          },
+          "request": {
+            "savedQuery": {},
+            "updateMask": "title"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "malformed name",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid request \"bad\""
+          },
+          "request": {
+            "savedQuery": {
+              "name": "bad"
+            },
+            "updateMask": "title"
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "wildcard name",
+      "status": 404,
+      "audit": null
+    },
+    {
+      "name": "empty name mask",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update mask must name at least one field"
+          },
+          "request": {
+            "savedQuery": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "nonutf8",
+      "status": 500,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to create saved query: ERROR: invalid byte sequence for encoding \"UTF8\": 0xff (SQLSTATE 22021)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {}
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid bytes",
+      "status": 500,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to update saved query: ERROR: invalid byte sequence for encoding \"UTF8\": 0xff (SQLSTATE 22021)"
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own"
+            },
+            "updateMask": "content"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing nested message",
+      "status": 400,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "saved query cannot be empty"
+          },
+          "request": {
+            "updateMask": "title"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "duplicate mask",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own",
+              "title": "dup"
+            },
+            "updateMask": "title,title"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "name": "projects/alpha/savedQueries/own",
+            "project": "projects/alpha",
+            "title": "dup",
+            "creator": "users/b@example.com",
+            "starred": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "input limits",
+      "status": 400,
+      "audit": null
+    },
+    {
+      "name": "full reload",
+      "status": 200,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own",
+              "title": "full"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "response": {
+            "name": "projects/alpha/savedQueries/own",
+            "project": "projects/alpha",
+            "title": "full",
+            "creator": "users/b@example.com",
+            "contentSize": "2097153",
+            "starred": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rollback insert",
+      "status": 500,
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SavedQueryService/CreateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to create saved query: ERROR: fixture (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "savedQuery": {
+              "title": "will fail"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rollback update",
+      "status": 500,
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SavedQueryService/UpdateSavedQuery",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to update saved query: ERROR: fixture (SQLSTATE P0001)"
+          },
+          "request": {
+            "savedQuery": {
+              "name": "projects/alpha/savedQueries/own",
+              "title": "will fail"
+            },
+            "updateMask": "title,content"
+          },
+          "resource": "projects/alpha/savedQueries/own",
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

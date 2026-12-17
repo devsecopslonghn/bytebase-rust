@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 9,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "project": "alpha",
+      "id": 1,
+      "status": "FAILED",
+      "result": {
+        "detail": "target database \"absent\" on instance \"local\" has been deleted"
+      },
+      "owner": true
+    },
+    {
+      "project": "alpha",
+      "id": 2,
+      "status": "FAILED",
+      "result": {
+        "detail": "target database \"removed\" on instance \"local\" has been deleted"
+      },
+      "owner": true
+    },
+    {
+      "project": "alpha",
+      "id": 3,
+      "status": "FAILED",
+      "result": {
+        "detail": "target database belongs to project \"beta\", but plan belongs to project \"alpha\""
+      },
+      "owner": true
+    },
+    {
+      "project": "alpha",
+      "id": 4,
+      "status": "FAILED",
+      "result": {
+        "detail": "target database is in environment \"dev\", but task expected environment \"test\""
+      },
+      "owner": true
+    },
+    {
+      "project": "alpha",
+      "id": 5,
+      "status": "FAILED",
+      "result": {
+        "detail": "target database is in environment \"prod\", but task expected environment \"test\""
+      },
+      "owner": true
+    },
+    {
+      "project": "alpha",
+      "id": 6,
+      "status": "AVAILABLE",
+      "result": {},
+      "owner": false
+    },
+    {
+      "project": "alpha",
+      "id": 7,
+      "status": "FAILED",
+      "result": {
+        "detail": "target database \"missing\" on instance \"local\" has been deleted"
+      },
+      "owner": true
+    },
+    {
+      "project": "beta",
+      "id": 1,
+      "status": "FAILED",
+      "result": {
+        "detail": "target database \"absent\" on instance \"local\" has been deleted"
+      },
+      "owner": true
+    },
+    {
+      "project": "retired",
+      "id": 1,
+      "status": "AVAILABLE",
+      "result": {},
+      "owner": false
+    }
+  ]
+}

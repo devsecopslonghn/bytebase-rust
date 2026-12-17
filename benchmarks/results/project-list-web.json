@@ -1,0 +1,554 @@
+[
+  {
+    "backend": "go",
+    "binary": false,
+    "first": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "directMessage": true,
+              "urlSupportsDirectMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    },
+    "search": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "directMessage": true,
+              "urlSupportsDirectMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    },
+    "single": "projects/alpha",
+    "batch": [
+      "projects/beta",
+      "projects/alpha",
+      "projects/beta"
+    ]
+  },
+  {
+    "backend": "go",
+    "binary": true,
+    "first": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "env": "prod",
+            "cost-center": "finance"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "directMessage": true,
+              "urlSupportsDirectMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    },
+    "search": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "env": "prod",
+            "cost-center": "finance"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "directMessage": true,
+              "urlSupportsDirectMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    },
+    "single": "projects/alpha",
+    "batch": [
+      "projects/beta",
+      "projects/alpha",
+      "projects/beta"
+    ]
+  },
+  {
+    "backend": "rust",
+    "binary": false,
+    "first": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "env": "prod",
+            "cost-center": "finance"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "directMessage": true,
+              "urlSupportsDirectMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    },
+    "search": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "env": "prod",
+            "cost-center": "finance"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "directMessage": true,
+              "urlSupportsDirectMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    },
+    "single": "projects/alpha",
+    "batch": [
+      "projects/beta",
+      "projects/alpha",
+      "projects/beta"
+    ]
+  },
+  {
+    "backend": "rust",
+    "binary": true,
+    "first": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "env": "prod",
+            "cost-center": "finance"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "directMessage": true,
+              "urlSupportsDirectMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    },
+    "search": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "directMessage": true,
+              "urlSupportsDirectMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ],
+      "nextPageToken": "CAIQAg=="
+    },
+    "single": "projects/alpha",
+    "batch": [
+      "projects/beta",
+      "projects/alpha",
+      "projects/beta"
+    ]
+  }
+]

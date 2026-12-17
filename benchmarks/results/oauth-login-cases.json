@@ -1,0 +1,3910 @@
+[
+  {
+    "name": "denied",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to exchange token: failed to exchange access token: oauth2: \"invalid_grant\""
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to exchange token: failed to exchange access token: oauth2: \"invalid_grant\""
+                },
+                "latency": "0.002641836s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to exchange token: failed to exchange access token: oauth2: \"invalid_grant\""
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to exchange token: failed to exchange access token: oauth2: \"invalid_grant\""
+                },
+                "latency": "0.011201595s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "no-token",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to exchange token: failed to exchange access token: oauth2: server response missing access_token"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to exchange token: failed to exchange access token: oauth2: server response missing access_token"
+                },
+                "latency": "0.001368496s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to exchange token: failed to exchange access token: oauth2: server response missing access_token"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to exchange token: failed to exchange access token: oauth2: server response missing access_token"
+                },
+                "latency": "0.010373731s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "offline",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get user info: user info request failed with status 503"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to get user info: user info request failed with status 503"
+                },
+                "latency": "0.001889249s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get user info: user info request failed with status 503"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to get user info: user info request failed with status 503"
+                },
+                "latency": "0.011298728s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "missing",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "missing identifier in user info from identity provider \"Fixture\""
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 3,
+                  "message": "missing identifier in user info from identity provider \"Fixture\""
+                },
+                "latency": "0.005869284s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "missing identifier in user info from identity provider \"Fixture\""
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 3,
+                  "message": "missing identifier in user info from identity provider \"Fixture\""
+                },
+                "latency": "0.111291847s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "not-string",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "missing identifier in user info from identity provider \"Fixture\""
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 3,
+                  "message": "missing identifier in user info from identity provider \"Fixture\""
+                },
+                "latency": "0.001970382s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "missing identifier in user info from identity provider \"Fixture\""
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 3,
+                  "message": "missing identifier in user info from identity provider \"Fixture\""
+                },
+                "latency": "0.011624441s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "invalid",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "invalid email \"alice\": invalid email address"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 3,
+                  "message": "invalid email \"alice\": invalid email address"
+                },
+                "latency": "0.002017391s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "invalid email \"alice\": invalid email address"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 3,
+                  "message": "invalid email \"alice\": invalid email address"
+                },
+                "latency": "0.011153139s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "new-enterprise",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "feature FEATURE_ENTERPRISE_SSO is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 7,
+                  "message": "feature FEATURE_ENTERPRISE_SSO is a ENTERPRISE feature, please upgrade to access it"
+                },
+                "latency": "0.002898403s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "feature FEATURE_ENTERPRISE_SSO is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 7,
+                  "message": "feature FEATURE_ENTERPRISE_SSO is a ENTERPRISE feature, please upgrade to access it"
+                },
+                "latency": "0.012682668s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "new-team",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "feature FEATURE_GOOGLE_AND_GITHUB_SSO is a TEAM feature, please upgrade to access it"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 7,
+                  "message": "feature FEATURE_GOOGLE_AND_GITHUB_SSO is a TEAM feature, please upgrade to access it"
+                },
+                "latency": "0.002420705s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "feature FEATURE_GOOGLE_AND_GITHUB_SSO is a TEAM feature, please upgrade to access it"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 7,
+                  "message": "feature FEATURE_GOOGLE_AND_GITHUB_SSO is a TEAM feature, please upgrade to access it"
+                },
+                "latency": "0.011425179s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "existing",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIxLCJpYXQiOjE3OTcwNTc0MjEsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.ac_r1GcMVqdz67s7KZdpk-hfBokZQwL8rQSdroVT11g; Path=/; Expires=Sat, 19 Dec 2026 06:37:01 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=xtjm04ppu2leXLkRrin6nqMIwFkh18i1FPUJ1o8fZr4; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:01.572951305Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.008449828s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "at958q9ZQ7XHXJwaFWT_J2h8xwI9KH9xwkadlwfCmHo",
+            "email": "a@example.com",
+            "expires_us": 1797662221571815
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIxLCJpYXQiOjE3OTcwNTc0MjEsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.jhzfY4-_K-sDhwlXsSPkzv33OJEdDVVeNZ189rHStHo; Path=/; Expires=Sat, 19 Dec 2026 06:37:01 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=ORzi17mEsENGmRjAV1zCpijvn0rsapL0DgRpZH1lqNM; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:01.610171293Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.017830783s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"a@example.com\",\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "nnToRtVXKSq_11e6j2xvM6tx9ZXbvaVVdhr-yY5QNDk",
+            "email": "a@example.com",
+            "expires_us": 1797662221608933
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "precedence",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIxLCJpYXQiOjE3OTcwNTc0MjEsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.ac_r1GcMVqdz67s7KZdpk-hfBokZQwL8rQSdroVT11g; Path=/; Expires=Sat, 19 Dec 2026 06:37:01 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=iPmfjnoVIcIl-3e9aUb6q5O2heogmSYddj3B9xmC5PM; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:01.659358387Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.005496959s",
+                "request": "{\"email\":\"a@example.com\", \"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "resource": "a@example.com",
+                "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "n62K1XB9pWzPWIosEBWqlwTd39isgifaBNZnoW_pDiQ",
+            "email": "a@example.com",
+            "expires_us": 1797662221658576
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIxLCJpYXQiOjE3OTcwNTc0MjEsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.jhzfY4-_K-sDhwlXsSPkzv33OJEdDVVeNZ189rHStHo; Path=/; Expires=Sat, 19 Dec 2026 06:37:01 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=FFDGEADdgSJx4cPasl2sZetWXnsI-KubqLCvemWcYF4; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:01.695829444Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.015735359s",
+                "request": "{\"email\":\"a@example.com\",\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "resource": "a@example.com",
+                "response": "{\"user\":{\"email\":\"a@example.com\",\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "i72lvr1zDrLcrTUWaQ0w7IiZX2HfAVOjs-vFJniWOQ8",
+            "email": "a@example.com",
+            "expires_us": 1797662221695122
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "basic",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": true,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIxLCJpYXQiOjE3OTcwNTc0MjEsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.ac_r1GcMVqdz67s7KZdpk-hfBokZQwL8rQSdroVT11g; Path=/; Expires=Sat, 19 Dec 2026 06:37:01 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=85oFtpp9DD54wt_Shhiv9xJHTwisocdB-jTzG4y8M_I; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:01.739717648Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.005020393s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "1htb8dnWJa7xDAu5eNuIN2V5vS9HtwExclEB2ddk0dY",
+            "email": "a@example.com",
+            "expires_us": 1797662221739120
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIxLCJpYXQiOjE3OTcwNTc0MjEsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.jhzfY4-_K-sDhwlXsSPkzv33OJEdDVVeNZ189rHStHo; Path=/; Expires=Sat, 19 Dec 2026 06:37:01 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=329WUIQ8GUvejtvjDLq2OQJ5CA1ZSke_iYr1iIUBI_g; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:01.775710355Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.016855631s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"a@example.com\",\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "-LUXENQa8s_PpwkFiOQO_dy5kjJ4fr3qIAMCYluejEo",
+            "email": "a@example.com",
+            "expires_us": 1797662221774126
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "form",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIxLCJpYXQiOjE3OTcwNTc0MjEsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.ac_r1GcMVqdz67s7KZdpk-hfBokZQwL8rQSdroVT11g; Path=/; Expires=Sat, 19 Dec 2026 06:37:01 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=5vRo2PM3pGAm_bcO4SDAq2-SzQOFUxG9d77Raq0WazA; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:01.818711868Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.005054907s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "mhbM_anP5C-TiAo8wNv3Kn5X0xNSyhPd5J-q9_YxM7s",
+            "email": "a@example.com",
+            "expires_us": 1797662221818087
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIxLCJpYXQiOjE3OTcwNTc0MjEsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.jhzfY4-_K-sDhwlXsSPkzv33OJEdDVVeNZ189rHStHo; Path=/; Expires=Sat, 19 Dec 2026 06:37:01 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=1C03dFU6hYxb_RGKNugoZllpH2BEauPLqX4bfjRtWjk; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:01.854811216Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.015895310s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"a@example.com\",\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "eYRed-DgdogEiOkSSWiyYgUCGpQry4Qshwyeq7P6jKQ",
+            "email": "a@example.com",
+            "expires_us": 1797662221853637
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "membership-fault",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to add user to workspace: ERROR: synthetic write failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to add user to workspace: ERROR: synthetic write failure (SQLSTATE P0001)"
+                },
+                "latency": "0.003803919s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to add user to workspace: ERROR: synthetic write failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to add user to workspace: ERROR: synthetic write failure (SQLSTATE P0001)"
+                },
+                "latency": "0.013745167s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "domain",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/b@example.com",
+              "state": "ACTIVE",
+              "email": "b@example.com",
+              "title": "Synthetic B",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImJAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIyLCJpYXQiOjE3OTcwNTc0MjIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.kfRuuDRRgMpQe8A8XzqQq3cojA2rD3eN6yj6Ru2sN_s; Path=/; Expires=Sat, 19 Dec 2026 06:37:02 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=iI-5GN6gZiODDsqfhMCVxdEd_Oe7dSw6tE4pIOUOlMQ; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:02.021572656Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/b@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.006284625s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/b@example.com\", \"state\":\"ACTIVE\", \"email\":\"b@example.com\", \"title\":\"Synthetic B\", \"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "9BX47fmC2DP5FsIXJfglP4wC6d5_ykHvkuDpgfy_1hM",
+            "email": "b@example.com",
+            "expires_us": 1797662222021004
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/b@example.com",
+              "state": "ACTIVE",
+              "email": "b@example.com",
+              "title": "Synthetic B",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIyLCJpYXQiOjE3OTcwNTc0MjIsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYkBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.VAdJxaSbXYalvGv_vP8YP8RbJT3p7AA-zUI6KvaTmNQ; Path=/; Expires=Sat, 19 Dec 2026 06:37:02 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=wzq4Hz1_0K7IpCjwaIPISCy2hXYSrxSAnnjdzfyIggY; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:02.057599476Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/b@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.016999465s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"b@example.com\",\"name\":\"users/b@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic B\",\"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "gIGQzEvvknuXqSA_Pj3TUXEgKUXkLmmDyeLKLxi-wV0",
+            "email": "b@example.com",
+            "expires_us": 1797662222056934
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "reactivate-limit",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 20 users, reaching the limit of 20"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com",
+                    "users/seat0@example.com",
+                    "users/seat1@example.com",
+                    "users/seat2@example.com",
+                    "users/seat3@example.com",
+                    "users/seat4@example.com",
+                    "users/seat5@example.com",
+                    "users/seat6@example.com",
+                    "users/seat7@example.com",
+                    "users/seat8@example.com",
+                    "users/seat9@example.com",
+                    "users/seat10@example.com",
+                    "users/seat11@example.com",
+                    "users/seat12@example.com",
+                    "users/seat13@example.com",
+                    "users/seat14@example.com",
+                    "users/seat15@example.com",
+                    "users/seat16@example.com",
+                    "users/seat17@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 8,
+                  "message": "workspace has 20 users, reaching the limit of 20"
+                },
+                "latency": "0.002823372s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 20 users, reaching the limit of 20"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com",
+                    "users/seat0@example.com",
+                    "users/seat1@example.com",
+                    "users/seat2@example.com",
+                    "users/seat3@example.com",
+                    "users/seat4@example.com",
+                    "users/seat5@example.com",
+                    "users/seat6@example.com",
+                    "users/seat7@example.com",
+                    "users/seat8@example.com",
+                    "users/seat9@example.com",
+                    "users/seat10@example.com",
+                    "users/seat11@example.com",
+                    "users/seat12@example.com",
+                    "users/seat13@example.com",
+                    "users/seat14@example.com",
+                    "users/seat15@example.com",
+                    "users/seat16@example.com",
+                    "users/seat17@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 8,
+                  "message": "workspace has 20 users, reaching the limit of 20"
+                },
+                "latency": "0.012253821s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "reactivate-fault",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to undelete user: ERROR: synthetic write failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to undelete user: ERROR: synthetic write failure (SQLSTATE P0001)"
+                },
+                "latency": "0.003093026s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to undelete user: ERROR: synthetic write failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "status": {
+                  "code": 13,
+                  "message": "failed to undelete user: ERROR: synthetic write failure (SQLSTATE P0001)"
+                },
+                "latency": "0.012490838s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "reactivate",
+    "saas": false,
+    "scope": "'ws-a'",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/deleted@example.com",
+              "state": "ACTIVE",
+              "email": "deleted@example.com",
+              "title": "Deleted",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImRlbGV0ZWRAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIyLCJpYXQiOjE3OTcwNTc0MjIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.6Fv48EXb6uwYRpIq9XLQWSBQmzMKzUcMoJPR3EFEqo0; Path=/; Expires=Sat, 19 Dec 2026 06:37:02 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=3xbQqMG5SJvjPnPYeqeHePxbjtwTFv9oVMkOg8p-zNs; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:02.335883519Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/deleted@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.006562403s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/deleted@example.com\", \"state\":\"ACTIVE\", \"email\":\"deleted@example.com\", \"title\":\"Deleted\", \"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "4zC2FUl9MY7ZYmQf3YYLwgThYldc6NkkFMjSOn8B-V0",
+            "email": "deleted@example.com",
+            "expires_us": 1797662222335168
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/deleted@example.com",
+              "state": "ACTIVE",
+              "email": "deleted@example.com",
+              "title": "Deleted",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDIyLCJpYXQiOjE3OTcwNTc0MjIsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiZGVsZXRlZEBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c3v1G90Omz_xJv388Ek0B-Zk3fWpcdbb-oMgKjtVFsY; Path=/; Expires=Sat, 19 Dec 2026 06:37:02 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=93r1jkevJhlR31CR6IzHgg2xL3fT6NfOKFHN1YX6NR0; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:02.371509054Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/deleted@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.016539604s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"deleted@example.com\",\"name\":\"users/deleted@example.com\",\"state\":\"ACTIVE\",\"title\":\"Deleted\",\"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "J8s1dQzVmPg8SAJjkbeZmoaySxKvN_wuPDWGoxndEao",
+            "email": "deleted@example.com",
+            "expires_us": 1797662222370825
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "global-member",
+    "saas": true,
+    "scope": "NULL",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDI3LCJpYXQiOjE3OTcwNTc0MjcsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iwNzzsm7JhROhLz8_ZjnBvRFqT0XyKLH_cGZ3ODtMwQ; Path=/; Expires=Sat, 19 Dec 2026 06:37:07 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=FP6Meq7ZMF4RbI2cr4jpIRfZdKP8_GPtsOnh6zmnZKU; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:07.669755545Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.013974010s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "k74iLniSl1j7oHZEaTK78KXhB5zn68TINVsQjxDPwmU",
+            "email": "a@example.com",
+            "expires_us": 1797662227668807
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/a@example.com",
+              "state": "ACTIVE",
+              "email": "a@example.com",
+              "title": "Synthetic A",
+              "phone": "+123",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDI3LCJpYXQiOjE3OTcwNTc0MjcsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.tbD4mP6K6xynvLuGzHT_WUubptEyKoEYMWXfs0ImLSg; Path=/; Expires=Sat, 19 Dec 2026 06:37:07 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=BZqiS15acVOzXzxFgIneb9fFZJik1J7GG7AHz5XLB0w; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:07.816147733Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/a@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.121310646s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"a@example.com\",\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "1RYvA6QycTYO1Pm5CrkF8O2y2LDecESole1PVL1kPN4",
+            "email": "a@example.com",
+            "expires_us": 1797662227814974
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "saas-scoped",
+    "saas": true,
+    "scope": "'ws-a'",
+    "basic": true,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/b@example.com",
+              "state": "ACTIVE",
+              "email": "b@example.com",
+              "title": "Synthetic B",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImJAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDI3LCJpYXQiOjE3OTcwNTc0MjcsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.N4Dibnybw0ooLihWrMv1Pd_bQStiBhkz4lwRlCIRsHc; Path=/; Expires=Sat, 19 Dec 2026 06:37:07 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=wuiGHpX3yOy0mA5txkqMaDW54qnjbt8wMsaVnXnnrEc; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:07.864392821Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/b@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.007512909s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/b@example.com\", \"state\":\"ACTIVE\", \"email\":\"b@example.com\", \"title\":\"Synthetic B\", \"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "RT4u-9pU5Ssegv4OWBntRrl7C24HIeK7oaSbwGr-Myo",
+            "email": "b@example.com",
+            "expires_us": 1797662227863807
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/b@example.com",
+              "state": "ACTIVE",
+              "email": "b@example.com",
+              "title": "Synthetic B",
+              "profile": {},
+              "workspace": "workspaces/ws-a"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDI3LCJpYXQiOjE3OTcwNTc0MjcsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYkBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.LCw94qkThNM_JIsqN6Bj3l2s2LhyJF79HS74bYH9F3c; Path=/; Expires=Sat, 19 Dec 2026 06:37:07 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=aIuZZMn8XoNFF9CMP_iZXpRbCnpnGVYkF0dbRe8_FCo; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:07.903384592Z",
+                "lastLoginWorkspace": "ws-a"
+              },
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "ws-a",
+              "payload": {
+                "user": "users/b@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/ws-a",
+                "latency": "0.018729269s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"b@example.com\",\"name\":\"users/b@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic B\",\"workspace\":\"workspaces/ws-a\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "fR4vLq8RVcqVdBQTschsJ5qRc_QYb7xPkTkaw3dZDZU",
+            "email": "b@example.com",
+            "expires_us": 1797662227902567
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "create-fault",
+    "saas": true,
+    "scope": "NULL",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to create user: ERROR: synthetic write failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": null
+        },
+        "sessions": []
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to create user: ERROR: synthetic write failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": null
+        },
+        "sessions": []
+      }
+    }
+  },
+  {
+    "name": "new-global",
+    "saas": true,
+    "scope": "NULL",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/first@example.com",
+              "state": "ACTIVE",
+              "email": "first@example.com",
+              "title": "External User",
+              "phone": "+14155552671",
+              "profile": {},
+              "workspace": "workspaces/9BYYQmYlTTSiPGi7"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImZpcnN0QGV4YW1wbGUuY29tIiwiYXVkIjpbImJiLnVzZXIuYWNjZXNzIl0sImV4cCI6MTc5NzA2MTAyOCwiaWF0IjoxNzk3MDU3NDI4LCJ3b3Jrc3BhY2VfaWQiOiI5QllZUW1ZbFRUU2lQR2k3In0.8i_hJaTc-wCnLGkDnb4vLksQJUMaUfp3nUihemLxbuw; Path=/; Expires=Sat, 19 Dec 2026 06:37:08 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=Iq2QiH9X7B0hZlh6k3k998qhORzSORFlxuj8MHGEhfQ; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "first@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:08.305126960Z",
+                "lastLoginWorkspace": "9BYYQmYlTTSiPGi7"
+              },
+              "mfa": {},
+              "name": "External User",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            },
+            "9BYYQmYlTTSiPGi7": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/first@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "9BYYQmYlTTSiPGi7",
+              "payload": {
+                "user": "users/first@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/9BYYQmYlTTSiPGi7",
+                "latency": "0.079001522s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/first@example.com\", \"state\":\"ACTIVE\", \"email\":\"first@example.com\", \"title\":\"External User\", \"workspace\":\"workspaces/9BYYQmYlTTSiPGi7\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "-O4eEaqYtJia_wzFIDIAcfaR0n2C3_qQRQdSHM6TSac",
+            "email": "first@example.com",
+            "expires_us": 1797662228304371
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/first@example.com",
+              "state": "ACTIVE",
+              "email": "first@example.com",
+              "title": "External User",
+              "phone": "+14155552671",
+              "profile": {},
+              "workspace": "workspaces/O1y8JNPovhBAYYXW"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDI4LCJpYXQiOjE3OTcwNTc0MjgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiZmlyc3RAZXhhbXBsZS5jb20iLCJ3b3Jrc3BhY2VfaWQiOiJPMXk4Sk5Qb3ZoQkFZWVhXIn0.C4W9LjLLqwobICgX9XouxJ6cCtbkXxmnYtXBbN4Wnwk; Path=/; Expires=Sat, 19 Dec 2026 06:37:08 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=cwnkYOap8nnPDVE81Tu14T6xijmGVs1pVpyKSDMI3ng; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "first@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:08.465802597Z",
+                "lastLoginWorkspace": "O1y8JNPovhBAYYXW"
+              },
+              "mfa": {},
+              "name": "External User",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            },
+            "O1y8JNPovhBAYYXW": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/first@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "O1y8JNPovhBAYYXW",
+              "payload": {
+                "user": "users/first@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/O1y8JNPovhBAYYXW",
+                "latency": "0.098672085s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"first@example.com\",\"name\":\"users/first@example.com\",\"state\":\"ACTIVE\",\"title\":\"External User\",\"workspace\":\"workspaces/O1y8JNPovhBAYYXW\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "jPbmlIiNl35z8GS1sznlTUHcqSjqxziwfONnDfxdzjU",
+            "email": "first@example.com",
+            "expires_us": 1797662228464974
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "new-invalid-phone",
+    "saas": true,
+    "scope": "NULL",
+    "basic": false,
+    "go": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/second@example.com",
+              "state": "ACTIVE",
+              "email": "second@example.com",
+              "title": "External User",
+              "profile": {},
+              "workspace": "workspaces/iOI5Mn1qZHLUDh1l"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6InNlY29uZEBleGFtcGxlLmNvbSIsImF1ZCI6WyJiYi51c2VyLmFjY2VzcyJdLCJleHAiOjE3OTcwNjEwMjgsImlhdCI6MTc5NzA1NzQyOCwid29ya3NwYWNlX2lkIjoiaU9JNU1uMXFaSExVRGgxbCJ9.3ZvZ9pcMM7w7I62mOCR_SjG2NgKV1VE-nWc2vWBW5zM; Path=/; Expires=Sat, 19 Dec 2026 06:37:08 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=-MGDA7Ua8dYWDfrwvlg-m8OLdel5-LrIevIw0IUDOBM; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "first@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "External User",
+              "deleted": false
+            },
+            "second@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:08.614905913Z",
+                "lastLoginWorkspace": "iOI5Mn1qZHLUDh1l"
+              },
+              "mfa": {},
+              "name": "External User",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            },
+            "9BYYQmYlTTSiPGi7": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/first@example.com"
+                  ]
+                }
+              ]
+            },
+            "iOI5Mn1qZHLUDh1l": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/second@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "iOI5Mn1qZHLUDh1l",
+              "payload": {
+                "user": "users/second@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/iOI5Mn1qZHLUDh1l",
+                "latency": "0.086432397s",
+                "request": "{\"web\":true, \"idpName\":\"idps/sample\", \"idpContext\":{\"oauth2Context\":{}}}",
+                "response": "{\"user\":{\"name\":\"users/second@example.com\", \"state\":\"ACTIVE\", \"email\":\"second@example.com\", \"title\":\"External User\", \"workspace\":\"workspaces/iOI5Mn1qZHLUDh1l\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "062zYg2gFUHr6ou-aZMEKeTGBGd6zzkwF12Wwzh7ams",
+            "email": "second@example.com",
+            "expires_us": 1797662228614187
+          }
+        ]
+      }
+    },
+    "rust": {
+      "events": [
+        "token",
+        "userinfo"
+      ],
+      "observed": {
+        "response": {
+          "status": 200,
+          "body": {
+            "user": {
+              "name": "users/second@example.com",
+              "state": "ACTIVE",
+              "email": "second@example.com",
+              "title": "External User",
+              "profile": {},
+              "workspace": "workspaces/eQhrM9zTgUxMGaPO"
+            }
+          },
+          "cookies": [
+            "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDYxMDI4LCJpYXQiOjE3OTcwNTc0MjgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoic2Vjb25kQGV4YW1wbGUuY29tIiwid29ya3NwYWNlX2lkIjoiZVFock05elRnVXhNR2FQTyJ9.HJCe8LJrRebud9nHnNnc1UAHV-FaZrcTsPfFYieh238; Path=/; Expires=Sat, 19 Dec 2026 06:37:08 GMT; HttpOnly; Secure; SameSite=Strict",
+            "refresh-token=ZNDqNf0WD8iPMN56OweaMPAGYFmgCTdIdc5WyddH0VY; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+          ]
+        },
+        "state": {
+          "codes": null,
+          "attempts": null,
+          "users": {
+            "deleted@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Deleted",
+              "deleted": true
+            },
+            "a@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic A",
+              "deleted": false
+            },
+            "b@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "Synthetic B",
+              "deleted": false
+            },
+            "first@example.com": {
+              "profile": {},
+              "mfa": {},
+              "name": "External User",
+              "deleted": false
+            },
+            "second@example.com": {
+              "profile": {
+                "lastLoginTime": "2026-12-12T06:37:08.759406357Z",
+                "lastLoginWorkspace": "eQhrM9zTgUxMGaPO"
+              },
+              "mfa": {},
+              "name": "External User",
+              "deleted": false
+            }
+          },
+          "iam": {
+            "ws-a": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/a@example.com",
+                    "users/deleted@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "users/b@example.com"
+                  ]
+                }
+              ]
+            },
+            "O1y8JNPovhBAYYXW": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/first@example.com"
+                  ]
+                }
+              ]
+            },
+            "eQhrM9zTgUxMGaPO": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "users/second@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "audit": [
+            {
+              "workspace": "eQhrM9zTgUxMGaPO",
+              "payload": {
+                "user": "users/second@example.com",
+                "method": "/bytebase.v1.AuthService/Login",
+                "parent": "workspaces/eQhrM9zTgUxMGaPO",
+                "latency": "0.091670182s",
+                "request": "{\"idpContext\":{\"oauth2Context\":{}},\"idpName\":\"idps/sample\",\"web\":true}",
+                "response": "{\"user\":{\"email\":\"second@example.com\",\"name\":\"users/second@example.com\",\"state\":\"ACTIVE\",\"title\":\"External User\",\"workspace\":\"workspaces/eQhrM9zTgUxMGaPO\"}}",
+                "severity": "INFO",
+                "requestMetadata": {
+                  "callerIp": "127.0.0.1",
+                  "callerSuppliedUserAgent": "migration-fixture"
+                }
+              }
+            }
+          ]
+        },
+        "sessions": [
+          {
+            "hash": "uZIiqaXkc9QBOyBgm-y9hgbyb4WgNhH5fwOVVTvSCq0",
+            "email": "second@example.com",
+            "expires_us": 1797662228758635
+          }
+        ]
+      }
+    }
+  }
+]

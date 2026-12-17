@@ -1,0 +1,1015 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "default",
+      "creation": {
+        "persisted": [
+          101,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "550665e1ddf7493b9d900d43e312722c6810cf58d04c268fd729486a2441708d"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "projects/alpha/plans/101"
+      },
+      "worker": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "550665e1ddf7493b9d900d43e312722c6810cf58d04c268fd729486a2441708d"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "550665e1ddf7493b9d900d43e312722c6810cf58d04c268fd729486a2441708d"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_GHOST_SYNC",
+              "title": "gh-ost is not supported for this engine",
+              "status": "ERROR",
+              "target": "instances/columnar/databases/db",
+              "content": "gh-ost requires MySQL or MariaDB, not CLICKHOUSE.",
+              "sheetSha256": "550665e1ddf7493b9d900d43e312722c6810cf58d04c268fd729486a2441708d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flags",
+      "creation": {
+        "persisted": [
+          102,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "4519e30a211c4f84146686e3601b0f688d5ce3d1d6e9e492e2e4bdc8742d5687"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "projects/alpha/plans/102"
+      },
+      "worker": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "4519e30a211c4f84146686e3601b0f688d5ce3d1d6e9e492e2e4bdc8742d5687"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "4519e30a211c4f84146686e3601b0f688d5ce3d1d6e9e492e2e4bdc8742d5687"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_GHOST_SYNC",
+              "title": "gh-ost is not supported for this engine",
+              "status": "ERROR",
+              "target": "instances/columnar/databases/db",
+              "content": "gh-ost requires MySQL or MariaDB, not CLICKHOUSE.",
+              "sheetSha256": "4519e30a211c4f84146686e3601b0f688d5ce3d1d6e9e492e2e4bdc8742d5687"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BOM",
+      "creation": {
+        "persisted": [
+          103,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "161d4f1d23861d47491818f24470d9954dc73dec39dedeab8c9bba1715891562"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "projects/alpha/plans/103"
+      },
+      "worker": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "161d4f1d23861d47491818f24470d9954dc73dec39dedeab8c9bba1715891562"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "161d4f1d23861d47491818f24470d9954dc73dec39dedeab8c9bba1715891562"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_GHOST_SYNC",
+              "title": "gh-ost is not supported for this engine",
+              "status": "ERROR",
+              "target": "instances/columnar/databases/db",
+              "content": "gh-ost requires MySQL or MariaDB, not CLICKHOUSE.",
+              "sheetSha256": "161d4f1d23861d47491818f24470d9954dc73dec39dedeab8c9bba1715891562"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "first",
+      "creation": {
+        "persisted": [
+          104,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "e5b315454c990e472fd01c195c1b71a8a72fb79f6faf38312e84b499ec3a7937"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "projects/alpha/plans/104"
+      },
+      "worker": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "e5b315454c990e472fd01c195c1b71a8a72fb79f6faf38312e84b499ec3a7937"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "e5b315454c990e472fd01c195c1b71a8a72fb79f6faf38312e84b499ec3a7937"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_GHOST_SYNC",
+              "title": "gh-ost is not supported for this engine",
+              "status": "ERROR",
+              "target": "instances/columnar/databases/db",
+              "content": "gh-ost requires MySQL or MariaDB, not CLICKHOUSE.",
+              "sheetSha256": "e5b315454c990e472fd01c195c1b71a8a72fb79f6faf38312e84b499ec3a7937"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "literal",
+      "creation": {
+        "persisted": [
+          105,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "80babbfcb645b27b0bcd791c322bbabbf834673cf9d7ebbfc03050dd32f553ff"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "projects/alpha/plans/105"
+      },
+      "worker": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "80babbfcb645b27b0bcd791c322bbabbf834673cf9d7ebbfc03050dd32f553ff"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "80babbfcb645b27b0bcd791c322bbabbf834673cf9d7ebbfc03050dd32f553ff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incomplete",
+      "creation": {
+        "persisted": [
+          106,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "0307e5f3a9e1e19031145733f8708d749952fc5f62b29aab65d4da9798efb90f"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "projects/alpha/plans/106"
+      },
+      "worker": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "0307e5f3a9e1e19031145733f8708d749952fc5f62b29aab65d4da9798efb90f"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "0307e5f3a9e1e19031145733f8708d749952fc5f62b29aab65d4da9798efb90f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "invalid key",
+      "creation": {
+        "reply": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+          },
+          "cookies": []
+        },
+        "retry": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+          },
+          "cookies": []
+        },
+        "persisted": [
+          107,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "0f811971cecf7d15a85f6147e2d6e6717709f85b0cbdcb8a5c30aa6b82942ff8"
+                }
+              }
+            ]
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/CreatePlan",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+            },
+            "request": {
+              "parent": "projects/alpha",
+              "plan": {
+                "title": "invalid key",
+                "specs": [
+                  {
+                    "id": "change",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "instances/columnar/databases/db"
+                      ],
+                      "sheet": "projects/alpha/sheets/0f811971cecf7d15a85f6147e2d6e6717709f85b0cbdcb8a5c30aa6b82942ff8"
+                    }
+                  }
+                ]
+              }
+            },
+            "resource": "projects/alpha",
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/RunPlanChecks",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+            },
+            "request": {
+              "name": "projects/alpha/plans/107"
+            },
+            "resource": "projects/alpha/plans/107",
+            "severity": "INFO"
+          }
+        ]
+      },
+      "worker": [
+        "FAILED",
+        {
+          "error": "failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+        }
+      ]
+    },
+    {
+      "name": "numeric flag",
+      "creation": {
+        "reply": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .n of type string"
+          },
+          "cookies": []
+        },
+        "retry": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .n of type string"
+          },
+          "cookies": []
+        },
+        "persisted": [
+          108,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "005db9c0da05feae93e1559bd7e50814c91c50ea993da9944d821daec3eabe36"
+                }
+              }
+            ]
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/CreatePlan",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .n of type string"
+            },
+            "request": {
+              "parent": "projects/alpha",
+              "plan": {
+                "title": "numeric flag",
+                "specs": [
+                  {
+                    "id": "change",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "instances/columnar/databases/db"
+                      ],
+                      "sheet": "projects/alpha/sheets/005db9c0da05feae93e1559bd7e50814c91c50ea993da9944d821daec3eabe36"
+                    }
+                  }
+                ]
+              }
+            },
+            "resource": "projects/alpha",
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/RunPlanChecks",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .n of type string"
+            },
+            "request": {
+              "name": "projects/alpha/plans/108"
+            },
+            "resource": "projects/alpha/plans/108",
+            "severity": "INFO"
+          }
+        ]
+      },
+      "worker": null
+    },
+    {
+      "name": "bool flag",
+      "creation": {
+        "reply": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal bool into Go struct field .b of type string"
+          },
+          "cookies": []
+        },
+        "retry": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal bool into Go struct field .b of type string"
+          },
+          "cookies": []
+        },
+        "persisted": [
+          109,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "7db2bcdc5ab15febbd58a81f1e4e1a5e8fcaf58050c378127a055c88232ff8b2"
+                }
+              }
+            ]
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/CreatePlan",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal bool into Go struct field .b of type string"
+            },
+            "request": {
+              "parent": "projects/alpha",
+              "plan": {
+                "title": "bool flag",
+                "specs": [
+                  {
+                    "id": "change",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "instances/columnar/databases/db"
+                      ],
+                      "sheet": "projects/alpha/sheets/7db2bcdc5ab15febbd58a81f1e4e1a5e8fcaf58050c378127a055c88232ff8b2"
+                    }
+                  }
+                ]
+              }
+            },
+            "resource": "projects/alpha",
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/RunPlanChecks",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal bool into Go struct field .b of type string"
+            },
+            "request": {
+              "name": "projects/alpha/plans/109"
+            },
+            "resource": "projects/alpha/plans/109",
+            "severity": "INFO"
+          }
+        ]
+      },
+      "worker": null
+    },
+    {
+      "name": "array flag",
+      "creation": {
+        "reply": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal array into Go struct field .a of type string"
+          },
+          "cookies": []
+        },
+        "retry": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal array into Go struct field .a of type string"
+          },
+          "cookies": []
+        },
+        "persisted": [
+          110,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "3f6bb734ff02470b1a741549791b64e431643c7dc661eee21d572da4e2d0c9a0"
+                }
+              }
+            ]
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/CreatePlan",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal array into Go struct field .a of type string"
+            },
+            "request": {
+              "parent": "projects/alpha",
+              "plan": {
+                "title": "array flag",
+                "specs": [
+                  {
+                    "id": "change",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "instances/columnar/databases/db"
+                      ],
+                      "sheet": "projects/alpha/sheets/3f6bb734ff02470b1a741549791b64e431643c7dc661eee21d572da4e2d0c9a0"
+                    }
+                  }
+                ]
+              }
+            },
+            "resource": "projects/alpha",
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/RunPlanChecks",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal array into Go struct field .a of type string"
+            },
+            "request": {
+              "name": "projects/alpha/plans/110"
+            },
+            "resource": "projects/alpha/plans/110",
+            "severity": "INFO"
+          }
+        ]
+      },
+      "worker": null
+    },
+    {
+      "name": "null flag",
+      "creation": {
+        "persisted": [
+          111,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "6b26759e0d3e5c532a7dad355883d269f86ede332dfc43d8e39d3b621b6965ee"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "projects/alpha/plans/111"
+      },
+      "worker": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "6b26759e0d3e5c532a7dad355883d269f86ede332dfc43d8e39d3b621b6965ee"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "6b26759e0d3e5c532a7dad355883d269f86ede332dfc43d8e39d3b621b6965ee"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_GHOST_SYNC",
+              "title": "gh-ost is not supported for this engine",
+              "status": "ERROR",
+              "target": "instances/columnar/databases/db",
+              "content": "gh-ost requires MySQL or MariaDB, not CLICKHOUSE.",
+              "sheetSha256": "6b26759e0d3e5c532a7dad355883d269f86ede332dfc43d8e39d3b621b6965ee"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "duplicate flag",
+      "creation": {
+        "reply": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .z of type string"
+          },
+          "cookies": []
+        },
+        "retry": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .z of type string"
+          },
+          "cookies": []
+        },
+        "persisted": [
+          112,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "5b1a399ac661b375e972a022f63b2bcd35cf087bf168b3315122343fc3b2efd3"
+                }
+              }
+            ]
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/CreatePlan",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .z of type string"
+            },
+            "request": {
+              "parent": "projects/alpha",
+              "plan": {
+                "title": "duplicate flag",
+                "specs": [
+                  {
+                    "id": "change",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "instances/columnar/databases/db"
+                      ],
+                      "sheet": "projects/alpha/sheets/5b1a399ac661b375e972a022f63b2bcd35cf087bf168b3315122343fc3b2efd3"
+                    }
+                  }
+                ]
+              }
+            },
+            "resource": "projects/alpha",
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/RunPlanChecks",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: json: cannot unmarshal number into Go struct field .z of type string"
+            },
+            "request": {
+              "name": "projects/alpha/plans/112"
+            },
+            "resource": "projects/alpha/plans/112",
+            "severity": "INFO"
+          }
+        ]
+      },
+      "worker": null
+    },
+    {
+      "name": "missing colon",
+      "creation": {
+        "reply": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character '1' after object key"
+          },
+          "cookies": []
+        },
+        "retry": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character '1' after object key"
+          },
+          "cookies": []
+        },
+        "persisted": [
+          113,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "102934289e636d3ce8767547234bd5400a7fd8e91e5915e5705d48ccc0262ffd"
+                }
+              }
+            ]
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/CreatePlan",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character '1' after object key"
+            },
+            "request": {
+              "parent": "projects/alpha",
+              "plan": {
+                "title": "missing colon",
+                "specs": [
+                  {
+                    "id": "change",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "instances/columnar/databases/db"
+                      ],
+                      "sheet": "projects/alpha/sheets/102934289e636d3ce8767547234bd5400a7fd8e91e5915e5705d48ccc0262ffd"
+                    }
+                  }
+                ]
+              }
+            },
+            "resource": "projects/alpha",
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/RunPlanChecks",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character '1' after object key"
+            },
+            "request": {
+              "name": "projects/alpha/plans/113"
+            },
+            "resource": "projects/alpha/plans/113",
+            "severity": "INFO"
+          }
+        ]
+      },
+      "worker": null
+    },
+    {
+      "name": "trailing comma",
+      "creation": {
+        "reply": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character '}' looking for beginning of object key string"
+          },
+          "cookies": []
+        },
+        "retry": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character '}' looking for beginning of object key string"
+          },
+          "cookies": []
+        },
+        "persisted": [
+          114,
+          {
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/db"
+                  ],
+                  "sheetSha256": "4fd9eb17a6762880d07b138b6c3bf437c85ad64597caa27a739685cc180ec426"
+                }
+              }
+            ]
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/CreatePlan",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character '}' looking for beginning of object key string"
+            },
+            "request": {
+              "parent": "projects/alpha",
+              "plan": {
+                "title": "trailing comma",
+                "specs": [
+                  {
+                    "id": "change",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "instances/columnar/databases/db"
+                      ],
+                      "sheet": "projects/alpha/sheets/4fd9eb17a6762880d07b138b6c3bf437c85ad64597caa27a739685cc180ec426"
+                    }
+                  }
+                ]
+              }
+            },
+            "resource": "projects/alpha",
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/RunPlanChecks",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character '}' looking for beginning of object key string"
+            },
+            "request": {
+              "name": "projects/alpha/plans/114"
+            },
+            "resource": "projects/alpha/plans/114",
+            "severity": "INFO"
+          }
+        ]
+      },
+      "worker": null
+    },
+    {
+      "name": "invalid directive on edit",
+      "edit": {
+        "reply": {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+          },
+          "cookies": []
+        },
+        "config": {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/db"
+                ],
+                "sheetSha256": "0f811971cecf7d15a85f6147e2d6e6717709f85b0cbdcb8a5c30aa6b82942ff8"
+              }
+            }
+          ],
+          "approvalInputVersion": "1"
+        },
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.PlanService/UpdatePlan",
+            "parent": "projects/alpha",
+            "status": {
+              "code": 13,
+              "message": "failed to get plan check run for plan: failed to parse ghost directive: invalid character 'b' looking for beginning of object key string"
+            },
+            "request": {
+              "plan": {
+                "name": "projects/alpha/plans/102",
+                "specs": [
+                  {
+                    "id": "change",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "instances/columnar/databases/db"
+                      ],
+                      "sheet": "projects/alpha/sheets/0f811971cecf7d15a85f6147e2d6e6717709f85b0cbdcb8a5c30aa6b82942ff8"
+                    }
+                  }
+                ]
+              },
+              "updateMask": "specs"
+            },
+            "resource": "projects/alpha/plans/102",
+            "severity": "INFO"
+          }
+        ]
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun"
+    }
+  ]
+}

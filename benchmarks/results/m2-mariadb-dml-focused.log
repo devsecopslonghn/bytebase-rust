@@ -1,0 +1,21 @@
+   Compiling bytebase-rust v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.86s
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/9ff18f56f47c56c7/out/bytebase_rust-9ff18f56f47c56c7)
+
+running 14 tests
+test auth::rollouts::scheduler::postgres::mysql::tests::additive_ddl_must_be_the_only_statement ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::all_insert_columns_must_be_writable_at_their_release_version ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::archive_segments_include_leading_transaction_directives ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::bulk_rows_form_one_command ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::constraints_do_not_enable_unverified_task_writes ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::entire_sheet_must_be_integer_dml ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::generated_columns_are_read_only_for_data_sheets ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::inserts_advance_positions_without_adding_archive_keys ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::key_lists_are_bounded_and_preserve_archive_keys ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::keyed_updates_validate_every_destination_before_claim ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::mariadb_allows_empty_ddl_backup_but_defers_data_archive ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::release_schema_evolves_only_in_file_order ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::sheet_isolation_and_byte_range ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::validate_each_table_before_a_transfer ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.04s

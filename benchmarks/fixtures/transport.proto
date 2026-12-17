@@ -1,0 +1,9 @@
+syntax = "proto3";
+package migration.probe;
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+// Synthetic compatibility fixtures only; no Bytebase methods are stubbed here.
+service Transport {
+  rpc Echo(google.protobuf.Struct) returns (google.protobuf.Struct);
+  rpc Integer(google.protobuf.Int64Value) returns (google.protobuf.Int64Value);
+}

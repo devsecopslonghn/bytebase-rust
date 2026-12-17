@@ -1,0 +1,878 @@
+[
+  {
+    "name": "anonymous",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "anonymous-rest",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": 16,
+        "message": "access token not found"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "expired",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token expired"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "deactivated",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "principal \"deleted@example.com\" has been deactivated by administrators"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "non-member",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "user \"b@example.com\" is not a member of workspace \"ws-a\""
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "mcp",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "MCP tokens are only accepted at /mcp; use a service account for the API"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "wrong-source",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "user \"a@example.com\" is not a member of workspace \"unknown\""
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "user",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "workspace": "workspaces/ws-a",
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 1,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_WRITE"
+        }
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "service-account",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "workspace": "workspaces/ws-a",
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 1,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_WRITE"
+        }
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "cookie",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "workspace": "workspaces/ws-a",
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 1,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_WRITE"
+        }
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "legacy",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "externalUrl": "https://workspace.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS",
+          "FEATURE_DATABASE_GROUPS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "replicaCount": 1,
+        "defaultProject": "projects/default",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {
+          "instances": [
+            {
+              "instance": "instances/test-sample-instance"
+            },
+            {
+              "instance": "instances/prod-sample-instance"
+            }
+          ]
+        },
+        "mcpSetting": {
+          "capability": "READ_ONLY"
+        },
+        "aiEnabled": true,
+        "aiSqlReviewEnabled": true
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "rest",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "externalUrl": "https://workspace.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS",
+          "FEATURE_DATABASE_GROUPS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "replicaCount": 1,
+        "defaultProject": "projects/default",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {
+          "instances": [
+            {
+              "instance": "instances/test-sample-instance"
+            },
+            {
+              "instance": "instances/prod-sample-instance"
+            }
+          ]
+        },
+        "mcpSetting": {
+          "capability": "READ_ONLY"
+        },
+        "aiEnabled": true,
+        "aiSqlReviewEnabled": true
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "current",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "externalUrl": "https://workspace.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {
+          "instances": [
+            {
+              "instance": "projects/sample/instances/demo",
+              "expireTime": "2099-12-31T17:00:00Z"
+            }
+          ]
+        },
+        "mcpSetting": {
+          "capability": 99
+        },
+        "aiEnabled": true,
+        "aiSqlReviewEnabled": true
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "workspace-isolation",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "workspace": "workspaces/ws-b",
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-b",
+        "userCountInIam": 3,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_WRITE"
+        }
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "original-workspace",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "externalUrl": "https://workspace.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {
+          "instances": [
+            {
+              "instance": "projects/sample/instances/demo",
+              "expireTime": "2099-12-31T17:00:00Z"
+            }
+          ]
+        },
+        "mcpSetting": {
+          "capability": 99
+        },
+        "aiEnabled": true,
+        "aiSqlReviewEnabled": true
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "unreadable-optional",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "externalUrl": "https://workspace.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {
+          "instances": [
+            {
+              "instance": "projects/sample/instances/demo"
+            }
+          ]
+        },
+        "mcpSetting": {}
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "all-users",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "externalUrl": "https://workspace.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {}
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "missing-profile",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to get used features: failed to get workspace general setting: cannot find setting WORKSPACE_PROFILE"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "anonymous",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "anonymous-rest",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": 16,
+        "message": "access token not found"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "expired",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token expired"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "deactivated",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "principal \"deleted@example.com\" has been deactivated by administrators"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "non-member",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "user \"b@example.com\" is not a member of workspace \"ws-a\""
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "mcp",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "MCP tokens are only accepted at /mcp; use a service account for the API"
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "wrong-source",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "user \"a@example.com\" is not a member of workspace \"unknown\""
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "user",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 1,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_WRITE"
+        }
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "service-account",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 1,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_WRITE"
+        }
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "cookie",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 1,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_WRITE"
+        }
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "legacy",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS",
+          "FEATURE_DATABASE_GROUPS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_ONLY"
+        },
+        "aiEnabled": true,
+        "aiSqlReviewEnabled": true
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "rest",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS",
+          "FEATURE_DATABASE_GROUPS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_ONLY"
+        },
+        "aiEnabled": true,
+        "aiSqlReviewEnabled": true
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "current",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": 99
+        },
+        "aiEnabled": true,
+        "aiSqlReviewEnabled": true
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "workspace-isolation",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-b",
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-b",
+        "userCountInIam": 3,
+        "sample": {},
+        "mcpSetting": {
+          "capability": "READ_WRITE"
+        }
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "original-workspace",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {
+          "capability": 99
+        },
+        "aiEnabled": true,
+        "aiSqlReviewEnabled": true
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "unreadable-optional",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 2,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {}
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "all-users",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 200,
+      "body": {
+        "version": "development",
+        "gitCommit": "unknown",
+        "saas": true,
+        "externalUrl": "https://deployment.example",
+        "workspace": "workspaces/ws-a",
+        "unlicensedFeatures": [
+          "FEATURE_ENTERPRISE_SSO",
+          "FEATURE_DISALLOW_SELF_SERVICE_SIGNUP",
+          "FEATURE_TWO_FA",
+          "FEATURE_TOKEN_DURATION_CONTROL",
+          "FEATURE_DASHBOARD_ANNOUNCEMENT",
+          "FEATURE_WATERMARK",
+          "FEATURE_CUSTOM_LOGO",
+          "FEATURE_ENVIRONMENT_TIERS"
+        ],
+        "activatedInstanceCount": 1,
+        "totalInstanceCount": 2,
+        "externalUrlFromFlag": true,
+        "replicaCount": 1,
+        "defaultProject": "projects/default-ws-a",
+        "userCountInIam": 1,
+        "activeVcsUserCount": 1,
+        "sample": {},
+        "mcpSetting": {}
+      },
+      "cookies": []
+    }
+  },
+  {
+    "name": "missing-profile",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to get used features: failed to get workspace general setting: cannot find setting WORKSPACE_PROFILE"
+      },
+      "cookies": []
+    }
+  }
+]

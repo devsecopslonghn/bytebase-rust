@@ -1,0 +1,371 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 17,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "get 1",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1/planCheckRun",
+          "status": "CANCELED",
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 2",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/2/planCheckRun",
+          "status": "RUNNING",
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 3",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/3/planCheckRun",
+          "status": "FAILED",
+          "error": "private-result",
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 4",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/4/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "WARNING",
+              "title": "Synthetic",
+              "content": "Example",
+              "code": 42,
+              "target": "instances/local/databases/demo",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "abc",
+              "sqlReviewReport": {
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                },
+                "endPosition": {
+                  "line": 2,
+                  "column": 4
+                }
+              }
+            },
+            {
+              "status": "SUCCESS",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sqlSummaryReport": {
+                "statementTypes": [
+                  "CREATE_TABLE",
+                  "DROP_TABLE"
+                ],
+                "affectedRows": "9007199254740993"
+              }
+            },
+            {
+              "status": "ERROR",
+              "type": "GHOST_SYNC"
+            },
+            {}
+          ],
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 5",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "WARNING"
+            },
+            {
+              "status": "ERROR"
+            },
+            {
+              "status": "WARNING"
+            },
+            {
+              "status": "SUCCESS"
+            }
+          ],
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "queued in archived project",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/archived/plans/2/planCheckRun",
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST reports",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/4/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "WARNING",
+              "title": "Synthetic",
+              "content": "Example",
+              "code": 42,
+              "target": "instances/local/databases/demo",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "abc",
+              "sqlReviewReport": {
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                },
+                "endPosition": {
+                  "line": 2,
+                  "column": 4
+                }
+              }
+            },
+            {
+              "status": "SUCCESS",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sqlSummaryReport": {
+                "statementTypes": [
+                  "CREATE_TABLE",
+                  "DROP_TABLE"
+                ],
+                "affectedRows": "9007199254740993"
+              }
+            },
+            {
+              "status": "ERROR",
+              "type": "GHOST_SYNC"
+            },
+            {}
+          ],
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST failure",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/3/planCheckRun",
+          "status": "FAILED",
+          "error": "private-result",
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1/planCheckRun",
+          "status": "CANCELED",
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan check run not found for plan 99"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no checks",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan check run not found for plan 6"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "leading zero",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/4/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "WARNING",
+              "title": "Synthetic",
+              "content": "Example",
+              "code": 42,
+              "target": "instances/local/databases/demo",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "abc",
+              "sqlReviewReport": {
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                },
+                "endPosition": {
+                  "line": 2,
+                  "column": 4
+                }
+              }
+            },
+            {
+              "status": "SUCCESS",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sqlSummaryReport": {
+                "statementTypes": [
+                  "CREATE_TABLE",
+                  "DROP_TABLE"
+                ],
+                "affectedRows": "9007199254740993"
+              }
+            },
+            {
+              "status": "ERROR",
+              "type": "GHOST_SYNC"
+            },
+            {}
+          ],
+          "createTime": "2025-02-02T03:04:05.654321Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "invalid id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan ID \"text\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan check run name \"projects/alpha/plans\", expected suffix /planCheckRun"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.PlanService/GetPlanCheckRun\", user does not have permission \"bb.planCheckRuns.get\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CigvYnl0ZWJhc2UudjEuUGxhblNlcnZpY2UvR2V0UGxhbkNoZWNrUnVuEhRiYi5wbGFuQ2hlY2tSdW5zLmdldBoPcHJvamVjdHMvaGlkZGVu",
+              "debug": {
+                "method": "/bytebase.v1.PlanService/GetPlanCheckRun",
+                "requiredPermissions": [
+                  "bb.planCheckRuns.get"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun"
+    }
+  ]
+}

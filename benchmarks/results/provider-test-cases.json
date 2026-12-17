@@ -1,0 +1,105 @@
+{
+  "summary": {
+    "rust_only_checks": 1,
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "label": "anonymous",
+      "status": 401,
+      "rest": false
+    },
+    {
+      "label": "permission",
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "missing",
+      "status": 404,
+      "rest": false
+    },
+    {
+      "label": "external URL",
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "unsupported",
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "validation",
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "missing oauth context",
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "oauth",
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "rest oauth",
+      "status": 200,
+      "rest": true
+    },
+    {
+      "label": "stored configuration",
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "missing oidc context",
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "oidc",
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "directory connection",
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "incomplete directory input",
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "directory mapping",
+      "status": 200,
+      "rest": false
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

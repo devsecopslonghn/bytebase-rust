@@ -1,0 +1,961 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "malformed",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse \"bad\": invalid request \"bad\" with suffix \"/catalog\""
+      },
+      "audit": null
+    },
+    {
+      "name": "shared",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/catalog",
+        "schemas": [
+          {
+            "name": "public",
+            "tables": [
+              {
+                "name": "users",
+                "columns": {
+                  "columns": [
+                    {
+                      "name": "email",
+                      "semanticType": "bb.email",
+                      "classification": "2-3"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "empty",
+                "columns": {}
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "local",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/instances/local/databases/demo/catalog"
+      },
+      "audit": null
+    },
+    {
+      "name": "member",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/catalog",
+        "schemas": [
+          {
+            "name": "public",
+            "tables": [
+              {
+                "name": "users",
+                "columns": {
+                  "columns": [
+                    {
+                      "name": "email",
+                      "semanticType": "bb.email",
+                      "classification": "2-3"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "empty",
+                "columns": {}
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "unassigned",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.DatabaseCatalogService/GetDatabaseCatalog\", user does not have permission \"bb.databaseCatalogs.get\", extra [projects/archived]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjYvYnl0ZWJhc2UudjEuRGF0YWJhc2VDYXRhbG9nU2VydmljZS9HZXREYXRhYmFzZUNhdGFsb2cSF2JiLmRhdGFiYXNlQ2F0YWxvZ3MuZ2V0GhFwcm9qZWN0cy9hcmNoaXZlZA",
+            "debug": {
+              "method": "/bytebase.v1.DatabaseCatalogService/GetDatabaseCatalog",
+              "requiredPermissions": [
+                "bb.databaseCatalogs.get"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "outside",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"foreign\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "missing instance",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"missing\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "missing database",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database \"instances/shared/databases/unknown\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "missing schema",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/empty/catalog"
+      },
+      "audit": null
+    },
+    {
+      "name": "archived owner",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"archived\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "retired read",
+      "status": 200,
+      "body": {
+        "name": "instances/retired/databases/demo/catalog"
+      },
+      "audit": null
+    },
+    {
+      "name": "retired write",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database \"instances/retired/databases/demo/catalog\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/retired/databases/demo/catalog\" not found"
+          },
+          "request": {
+            "catalog": {
+              "name": "instances/retired/databases/demo/catalog"
+            }
+          },
+          "resource": "instances/retired/databases/demo/catalog",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "deleted",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/gone/catalog",
+        "schemas": [
+          {
+            "name": "old"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "unqualified",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"local\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "qualified",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"projects/alpha/instances/shared\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "other project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"projects/archived/instances/local\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "no schema",
+      "status": 400,
+      "body": {
+        "code": "failed_precondition",
+        "message": "database schema metadata not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "database schema metadata not found"
+          },
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/empty/catalog"
+            }
+          },
+          "resource": "instances/shared/databases/empty/catalog",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "deleted write",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database \"instances/shared/databases/gone/catalog\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/shared/databases/gone/catalog\" not found"
+          },
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/gone/catalog"
+            }
+          },
+          "resource": "instances/shared/databases/gone/catalog",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog\", user does not have permission \"bb.databaseCatalogs.update\", extra [projects/archived]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjkvYnl0ZWJhc2UudjEuRGF0YWJhc2VDYXRhbG9nU2VydmljZS9VcGRhdGVEYXRhYmFzZUNhdGFsb2cSGmJiLmRhdGFiYXNlQ2F0YWxvZ3MudXBkYXRlGhFwcm9qZWN0cy9hcmNoaXZlZA",
+            "debug": {
+              "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+              "requiredPermissions": [
+                "bb.databaseCatalogs.update"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "blank",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "schema name must not be empty for database "
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "schema name must not be empty for database "
+          },
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/demo/catalog",
+              "schemas": [
+                {}
+              ]
+            }
+          },
+          "resource": "instances/shared/databases/demo/catalog",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad semantic",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid semantic type for column \"value\": semantic type id \"oops\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid semantic type for column \"value\": semantic type id \"oops\" not found"
+          },
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/demo/catalog",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "users",
+                      "columns": {
+                        "columns": [
+                          {
+                            "name": "value",
+                            "semanticType": "oops"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "instances/shared/databases/demo/catalog",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad nested",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid object schema for column \"value\": invalid semantic type for object property \"names\": invalid semantic type for array element: semantic type id \"oops\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid object schema for column \"value\": invalid semantic type for object property \"names\": invalid semantic type for array element: semantic type id \"oops\" not found"
+          },
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/demo/catalog",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "users",
+                      "columns": {
+                        "columns": [
+                          {
+                            "name": "value",
+                            "objectSchema": {
+                              "type": "OBJECT",
+                              "structKind": {
+                                "properties": {
+                                  "names": {
+                                    "type": "ARRAY",
+                                    "arrayKind": {
+                                      "kind": {
+                                        "type": "STRING",
+                                        "semanticType": "oops"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "instances/shared/databases/demo/catalog",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "nested",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/catalog",
+        "schemas": [
+          {
+            "name": "public",
+            "tables": [
+              {
+                "name": "users",
+                "columns": {
+                  "columns": [
+                    {
+                      "name": "value",
+                      "classification": "2-3",
+                      "objectSchema": {
+                        "type": "OBJECT",
+                        "structKind": {
+                          "properties": {
+                            "names": {
+                              "type": "ARRAY",
+                              "arrayKind": {
+                                "kind": {
+                                  "type": "STRING",
+                                  "semanticType": "bb.email"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/demo/catalog",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "users",
+                      "columns": {
+                        "columns": [
+                          {
+                            "name": "value",
+                            "classification": "2-3",
+                            "objectSchema": {
+                              "type": "OBJECT",
+                              "structKind": {
+                                "properties": {
+                                  "names": {
+                                    "type": "ARRAY",
+                                    "arrayKind": {
+                                      "kind": {
+                                        "type": "STRING",
+                                        "semanticType": "bb.email"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "instances/shared/databases/demo/catalog",
+          "response": {
+            "name": "instances/shared/databases/demo/catalog",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "users",
+                    "columns": {
+                      "columns": [
+                        {
+                          "name": "value",
+                          "classification": "2-3",
+                          "objectSchema": {
+                            "type": "OBJECT",
+                            "structKind": {
+                              "properties": {
+                                "names": {
+                                  "type": "ARRAY",
+                                  "arrayKind": {
+                                    "kind": {
+                                      "type": "STRING",
+                                      "semanticType": "bb.email"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "read nested",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/catalog",
+        "schemas": [
+          {
+            "name": "public",
+            "tables": [
+              {
+                "name": "users",
+                "columns": {
+                  "columns": [
+                    {
+                      "name": "value",
+                      "classification": "2-3",
+                      "objectSchema": {
+                        "type": "OBJECT",
+                        "structKind": {
+                          "properties": {
+                            "names": {
+                              "type": "ARRAY",
+                              "arrayKind": {
+                                "kind": {
+                                  "type": "STRING",
+                                  "semanticType": "bb.email"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "custom",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/catalog",
+        "schemas": [
+          {
+            "name": "public",
+            "tables": [
+              {
+                "name": "users",
+                "columns": {
+                  "columns": [
+                    {
+                      "name": "value",
+                      "semanticType": "local-data"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/demo/catalog",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "users",
+                      "columns": {
+                        "columns": [
+                          {
+                            "name": "value",
+                            "semanticType": "local-data"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "instances/shared/databases/demo/catalog",
+          "response": {
+            "name": "instances/shared/databases/demo/catalog",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "users",
+                    "columns": {
+                      "columns": [
+                        {
+                          "name": "value",
+                          "semanticType": "local-data"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "object table",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/instances/local/databases/demo/catalog",
+        "schemas": [
+          {
+            "tables": [
+              {
+                "name": "events",
+                "objectSchema": {
+                  "type": "OBJECT",
+                  "structKind": {
+                    "properties": {
+                      "names": {
+                        "type": "ARRAY",
+                        "arrayKind": {
+                          "kind": {
+                            "type": "STRING",
+                            "semanticType": "bb.default"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "request": {
+            "catalog": {
+              "name": "projects/alpha/instances/local/databases/demo/catalog",
+              "schemas": [
+                {
+                  "tables": [
+                    {
+                      "name": "events",
+                      "objectSchema": {
+                        "type": "OBJECT",
+                        "structKind": {
+                          "properties": {
+                            "names": {
+                              "type": "ARRAY",
+                              "arrayKind": {
+                                "kind": {
+                                  "type": "STRING",
+                                  "semanticType": "bb.default"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/demo/catalog",
+          "response": {
+            "name": "projects/alpha/instances/local/databases/demo/catalog",
+            "schemas": [
+              {
+                "tables": [
+                  {
+                    "name": "events",
+                    "objectSchema": {
+                      "type": "OBJECT",
+                      "structKind": {
+                        "properties": {
+                          "names": {
+                            "type": "ARRAY",
+                            "arrayKind": {
+                              "kind": {
+                                "type": "STRING",
+                                "semanticType": "bb.default"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "read object",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/instances/local/databases/demo/catalog",
+        "schemas": [
+          {
+            "tables": [
+              {
+                "name": "events",
+                "objectSchema": {
+                  "type": "OBJECT",
+                  "structKind": {
+                    "properties": {
+                      "names": {
+                        "type": "ARRAY",
+                        "arrayKind": {
+                          "kind": {
+                            "type": "STRING",
+                            "semanticType": "bb.default"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "rollback",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "ERROR: catalog fixture failure (SQLSTATE P0001)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "ERROR: catalog fixture failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/demo/catalog"
+            }
+          },
+          "resource": "instances/shared/databases/demo/catalog",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "read after rollback",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/catalog",
+        "schemas": [
+          {
+            "name": "public",
+            "tables": [
+              {
+                "name": "users",
+                "columns": {
+                  "columns": [
+                    {
+                      "name": "value",
+                      "semanticType": "local-data"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/catalog"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog",
+          "parent": "projects/alpha",
+          "request": {
+            "catalog": {
+              "name": "instances/shared/databases/demo/catalog"
+            }
+          },
+          "resource": "instances/shared/databases/demo/catalog",
+          "response": {
+            "name": "instances/shared/databases/demo/catalog"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "cleared",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/catalog"
+      },
+      "audit": null
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateDatabaseCatalog",
+      "name": "instances/shared/databases/demo/catalog"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetDatabaseCatalog",
+      "name": "instances/shared/databases/demo/catalog"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateDatabaseCatalog",
+      "name": "instances/shared/databases/demo/catalog"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetDatabaseCatalog",
+      "name": "instances/shared/databases/demo/catalog"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateDatabaseCatalog",
+      "name": "instances/shared/databases/demo/catalog"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetDatabaseCatalog",
+      "name": "instances/shared/databases/demo/catalog"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateDatabaseCatalog",
+      "name": "instances/shared/databases/demo/catalog"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetDatabaseCatalog",
+      "name": "instances/shared/databases/demo/catalog"
+    }
+  ]
+}

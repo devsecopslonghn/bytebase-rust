@@ -1,0 +1,770 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 40,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "get",
+      "status": 200,
+      "body": {
+        "plan": "FREE"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "member",
+      "status": 200,
+      "body": {
+        "plan": "FREE"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "unauthenticated export",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "member export",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SubscriptionService/ExportVCSProviderUsers\", user does not have permission \"bb.subscription.manage\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjcvYnl0ZWJhc2UudjEuU3Vic2NyaXB0aW9uU2VydmljZS9FeHBvcnRWQ1NQcm92aWRlclVzZXJzEhZiYi5zdWJzY3JpcHRpb24ubWFuYWdl",
+            "debug": {
+              "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+              "requiredPermissions": [
+                "bb.subscription.manage"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "empty",
+      "status": 200,
+      "body": {
+        "content": "dmNzX3R5cGUsdXNlcl9pZCx1c2VyX25hbWUsZGlzcGxheV9uYW1lLGxhc3Rfc2Vlbl9hdAo="
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "csv",
+      "status": 200,
+      "body": {
+        "content": "dmNzX3R5cGUsdXNlcl9pZCx1c2VyX25hbWUsZGlzcGxheV9uYW1lLGxhc3Rfc2Vlbl9hdApBWlVSRV9ERVZPUFMsZGV2LCInDWNhcnJpYWdlIizEkOG7mWksMjA5OS0wMS0wNFQwMDowMDowMFoKQklUQlVDS0VULCcJZGVtbywiYSIiYiIsIicKbGluZSIsMjA5OS0wMS0wM1QwMDowMDowMFoKR0lUSFVCLCc9Zml4dHVyZSwnK3Rlc3QsImEsIGIiLDIwOTktMDEtMDJUMDA6MDA6MDBaCkdJVExBQiwnQGlkLCctaXRlbSwiIHR3byIsMjA5OS0wMS0wMVQwMDowMDowMFoK"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "unknown provider",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to list active VCS provider users: unknown VCS type \"UNKNOWN\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "failed to list active VCS provider users: unknown VCS type \"UNKNOWN\""
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SubscriptionService/UploadLicense\", user does not have permission \"bb.subscription.manage\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "Ci4vYnl0ZWJhc2UudjEuU3Vic2NyaXB0aW9uU2VydmljZS9VcGxvYWRMaWNlbnNlEhZiYi5zdWJzY3JpcHRpb24ubWFuYWdl",
+            "debug": {
+              "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+              "requiredPermissions": [
+                "bb.subscription.manage"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "token is malformed: token contains an invalid number of segments"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "token is malformed: token contains an invalid number of segments"
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "plan": "FREE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {
+            "plan": "FREE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "cleared",
+      "status": 200,
+      "body": {
+        "plan": "FREE"
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "get",
+      "status": 200,
+      "body": {
+        "plan": "TEAM",
+        "seats": 7,
+        "instances": 10,
+        "activeInstances": 3,
+        "expiresTime": "2026-12-12T19:19:42Z",
+        "orgName": "Synthetic fixture",
+        "ha": true,
+        "etag": "1704153600123"
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "member",
+      "status": 200,
+      "body": {
+        "plan": "TEAM",
+        "seats": 7,
+        "instances": 10,
+        "activeInstances": 3,
+        "expiresTime": "2026-12-12T19:19:42Z",
+        "orgName": "Synthetic fixture",
+        "ha": true,
+        "etag": "1704153600123"
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "unauthenticated export",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "member export",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SubscriptionService/ExportVCSProviderUsers\", user does not have permission \"bb.subscription.manage\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjcvYnl0ZWJhc2UudjEuU3Vic2NyaXB0aW9uU2VydmljZS9FeHBvcnRWQ1NQcm92aWRlclVzZXJzEhZiYi5zdWJzY3JpcHRpb24ubWFuYWdl",
+            "debug": {
+              "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+              "requiredPermissions": [
+                "bb.subscription.manage"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "empty",
+      "status": 200,
+      "body": {
+        "content": "dmNzX3R5cGUsdXNlcl9pZCx1c2VyX25hbWUsZGlzcGxheV9uYW1lLGxhc3Rfc2Vlbl9hdAo="
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "csv",
+      "status": 200,
+      "body": {
+        "content": "dmNzX3R5cGUsdXNlcl9pZCx1c2VyX25hbWUsZGlzcGxheV9uYW1lLGxhc3Rfc2Vlbl9hdApBWlVSRV9ERVZPUFMsZGV2LCInDWNhcnJpYWdlIizEkOG7mWksMjA5OS0wMS0wNFQwMDowMDowMFoKQklUQlVDS0VULCcJZGVtbywiYSIiYiIsIicKbGluZSIsMjA5OS0wMS0wM1QwMDowMDowMFoKR0lUSFVCLCc9Zml4dHVyZSwnK3Rlc3QsImEsIGIiLDIwOTktMDEtMDJUMDA6MDA6MDBaCkdJVExBQiwnQGlkLCctaXRlbSwiIHR3byIsMjA5OS0wMS0wMVQwMDowMDowMFoK"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "unknown provider",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to list active VCS provider users: unknown VCS type \"UNKNOWN\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "failed to list active VCS provider users: unknown VCS type \"UNKNOWN\""
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SubscriptionService/UploadLicense\", user does not have permission \"bb.subscription.manage\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "Ci4vYnl0ZWJhc2UudjEuU3Vic2NyaXB0aW9uU2VydmljZS9VcGxvYWRMaWNlbnNlEhZiYi5zdWJzY3JpcHRpb24ubWFuYWdl",
+            "debug": {
+              "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+              "requiredPermissions": [
+                "bb.subscription.manage"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "token is malformed: token contains an invalid number of segments"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "token is malformed: token contains an invalid number of segments"
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "plan": "FREE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {
+            "plan": "FREE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "cleared",
+      "status": 200,
+      "body": {
+        "plan": "FREE"
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "restore",
+      "status": 200,
+      "body": {
+        "plan": "TEAM",
+        "seats": 7,
+        "instances": 10,
+        "activeInstances": 3,
+        "expiresTime": "2026-12-12T19:19:42Z",
+        "orgName": "Synthetic fixture",
+        "ha": true
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {
+            "plan": "TEAM",
+            "seats": 7,
+            "instances": 10,
+            "activeInstances": 3,
+            "expiresTime": "2026-12-12T19:19:42Z",
+            "orgName": "Synthetic fixture",
+            "ha": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "restored",
+      "status": 200,
+      "body": {
+        "plan": "TEAM",
+        "seats": 7,
+        "instances": 10,
+        "activeInstances": 3,
+        "expiresTime": "2026-12-12T19:19:42Z",
+        "orgName": "Synthetic fixture",
+        "ha": true,
+        "etag": "1704153600123"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "get",
+      "status": 200,
+      "body": {
+        "plan": "ENTERPRISE",
+        "seats": 7,
+        "instances": 10,
+        "activeInstances": 3,
+        "expiresTime": "2026-12-12T19:19:42Z",
+        "orgName": "Synthetic fixture",
+        "ha": true,
+        "etag": "1704153600123"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "member",
+      "status": 200,
+      "body": {
+        "plan": "ENTERPRISE",
+        "seats": 7,
+        "instances": 10,
+        "activeInstances": 3,
+        "expiresTime": "2026-12-12T19:19:42Z",
+        "orgName": "Synthetic fixture",
+        "ha": true,
+        "etag": "1704153600123"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "unauthenticated export",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "member export",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SubscriptionService/ExportVCSProviderUsers\", user does not have permission \"bb.subscription.manage\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjcvYnl0ZWJhc2UudjEuU3Vic2NyaXB0aW9uU2VydmljZS9FeHBvcnRWQ1NQcm92aWRlclVzZXJzEhZiYi5zdWJzY3JpcHRpb24ubWFuYWdl",
+            "debug": {
+              "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+              "requiredPermissions": [
+                "bb.subscription.manage"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "empty",
+      "status": 200,
+      "body": {
+        "content": "dmNzX3R5cGUsdXNlcl9pZCx1c2VyX25hbWUsZGlzcGxheV9uYW1lLGxhc3Rfc2Vlbl9hdAo="
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "csv",
+      "status": 200,
+      "body": {
+        "content": "dmNzX3R5cGUsdXNlcl9pZCx1c2VyX25hbWUsZGlzcGxheV9uYW1lLGxhc3Rfc2Vlbl9hdApBWlVSRV9ERVZPUFMsZGV2LCInDWNhcnJpYWdlIizEkOG7mWksMjA5OS0wMS0wNFQwMDowMDowMFoKQklUQlVDS0VULCcJZGVtbywiYSIiYiIsIicKbGluZSIsMjA5OS0wMS0wM1QwMDowMDowMFoKR0lUSFVCLCc9Zml4dHVyZSwnK3Rlc3QsImEsIGIiLDIwOTktMDEtMDJUMDA6MDA6MDBaCkdJVExBQiwnQGlkLCctaXRlbSwiIHR3byIsMjA5OS0wMS0wMVQwMDowMDowMFoK"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "unknown provider",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to list active VCS provider users: unknown VCS type \"UNKNOWN\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/ExportVCSProviderUsers",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "failed to list active VCS provider users: unknown VCS type \"UNKNOWN\""
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SubscriptionService/UploadLicense\", user does not have permission \"bb.subscription.manage\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "Ci4vYnl0ZWJhc2UudjEuU3Vic2NyaXB0aW9uU2VydmljZS9VcGxvYWRMaWNlbnNlEhZiYi5zdWJzY3JpcHRpb24ubWFuYWdl",
+            "debug": {
+              "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+              "requiredPermissions": [
+                "bb.subscription.manage"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "token is malformed: token contains an invalid number of segments"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "token is malformed: token contains an invalid number of segments"
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "plan": "FREE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {
+            "plan": "FREE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "cleared",
+      "status": 200,
+      "body": {
+        "plan": "FREE"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "restore",
+      "status": 200,
+      "body": {
+        "plan": "ENTERPRISE",
+        "seats": 7,
+        "instances": 10,
+        "activeInstances": 3,
+        "expiresTime": "2026-12-12T19:19:42Z",
+        "orgName": "Synthetic fixture",
+        "ha": true
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SubscriptionService/UploadLicense",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {
+            "plan": "ENTERPRISE",
+            "seats": 7,
+            "instances": 10,
+            "activeInstances": 3,
+            "expiresTime": "2026-12-12T19:19:42Z",
+            "orgName": "Synthetic fixture",
+            "ha": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "restored",
+      "status": 200,
+      "body": {
+        "plan": "ENTERPRISE",
+        "seats": 7,
+        "instances": 10,
+        "activeInstances": 3,
+        "expiresTime": "2026-12-12T19:19:42Z",
+        "orgName": "Synthetic fixture",
+        "ha": true,
+        "etag": "1704153600123"
+      },
+      "audit": null
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UploadLicense"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetSubscription"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ExportVCSProviderUsers"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UploadLicense"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetSubscription"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ExportVCSProviderUsers"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UploadLicense"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetSubscription"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ExportVCSProviderUsers"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UploadLicense"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetSubscription"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ExportVCSProviderUsers"
+    }
+  ]
+}

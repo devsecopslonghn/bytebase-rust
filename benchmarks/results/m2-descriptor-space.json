@@ -1,0 +1,55 @@
+{
+  "base": "18f35ae29fcadf2cad78480b69288f35b14f6d61",
+  "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+  "generator_checks": [
+    "sha256 af75b68cf51e00b292999b533c3a3934e050074b5f019f5b781b955f312e68f4",
+    "sha256 7b783ce7eb08ff5a121139c056cc89f25059daf99e416ecc63bc7e5beb231dfd",
+    "cold 0.678 06aa348aea08b13c36ff62e90b1b81b257686e48f2e2c0af385703138a1b99f1",
+    "warm 0.005 06aa348aea08b13c36ff62e90b1b81b257686e48f2e2c0af385703138a1b99f1",
+    "corruption rejected",
+    "",
+    "first 19.644",
+    "sha256 af75b68cf51e00b292999b533c3a3934e050074b5f019f5b781b955f312e68f4",
+    "sha256 7b783ce7eb08ff5a121139c056cc89f25059daf99e416ecc63bc7e5beb231dfd",
+    "cold 0.142 06aa348aea08b13c36ff62e90b1b81b257686e48f2e2c0af385703138a1b99f1",
+    "warm 0.005 06aa348aea08b13c36ff62e90b1b81b257686e48f2e2c0af385703138a1b99f1",
+    "corruption rejected",
+    "",
+    "second 0.659",
+    "first new executables 3 bytes 48509717",
+    "second new executables 0 bytes 0"
+  ],
+  "binaries": {
+    "bytebase-rust": "779066dfebb55a4bbe4a212224aaae7b211d687bf4bf64575f11e4337e813f25",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "verifier_times": [
+    "2026-12-16T12:56:13+07:00 start logout",
+    "2026-12-16T12:56:21+07:00 pass logout",
+    "2026-12-16T12:56:21+07:00 start auth_info",
+    "2026-12-16T12:56:38+07:00 pass auth_info"
+  ],
+  "local_xfs": "verified 2246 shared 30539833344 free_delta 30531112960",
+  "logout": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "oracle": "full Go app",
+    "connect_web_calls": 8,
+    "audit_and_session_effects": true,
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "auth_info": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 80,
+    "matched": 79,
+    "known_differences": [
+      "abrupt-close"
+    ],
+    "oracle": "full Go app --ha",
+    "rust": "release HTTP server",
+    "web_calls": 16,
+    "status": "reviewed differences",
+    "services_cleaned": true
+  }
+}

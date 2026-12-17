@@ -1,0 +1,147 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 19,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "saas": false,
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "label": "denied",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "label": "long",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "bad name",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "missing",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "label": "deleted",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "label": "same",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "invalid",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "reserved",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "label": "duplicate",
+      "rest": false,
+      "status": 409
+    },
+    {
+      "saas": false,
+      "label": "deleted duplicate",
+      "rest": false,
+      "status": 409
+    },
+    {
+      "saas": false,
+      "label": "late rollback",
+      "rest": false,
+      "status": 500
+    },
+    {
+      "saas": false,
+      "label": "references",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "label": "REST rename back",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "label": "denied",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "label": "long",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "label": "SaaS",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "label": "REST SaaS",
+      "rest": true,
+      "status": 501
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

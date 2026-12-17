@@ -1,0 +1,1113 @@
+{
+  "summary": {
+    "web_calls": 48,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 116,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "label": "unauthenticated",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "label": "bad parent",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "workspace mismatch",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "label": "missing project",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "workspace read",
+      "saas": false,
+      "method": "List",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "invalid filter",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "bad token",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing id",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing body",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "invalid id",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "title length",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "slash",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing config",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "archived project",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "wildcard project",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "unspecified provider",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "unknown provider",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing issuer",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "plain issuer",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "private issuer",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "plain keys",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing audiences",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "empty audience",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing subject",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "wildcard subject",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing owner",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "project create",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "duplicate",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 409
+    },
+    {
+      "label": "workspace create",
+      "saas": false,
+      "method": "Create",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "second project account",
+      "saas": false,
+      "method": "Create",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "project member",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "page one",
+      "saas": false,
+      "method": "List",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "page two",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "empty result",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "match",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "wrong resource",
+      "saas": false,
+      "method": "Get",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "invalid address",
+      "saas": false,
+      "method": "Get",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "invalid domain",
+      "saas": false,
+      "method": "Get",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "unknown",
+      "saas": false,
+      "method": "Get",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "get",
+      "saas": false,
+      "method": "Get",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "mask required",
+      "saas": false,
+      "method": "Update",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "body required",
+      "saas": false,
+      "method": "Update",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "ignored mask",
+      "saas": false,
+      "method": "Update",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "rename",
+      "saas": false,
+      "method": "Update",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "missing replacement",
+      "saas": false,
+      "method": "Update",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "invalid replacement",
+      "saas": false,
+      "method": "Update",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "replace",
+      "saas": false,
+      "method": "Update",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "active",
+      "saas": false,
+      "method": "Undelete",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "member denied",
+      "saas": false,
+      "method": "Delete",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "label": "delete",
+      "saas": false,
+      "method": "Delete",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "deleted visible",
+      "saas": false,
+      "method": "Get",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "deleted hidden",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "filter deleted",
+      "saas": false,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "deleted duplicate",
+      "saas": false,
+      "method": "Create",
+      "rest": false,
+      "status": 409
+    },
+    {
+      "label": "deleted update",
+      "saas": false,
+      "method": "Update",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "deleted twice",
+      "saas": false,
+      "method": "Delete",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "restore",
+      "saas": false,
+      "method": "Undelete",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "restored",
+      "saas": false,
+      "method": "Get",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "unauthenticated",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "label": "bad parent",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "workspace mismatch",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "label": "missing project",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "workspace read",
+      "saas": true,
+      "method": "List",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "invalid filter",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "bad token",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing id",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing body",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "invalid id",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "title length",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "slash",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing config",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "archived project",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "wildcard project",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "unspecified provider",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "unknown provider",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing issuer",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "plain issuer",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "private issuer",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "plain keys",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing audiences",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "empty audience",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing subject",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "wildcard subject",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "missing owner",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "project create",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "duplicate",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 409
+    },
+    {
+      "label": "workspace create",
+      "saas": true,
+      "method": "Create",
+      "rest": true,
+      "status": 400
+    },
+    {
+      "label": "second project account",
+      "saas": true,
+      "method": "Create",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "project member",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "page one",
+      "saas": true,
+      "method": "List",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "page two",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "empty result",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "match",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "wrong resource",
+      "saas": true,
+      "method": "Get",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "invalid address",
+      "saas": true,
+      "method": "Get",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "invalid domain",
+      "saas": true,
+      "method": "Get",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "unknown",
+      "saas": true,
+      "method": "Get",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "get",
+      "saas": true,
+      "method": "Get",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "mask required",
+      "saas": true,
+      "method": "Update",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "body required",
+      "saas": true,
+      "method": "Update",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "ignored mask",
+      "saas": true,
+      "method": "Update",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "rename",
+      "saas": true,
+      "method": "Update",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "missing replacement",
+      "saas": true,
+      "method": "Update",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "invalid replacement",
+      "saas": true,
+      "method": "Update",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "replace",
+      "saas": true,
+      "method": "Update",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "active",
+      "saas": true,
+      "method": "Undelete",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "label": "member denied",
+      "saas": true,
+      "method": "Delete",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "label": "delete",
+      "saas": true,
+      "method": "Delete",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "deleted visible",
+      "saas": true,
+      "method": "Get",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "deleted hidden",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "filter deleted",
+      "saas": true,
+      "method": "List",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "label": "deleted duplicate",
+      "saas": true,
+      "method": "Create",
+      "rest": false,
+      "status": 409
+    },
+    {
+      "label": "deleted update",
+      "saas": true,
+      "method": "Update",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "deleted twice",
+      "saas": true,
+      "method": "Delete",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "label": "restore",
+      "saas": true,
+      "method": "Undelete",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "label": "restored",
+      "saas": true,
+      "method": "Get",
+      "rest": false,
+      "status": 200
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "method": "create"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "method": "get"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "method": "update"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "method": "delete"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "method": "list"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "method": "undelete"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "method": "create"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "method": "get"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "method": "update"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "method": "delete"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "method": "list"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "method": "undelete"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "method": "create"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "method": "get"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "method": "update"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "method": "delete"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "method": "list"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "method": "undelete"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "method": "create"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "method": "get"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "method": "update"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "method": "delete"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "method": "list"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "method": "undelete"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "method": "create"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "method": "get"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "method": "update"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "method": "delete"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "method": "list"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "method": "undelete"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "method": "create"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "method": "get"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "method": "update"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "method": "delete"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "method": "list"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "method": "undelete"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "method": "create"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "method": "get"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "method": "update"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "method": "delete"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "method": "list"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "method": "undelete"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "method": "create"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "method": "get"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "method": "update"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "method": "delete"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "method": "list"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "method": "undelete"
+    }
+  ]
+}

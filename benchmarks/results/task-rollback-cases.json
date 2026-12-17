@@ -1,0 +1,988 @@
+{
+  "summary": {
+    "rust_guards": 3,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 85,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/PreviewTaskRunRollback\", user does not have permission \"bb.taskRuns.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjIvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvUHJldmlld1Rhc2tSdW5Sb2xsYmFjaxIQYmIudGFza1J1bnMubGlzdBoPcHJvamVjdHMvaGlkZGVu",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/PreviewTaskRunRollback",
+                "requiredPermissions": [
+                  "bb.taskRuns.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get task run uid: invalid task run ID \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan 91 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing run",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 301 not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "failed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task run 1 is not done"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no backup",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task run 2 has no rollback"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no log",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task run 2 has no backup detail in logs"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing task",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task 99 not found in plan 5"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no sheet",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task 1 has no sheet"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing sheet",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "sheet not found for task 1"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty backup",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing source",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item source table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "BIGQUERY backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine BIGQUERY is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "CASSANDRA backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine CASSANDRA is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "CLICKHOUSE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine CLICKHOUSE is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "COCKROACHDB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine COCKROACHDB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "COSMOSDB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine COSMOSDB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DATABRICKS backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine DATABRICKS is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DORIS backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine DORIS is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DYNAMODB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine DYNAMODB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "ELASTICSEARCH backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine ELASTICSEARCH is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "HIVE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine HIVE is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MONGODB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine MONGODB is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "OCEANBASE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine OCEANBASE is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REDIS backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": 13,
+          "message": "failed to generate restore sql: engine REDIS is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REDSHIFT backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine REDSHIFT is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "SNOWFLAKE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine SNOWFLAKE is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "SPANNER backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine SPANNER is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "STARROCKS backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine STARROCKS is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "TRINO backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: engine TRINO is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "MSSQL backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item source table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "ORACLE backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item source table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "TIDB backup capability",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item source table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing target",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item target table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "out of range",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no original SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing schema",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: schema metadata not found for absent"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing table",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: table metadata not found for public.absent"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "different table in log",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: could not find statement at position (line 1:0 - 2:0)"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "restore delete",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM public.users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copied\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "restore update",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=0 WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "changed unique key",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for table"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "cannot update identity",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: cannot restore an UPDATE of \"id\", a GENERATED ALWAYS identity column"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "restore identity",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") OVERRIDING SYSTEM VALUE SELECT \"id\", \"balance\" FROM \"backup\".\"copied\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "quoted backup names and item order",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM public.users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copied\";\n/*\nOriginal SQL:\nDELETE FROM public.users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copy\"\"two\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "restore several changes",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE \"public\".\"users\" SET \"Display;Name\"='H\u00e0 N\u1ed9i; O''Brien',balance=-2.50 WHERE id=1;\nUPDATE public.users SET balance=3 WHERE id=1 AND balance=-2.50;\nDELETE FROM public.users WHERE id=2\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\", \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "select middle command",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=3 WHERE id=1 AND balance=-2.50\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "unicode end column",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE \"public\".\"users\" SET \"Display;Name\"='H\u00e0 N\u1ed9i; O''Brien',balance=-2.50 WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\", \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "partial first command",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no original SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "predicate fields are not assignments",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=0 WHERE id IN (1,2) AND balance>=0 AND id IS NOT NULL\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "nullable delete condition",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM public.users WHERE id NOT IN (2,3) AND balance IS NULL\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "grouped conditions retain original SQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=id + 11 WHERE (id BETWEEN 1 AND 3 OR balance IS NOT DISTINCT FROM NULL) AND id NOT IN (7,8)\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "negated grouping retains original SQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=11 WHERE NOT (id BETWEEN 2 AND 4 OR NOT balance IS NOT NULL)\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "nullable assignment DEFAULT",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=DEFAULT WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "nullable assignment COALESCE(balance, 42)",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=COALESCE(balance, 42) WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "nullable assignment NULLIF(balance, 0)",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=NULLIF(balance, 0) WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "assignment commas preserve rollback fields",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET \"Display;Name\"=COALESCE(\"Display;Name\",'a,b;'),balance=NULLIF(balance,0) WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\", \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "concatenation and escaped pattern",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET \"Display;Name\"=\"Display;Name\" || ';a,b' WHERE \"Display;Name\" NOT ILIKE 'X!_%' ESCAPE '!' AND balance>0\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "only matching table contributes fields",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.other SET id=3 WHERE id=2;\nUPDATE public.users SET balance=3 WHERE id=1 AND balance=-2.50\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "second update changes key",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for table"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "comment delimiters",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET \"Display;Name\"='/ * / * /' WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "truncate at character boundary",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET \"Display;Name\"='\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111...\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "view shadows public",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: could not find statement at position (line 1:0 - 5:0)"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "catalog path fallback",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=1 WHERE id=2\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "configured path misses relation",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: could not find statement at position (line 1:0 - 5:0)"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "explicit schema overrides path",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=1 WHERE id=2\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "alternate unique constraint",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=0,id=3 WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"other_key\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\", \"id\" = EXCLUDED.\"id\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "unique index inference",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=0,id=3 WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT (\"untouched\") DO UPDATE SET \"balance\" = EXCLUDED.\"balance\", \"id\" = EXCLUDED.\"id\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "skip partial index",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for table"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/PreviewTaskRunRollback\", user does not have permission \"bb.taskRuns.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjIvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvUHJldmlld1Rhc2tSdW5Sb2xsYmFjaxIQYmIudGFza1J1bnMubGlzdBoPcHJvamVjdHMvaGlkZGVu",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/PreviewTaskRunRollback",
+                "requiredPermissions": [
+                  "bb.taskRuns.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql delete",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM demo.users WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied`;"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql repeated backups",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM demo.users WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied`;\n/*\nOriginal SQL:\nDELETE FROM demo.users WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied`;"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql unrelated table",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no DML statement found in extracted SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql case mismatch",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no DML statement found in extracted SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql case folded",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM demo.USERS WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied`;"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql changed primary",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for demo.users"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql no key",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for demo.users"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql nullable unique",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for demo.users"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql unique",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=1 WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql range id BETWEEN -2 AND 4",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=1 WHERE id BETWEEN -2 AND 4;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql range id >= 2 AND id <= 5",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=1 WHERE id >= 2 AND id <= 5;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql default update",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=DEFAULT WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql grouped updates",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE `demo`.`users` SET `balance`=1 WHERE id=1;UPDATE users SET memo='paid, ok',balance=2.50 WHERE id=2;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `memo` = VALUES(`memo`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql start column",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET memo='paid, ok',balance=2.50 WHERE id=2;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `memo` = VALUES(`memo`), `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "engine": "mysql",
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "engine": "mysql",
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "engine": "mysql",
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "engine": "mysql",
+      "method": "PreviewTaskRunRollback"
+    }
+  ]
+}

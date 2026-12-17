@@ -1,0 +1,5722 @@
+[
+  {
+    "name": "no-license-password",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "password": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-code",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-idp",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "idp": true,
+      "password": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-other-domain",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@other.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-subdomain",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@sub.example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-second",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "second": true,
+      "password": true
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-saas",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "password": true
+    },
+    "go": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "rust": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-saas-code",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-sa",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "a@service.bytebase.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-deleted",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "deleted": true,
+      "second": true
+    },
+    "go": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "rust": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-license-without-otp",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "idp": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-password",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "password": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-code",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-idp",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "idp": true,
+      "password": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-other-domain",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@other.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-subdomain",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@sub.example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-second",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "second": true,
+      "password": true
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-saas",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "password": true
+    },
+    "go": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "rust": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-saas-code",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-sa",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "a@service.bytebase.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-deleted",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "deleted": true,
+      "second": true
+    },
+    "go": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "rust": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-FREE-without-otp",
+    "settings": {
+      "plan": "plan-FREE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "idp": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-password",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "password": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-code",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-idp",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "idp": true,
+      "password": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-other-domain",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@other.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-subdomain",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@sub.example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-second",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "second": true,
+      "password": true
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-saas",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "password": true
+    },
+    "go": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "rust": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-saas-code",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-sa",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "a@service.bytebase.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-deleted",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "deleted": true,
+      "second": true
+    },
+    "go": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "rust": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-TEAM-without-otp",
+    "settings": {
+      "plan": "plan-TEAM",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "idp": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-password",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "password": true
+    },
+    "go": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "rust": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-code",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.500s"
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTYsImlhdCI6MTc5NzA1NDY5NiwibG9naW5fbWV0aG9kIjoiZW1haWxfY29kZSJ9.m68l40P-s_fY0KKLxJSSQONm2mD-Yt58pu5_ZTbpc4o"
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "passwordRotation": "10.500s",
+          "requireLetter": true,
+          "requireNumber": true,
+          "requireResetPasswordForFirstLogin": true,
+          "requireSpecialCharacter": true,
+          "requireUppercaseLetter": true
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTYsImlhdCI6MTc5NzA1NDY5NiwiaXNzIjoiYnl0ZWJhc2UiLCJsb2dpbl9tZXRob2QiOiJlbWFpbF9jb2RlIiwic3ViIjoiYUBleGFtcGxlLmNvbSJ9.xjkVGhaiLbtma8U_BBpiNGpLTt9-shP6Erkb1gH4dwo"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-idp",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "idp": true,
+      "password": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.500s"
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTYsImlhdCI6MTc5NzA1NDY5NiwibG9naW5fbWV0aG9kIjoiaWRwIn0.RwhNzAWqDWSt5xC9E0SNXDctpV_CXn9-kioKA4ufrvQ"
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "passwordRotation": "10.500s",
+          "requireLetter": true,
+          "requireNumber": true,
+          "requireResetPasswordForFirstLogin": true,
+          "requireSpecialCharacter": true,
+          "requireUppercaseLetter": true
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTYsImlhdCI6MTc5NzA1NDY5NiwiaXNzIjoiYnl0ZWJhc2UiLCJsb2dpbl9tZXRob2QiOiJpZHAiLCJzdWIiOiJhQGV4YW1wbGUuY29tIn0.U66Kuy-P6fpudk-EF94lYx11UkadOb96J-fqnOMhhoY"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-other-domain",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@other.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "code": "invalid_argument",
+      "error": "email \"a@other.com\" does not belong to allowed domains"
+    },
+    "rust": {
+      "code": "invalid_argument",
+      "error": "email \"a@other.com\" does not belong to allowed domains"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-subdomain",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@sub.example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "code": "invalid_argument",
+      "error": "email \"a@sub.example.com\" does not belong to allowed domains"
+    },
+    "rust": {
+      "code": "invalid_argument",
+      "error": "email \"a@sub.example.com\" does not belong to allowed domains"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-second",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "second": true,
+      "password": true
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-saas",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "password": true
+    },
+    "go": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "rust": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-saas-code",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.500s"
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTYsImlhdCI6MTc5NzA1NDY5NiwibG9naW5fbWV0aG9kIjoiZW1haWxfY29kZSJ9.m68l40P-s_fY0KKLxJSSQONm2mD-Yt58pu5_ZTbpc4o"
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "passwordRotation": "10.500s",
+          "requireLetter": true,
+          "requireNumber": true,
+          "requireResetPasswordForFirstLogin": true,
+          "requireSpecialCharacter": true,
+          "requireUppercaseLetter": true
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTYsImlhdCI6MTc5NzA1NDY5NiwiaXNzIjoiYnl0ZWJhc2UiLCJsb2dpbl9tZXRob2QiOiJlbWFpbF9jb2RlIiwic3ViIjoiYUBleGFtcGxlLmNvbSJ9.xjkVGhaiLbtma8U_BBpiNGpLTt9-shP6Erkb1gH4dwo"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-sa",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "a@service.bytebase.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": null,
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAc2VydmljZS5ieXRlYmFzZS5jb20iLCJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTYsImlhdCI6MTc5NzA1NDY5NiwibG9naW5fbWV0aG9kIjoicGFzc3dvcmQifQ.VezVFSIqL9QoOSG1SkOjWIp4KcX9PD7tiraWDvWDlzA"
+    },
+    "rust": {
+      "restriction": null,
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTYsImlhdCI6MTc5NzA1NDY5NiwiaXNzIjoiYnl0ZWJhc2UiLCJsb2dpbl9tZXRob2QiOiJwYXNzd29yZCIsInN1YiI6ImFAc2VydmljZS5ieXRlYmFzZS5jb20ifQ.oYZjzR-ztmEoo2E0HBIqMSjbx24UlSiY7hn1zFHgK-g"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-deleted",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "deleted": true,
+      "second": true
+    },
+    "go": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "rust": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "plan-ENTERPRISE-without-otp",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "idp": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.500s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "passwordRotation": "10.500s",
+          "requireLetter": true,
+          "requireNumber": true,
+          "requireResetPasswordForFirstLogin": true,
+          "requireSpecialCharacter": true,
+          "requireUppercaseLetter": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-password",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "password": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-code",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-idp",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "idp": true,
+      "password": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-other-domain",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@other.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-subdomain",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@sub.example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-second",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "second": true,
+      "password": true
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-saas",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "password": true
+    },
+    "go": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "rust": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-saas-code",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-sa",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "a@service.bytebase.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-deleted",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "deleted": true,
+      "second": true
+    },
+    "go": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "rust": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-without-otp",
+    "settings": {
+      "plan": "expired",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "idp": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-password",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "password": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-code",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-idp",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "idp": true,
+      "password": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-other-domain",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@other.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-subdomain",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@sub.example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-second",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "second": true,
+      "password": true
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-saas",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "password": true
+    },
+    "go": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "rust": {
+      "code": "permission_denied",
+      "error": "password signin is disallowed"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-saas-code",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "saas": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-sa",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "a@service.bytebase.com",
+      "workspace": "ws-a",
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-deleted",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "otp": "synthetic",
+      "deleted": true,
+      "second": true
+    },
+    "go": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "rust": {
+      "code": "unauthenticated",
+      "error": "user has been deactivated by administrators"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "invalid-token-without-otp",
+    "settings": {
+      "plan": "invalid-token",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": true,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": true,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "idp": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "unenforced",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@other.com",
+      "workspace": "ws-a",
+      "password": true,
+      "otp": "synthetic"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.500s"
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAb3RoZXIuY29tIiwiYXVkIjpbImJiLnVzZXIubWZhLXRlbXAiXSwiZXhwIjoxNzk3MDU0OTk3LCJpYXQiOjE3OTcwNTQ2OTcsImxvZ2luX21ldGhvZCI6InBhc3N3b3JkIn0.lytIc99B6ktKlHVbU2fo7P5832adWZYXnKwg01inGOM"
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 14,
+          "passwordRotation": "10.500s",
+          "requireLetter": true,
+          "requireNumber": true,
+          "requireResetPasswordForFirstLogin": true,
+          "requireSpecialCharacter": true,
+          "requireUppercaseLetter": true
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5tZmEtdGVtcCJdLCJleHAiOjE3OTcwNTQ5OTcsImlhdCI6MTc5NzA1NDY5NywiaXNzIjoiYnl0ZWJhc2UiLCJsb2dpbl9tZXRob2QiOiJwYXNzd29yZCIsInN1YiI6ImFAb3RoZXIuY29tIn0.590mTcTWIQQ2A1M12wJi8siw2K-IJO2D-NYip5lenNQ"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "no-email-setting",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "emailCode": true
+    },
+    "go": {
+      "code": "failed_precondition",
+      "error": "email code login is not enabled for this workspace"
+    },
+    "rust": {
+      "code": "failed_precondition",
+      "error": "email code login is not enabled for this workspace"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "saas-no-email-setting",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "saas": true,
+      "emailCode": true
+    },
+    "go": {
+      "code": "failed_precondition",
+      "error": "email code login is not enabled for this workspace"
+    },
+    "rust": {
+      "code": "failed_precondition",
+      "error": "email code login is not enabled for this workspace"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "different-workspace",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-b"
+    },
+    "go": {
+      "code": "internal",
+      "error": "failed to find profile setting for workspace ws-b: cannot find setting WORKSPACE_PROFILE"
+    },
+    "rust": {
+      "code": "internal",
+      "error": "failed to find profile setting for workspace ws-b: cannot find setting WORKSPACE_PROFILE"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "reserved-or-invalid",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "invalid",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "invalid_argument",
+      "error": "invalid email: invalid email address"
+    },
+    "rust": {
+      "code": "invalid_argument",
+      "error": "invalid email: invalid email address"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "reserved-or-invalid",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@service.bytebase.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "invalid_argument",
+      "error": "email for end users cannot end with service.bytebase.com"
+    },
+    "rust": {
+      "code": "invalid_argument",
+      "error": "email for end users cannot end with service.bytebase.com"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "reserved-or-invalid",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@p.service.bytebase.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "invalid_argument",
+      "error": "email for end users cannot end with service.bytebase.com"
+    },
+    "rust": {
+      "code": "invalid_argument",
+      "error": "email for end users cannot end with service.bytebase.com"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "reserved-or-invalid",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@workload.bytebase.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "invalid_argument",
+      "error": "email for end users cannot end with workload.bytebase.com"
+    },
+    "rust": {
+      "code": "invalid_argument",
+      "error": "email for end users cannot end with workload.bytebase.com"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "reserved-or-invalid",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@p.workload.bytebase.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "invalid_argument",
+      "error": "email for end users cannot end with workload.bytebase.com"
+    },
+    "rust": {
+      "code": "invalid_argument",
+      "error": "email for end users cannot end with workload.bytebase.com"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "reserved-or-invalid",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": true,
+        "disallowPasswordSignin": false,
+        "allowEmailCodeSignin": true,
+        "enforceIdentityDomain": false,
+        "domains": [
+          "example.com"
+        ],
+        "passwordRestriction": {
+          "minLength": 14,
+          "requireNumber": true,
+          "requireLetter": true,
+          "requireUppercaseLetter": true,
+          "requireSpecialCharacter": true,
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "10.5s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "A@example.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "invalid_argument",
+      "error": "invalid email: invalid email address"
+    },
+    "rust": {
+      "code": "invalid_argument",
+      "error": "invalid email: invalid email address"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "nil-password-policy",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {},
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": null
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": true,
+        "passwordRestriction": null
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "disabled-code",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {},
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "emailCode": true
+    },
+    "go": {
+      "code": "failed_precondition",
+      "error": "email code login is not enabled for this workspace"
+    },
+    "rust": {
+      "code": "failed_precondition",
+      "error": "email code login is not enabled for this workspace"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "empty-workspace",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {},
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": ""
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "deployment-email",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {},
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "",
+      "config": "{}",
+      "saas": true,
+      "emailCode": true
+    },
+    "go": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "restriction": {
+        "allowEmailCodeSignin": true,
+        "disallowPasswordSignin": true,
+        "disallowSignup": true,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "bad-deployment-email",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {},
+      "email": {}
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "",
+      "config": "{"
+    },
+    "go": {
+      "code": "unknown",
+      "error": "failed to parse EMAIL_CONFIG: proto: unexpected EOF"
+    },
+    "rust": {
+      "code": "unknown",
+      "error": "failed to parse EMAIL_CONFIG: EOF while parsing an object at line 1 column 1"
+    },
+    "diagnostic_prefix": "failed to parse EMAIL_CONFIG:"
+  },
+  {
+    "name": "missing-profile",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": null,
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "internal",
+      "error": "failed to find profile setting for workspace ws-a: cannot find setting WORKSPACE_PROFILE"
+    },
+    "rust": {
+      "code": "internal",
+      "error": "failed to find profile setting for workspace ws-a: cannot find setting WORKSPACE_PROFILE"
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "completion-skips-profile",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": null,
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "second": true
+    },
+    "go": {
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "malformed-profile",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "disallowSignup": "bad"
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "internal",
+      "error": "failed to find profile setting for workspace ws-a: failed to get setting WORKSPACE_PROFILE: failed to unmarshal setting WORKSPACE_PROFILE: proto: (line 1:20): invalid value for bool field disallowSignup: \"bad\": the stored setting value is invalid"
+    },
+    "rust": {
+      "code": "internal",
+      "error": "failed to find profile setting for workspace ws-a: failed to get setting WORKSPACE_PROFILE: failed to unmarshal setting WORKSPACE_PROFILE: invalid type: string \"bad\", expected a boolean at line 1 column 24: the stored setting value is invalid"
+    },
+    "diagnostic_prefix": "failed to find profile setting for workspace ws-a: failed to get setting WORKSPACE_PROFILE: failed to unmarshal setting WORKSPACE_PROFILE:"
+  },
+  {
+    "name": "malformed-email",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {},
+      "email": {
+        "smtp": {
+          "port": "bad"
+        }
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a"
+    },
+    "go": {
+      "code": "unknown",
+      "error": "failed to load email setting: failed to unmarshal setting EMAIL: proto: (line 1:19): invalid value for int32 field port: \"bad\": the stored setting value is invalid"
+    },
+    "rust": {
+      "code": "unknown",
+      "error": "failed to load email setting: failed to unmarshal setting EMAIL: invalid digit found in string at line 1 column 23: the stored setting value is invalid"
+    },
+    "diagnostic_prefix": "failed to load email setting: failed to unmarshal setting EMAIL:"
+  },
+  {
+    "name": "no-iam",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "single-admin",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "case-folded-dedup",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/A@EXAMPLE.COM",
+              "serviceAccounts/b",
+              "workloadIdentities/w"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "pending-invite-counts",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "mfa-password-reloads",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": false,
+      "ttl": 123,
+      "second": true
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": true,
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": true,
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "mfa-idp",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "idp",
+      "password": false,
+      "ttl": 123,
+      "second": true
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "mfa-code",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "email_code",
+      "password": false,
+      "ttl": 123,
+      "second": true
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "idp",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "idp",
+      "password": false,
+      "ttl": 123,
+      "idp": true
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "sa-fixed-duration",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "SERVICE_ACCOUNT",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 3600
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk4LCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.JN6llzX9YbGx3KiaT6nEAd849lucJrS6m9VcN8b59GE",
+      "reset": false,
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk4LCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.8uAv3VU0Ur2xjmIlNNSe0oLrer1mwnwFeE4otGbYWuA",
+      "reset": false,
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "deleted-seat",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "all-users-deleted",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "allUsers"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "all-users-active",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "allUsers"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "group-team",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "groups/team"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "group-team@example.com",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "groups/team@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "group-legacy@example.com",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "groups/legacy@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "group-other",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "groups/other"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "group-unknown",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "groups/unknown"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.iR6O9GJGo2c9DoC7tCtx_ETS3SwE2S25fO7ZElIXDTM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIxLCJpYXQiOjE3OTcwNTQ2OTgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.i3YZES94MobswXTpBOUoOoa0pSPXnQID8tAowbRChfM",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "malformed-count-fallback",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.JU4gUtBLaiw_hk8SwzXPNi9RqrperPcKKOhRt4Fd9Hg",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.9FPyfZmkJSvALBLyN8LHzvww-wkaMUy8oR2LQctbbUY",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-created",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123,
+      "last": "2023-01-01T00:00:00Z"
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.JU4gUtBLaiw_hk8SwzXPNi9RqrperPcKKOhRt4Fd9Hg",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.9FPyfZmkJSvALBLyN8LHzvww-wkaMUy8oR2LQctbbUY",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "future-created",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123,
+      "last": "2023-01-01T00:00:00Z",
+      "created": 4102444800
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.JU4gUtBLaiw_hk8SwzXPNi9RqrperPcKKOhRt4Fd9Hg",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.9FPyfZmkJSvALBLyN8LHzvww-wkaMUy8oR2LQctbbUY",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "changed-overrides-created",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123,
+      "last": "2023-01-01T00:00:00Z",
+      "changed": "2100-01-01T00:00:00.123456789Z"
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.JU4gUtBLaiw_hk8SwzXPNi9RqrperPcKKOhRt4Fd9Hg",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.9FPyfZmkJSvALBLyN8LHzvww-wkaMUy8oR2LQctbbUY",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "expired-changed",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null,
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/a@example.com",
+              "users/b@example.com"
+            ]
+          }
+        ]
+      }
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 123,
+      "last": "2023-01-01T00:00:00Z",
+      "changed": "2023-01-01T00:00:00Z",
+      "created": 4102444800
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.JU4gUtBLaiw_hk8SwzXPNi9RqrperPcKKOhRt4Fd9Hg",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU0ODIyLCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.9FPyfZmkJSvALBLyN8LHzvww-wkaMUy8oR2LQctbbUY",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "20s",
+          "requireResetPasswordForFirstLogin": true
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "first-skips-rotation",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "passwordRestriction": {
+          "passwordRotation": "0s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 3600
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk5LCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c8-D4usbPBKMInFlZe9C6XqvGzAKGyk3YGX2AGAJ9x0",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "0s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk5LCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c4xLh9XRWDJwt-owkS5wux5yJca8Y9sogFJDfn6N1vo",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "0s"
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "zero-rotation",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": {
+        "passwordRestriction": {
+          "passwordRotation": "0s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 3600,
+      "last": "2023-01-01T00:00:00Z"
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk5LCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c8-D4usbPBKMInFlZe9C6XqvGzAKGyk3YGX2AGAJ9x0",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "0s"
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk5LCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c4xLh9XRWDJwt-owkS5wux5yJca8Y9sogFJDfn6N1vo",
+      "reset": true,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "passwordRotation": "0s"
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "free-plan",
+    "settings": {
+      "plan": "no-license",
+      "profile": {
+        "accessTokenDuration": "123s",
+        "passwordRestriction": {
+          "requireResetPasswordForFirstLogin": true,
+          "passwordRotation": "20s"
+        }
+      },
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 3600
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk5LCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c8-D4usbPBKMInFlZe9C6XqvGzAKGyk3YGX2AGAJ9x0",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk5LCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c4xLh9XRWDJwt-owkS5wux5yJca8Y9sogFJDfn6N1vo",
+      "reset": false,
+      "restriction": {
+        "allowEmailCodeSignin": false,
+        "disallowPasswordSignin": false,
+        "disallowSignup": false,
+        "passwordResetEnabled": false,
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "token": null
+    },
+    "diagnostic_prefix": null
+  },
+  {
+    "name": "mfa-reload-error",
+    "settings": {
+      "plan": "plan-ENTERPRISE",
+      "profile": null,
+      "email": null
+    },
+    "request": {
+      "op": "policy",
+      "kind": "END_USER",
+      "email": "a@example.com",
+      "workspace": "ws-a",
+      "issue": true,
+      "method": "password",
+      "password": true,
+      "ttl": 3600,
+      "second": true
+    },
+    "go": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk5LCJpYXQiOjE3OTcwNTQ2OTksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c8-D4usbPBKMInFlZe9C6XqvGzAKGyk3YGX2AGAJ9x0",
+      "reset": false,
+      "restriction": null,
+      "token": null
+    },
+    "rust": {
+      "access": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4Mjk5LCJpYXQiOjE3OTcwNTQ2OTksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.c4xLh9XRWDJwt-owkS5wux5yJca8Y9sogFJDfn6N1vo",
+      "reset": false,
+      "restriction": null,
+      "token": null
+    },
+    "diagnostic_prefix": null
+  }
+]

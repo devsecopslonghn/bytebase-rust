@@ -1,0 +1,1564 @@
+[
+  {
+    "name": "missing-token",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "token is required"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "missing-email",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "email is required"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "invalid",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid workload identity email \"bad\": invalid email address"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "end-user",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid workload identity email \"a@example.com\": email must end with workload.bytebase.com"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "unknown",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "workload identity \"missing@workload.bytebase.com\" not found"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "oversize-email",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: email: must be at most 254 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "Cl4SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU0IGNoYXJhY3RlcnMqDQoLCAISBWVtYWlsGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "email",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 254 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "oversize-token",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: token: must be at most 65536 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmASDnN0cmluZy5tYXhfbGVuGiBtdXN0IGJlIGF0IG1vc3QgNjU1MzYgY2hhcmFjdGVycyoNCgsIARIFdG9rZW4YCTIdCgwIDhIGc3RyaW5nGAsKDQgDEgdtYXhfbGVuGAQ",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 1,
+                          "fieldName": "token",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 65536 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "blocked-issuer",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: failed to fetch JWKS: issuer URL must use HTTPS: http://issuer.example.invalid"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to fetch JWKS: issuer URL must use HTTPS: http://issuer.example.invalid"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "malformed",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "unsupported",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: failed to parse token: unexpected signature algorithm \"HS256\"; expected [\"RS256\" \"ES256\"]"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to parse token: unexpected signature algorithm \"HS256\"; expected [\"RS256\" \"ES256\"]"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "uppercase",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid workload identity email \"Job@workload.bytebase.com\": invalid email address"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "disabled",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "workload identity has been deactivated"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "workload identity has been deactivated"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing-token",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "token is required"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "missing-email",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "email is required"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "invalid",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "invalid workload identity email \"bad\": invalid email address"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "end-user",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "invalid workload identity email \"a@example.com\": email must end with workload.bytebase.com"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "unknown",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 404,
+        "body": {
+          "code": 5,
+          "message": "workload identity \"missing@workload.bytebase.com\" not found"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "oversize-email",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "validation error: email: must be at most 254 characters",
+          "details": [
+            {
+              "@type": "type.googleapis.com/buf.validate.Violations",
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 2,
+                        "fieldName": "email",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 254 characters"
+                }
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "oversize-token",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "validation error: token: must be at most 65536 characters",
+          "details": [
+            {
+              "@type": "type.googleapis.com/buf.validate.Violations",
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 1,
+                        "fieldName": "token",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 65536 characters"
+                }
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "blocked-issuer",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: failed to fetch JWKS: issuer URL must use HTTPS: http://issuer.example.invalid"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to fetch JWKS: issuer URL must use HTTPS: http://issuer.example.invalid"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "malformed",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "unsupported",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: failed to parse token: unexpected signature algorithm \"HS256\"; expected [\"RS256\" \"ES256\"]"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to parse token: unexpected signature algorithm \"HS256\"; expected [\"RS256\" \"ES256\"]"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "uppercase",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "invalid workload identity email \"Job@workload.bytebase.com\": invalid email address"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "disabled",
+    "saas": false,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "workload identity has been deactivated"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "workload identity has been deactivated"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "caller",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "workload identity \"missing@workload.bytebase.com\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 5,
+              "message": "workload identity \"missing@workload.bytebase.com\" not found"
+            },
+            "request": {
+              "email": "missing@workload.bytebase.com"
+            },
+            "resource": "missing@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid-header",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "authorization header format must be Bearer {token}"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "blocked-direct",
+    "saas": false,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: failed to fetch JWKS: JWKS URL cannot be a private address: https://localhost/keys"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to fetch JWKS: JWKS URL cannot be a private address: https://localhost/keys"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing-token",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "token is required"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "missing-email",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "email is required"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "invalid",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid workload identity email \"bad\": invalid email address"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "end-user",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid workload identity email \"a@example.com\": email must end with workload.bytebase.com"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "unknown",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "workload identity \"missing@workload.bytebase.com\" not found"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "oversize-email",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: email: must be at most 254 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "Cl4SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU0IGNoYXJhY3RlcnMqDQoLCAISBWVtYWlsGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "email",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 254 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "oversize-token",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: token: must be at most 65536 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmASDnN0cmluZy5tYXhfbGVuGiBtdXN0IGJlIGF0IG1vc3QgNjU1MzYgY2hhcmFjdGVycyoNCgsIARIFdG9rZW4YCTIdCgwIDhIGc3RyaW5nGAsKDQgDEgdtYXhfbGVuGAQ",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 1,
+                          "fieldName": "token",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 65536 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "blocked-issuer",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: failed to fetch JWKS: issuer URL must use HTTPS: http://issuer.example.invalid"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to fetch JWKS: issuer URL must use HTTPS: http://issuer.example.invalid"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "malformed",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "unsupported",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: failed to parse token: unexpected signature algorithm \"HS256\"; expected [\"RS256\" \"ES256\"]"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to parse token: unexpected signature algorithm \"HS256\"; expected [\"RS256\" \"ES256\"]"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "uppercase",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid workload identity email \"Job@workload.bytebase.com\": invalid email address"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "disabled",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "workload identity has been deactivated"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "workload identity has been deactivated"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing-token",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "token is required"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "missing-email",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "email is required"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "invalid",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "invalid workload identity email \"bad\": invalid email address"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "end-user",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "invalid workload identity email \"a@example.com\": email must end with workload.bytebase.com"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "unknown",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 404,
+        "body": {
+          "code": 5,
+          "message": "workload identity \"missing@workload.bytebase.com\" not found"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "oversize-email",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "validation error: email: must be at most 254 characters",
+          "details": [
+            {
+              "@type": "type.googleapis.com/buf.validate.Violations",
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 2,
+                        "fieldName": "email",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 254 characters"
+                }
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "oversize-token",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "validation error: token: must be at most 65536 characters",
+          "details": [
+            {
+              "@type": "type.googleapis.com/buf.validate.Violations",
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 1,
+                        "fieldName": "token",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 65536 characters"
+                }
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "blocked-issuer",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: failed to fetch JWKS: issuer URL must use HTTPS: http://issuer.example.invalid"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to fetch JWKS: issuer URL must use HTTPS: http://issuer.example.invalid"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "malformed",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "unsupported",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: failed to parse token: unexpected signature algorithm \"HS256\"; expected [\"RS256\" \"ES256\"]"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to parse token: unexpected signature algorithm \"HS256\"; expected [\"RS256\" \"ES256\"]"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "uppercase",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 400,
+        "body": {
+          "code": 3,
+          "message": "invalid workload identity email \"Job@workload.bytebase.com\": invalid email address"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "disabled",
+    "saas": true,
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "workload identity has been deactivated"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "workload identity has been deactivated"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "caller",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "workload identity \"missing@workload.bytebase.com\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 5,
+              "message": "workload identity \"missing@workload.bytebase.com\" not found"
+            },
+            "request": {
+              "email": "missing@workload.bytebase.com"
+            },
+            "resource": "missing@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid-header",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "authorization header format must be Bearer {token}"
+        },
+        "cookies": []
+      },
+      "audit": []
+    }
+  },
+  {
+    "name": "blocked-direct",
+    "saas": true,
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: failed to fetch JWKS: JWKS URL cannot be a private address: https://localhost/keys"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/ExchangeToken",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 16,
+              "message": "token validation failed: failed to fetch JWKS: JWKS URL cannot be a private address: https://localhost/keys"
+            },
+            "request": {
+              "email": "job@workload.bytebase.com"
+            },
+            "resource": "job@workload.bytebase.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

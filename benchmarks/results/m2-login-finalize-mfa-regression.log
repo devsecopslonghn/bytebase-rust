@@ -1,0 +1,11 @@
+psql:/home/longhn0710/workspace/bytebase-source/backend/migrator/migration/LATEST.sql:610: NOTICE:  identifier "idx_revision_unique_instance_db_name_type_version_deleted_at_null" will be truncated to "idx_revision_unique_instance_db_name_type_version_deleted_at_nu"
+psql:/home/longhn0710/workspace/bytebase-source/backend/migrator/migration/LATEST.sql:610: NOTICE:  identifier "idx_revision_unique_instance_db_name_type_version_deleted_at_null" will be truncated to "idx_revision_unique_instance_db_name_type_version_deleted_at_nu"
+2026/12/12 12:55:52 ERROR login attempt clear failed kind=MFA error="ERROR: synthetic clear failure (SQLSTATE P0001)\nfailed to clear login attempts\ngithub.com/bytebase/bytebase/backend/store.(*Store).ClearLoginAttempt\n\t/home/longhn0710/workspace/bytebase-source/backend/store/login_attempt.go:83\nmain.clearLoginAttempt\n\t/tmp/bytebase-mfa-3m1xlpli/main.go:154\nmain.(*AuthService).clearLoginAttempt\n\t/tmp/bytebase-mfa-3m1xlpli/main.go:148\nmain.(*AuthService).challengeMFAAndClear\n\t/tmp/bytebase-mfa-3m1xlpli/main.go:172\nmain.(*AuthService).completeMFALogin\n\t/tmp/bytebase-mfa-3m1xlpli/main.go:90\nmain.complete\n\t/tmp/bytebase-mfa-3m1xlpli/main.go:8\nmain.run\n\t/tmp/bytebase-mfa-3m1xlpli/main.go:11\nmain.main\n\t/tmp/bytebase-mfa-3m1xlpli/main.go:14\nruntime.main\n\t/home/longhn0710/.local/share/bytebase-toolchains/go/src/runtime/proc.go:302\nruntime.goexit\n\t/home/longhn0710/.local/share/bytebase-toolchains/go/src/runtime/asm_amd64.s:1264"
+login attempt clear failed: failed to clear login attempts: ERROR: synthetic clear failure (SQLSTATE P0001); retry: failed to clear login attempts: ERROR: synthetic clear failure (SQLSTATE P0001)
+{
+  "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+  "cases": 214,
+  "services_cleaned": true,
+  "status": "passed",
+  "source_recovery_overlap": "two successful spends under observed lock; sequential replay denied"
+}

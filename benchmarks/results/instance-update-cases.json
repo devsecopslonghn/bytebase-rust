@@ -1,0 +1,2409 @@
+{
+  "summary": {
+    "rollback": [
+      "title, environment and labels preserved",
+      "title, environment and labels preserved"
+    ],
+    "rust_contention": "stale write rejected",
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 64,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "instance must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "instance must be set"
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid_argument: invalid instance name \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid_argument: invalid instance name \"bad\""
+          },
+          "request": {
+            "instance": {
+              "name": "bad"
+            },
+            "updateMask": "title"
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "missing mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared"
+            }
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "empty mask",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared"
+            },
+            "updateMask": ""
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "unsupported",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported update_mask \"state\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unsupported update_mask \"state\""
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared"
+            },
+            "updateMask": "state"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "empty sources",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "require exactly one admin data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "require exactly one admin data source"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared"
+            },
+            "updateMask": "dataSources"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "allow missing",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "require exactly one admin data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "require exactly one admin data source"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/missing"
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "instances/missing",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/foreign\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "retired",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/retired\" has been deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "instance \"instances/retired\" has been deleted"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/retired"
+            },
+            "updateMask": "title"
+          },
+          "resource": "instances/retired",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/local\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/UpdateInstance\", user does not have permission \"bb.instances.update\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CisvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL1VwZGF0ZUluc3RhbmNlEhNiYi5pbnN0YW5jZXMudXBkYXRl",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/UpdateInstance",
+                "requiredPermissions": [
+                  "bb.instances.update"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "project",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local",
+          "state": "ACTIVE",
+          "title": "Project",
+          "engine": "MYSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "instance": {
+              "name": "projects/alpha/instances/local",
+              "title": "Project"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/instances/local",
+          "response": {
+            "name": "projects/alpha/instances/local",
+            "state": "ACTIVE",
+            "title": "Project",
+            "engine": "MYSQL"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "title",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "title": "Shared PG",
+              "dataSources": [
+                {
+                  "id": "hidden"
+                }
+              ]
+            },
+            "updateMask": "title"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local",
+          "state": "ACTIVE",
+          "title": "REST",
+          "engine": "MYSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "instance": {
+              "name": "projects/alpha/instances/local",
+              "title": "REST"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/instances/local",
+          "response": {
+            "name": "projects/alpha/instances/local",
+            "state": "ACTIVE",
+            "title": "REST",
+            "engine": "MYSQL"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "labels",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "labels": {
+            "team": "Admin_A"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "labels": {
+                "team": "Admin_A"
+              }
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "labels": {
+              "team": "Admin_A"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "invalid key",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid label key \"A\": must start with lowercase letter and contain only lowercase letters, numbers, underscores, and dashes (max 63 chars)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid label key \"A\": must start with lowercase letter and contain only lowercase letters, numbers, underscores, and dashes (max 63 chars)"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "labels": {
+                "A": "value"
+              }
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "invalid value",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid label value \"not valid\" for key \"team\": must contain only letters, numbers, underscores, and dashes (max 63 chars)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid label value \"not valid\" for key \"team\": must contain only letters, numbers, underscores, and dashes (max 63 chars)"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "labels": {
+                "team": "not valid"
+              }
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "clear labels",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared"
+            },
+            "updateMask": "labels"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "env bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid request \"bad\""
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "environment": "bad"
+            },
+            "updateMask": "environment"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "env environments/none",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "environment \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "environment \"none\" not found"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "environment": "environments/none"
+            },
+            "updateMask": "environment"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "env environments/prod",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "environment": "environments/prod"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "environment": "environments/prod"
+            },
+            "updateMask": "environment"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "environment": "environments/prod"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "env ",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "environment": ""
+            },
+            "updateMask": "environment"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "sync",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "externalLink": "https://example.invalid",
+          "syncDatabases": {
+            "databases": [
+              "demo"
+            ]
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "externalLink": "https://example.invalid",
+              "syncDatabases": {
+                "databases": [
+                  "demo"
+                ]
+              }
+            },
+            "updateMask": "syncDatabases,externalLink"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "externalLink": "https://example.invalid",
+            "syncDatabases": {
+              "databases": [
+                "demo"
+              ]
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "sync clear",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared"
+            },
+            "updateMask": "syncDatabases,externalLink"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "interval",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "syncInterval": "60s"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "syncInterval": "60s"
+            },
+            "updateMask": "syncInterval"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "syncInterval": "60s"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "activation",
+      "reply": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "activation instance count has reached the limit (0)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "activation instance count has reached the limit (0)"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "activation": true
+            },
+            "updateMask": "activation"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad type",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid data source type DATA_SOURCE_UNSPECIFIED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid data source type DATA_SOURCE_UNSPECIFIED"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "id": "a"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "data source id is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "data source id is required"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "type": "ADMIN"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "duplicate",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "duplicate data source ID admin"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "duplicate data source ID admin"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "localhost",
+                  "port": "5432"
+                },
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "localhost",
+                  "port": "5432"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "no admin",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "require exactly one admin data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "require exactly one admin data source"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "id": "readonly",
+                  "type": "READ_ONLY"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "extra reader",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "require at most one read-only data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "require at most one read-only data source"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "localhost",
+                  "port": "5432"
+                },
+                {
+                  "id": "readonly",
+                  "type": "READ_ONLY"
+                },
+                {
+                  "id": "another",
+                  "type": "READ_ONLY"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "basic",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "sample",
+              "useSsl": true,
+              "host": "localhost",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            },
+            {
+              "id": "readonly",
+              "type": "READ_ONLY",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "syncInterval": "60s"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "localhost",
+                  "port": "5432"
+                },
+                {
+                  "id": "readonly",
+                  "type": "READ_ONLY"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "sample",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "readonly",
+                "type": "READ_ONLY",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "syncInterval": "60s"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "replace",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "sample",
+              "useSsl": true,
+              "host": "localhost",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "syncInterval": "60s"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "localhost",
+                  "port": "5432"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "sample",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "syncInterval": "60s"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "neon combined",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "Neon requires TLS"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "Neon requires TLS"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "host": "localhost",
+                  "port": "5432"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources,vendor"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "pooler",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "Neon requires a direct endpoint"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "Neon requires a direct endpoint"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "db-pooler.example.invalid",
+                  "port": "5432"
+                }
+              ],
+              "vendor": "NEON"
+            },
+            "updateMask": "dataSources,vendor"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "neon local",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "Neon requires PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "Neon requires PostgreSQL"
+          },
+          "request": {
+            "instance": {
+              "name": "projects/alpha/instances/local",
+              "vendor": "NEON"
+            },
+            "updateMask": "vendor"
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "neon",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Shared PG",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "sample",
+              "useSsl": true,
+              "host": "localhost",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "syncInterval": "60s",
+          "vendor": "NEON"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared",
+              "vendor": "NEON"
+            },
+            "updateMask": "vendor"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "sample",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "syncInterval": "60s",
+            "vendor": "NEON"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "First",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "localhost",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "syncInterval": "60s",
+              "vendor": "NEON"
+            },
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "Last",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "localhost",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "syncInterval": "60s",
+              "vendor": "NEON"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/shared",
+                  "title": "First"
+                },
+                "updateMask": "title"
+              },
+              {
+                "instance": {
+                  "name": "instances/shared",
+                  "title": "Last"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "response": {
+            "instances": [
+              {
+                "name": "instances/shared",
+                "state": "ACTIVE",
+                "title": "First",
+                "engine": "POSTGRES",
+                "dataSources": [
+                  {
+                    "id": "admin",
+                    "type": "ADMIN",
+                    "username": "sample",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "syncInterval": "60s",
+                "vendor": "NEON"
+              },
+              {
+                "name": "instances/shared",
+                "state": "ACTIVE",
+                "title": "Last",
+                "engine": "POSTGRES",
+                "dataSources": [
+                  {
+                    "id": "admin",
+                    "type": "ADMIN",
+                    "username": "sample",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "syncInterval": "60s",
+                "vendor": "NEON"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "batch deleted",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/retired\" has been deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "instance \"instances/retired\" has been deleted"
+          },
+          "request": {
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/shared",
+                  "title": "Skip"
+                },
+                "updateMask": "title"
+              },
+              {
+                "instance": {
+                  "name": "instances/retired"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "batch mixed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "instance \"projects/alpha/instances/local\" is not in its requested collection"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "instance \"projects/alpha/instances/local\" is not in its requested collection"
+          },
+          "request": {
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/shared",
+                  "title": "Skip"
+                },
+                "updateMask": "title"
+              },
+              {
+                "instance": {
+                  "name": "projects/alpha/instances/local"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "instance \"projects/alpha/instances/local\" is not in its requested collection"
+          },
+          "request": {
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/shared",
+                  "title": "Skip"
+                },
+                "updateMask": "title"
+              },
+              {
+                "instance": {
+                  "name": "projects/alpha/instances/local"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "batch parent",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "projects/alpha/instances/local",
+              "state": "ACTIVE",
+              "title": "Local",
+              "engine": "MYSQL"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "instance": {
+                  "name": "projects/alpha/instances/local",
+                  "title": "Local"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "instances": [
+              {
+                "name": "projects/alpha/instances/local",
+                "state": "ACTIVE",
+                "title": "Local",
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "instances/shared",
+              "state": "ACTIVE",
+              "title": "API",
+              "engine": "POSTGRES",
+              "dataSources": [
+                {
+                  "id": "admin",
+                  "type": "ADMIN",
+                  "username": "sample",
+                  "useSsl": true,
+                  "host": "localhost",
+                  "port": "5432",
+                  "authenticationType": "PASSWORD"
+                }
+              ],
+              "syncInterval": "60s",
+              "vendor": "NEON"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/shared",
+                  "title": "API"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "response": {
+            "instances": [
+              {
+                "name": "instances/shared",
+                "state": "ACTIVE",
+                "title": "API",
+                "engine": "POSTGRES",
+                "dataSources": [
+                  {
+                    "id": "admin",
+                    "type": "ADMIN",
+                    "username": "sample",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "syncInterval": "60s",
+                "vendor": "NEON"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch REST local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "instances": [
+            {
+              "name": "projects/alpha/instances/local",
+              "state": "ACTIVE",
+              "title": "API",
+              "engine": "MYSQL"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "instance": {
+                  "name": "projects/alpha/instances/local",
+                  "title": "API"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "instances": [
+              {
+                "name": "projects/alpha/instances/local",
+                "state": "ACTIVE",
+                "title": "API",
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "partial",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported update_mask \"state\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unsupported update_mask \"state\""
+          },
+          "request": {
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/shared",
+                  "title": "Applied"
+                },
+                "updateMask": "title"
+              },
+              {
+                "instance": {
+                  "name": "instances/shared"
+                },
+                "updateMask": "state"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "batch empty",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent ",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"\""
+          },
+          "request": {
+            "parent": ""
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"bad\""
+          },
+          "request": {
+            "parent": "bad"
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent projects/-",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"projects/-\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"projects/-\""
+          },
+          "request": {
+            "parent": "projects/-"
+          },
+          "resource": "projects/-",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent projects/default",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"default\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "parent projects/default-ws-a",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"default-ws-a\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "parent projects/none",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "changed": false
+    },
+    {
+      "name": "parent projects/archived",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "parent projects/alpha",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "bad batch",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance name \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance name \"bad\""
+          },
+          "request": {
+            "requests": [
+              {
+                "instance": {
+                  "name": "bad"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "missing item",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance name \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance name \"\""
+          },
+          "request": {
+            "requests": [
+              {}
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "mixed project",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "instance \"instances/shared\" is not in its requested collection"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "instance \"instances/shared\" is not in its requested collection"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/shared"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "instance \"instances/shared\" is not in its requested collection"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/shared"
+                },
+                "updateMask": "title"
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "no mask deleted",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "instance": {
+              "name": "instances/retired"
+            }
+          },
+          "resource": "instances/retired",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "empty name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid_argument: invalid instance name \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid_argument: invalid instance name \"\""
+          },
+          "request": {
+            "instance": {},
+            "updateMask": "title"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "inactive",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "title": "Applied",
+          "engine": "POSTGRES",
+          "dataSources": [
+            {
+              "id": "admin",
+              "type": "ADMIN",
+              "username": "sample",
+              "useSsl": true,
+              "host": "localhost",
+              "port": "5432",
+              "authenticationType": "PASSWORD"
+            }
+          ],
+          "syncInterval": "60s",
+          "vendor": "NEON"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UpdateInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "instance": {
+              "name": "instances/shared"
+            },
+            "updateMask": "activation"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "title": "Applied",
+            "engine": "POSTGRES",
+            "dataSources": [
+              {
+                "id": "admin",
+                "type": "ADMIN",
+                "username": "sample",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "syncInterval": "60s",
+            "vendor": "NEON"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "missing batch",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "require exactly one admin data source"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/BatchUpdateInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "require exactly one admin data source"
+          },
+          "request": {
+            "requests": [
+              {
+                "instance": {
+                  "name": "instances/missing"
+                },
+                "updateMask": "title",
+                "allowMissing": true
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateInstance"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "BatchUpdateInstances"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateInstance"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "BatchUpdateInstances"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateInstance"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "BatchUpdateInstances"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateInstance"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "BatchUpdateInstances"
+    }
+  ]
+}

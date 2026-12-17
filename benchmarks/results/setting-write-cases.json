@@ -1,0 +1,1848 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 47,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.set\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIPYmIuc2V0dGluZ3Muc2V0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.set"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.set"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.set\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "missing",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "setting MCP not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "setting MCP not found"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "mask",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "update mask is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update mask is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/MCP",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "empty",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "capability must be specified"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "capability must be specified"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {}
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path \"value.mcp.bad\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path \"value.mcp.bad\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.mcp.bad"
+          },
+          "resource": "settings/MCP",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "preview",
+      "status": 200,
+      "body": {
+        "name": "settings/MCP",
+        "value": {
+          "mcp": {
+            "capability": "READ_ONLY"
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "create",
+      "status": 200,
+      "body": {
+        "name": "settings/MCP",
+        "value": {
+          "mcp": {
+            "capability": "READ_ONLY"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "response": {
+            "name": "settings/MCP",
+            "value": {
+              "mcp": {
+                "capability": "READ_ONLY"
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "update",
+      "status": 200,
+      "body": {
+        "name": "settings/MCP",
+        "value": {
+          "mcp": {
+            "capability": "DISABLED"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "DISABLED"
+                }
+              }
+            },
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "response": {
+            "name": "settings/MCP",
+            "value": {
+              "mcp": {
+                "capability": "DISABLED"
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/MCP",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "mcp": {
+                "capability": "READ_ONLY"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "AI missing",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "API endpoint and model are required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "API endpoint and model are required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "enabled": true
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.ai.enabled"
+          },
+          "resource": "settings/AI",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "AI key",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "API key is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "API key is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "enabled": true,
+                  "provider": "OPEN_AI",
+                  "endpoint": "https://fixture.invalid",
+                  "model": "test"
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.ai.enabled,value.ai.endpoint,value.ai.provider,value.ai.model"
+          },
+          "resource": "settings/AI",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "AI create",
+      "status": 200,
+      "body": {
+        "name": "settings/AI",
+        "value": {
+          "ai": {
+            "enabled": true,
+            "provider": "OPEN_AI",
+            "endpoint": "https://fixture.invalid",
+            "model": "test"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "enabled": true,
+                  "provider": "OPEN_AI",
+                  "endpoint": "https://fixture.invalid",
+                  "model": "test"
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.ai.enabled,value.ai.endpoint,value.ai.provider,value.ai.model,value.ai.apiKey"
+          },
+          "resource": "settings/AI",
+          "response": {
+            "name": "settings/AI",
+            "value": {
+              "ai": {
+                "enabled": true,
+                "provider": "OPEN_AI",
+                "endpoint": "https://fixture.invalid",
+                "model": "test"
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "AI invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path value.ai.version"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path value.ai.version"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "enabled": true,
+                  "provider": "OPEN_AI",
+                  "endpoint": "https://fixture.invalid",
+                  "model": "test"
+                }
+              }
+            },
+            "updateMask": "value.ai.version"
+          },
+          "resource": "settings/AI",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/AI",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "ai": {
+                "model": "test",
+                "enabled": true,
+                "endpoint": "https://fixture.invalid",
+                "provider": "OPEN_AI"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "AI preview",
+      "status": 200,
+      "body": {
+        "name": "settings/AI",
+        "value": {
+          "ai": {
+            "model": "test2"
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "AI model",
+      "status": 200,
+      "body": {
+        "name": "settings/AI",
+        "value": {
+          "ai": {
+            "enabled": true,
+            "provider": "OPEN_AI",
+            "endpoint": "https://fixture.invalid",
+            "model": "test2"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "model": "test2"
+                }
+              }
+            },
+            "updateMask": "value.ai.model"
+          },
+          "resource": "settings/AI",
+          "response": {
+            "name": "settings/AI",
+            "value": {
+              "ai": {
+                "enabled": true,
+                "provider": "OPEN_AI",
+                "endpoint": "https://fixture.invalid",
+                "model": "test2"
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/AI",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "ai": {
+                "model": "test",
+                "enabled": true,
+                "endpoint": "https://fixture.invalid",
+                "provider": "OPEN_AI"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "AI review",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_AI_SQL_REVIEW is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_AI_SQL_REVIEW is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "sqlReviewEnabled": true
+                }
+              }
+            },
+            "updateMask": "value.ai.sqlReviewEnabled"
+          },
+          "resource": "settings/AI",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/AI",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "ai": {
+                "model": "test2",
+                "enabled": true,
+                "endpoint": "https://fixture.invalid",
+                "provider": "OPEN_AI"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "email missing",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "from address is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "from address is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/EMAIL",
+              "value": {
+                "email": {}
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.email.from"
+          },
+          "resource": "settings/EMAIL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "email create",
+      "status": 200,
+      "body": {
+        "name": "settings/EMAIL",
+        "value": {
+          "email": {
+            "from": "a@example.com",
+            "fromName": "A",
+            "type": "SMTP",
+            "smtp": {
+              "host": "example.invalid",
+              "port": 25,
+              "username": "fixture"
+            }
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/EMAIL",
+              "value": {
+                "email": {
+                  "from": "a@example.com",
+                  "fromName": "A",
+                  "type": "SMTP",
+                  "smtp": {
+                    "host": "example.invalid",
+                    "port": 25,
+                    "username": "fixture"
+                  }
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.email.from,value.email.fromName,value.email.type,value.email.smtp"
+          },
+          "resource": "settings/EMAIL",
+          "response": {
+            "name": "settings/EMAIL",
+            "value": {
+              "email": {
+                "from": "a@example.com",
+                "fromName": "A",
+                "type": "SMTP",
+                "smtp": {
+                  "host": "example.invalid",
+                  "port": 25,
+                  "username": "fixture"
+                }
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "email port",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "smtp port must be positive"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "smtp port must be positive"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/EMAIL",
+              "value": {
+                "email": {
+                  "smtp": {
+                    "host": "example.invalid",
+                    "username": "fixture"
+                  }
+                }
+              }
+            },
+            "updateMask": "value.email.smtp"
+          },
+          "resource": "settings/EMAIL",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/EMAIL",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "email": {
+                "from": "a@example.com",
+                "smtp": {
+                  "host": "example.invalid",
+                  "port": 25,
+                  "username": "fixture"
+                },
+                "type": "SMTP",
+                "fromName": "A"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "email password",
+      "status": 200,
+      "body": {
+        "name": "settings/EMAIL",
+        "value": {
+          "email": {
+            "from": "a@example.com",
+            "fromName": "A",
+            "type": "SMTP",
+            "smtp": {
+              "host": "example.invalid",
+              "port": 26,
+              "username": "fixture"
+            }
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/EMAIL",
+              "value": {
+                "email": {
+                  "smtp": {
+                    "host": "example.invalid",
+                    "port": 26,
+                    "username": "fixture"
+                  }
+                }
+              }
+            },
+            "updateMask": "value.email.smtp"
+          },
+          "resource": "settings/EMAIL",
+          "response": {
+            "name": "settings/EMAIL",
+            "value": {
+              "email": {
+                "from": "a@example.com",
+                "fromName": "A",
+                "type": "SMTP",
+                "smtp": {
+                  "host": "example.invalid",
+                  "port": 26,
+                  "username": "fixture"
+                }
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/EMAIL",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "email": {
+                "from": "a@example.com",
+                "smtp": {
+                  "host": "example.invalid",
+                  "port": 25,
+                  "username": "fixture"
+                },
+                "type": "SMTP",
+                "fromName": "A"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "export",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_SHAREPOINT_EXPORT is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_SHAREPOINT_EXPORT is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/EXPORT",
+              "value": {
+                "export": {
+                  "sharepoint": {
+                    "tenantId": "tenant",
+                    "clientId": "client"
+                  }
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.export.sharepoint.tenantId,value.export.sharepoint.clientId,value.export.sharepoint.clientSecret"
+          },
+          "resource": "settings/EXPORT",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "concurrent masked AI edits",
+      "writes": 2,
+      "audits": 2
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.set\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIPYmIuc2V0dGluZ3Muc2V0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.set"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.set"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.set\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "missing",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "setting MCP not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "setting MCP not found"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "mask",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "update mask is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update mask is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/MCP",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "empty",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "capability must be specified"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "capability must be specified"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {}
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path \"value.mcp.bad\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path \"value.mcp.bad\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.mcp.bad"
+          },
+          "resource": "settings/MCP",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "preview",
+      "status": 200,
+      "body": {
+        "name": "settings/MCP",
+        "value": {
+          "mcp": {
+            "capability": "READ_ONLY"
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "create",
+      "status": 200,
+      "body": {
+        "name": "settings/MCP",
+        "value": {
+          "mcp": {
+            "capability": "READ_ONLY"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "READ_ONLY"
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "response": {
+            "name": "settings/MCP",
+            "value": {
+              "mcp": {
+                "capability": "READ_ONLY"
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "update",
+      "status": 200,
+      "body": {
+        "name": "settings/MCP",
+        "value": {
+          "mcp": {
+            "capability": "DISABLED"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/MCP",
+              "value": {
+                "mcp": {
+                  "capability": "DISABLED"
+                }
+              }
+            },
+            "updateMask": "value.mcp.capability"
+          },
+          "resource": "settings/MCP",
+          "response": {
+            "name": "settings/MCP",
+            "value": {
+              "mcp": {
+                "capability": "DISABLED"
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/MCP",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "mcp": {
+                "capability": "READ_ONLY"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI missing",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "API endpoint and model are required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "API endpoint and model are required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "enabled": true
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.ai.enabled"
+          },
+          "resource": "settings/AI",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI key",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "API key is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "API key is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "enabled": true,
+                  "provider": "OPEN_AI",
+                  "endpoint": "https://fixture.invalid",
+                  "model": "test"
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.ai.enabled,value.ai.endpoint,value.ai.provider,value.ai.model"
+          },
+          "resource": "settings/AI",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI create",
+      "status": 200,
+      "body": {
+        "name": "settings/AI",
+        "value": {
+          "ai": {
+            "enabled": true,
+            "provider": "OPEN_AI",
+            "endpoint": "https://fixture.invalid",
+            "model": "test"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "enabled": true,
+                  "provider": "OPEN_AI",
+                  "endpoint": "https://fixture.invalid",
+                  "model": "test"
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.ai.enabled,value.ai.endpoint,value.ai.provider,value.ai.model,value.ai.apiKey"
+          },
+          "resource": "settings/AI",
+          "response": {
+            "name": "settings/AI",
+            "value": {
+              "ai": {
+                "enabled": true,
+                "provider": "OPEN_AI",
+                "endpoint": "https://fixture.invalid",
+                "model": "test"
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path value.ai.version"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path value.ai.version"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "enabled": true,
+                  "provider": "OPEN_AI",
+                  "endpoint": "https://fixture.invalid",
+                  "model": "test"
+                }
+              }
+            },
+            "updateMask": "value.ai.version"
+          },
+          "resource": "settings/AI",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/AI",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "ai": {
+                "model": "test",
+                "enabled": true,
+                "endpoint": "https://fixture.invalid",
+                "provider": "OPEN_AI"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI preview",
+      "status": 200,
+      "body": {
+        "name": "settings/AI",
+        "value": {
+          "ai": {
+            "model": "test2"
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI model",
+      "status": 200,
+      "body": {
+        "name": "settings/AI",
+        "value": {
+          "ai": {
+            "enabled": true,
+            "provider": "OPEN_AI",
+            "endpoint": "https://fixture.invalid",
+            "model": "test2"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "model": "test2"
+                }
+              }
+            },
+            "updateMask": "value.ai.model"
+          },
+          "resource": "settings/AI",
+          "response": {
+            "name": "settings/AI",
+            "value": {
+              "ai": {
+                "enabled": true,
+                "provider": "OPEN_AI",
+                "endpoint": "https://fixture.invalid",
+                "model": "test2"
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/AI",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "ai": {
+                "model": "test",
+                "enabled": true,
+                "endpoint": "https://fixture.invalid",
+                "provider": "OPEN_AI"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI review",
+      "status": 200,
+      "body": {
+        "name": "settings/AI",
+        "value": {
+          "ai": {
+            "enabled": true,
+            "provider": "OPEN_AI",
+            "endpoint": "https://fixture.invalid",
+            "model": "test2",
+            "sqlReviewEnabled": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/AI",
+              "value": {
+                "ai": {
+                  "sqlReviewEnabled": true
+                }
+              }
+            },
+            "updateMask": "value.ai.sqlReviewEnabled"
+          },
+          "resource": "settings/AI",
+          "response": {
+            "name": "settings/AI",
+            "value": {
+              "ai": {
+                "enabled": true,
+                "provider": "OPEN_AI",
+                "endpoint": "https://fixture.invalid",
+                "model": "test2",
+                "sqlReviewEnabled": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/AI",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "ai": {
+                "model": "test2",
+                "enabled": true,
+                "endpoint": "https://fixture.invalid",
+                "provider": "OPEN_AI"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "email missing",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "from address is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "from address is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/EMAIL",
+              "value": {
+                "email": {}
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.email.from"
+          },
+          "resource": "settings/EMAIL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "email create",
+      "status": 200,
+      "body": {
+        "name": "settings/EMAIL",
+        "value": {
+          "email": {
+            "from": "a@example.com",
+            "fromName": "A",
+            "type": "SMTP",
+            "smtp": {
+              "host": "example.invalid",
+              "port": 25,
+              "username": "fixture"
+            }
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/EMAIL",
+              "value": {
+                "email": {
+                  "from": "a@example.com",
+                  "fromName": "A",
+                  "type": "SMTP",
+                  "smtp": {
+                    "host": "example.invalid",
+                    "port": 25,
+                    "username": "fixture"
+                  }
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.email.from,value.email.fromName,value.email.type,value.email.smtp"
+          },
+          "resource": "settings/EMAIL",
+          "response": {
+            "name": "settings/EMAIL",
+            "value": {
+              "email": {
+                "from": "a@example.com",
+                "fromName": "A",
+                "type": "SMTP",
+                "smtp": {
+                  "host": "example.invalid",
+                  "port": 25,
+                  "username": "fixture"
+                }
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "email port",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "smtp port must be positive"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "smtp port must be positive"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/EMAIL",
+              "value": {
+                "email": {
+                  "smtp": {
+                    "host": "example.invalid",
+                    "username": "fixture"
+                  }
+                }
+              }
+            },
+            "updateMask": "value.email.smtp"
+          },
+          "resource": "settings/EMAIL",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/EMAIL",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "email": {
+                "from": "a@example.com",
+                "smtp": {
+                  "host": "example.invalid",
+                  "port": 25,
+                  "username": "fixture"
+                },
+                "type": "SMTP",
+                "fromName": "A"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "email password",
+      "status": 200,
+      "body": {
+        "name": "settings/EMAIL",
+        "value": {
+          "email": {
+            "from": "a@example.com",
+            "fromName": "A",
+            "type": "SMTP",
+            "smtp": {
+              "host": "example.invalid",
+              "port": 26,
+              "username": "fixture"
+            }
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/EMAIL",
+              "value": {
+                "email": {
+                  "smtp": {
+                    "host": "example.invalid",
+                    "port": 26,
+                    "username": "fixture"
+                  }
+                }
+              }
+            },
+            "updateMask": "value.email.smtp"
+          },
+          "resource": "settings/EMAIL",
+          "response": {
+            "name": "settings/EMAIL",
+            "value": {
+              "email": {
+                "from": "a@example.com",
+                "fromName": "A",
+                "type": "SMTP",
+                "smtp": {
+                  "host": "example.invalid",
+                  "port": 26,
+                  "username": "fixture"
+                }
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/EMAIL",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "email": {
+                "from": "a@example.com",
+                "smtp": {
+                  "host": "example.invalid",
+                  "port": 25,
+                  "username": "fixture"
+                },
+                "type": "SMTP",
+                "fromName": "A"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "export",
+      "status": 200,
+      "body": {
+        "name": "settings/EXPORT",
+        "value": {
+          "export": {
+            "sharepoint": {
+              "tenantId": "tenant",
+              "clientId": "client",
+              "clientSecretSet": true
+            }
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/EXPORT",
+              "value": {
+                "export": {
+                  "sharepoint": {
+                    "tenantId": "tenant",
+                    "clientId": "client"
+                  }
+                }
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "value.export.sharepoint.tenantId,value.export.sharepoint.clientId,value.export.sharepoint.clientSecret"
+          },
+          "resource": "settings/EXPORT",
+          "response": {
+            "name": "settings/EXPORT",
+            "value": {
+              "export": {
+                "sharepoint": {
+                  "tenantId": "tenant",
+                  "clientId": "client",
+                  "clientSecretSet": true
+                }
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "export preview",
+      "status": 200,
+      "body": {
+        "name": "settings/EXPORT",
+        "value": {
+          "export": {
+            "sharepoint": {
+              "tenantId": "tenant",
+              "clientId": "client",
+              "clientSecretSet": true
+            }
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "export clear",
+      "status": 200,
+      "body": {
+        "name": "settings/EXPORT",
+        "value": {
+          "export": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/EXPORT",
+              "value": {
+                "export": {
+                  "sharepoint": {}
+                }
+              }
+            },
+            "updateMask": "value.export.sharepoint.tenantId,value.export.sharepoint.clientId,value.export.sharepoint.clientSecret"
+          },
+          "resource": "settings/EXPORT",
+          "response": {
+            "name": "settings/EXPORT",
+            "value": {
+              "export": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/EXPORT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "export": {
+                "sharepoint": {
+                  "clientId": "client",
+                  "tenantId": "tenant",
+                  "clientSecretSet": true
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "concurrent masked AI edits",
+      "writes": 2,
+      "audits": 2
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "typed setting history via SearchAuditLogs",
+      "entries": 2
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateSetting"
+    }
+  ]
+}

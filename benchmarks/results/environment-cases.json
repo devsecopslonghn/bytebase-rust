@@ -1,0 +1,1937 @@
+{
+  "summary": {
+    "rust_rollback_checks": 2,
+    "preview_differences": 2,
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 34,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "unauthenticated",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.setEnvironment\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIaYmIuc2V0dGluZ3Muc2V0RW52aXJvbm1lbnQ",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.setEnvironment"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.setEnvironment"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.setEnvironment\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {}
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "missing title",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "environment title cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "environment title cannot be empty"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "id": "dev"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "invalid id",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid environment ID BAD"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid environment ID BAD"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "BAD",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "duplicate",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "duplicate environment ID dev"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "duplicate environment ID dev"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    },
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "bad color",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "environment color invalid"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "environment color invalid"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 1.1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "alpha",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "environment color invalid"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "environment color invalid"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "alpha": 0.5
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "protected",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_ENVIRONMENT_TIERS is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_ENVIRONMENT_TIERS is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "id": "prod",
+                      "title": "Production",
+                      "tags": {
+                        "protected": "protected"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "create",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/prod",
+                "id": "prod",
+                "title": "Production"
+              },
+              {
+                "name": "environments/dev",
+                "id": "dev",
+                "title": "Development",
+                "color": {
+                  "red": 0.5,
+                  "alpha": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "id": "prod",
+                      "title": "Production"
+                    },
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "response": {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "name": "environments/prod",
+                    "id": "prod",
+                    "title": "Production"
+                  },
+                  {
+                    "name": "environments/dev",
+                    "id": "dev",
+                    "title": "Development",
+                    "color": {
+                      "red": 0.5,
+                      "alpha": 1
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "preview removal",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/ignored",
+                "id": "dev",
+                "title": "Development",
+                "color": {
+                  "red": 0.5,
+                  "alpha": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": null,
+      "difference": "Go clears local assignments during validation. Rust preserves them."
+    },
+    {
+      "plan": "FREE",
+      "name": "remove",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/dev",
+                "id": "dev",
+                "title": "Development",
+                "color": {
+                  "red": 0.5,
+                  "alpha": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "response": {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "name": "environments/dev",
+                    "id": "dev",
+                    "title": "Development",
+                    "color": {
+                      "red": 0.5,
+                      "alpha": 1
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod",
+                    "title": "Production"
+                  },
+                  {
+                    "id": "dev",
+                    "name": "environments/dev",
+                    "color": {
+                      "red": 0.5,
+                      "alpha": 1
+                    },
+                    "title": "Development"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {}
+              }
+            },
+            "updateMask": "name,value.environment.environments"
+          },
+          "resource": "settings/ENVIRONMENT",
+          "response": {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "dev",
+                    "name": "environments/dev",
+                    "color": {
+                      "red": 0.5,
+                      "alpha": 1
+                    },
+                    "title": "Development"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "classification license",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_DATA_CLASSIFICATION is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_DATA_CLASSIFICATION is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {
+                  "configs": [
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "levels": [
+                        {
+                          "title": "Private",
+                          "level": 1
+                        }
+                      ],
+                      "classification": {
+                        "1-1-1": {
+                          "title": "Confidential",
+                          "level": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "unauthenticated",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.setEnvironment\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIaYmIuc2V0dGluZ3Muc2V0RW52aXJvbm1lbnQ",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.setEnvironment"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.setEnvironment"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.setEnvironment\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {}
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "missing title",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "environment title cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "environment title cannot be empty"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "id": "dev"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid id",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid environment ID BAD"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid environment ID BAD"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "BAD",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "duplicate",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "duplicate environment ID dev"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "duplicate environment ID dev"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    },
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "bad color",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "environment color invalid"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "environment color invalid"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 1.1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "alpha",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "environment color invalid"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "environment color invalid"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "alpha": 0.5
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "protected",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/prod",
+                "id": "prod",
+                "title": "Production",
+                "tags": {
+                  "protected": "protected"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "id": "prod",
+                      "title": "Production",
+                      "tags": {
+                        "protected": "protected"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "response": {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "name": "environments/prod",
+                    "id": "prod",
+                    "title": "Production",
+                    "tags": {
+                      "protected": "protected"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "create",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/prod",
+                "id": "prod",
+                "title": "Production"
+              },
+              {
+                "name": "environments/dev",
+                "id": "dev",
+                "title": "Development",
+                "color": {
+                  "red": 0.5,
+                  "alpha": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "id": "prod",
+                      "title": "Production"
+                    },
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "response": {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "name": "environments/prod",
+                    "id": "prod",
+                    "title": "Production"
+                  },
+                  {
+                    "name": "environments/dev",
+                    "id": "dev",
+                    "title": "Development",
+                    "color": {
+                      "red": 0.5,
+                      "alpha": 1
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod",
+                    "tags": {
+                      "protected": "protected"
+                    },
+                    "title": "Production"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "preview removal",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/ignored",
+                "id": "dev",
+                "title": "Development",
+                "color": {
+                  "red": 0.5,
+                  "alpha": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": null,
+      "difference": "Go clears local assignments during validation. Rust preserves them."
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "remove",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/dev",
+                "id": "dev",
+                "title": "Development",
+                "color": {
+                  "red": 0.5,
+                  "alpha": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {
+                  "environments": [
+                    {
+                      "name": "environments/ignored",
+                      "id": "dev",
+                      "title": "Development",
+                      "color": {
+                        "red": 0.5,
+                        "alpha": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "resource": "settings/ENVIRONMENT",
+          "response": {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "name": "environments/dev",
+                    "id": "dev",
+                    "title": "Development",
+                    "color": {
+                      "red": 0.5,
+                      "alpha": 1
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "prod",
+                    "name": "environments/prod",
+                    "title": "Production"
+                  },
+                  {
+                    "id": "dev",
+                    "name": "environments/dev",
+                    "color": {
+                      "red": 0.5,
+                      "alpha": 1
+                    },
+                    "title": "Development"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/ENVIRONMENT",
+              "value": {
+                "environment": {}
+              }
+            },
+            "updateMask": "name,value.environment.environments"
+          },
+          "resource": "settings/ENVIRONMENT",
+          "response": {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/ENVIRONMENT",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "id": "dev",
+                    "name": "environments/dev",
+                    "color": {
+                      "red": 0.5,
+                      "alpha": 1
+                    },
+                    "title": "Development"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "too many",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "only support define 1 classification config for now"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "only support define 1 classification config for now"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {
+                  "configs": [
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "levels": [
+                        {
+                          "title": "Private",
+                          "level": 1
+                        }
+                      ],
+                      "classification": {
+                        "1-1-1": {
+                          "title": "Confidential",
+                          "level": 1
+                        }
+                      }
+                    },
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "levels": [
+                        {
+                          "title": "Private",
+                          "level": 1
+                        }
+                      ],
+                      "classification": {
+                        "1-1-1": {
+                          "title": "Confidential",
+                          "level": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "no classes",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "missing classification map"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "missing classification map"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {
+                  "configs": [
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "levels": [
+                        {
+                          "title": "Private",
+                          "level": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "no levels",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "levels must not be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "levels must not be empty"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {
+                  "configs": [
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "classification": {
+                        "1-1-1": {
+                          "title": "Confidential",
+                          "level": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "duplicate levels",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "duplicate level number: 1"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "duplicate level number: 1"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {
+                  "configs": [
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "levels": [
+                        {
+                          "level": 1
+                        },
+                        {
+                          "level": 1
+                        }
+                      ],
+                      "classification": {
+                        "1-1-1": {
+                          "title": "Confidential",
+                          "level": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "gap",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "levels must be consecutive integers starting from 1, missing level 1"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "levels must be consecutive integers starting from 1, missing level 1"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {
+                  "configs": [
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "levels": [
+                        {
+                          "level": 2
+                        }
+                      ],
+                      "classification": {
+                        "1-1-1": {
+                          "title": "Confidential",
+                          "level": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "unknown level",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "classification \"1\" references invalid level 2"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "classification \"1\" references invalid level 2"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {
+                  "configs": [
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "levels": [
+                        {
+                          "title": "Private",
+                          "level": 1
+                        }
+                      ],
+                      "classification": {
+                        "1": {
+                          "level": 2
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "preview classification",
+      "status": 200,
+      "body": {
+        "name": "settings/DATA_CLASSIFICATION",
+        "value": {
+          "dataClassification": {
+            "configs": [
+              {
+                "id": "security",
+                "title": "Levels",
+                "levels": [
+                  {
+                    "title": "Private",
+                    "level": 1
+                  }
+                ],
+                "classification": {
+                  "1-1-1": {
+                    "title": "Confidential",
+                    "level": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "assign",
+      "status": 200,
+      "body": {
+        "name": "settings/DATA_CLASSIFICATION",
+        "value": {
+          "dataClassification": {
+            "configs": [
+              {
+                "id": "security",
+                "title": "Levels",
+                "levels": [
+                  {
+                    "title": "Private",
+                    "level": 1
+                  }
+                ],
+                "classification": {
+                  "1-1-1": {
+                    "title": "Confidential",
+                    "level": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {
+                  "configs": [
+                    {
+                      "id": "security",
+                      "title": "Levels",
+                      "levels": [
+                        {
+                          "title": "Private",
+                          "level": 1
+                        }
+                      ],
+                      "classification": {
+                        "1-1-1": {
+                          "title": "Confidential",
+                          "level": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "response": {
+            "name": "settings/DATA_CLASSIFICATION",
+            "value": {
+              "dataClassification": {
+                "configs": [
+                  {
+                    "id": "security",
+                    "title": "Levels",
+                    "levels": [
+                      {
+                        "title": "Private",
+                        "level": 1
+                      }
+                    ],
+                    "classification": {
+                      "1-1-1": {
+                        "title": "Confidential",
+                        "level": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "clear classification",
+      "status": 200,
+      "body": {
+        "name": "settings/DATA_CLASSIFICATION",
+        "value": {
+          "dataClassification": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/DATA_CLASSIFICATION",
+              "value": {
+                "dataClassification": {}
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/DATA_CLASSIFICATION",
+          "response": {
+            "name": "settings/DATA_CLASSIFICATION",
+            "value": {
+              "dataClassification": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/DATA_CLASSIFICATION",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "dataClassification": {
+                "configs": [
+                  {
+                    "id": "security",
+                    "title": "Levels",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "title": "Private"
+                      }
+                    ],
+                    "classification": {
+                      "1-1-1": {
+                        "level": 1,
+                        "title": "Confidential"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateSetting"
+    }
+  ]
+}

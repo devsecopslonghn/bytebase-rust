@@ -1,0 +1,1225 @@
+{
+  "summary": {
+    "web_calls": 24,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 45,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "FREE",
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.AuditLogService/ExportAuditLogs\", user does not have permission \"bb.auditLogs.export\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiwvYnl0ZWJhc2UudjEuQXVkaXRMb2dTZXJ2aWNlL0V4cG9ydEF1ZGl0TG9ncxITYmIuYXVkaXRMb2dzLmV4cG9ydBoOcHJvamVjdHMvYWxwaGE",
+            "debug": {
+              "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+              "requiredPermissions": [
+                "bb.auditLogs.export"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": []
+    },
+    {
+      "plan": "FREE",
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"foreign\" not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "FREE",
+      "name": "feature",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "feature first",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "TEAM",
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.AuditLogService/ExportAuditLogs\", user does not have permission \"bb.auditLogs.export\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiwvYnl0ZWJhc2UudjEuQXVkaXRMb2dTZXJ2aWNlL0V4cG9ydEF1ZGl0TG9ncxITYmIuYXVkaXRMb2dzLmV4cG9ydBoOcHJvamVjdHMvYWxwaGE",
+            "debug": {
+              "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+              "requiredPermissions": [
+                "bb.auditLogs.export"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": []
+    },
+    {
+      "plan": "TEAM",
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"foreign\" not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "TEAM",
+      "name": "retention",
+      "status": 200,
+      "response": {
+        "decoded": "[]"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"expired\"",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "missing filter",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "filter is required to export audit logs"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "filter is required to export audit logs"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "invalid filter",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unknown variable unknown"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unknown variable unknown"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "unknown == 1",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "unsupported",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unsupported export format: SQL"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupported export format: SQL"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "SQL"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "invalid page",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "CSV",
+            "pageToken": "?"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "project CSV",
+      "status": 200,
+      "response": {
+        "decoded": "time,actor,method,severity,resource,request,response,status\n\"2026-12-11T15:14:09Z\",\"users/a@example.com\",\"fixture\",\"ERROR\",\"projects/alpha\",\"\",\"\",\"code:3 message:\"\"bad \\\"\"value\\\"\"\"\"\"\n\"2026-12-11T15:14:09Z\",\"users/a@example.com\",\"fixture\",\"WARNING\",\"projects/alpha\",\"{\"\"x\"\":\"\"<script>&\"\"}\",\"=1+2\","
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "workspace CSV",
+      "status": 200,
+      "response": {
+        "decoded": "time,actor,method,severity,resource,request,response,status\n\"2026-12-11T15:14:09Z\",\"users/a@example.com\",\"fixture\",\"SEVERITY_UNSPECIFIED\",\"projects/alpha\",\"\u00e9,comma\nnext\",\"\",\n\"2026-12-11T15:14:09Z\",\"users/a@example.com\",\"fixture\",\"ERROR\",\"projects/alpha\",\"\",\"\",\"code:3 message:\"\"bad \\\"\"value\\\"\"\"\"\"\n\"2026-12-11T15:14:09Z\",\"users/a@example.com\",\"fixture\",\"WARNING\",\"projects/alpha\",\"{\"\"x\"\":\"\"<script>&\"\"}\",\"=1+2\","
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/-",
+            "filter": "method == \"fixture\"",
+            "format": "CSV"
+          },
+          "resource": "projects/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "empty CSV",
+      "status": 200,
+      "response": {
+        "decoded": "time,actor,method,severity,resource,request,response,status\n"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"nothing\"",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "project JSON",
+      "status": 200,
+      "response": {
+        "decoded": "[\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"\",\n    \"severity\": \"ERROR\",\n    \"status\": \"code:3 message:\\\"bad \\\\\\\"value\\\\\\\"\\\"\",\n    \"time\": \"2026-12-11T15:14:09Z\"\n  },\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"{\\\"x\\\":\\\"\\u003cscript\\u003e\\u0026\\\"}\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"=1+2\",\n    \"severity\": \"WARNING\",\n    \"status\": null,\n    \"time\": \"2026-12-11T15:14:09Z\"\n  }\n]"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "workspace JSON",
+      "status": 200,
+      "response": {
+        "decoded": "[\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"\u00e9,comma\\nnext\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"\",\n    \"severity\": \"SEVERITY_UNSPECIFIED\",\n    \"status\": null,\n    \"time\": \"2026-12-11T15:14:09Z\"\n  },\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"\",\n    \"severity\": \"ERROR\",\n    \"status\": \"code:3 message:\\\"bad \\\\\\\"value\\\\\\\"\\\"\",\n    \"time\": \"2026-12-11T15:14:09Z\"\n  },\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"{\\\"x\\\":\\\"\\u003cscript\\u003e\\u0026\\\"}\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"=1+2\",\n    \"severity\": \"WARNING\",\n    \"status\": null,\n    \"time\": \"2026-12-11T15:14:09Z\"\n  }\n]"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/-",
+            "filter": "method == \"fixture\"",
+            "format": "JSON"
+          },
+          "resource": "projects/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "empty JSON",
+      "status": 200,
+      "response": {
+        "decoded": "[]"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"nothing\"",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "project XLSX",
+      "status": 200,
+      "response": {
+        "decoded": [
+          [
+            "time",
+            "actor",
+            "method",
+            "severity",
+            "resource",
+            "request",
+            "response",
+            "status"
+          ],
+          [
+            "2026-12-11T15:14:09Z",
+            "users/a@example.com",
+            "fixture",
+            "ERROR",
+            "projects/alpha",
+            "",
+            "",
+            "code:3 message:\"bad \\\"value\\\"\""
+          ],
+          [
+            "2026-12-11T15:14:09Z",
+            "users/a@example.com",
+            "fixture",
+            "WARNING",
+            "projects/alpha",
+            "{\"x\":\"<script>&\"}",
+            "=1+2",
+            ""
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "workspace XLSX",
+      "status": 200,
+      "response": {
+        "decoded": [
+          [
+            "time",
+            "actor",
+            "method",
+            "severity",
+            "resource",
+            "request",
+            "response",
+            "status"
+          ],
+          [
+            "2026-12-11T15:14:09Z",
+            "users/a@example.com",
+            "fixture",
+            "SEVERITY_UNSPECIFIED",
+            "projects/alpha",
+            "\u00e9,comma\nnext",
+            "",
+            ""
+          ],
+          [
+            "2026-12-11T15:14:09Z",
+            "users/a@example.com",
+            "fixture",
+            "ERROR",
+            "projects/alpha",
+            "",
+            "",
+            "code:3 message:\"bad \\\"value\\\"\""
+          ],
+          [
+            "2026-12-11T15:14:09Z",
+            "users/a@example.com",
+            "fixture",
+            "WARNING",
+            "projects/alpha",
+            "{\"x\":\"<script>&\"}",
+            "=1+2",
+            ""
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/-",
+            "filter": "method == \"fixture\"",
+            "format": "XLSX"
+          },
+          "resource": "projects/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "empty XLSX",
+      "status": 200,
+      "response": {
+        "decoded": [
+          [
+            "time",
+            "actor",
+            "method",
+            "severity",
+            "resource",
+            "request",
+            "response",
+            "status"
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"nothing\"",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "project REST",
+      "status": 200,
+      "response": {
+        "decoded": "time,actor,method,severity,resource,request,response,status\n\"2026-12-11T15:14:09Z\",\"users/a@example.com\",\"fixture\",\"ERROR\",\"projects/alpha\",\"\",\"\",\"code:3 message:\"\"bad \\\"\"value\\\"\"\"\"\"\n\"2026-12-11T15:14:09Z\",\"users/a@example.com\",\"fixture\",\"WARNING\",\"projects/alpha\",\"{\"\"x\"\":\"\"<script>&\"\"}\",\"=1+2\","
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "continue go token"
+    },
+    {
+      "plan": "TEAM",
+      "name": "continue rust token"
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.AuditLogService/ExportAuditLogs\", user does not have permission \"bb.auditLogs.export\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiwvYnl0ZWJhc2UudjEuQXVkaXRMb2dTZXJ2aWNlL0V4cG9ydEF1ZGl0TG9ncxITYmIuYXVkaXRMb2dzLmV4cG9ydBoOcHJvamVjdHMvYWxwaGE",
+            "debug": {
+              "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+              "requiredPermissions": [
+                "bb.auditLogs.export"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": []
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"foreign\" not found"
+      },
+      "audit": []
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "retention",
+      "status": 200,
+      "response": {
+        "decoded": "[\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"expired\",\n    \"request\": \"\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"\",\n    \"severity\": \"SEVERITY_UNSPECIFIED\",\n    \"status\": null,\n    \"time\": \"2020-01-01T12:30:00Z\"\n  }\n]"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"expired\"",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "missing filter",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "filter is required to export audit logs"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "filter is required to export audit logs"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid filter",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unknown variable unknown"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unknown variable unknown"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "unknown == 1",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "unsupported",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unsupported export format: SQL"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupported export format: SQL"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "SQL"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid page",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "CSV",
+            "pageToken": "?"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "project CSV",
+      "status": 200,
+      "response": {
+        "decoded": "time,actor,method,severity,resource,request,response,status\n\"2026-12-11T15:14:16Z\",\"users/a@example.com\",\"fixture\",\"ERROR\",\"projects/alpha\",\"\",\"\",\"code:3 message:\"\"bad \\\"\"value\\\"\"\"\"\"\n\"2026-12-11T15:14:16Z\",\"users/a@example.com\",\"fixture\",\"WARNING\",\"projects/alpha\",\"{\"\"x\"\":\"\"<script>&\"\"}\",\"=1+2\","
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "workspace CSV",
+      "status": 200,
+      "response": {
+        "decoded": "time,actor,method,severity,resource,request,response,status\n\"2026-12-11T15:14:16Z\",\"users/a@example.com\",\"fixture\",\"SEVERITY_UNSPECIFIED\",\"projects/alpha\",\"\u00e9,comma\nnext\",\"\",\n\"2026-12-11T15:14:16Z\",\"users/a@example.com\",\"fixture\",\"ERROR\",\"projects/alpha\",\"\",\"\",\"code:3 message:\"\"bad \\\"\"value\\\"\"\"\"\"\n\"2026-12-11T15:14:16Z\",\"users/a@example.com\",\"fixture\",\"WARNING\",\"projects/alpha\",\"{\"\"x\"\":\"\"<script>&\"\"}\",\"=1+2\","
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/-",
+            "filter": "method == \"fixture\"",
+            "format": "CSV"
+          },
+          "resource": "projects/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "empty CSV",
+      "status": 200,
+      "response": {
+        "decoded": "time,actor,method,severity,resource,request,response,status\n"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"nothing\"",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "project JSON",
+      "status": 200,
+      "response": {
+        "decoded": "[\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"\",\n    \"severity\": \"ERROR\",\n    \"status\": \"code:3 message:\\\"bad \\\\\\\"value\\\\\\\"\\\"\",\n    \"time\": \"2026-12-11T15:14:16Z\"\n  },\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"{\\\"x\\\":\\\"\\u003cscript\\u003e\\u0026\\\"}\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"=1+2\",\n    \"severity\": \"WARNING\",\n    \"status\": null,\n    \"time\": \"2026-12-11T15:14:16Z\"\n  }\n]"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "workspace JSON",
+      "status": 200,
+      "response": {
+        "decoded": "[\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"\u00e9,comma\\nnext\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"\",\n    \"severity\": \"SEVERITY_UNSPECIFIED\",\n    \"status\": null,\n    \"time\": \"2026-12-11T15:14:16Z\"\n  },\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"\",\n    \"severity\": \"ERROR\",\n    \"status\": \"code:3 message:\\\"bad \\\\\\\"value\\\\\\\"\\\"\",\n    \"time\": \"2026-12-11T15:14:16Z\"\n  },\n  {\n    \"actor\": \"users/a@example.com\",\n    \"method\": \"fixture\",\n    \"request\": \"{\\\"x\\\":\\\"\\u003cscript\\u003e\\u0026\\\"}\",\n    \"resource\": \"projects/alpha\",\n    \"response\": \"=1+2\",\n    \"severity\": \"WARNING\",\n    \"status\": null,\n    \"time\": \"2026-12-11T15:14:16Z\"\n  }\n]"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/-",
+            "filter": "method == \"fixture\"",
+            "format": "JSON"
+          },
+          "resource": "projects/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "empty JSON",
+      "status": 200,
+      "response": {
+        "decoded": "[]"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"nothing\"",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "project XLSX",
+      "status": 200,
+      "response": {
+        "decoded": [
+          [
+            "time",
+            "actor",
+            "method",
+            "severity",
+            "resource",
+            "request",
+            "response",
+            "status"
+          ],
+          [
+            "2026-12-11T15:14:16Z",
+            "users/a@example.com",
+            "fixture",
+            "ERROR",
+            "projects/alpha",
+            "",
+            "",
+            "code:3 message:\"bad \\\"value\\\"\""
+          ],
+          [
+            "2026-12-11T15:14:16Z",
+            "users/a@example.com",
+            "fixture",
+            "WARNING",
+            "projects/alpha",
+            "{\"x\":\"<script>&\"}",
+            "=1+2",
+            ""
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "workspace XLSX",
+      "status": 200,
+      "response": {
+        "decoded": [
+          [
+            "time",
+            "actor",
+            "method",
+            "severity",
+            "resource",
+            "request",
+            "response",
+            "status"
+          ],
+          [
+            "2026-12-11T15:14:16Z",
+            "users/a@example.com",
+            "fixture",
+            "SEVERITY_UNSPECIFIED",
+            "projects/alpha",
+            "\u00e9,comma\nnext",
+            "",
+            ""
+          ],
+          [
+            "2026-12-11T15:14:16Z",
+            "users/a@example.com",
+            "fixture",
+            "ERROR",
+            "projects/alpha",
+            "",
+            "",
+            "code:3 message:\"bad \\\"value\\\"\""
+          ],
+          [
+            "2026-12-11T15:14:16Z",
+            "users/a@example.com",
+            "fixture",
+            "WARNING",
+            "projects/alpha",
+            "{\"x\":\"<script>&\"}",
+            "=1+2",
+            ""
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "projects/-",
+            "filter": "method == \"fixture\"",
+            "format": "XLSX"
+          },
+          "resource": "projects/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "empty XLSX",
+      "status": 200,
+      "response": {
+        "decoded": [
+          [
+            "time",
+            "actor",
+            "method",
+            "severity",
+            "resource",
+            "request",
+            "response",
+            "status"
+          ]
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"nothing\"",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "project REST",
+      "status": 200,
+      "response": {
+        "decoded": "time,actor,method,severity,resource,request,response,status\n\"2026-12-11T15:14:16Z\",\"users/a@example.com\",\"fixture\",\"ERROR\",\"projects/alpha\",\"\",\"\",\"code:3 message:\"\"bad \\\"\"value\\\"\"\"\"\"\n\"2026-12-11T15:14:16Z\",\"users/a@example.com\",\"fixture\",\"WARNING\",\"projects/alpha\",\"{\"\"x\"\":\"\"<script>&\"\"}\",\"=1+2\","
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuditLogService/ExportAuditLogs",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "filter": "method == \"fixture\"",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "continue go token"
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "continue rust token"
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "format": 1
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "format": 1
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "format": 2
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "format": 2
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "format": 4
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "format": 4
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "format": 1
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "format": 1
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "format": 2
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "format": 2
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "format": 4
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "format": 4
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "format": 1
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "format": 1
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "format": 2
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "format": 2
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "format": 4
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "format": 4
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "format": 1
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "format": 1
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "format": 2
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "format": 2
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "format": 4
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "format": 4
+    }
+  ]
+}

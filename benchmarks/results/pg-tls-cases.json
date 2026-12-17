@@ -1,0 +1,259 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 30,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "inline",
+      "status": 200,
+      "method": "ListInstanceDatabase",
+      "client_cert": false,
+      "category": null
+    },
+    {
+      "name": "trusted",
+      "status": 200,
+      "method": "CreateInstance",
+      "client_cert": false,
+      "category": null
+    },
+    {
+      "name": "invalid PEM",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": false,
+      "category": null
+    },
+    {
+      "name": "untrusted",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": false,
+      "category": "ssl_tls_failed"
+    },
+    {
+      "name": "write",
+      "status": 200,
+      "method": "UpdateInstance",
+      "client_cert": false,
+      "category": null
+    },
+    {
+      "name": "stored",
+      "status": 200,
+      "method": "ListInstanceDatabase",
+      "client_cert": false,
+      "category": null
+    },
+    {
+      "name": "invalid hostname",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": false,
+      "category": "ssl_tls_failed"
+    },
+    {
+      "name": "network",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": false,
+      "category": "network_unreachable"
+    },
+    {
+      "name": "missing database",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": false,
+      "category": "unknown"
+    },
+    {
+      "name": "inline",
+      "status": 200,
+      "method": "ListInstanceDatabase",
+      "client_cert": true,
+      "category": null
+    },
+    {
+      "name": "trusted",
+      "status": 200,
+      "method": "CreateInstance",
+      "client_cert": true,
+      "category": null
+    },
+    {
+      "name": "invalid PEM",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": true,
+      "category": null
+    },
+    {
+      "name": "untrusted",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": true,
+      "category": "ssl_tls_failed"
+    },
+    {
+      "name": "write",
+      "status": 200,
+      "method": "UpdateInstance",
+      "client_cert": true,
+      "category": null
+    },
+    {
+      "name": "stored",
+      "status": 200,
+      "method": "ListInstanceDatabase",
+      "client_cert": true,
+      "category": null
+    },
+    {
+      "name": "no client identity",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": true,
+      "category": "ssl_tls_failed"
+    },
+    {
+      "name": "missing key",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": true,
+      "category": null
+    },
+    {
+      "name": "missing cert",
+      "status": 400,
+      "method": "CreateInstance",
+      "client_cert": true,
+      "category": null
+    },
+    {
+      "name": "retain",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "preview stored pair",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "missing key",
+      "status": 400,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "missing certificate",
+      "status": 400,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "mismatch",
+      "status": 400,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "bad CA",
+      "status": 400,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "rotate",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "restore",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "clear identity",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "disable",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "re-enable",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "preview restored pair",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    }
+  ]
+}

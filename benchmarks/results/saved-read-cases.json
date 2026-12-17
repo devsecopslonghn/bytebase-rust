@@ -1,0 +1,618 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 40,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "method": "GetSavedQuery",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "stars": ""
+    },
+    {
+      "name": "own",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/own",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "own",
+        "creator": "users/b@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": ""
+    },
+    {
+      "name": "own",
+      "method": "GetSavedQueryPolicy",
+      "status": 200,
+      "response": {
+        "etag": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "stars": ""
+    },
+    {
+      "name": "own",
+      "method": "UpdateSavedQueryStar",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/own",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "own",
+        "creator": "users/b@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "starred": true,
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "hidden",
+      "method": "GetSavedQuery",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "hidden",
+      "method": "GetSavedQueryPolicy",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "hidden",
+      "method": "UpdateSavedQueryStar",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "absent",
+      "method": "GetSavedQuery",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "absent",
+      "method": "GetSavedQueryPolicy",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "absent",
+      "method": "UpdateSavedQueryStar",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "direct",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/direct",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "direct",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "direct",
+      "method": "GetSavedQueryPolicy",
+      "status": 200,
+      "response": {
+        "bindings": [
+          {
+            "level": "EDITOR",
+            "members": [
+              "user:b@example.com"
+            ]
+          }
+        ],
+        "etag": "81c27c30949fc32e82b083606cf531900bfc059720dd517991ca0f157497d0a4"
+      },
+      "stars": "[[\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "direct",
+      "method": "UpdateSavedQueryStar",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/direct",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "direct",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "starred": true,
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "shared",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/shared",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "shared",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "shared",
+      "method": "GetSavedQueryPolicy",
+      "status": 200,
+      "response": {
+        "bindings": [
+          {
+            "level": "VIEWER",
+            "members": [
+              "group:team@example.com"
+            ]
+          }
+        ],
+        "etag": "9390881717259a221d0749aecdd6c3a4621a2dfeb660dc771b50d80ba21bd241"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"own\", \"b@example.com\"]]"
+    },
+    {
+      "name": "shared",
+      "method": "UpdateSavedQueryStar",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/shared",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "shared",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "starred": true,
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "ext",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/ext",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "ext",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "ext",
+      "method": "GetSavedQueryPolicy",
+      "status": 200,
+      "response": {
+        "bindings": [
+          {
+            "level": "VIEWER",
+            "members": [
+              "group:external"
+            ]
+          }
+        ],
+        "etag": "a87a0a822b2cac60cd1aaa5d7d7ca676837f88ae6cdf435ccacd5311dde7fc8a"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "ext",
+      "method": "UpdateSavedQueryStar",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/ext",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "ext",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "starred": true,
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "stale",
+      "method": "GetSavedQuery",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "stale",
+      "method": "GetSavedQueryPolicy",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "stale",
+      "method": "UpdateSavedQueryStar",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "cannot share by machine email",
+      "method": "GetSavedQuery",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "machine owner",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/robot",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "robot",
+        "creator": "users/robot@service.bytebase.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "admin",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/hidden",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "hidden",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "outside",
+      "method": "GetSavedQuery",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "archive",
+      "method": "GetSavedQuery",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "project mismatch",
+      "method": "GetSavedQuery",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "project role",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/grant/savedQueries/project",
+        "project": "projects/grant",
+        "database": "instances/i/databases/d",
+        "title": "project",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "distinct permission",
+      "method": "GetSavedQueryPolicy",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "scoped",
+      "method": "GetSavedQuery",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "cannot find the saved query"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "time only",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/timed/savedQueries/expiry",
+        "project": "projects/timed",
+        "database": "instances/i/databases/d",
+        "title": "expiry",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "repeat star",
+      "method": "UpdateSavedQueryStar",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/direct",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "direct",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "starred": true,
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "stars private",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/direct",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "direct",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "rest read",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/direct",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "direct",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "starred": true,
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "rest policy",
+      "method": "GetSavedQueryPolicy",
+      "status": 200,
+      "response": {
+        "bindings": [
+          {
+            "level": "EDITOR",
+            "members": [
+              "user:b@example.com"
+            ]
+          }
+        ],
+        "etag": "81c27c30949fc32e82b083606cf531900bfc059720dd517991ca0f157497d0a4"
+      },
+      "stars": "[[\"direct\", \"b@example.com\"], [\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "unstar",
+      "method": "UpdateSavedQueryStar",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/direct",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "direct",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "repeat unstar",
+      "method": "UpdateSavedQueryStar",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/direct",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "direct",
+        "creator": "users/a@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "content": "U0VMRUNUIMOp",
+        "contentSize": "9",
+        "folder": "dir/sub"
+      },
+      "stars": "[[\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "full",
+      "method": "GetSavedQuery",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/own",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "own",
+        "creator": "users/b@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "contentSize": "2097154",
+        "starred": true,
+        "folder": "dir/sub",
+        "length": 2097154,
+        "digest": "fddeec89364683c4b680c5f4ed0ebea10db4ddf332c01ada629f68731fc36e7c"
+      },
+      "stars": "[[\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    },
+    {
+      "name": "preview",
+      "method": "UpdateSavedQueryStar",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/savedQueries/own",
+        "project": "projects/alpha",
+        "database": "instances/i/databases/d",
+        "title": "own",
+        "creator": "users/b@example.com",
+        "createTime": "2026-02-01T12:00:00.123456Z",
+        "updateTime": "2026-02-02T13:00:00Z",
+        "contentSize": "2097154",
+        "starred": true,
+        "folder": "dir/sub",
+        "length": 2097153,
+        "digest": "d640e5455376b94d34732a19882e8b36b20c8983b049b2d0c699e27a28284459"
+      },
+      "stars": "[[\"ext\", \"b@example.com\"], [\"own\", \"b@example.com\"], [\"shared\", \"b@example.com\"]]"
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

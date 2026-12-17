@@ -1,0 +1,434 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 31,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "error": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "own insufficient",
+      "status": 403,
+      "error": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SavedQueryService/ListSavedQueries\", user does not have permission \"bb.savedQueries.list\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "Ci8vYnl0ZWJhc2UudjEuU2F2ZWRRdWVyeVNlcnZpY2UvTGlzdFNhdmVkUXVlcmllcxIUYmIuc2F2ZWRRdWVyaWVzLmxpc3QaDnByb2plY3RzL2FscGhh",
+            "debug": {
+              "method": "/bytebase.v1.SavedQueryService/ListSavedQueries",
+              "requiredPermissions": [
+                "bb.savedQueries.list"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "project wide",
+      "status": 200,
+      "names": [
+        "projects/grant/savedQueries/project"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "time condition",
+      "status": 200,
+      "names": [
+        "projects/timed/savedQueries/expiry"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "database scope",
+      "status": 403,
+      "error": {
+        "code": "permission_denied",
+        "message": "permission denied: bb.savedQueries.list"
+      }
+    },
+    {
+      "name": "no workspace grant",
+      "status": 403,
+      "error": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SavedQueryService/ListSavedQueries\", user does not have permission \"bb.savedQueries.list\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "Ci8vYnl0ZWJhc2UudjEuU2F2ZWRRdWVyeVNlcnZpY2UvTGlzdFNhdmVkUXVlcmllcxIUYmIuc2F2ZWRRdWVyaWVzLmxpc3Q",
+            "debug": {
+              "method": "/bytebase.v1.SavedQueryService/ListSavedQueries",
+              "requiredPermissions": [
+                "bb.savedQueries.list"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "archived",
+      "status": 200,
+      "names": [],
+      "starred": [],
+      "sizes": [],
+      "token": ""
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "error": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      }
+    },
+    {
+      "name": "foreign",
+      "status": 404,
+      "error": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "workspace",
+      "status": 200,
+      "names": [
+        "projects/timed/savedQueries/expiry",
+        "projects/alpha/savedQueries/ext",
+        "projects/alpha/savedQueries/machine",
+        "projects/alpha/savedQueries/own",
+        "projects/grant/savedQueries/project",
+        "projects/alpha/savedQueries/robot",
+        "projects/narrow/savedQueries/scope",
+        "projects/alpha/savedQueries/shared",
+        "projects/alpha/savedQueries/stale",
+        "projects/alpha/savedQueries/direct",
+        "projects/alpha/savedQueries/hidden"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/direct"
+      ],
+      "sizes": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "default",
+      "status": 200,
+      "names": [
+        "projects/alpha/savedQueries/ext",
+        "projects/alpha/savedQueries/machine",
+        "projects/alpha/savedQueries/own",
+        "projects/alpha/savedQueries/robot",
+        "projects/alpha/savedQueries/shared",
+        "projects/alpha/savedQueries/stale",
+        "projects/alpha/savedQueries/direct",
+        "projects/alpha/savedQueries/hidden"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/direct"
+      ],
+      "sizes": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "first",
+      "status": 200,
+      "names": [
+        "projects/alpha/savedQueries/ext",
+        "projects/alpha/savedQueries/machine",
+        "projects/alpha/savedQueries/own"
+      ],
+      "starred": [],
+      "sizes": [
+        9,
+        9,
+        9
+      ],
+      "token": "CAMQAw=="
+    },
+    {
+      "name": "second",
+      "status": 200,
+      "names": [
+        "projects/alpha/savedQueries/robot",
+        "projects/alpha/savedQueries/shared",
+        "projects/alpha/savedQueries/stale",
+        "projects/alpha/savedQueries/direct",
+        "projects/alpha/savedQueries/hidden"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/direct"
+      ],
+      "sizes": [
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "reverse ties",
+      "status": 200,
+      "names": [
+        "projects/alpha/savedQueries/stale",
+        "projects/alpha/savedQueries/shared",
+        "projects/alpha/savedQueries/robot",
+        "projects/alpha/savedQueries/own",
+        "projects/alpha/savedQueries/machine",
+        "projects/alpha/savedQueries/hidden",
+        "projects/alpha/savedQueries/ext",
+        "projects/alpha/savedQueries/direct"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/direct"
+      ],
+      "sizes": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "multiple keys",
+      "status": 200,
+      "names": [
+        "projects/alpha/savedQueries/hidden",
+        "projects/alpha/savedQueries/direct",
+        "projects/alpha/savedQueries/stale",
+        "projects/alpha/savedQueries/shared",
+        "projects/alpha/savedQueries/robot",
+        "projects/alpha/savedQueries/own",
+        "projects/alpha/savedQueries/machine",
+        "projects/alpha/savedQueries/ext"
+      ],
+      "starred": [
+        "projects/alpha/savedQueries/direct"
+      ],
+      "sizes": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "unknown creator",
+      "status": 200,
+      "names": [],
+      "starred": [],
+      "sizes": [],
+      "token": ""
+    },
+    {
+      "name": "bare email",
+      "status": 200,
+      "names": [
+        "projects/alpha/savedQueries/own"
+      ],
+      "starred": [],
+      "sizes": [
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "combined",
+      "status": 200,
+      "names": [
+        "projects/alpha/savedQueries/own",
+        "projects/alpha/savedQueries/robot"
+      ],
+      "starred": [],
+      "sizes": [
+        9,
+        9
+      ],
+      "token": ""
+    },
+    {
+      "name": "empty creator",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid empty creator identifier"
+      }
+    },
+    {
+      "name": "title",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "unsupported variable \"title\""
+      }
+    },
+    {
+      "name": "contains",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "unexpected function contains"
+      }
+    },
+    {
+      "name": "negative",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "page size must be non-negative: -1"
+      }
+    },
+    {
+      "name": "token",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      }
+    },
+    {
+      "name": "unsupported",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "unsupported order field \"name\""
+      }
+    },
+    {
+      "name": "duplicate",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "duplicate order field \"title\""
+      }
+    },
+    {
+      "name": "dangling",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid order_by entry \"\""
+      }
+    },
+    {
+      "name": "direction",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid order direction \"DESC\", expect asc or desc"
+      }
+    },
+    {
+      "name": "too many",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid order_by entry \"title asc desc\""
+      }
+    },
+    {
+      "name": "bool",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "invalid creator value %!q(bool=true)"
+      }
+    },
+    {
+      "name": "literal",
+      "status": 400,
+      "error": {
+        "code": "invalid_argument",
+        "message": "unexpected expr kind 5"
+      }
+    },
+    {
+      "name": "list only full content",
+      "status": 200,
+      "names": [
+        "projects/grant/savedQueries/project"
+      ],
+      "starred": [],
+      "sizes": [
+        2097153
+      ],
+      "token": ""
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

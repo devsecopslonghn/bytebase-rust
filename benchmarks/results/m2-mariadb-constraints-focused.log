@@ -1,0 +1,31 @@
+   Compiling bytebase-rust v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 58.29s
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/9ff18f56f47c56c7/out/bytebase_rust-9ff18f56f47c56c7)
+
+running 24 tests
+test auth::database::definition::mysql::tests::flat_archive_uses_case_insensitive_unique_names ... ok
+test auth::database::definition::mysql::tests::keep_check_grouping_and_reject_partial_keys ... ok
+test auth::database::definition::mysql::tests::maria_synchronized_defaults ... ok
+test auth::database::definition::mysql::tests::never_drop_unknown_constraints_or_objects ... ok
+test auth::database::definition::mysql::tests::secondary_index_comments_are_escaped_before_visibility ... ok
+test auth::database::definition::tests::incomplete_exports_fail_closed ... ok
+test auth::database::definition::tests::primary_key_uses_index_order ... ok
+test auth::database::definition::tests::reject_partial_or_inconsistent_catalog_exports ... ok
+test auth::database::definition::tests::restore_constraint_order_and_explicit_null_placement ... ok
+test auth::database::diff::tests::changelog_segment_is_not_an_instance_or_project_id ... ok
+test auth::database::diff::tests::diff_literal_defaults_without_accepting_expressions ... ok
+test auth::database::diff::tests::diff_typed_columns_keeps_modifiers_and_rejects_partial_types ... ok
+test auth::database::diff::tests::pg18_generated_not_null_name_round_trips_through_editor ... ok
+test auth::database::diff::tests::synchronized_context_must_match_the_editor_draft ... ok
+test auth::database::diff::tests::unsupported_input_cannot_remove_objects ... ok
+test auth::instances::mysql::tables::tests::rejects_missing_key_columns_and_ordinal_gaps ... ok
+test auth::instances::mysql::tests::account_quoting_rejects_ambiguous_sql_modes ... ok
+test auth::instances::mysql::tests::catalog_versions_are_engine_specific ... ok
+test auth::instances::mysql::tests::plain_mysql_preview_is_loopback_only ... ok
+test auth::instances::periodic::tests::database_due_at_exact_boundary ... ok
+test auth::instances::periodic::tests::only_schedule_engines_with_catalog_and_schema_readers ... ok
+test auth::instances::preview::tests::connection_rejects_unsupported_transport_before_dialing ... ok
+test auth::instances::preview::tests::connection_uses_discrete_parameters ... ok
+test auth::instances::sync::tests::missing_empty_and_scoped_database_lists_are_distinct ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 142 filtered out; finished in 0.06s

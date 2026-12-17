@@ -1,0 +1,371 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "upstream": 27,
+    "cases": 60,
+    "stable": 29,
+    "status": "passed"
+  },
+  "cases": [
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/Exports/project-a",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/sites/finance/Exports/project-a"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/Exports/project-a",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/Exports/project-a"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/Shared%20Documents",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/Shared%20Documents"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/teams/data/Exports",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/teams/data/Exports"
+      }
+    },
+    {
+      "raw": "https://Contoso-EU.SharePoint.com/sites/finance/Exports",
+      "matched": {
+        "url": "https://contoso-eu.sharepoint.com/sites/finance/Exports"
+      }
+    },
+    {
+      "raw": "https://teams.example.com/sites/finance/Shared%20Documents/Exports",
+      "matched": {
+        "url": "https://teams.example.com/sites/finance/Shared%20Documents/Exports"
+      }
+    },
+    {
+      "raw": "  https://contoso.sharepoint.com//sites/finance//Exports/project-a/?web=1#top ",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/sites/finance/Exports/project-a"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/Shared Documents/Q1 \u62a5\u8868",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/sites/finance/Shared%20Documents/Q1%20%E6%8A%A5%E8%A1%A8"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/Exports/Forms/AllItems.aspx?id=%2Fsites%2Ffinance%2FExports%2Fproject%20a&viewid=6c2b3f0e-0000-0000-0000-000000000000",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/sites/finance/Exports/project%20a"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/Exports/Forms/AllItems.aspx?id=%2FExports%2Fproject-a",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/Exports/project-a"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/Shared%20Documents/Forms/AllItems.aspx",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/sites/finance/Shared%20Documents"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/:f:/r/sites/finance/Exports/project-a?csf=1&web=1&e=AbCdEf",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/sites/finance/Exports/project-a"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/:u:/r/sites/finance/Exports",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/sites/finance/Exports"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/Shared%20Documents/Q1%20%E6%8A%A5%E8%A1%A8",
+      "matched": {
+        "url": "https://contoso.sharepoint.com/sites/finance/Shared%20Documents/Q1%20%E6%8A%A5%E8%A1%A8"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/:x:/s/finance/EaBcDeF",
+      "matched": {
+        "error": "sharing links are not supported; open the folder in SharePoint and paste the URL from the browser's address bar"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/:x:/g/finance/EaBcDeF",
+      "matched": {
+        "error": "sharing links are not supported; open the folder in SharePoint and paste the URL from the browser's address bar"
+      }
+    },
+    {
+      "raw": "http://contoso.sharepoint.com/sites/finance/Exports",
+      "matched": {
+        "error": "the SharePoint URL must start with https://"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com:8443/sites/finance/Exports",
+      "matched": {
+        "error": "the SharePoint URL must not contain a user name or port"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/",
+      "matched": {
+        "error": "the SharePoint URL points to a site, not a document library or folder"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/",
+      "matched": {
+        "error": "the SharePoint URL points to a site, not a document library or folder"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/teams/data",
+      "matched": {
+        "error": "the SharePoint URL points to a site, not a document library or folder"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites",
+      "matched": {
+        "error": "the SharePoint URL points to a site, not a document library or folder"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/SitePages/Home.aspx",
+      "matched": {
+        "error": "the SharePoint URL is a page, not a document library or folder; open the folder in SharePoint and paste the URL from the browser's address bar"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/_layouts/15/viewlsts.aspx?view=14",
+      "matched": {
+        "error": "the SharePoint URL is a page, not a document library or folder; open the folder in SharePoint and paste the URL from the browser's address bar"
+      }
+    },
+    {
+      "raw": "https://contoso.sharepoint.com/sites/finance/Exports/..",
+      "matched": {
+        "error": "the SharePoint URL must not contain . or .. path segments"
+      }
+    },
+    {
+      "raw": "sites/finance/Exports",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    },
+    {
+      "raw": "",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/Library/%2e%2E/folder",
+      "matched": {
+        "error": "the SharePoint URL must not contain . or .. path segments"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/a/./b",
+      "matched": {
+        "error": "the SharePoint URL must not contain . or .. path segments"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/a/%2fb",
+      "matched": {
+        "url": "https://demo.example.invalid/a/b"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/a/%2B+b",
+      "matched": {
+        "url": "https://demo.example.invalid/a/++b"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/bad/%GG",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/:f:/R/library/Folder",
+      "matched": {
+        "url": "https://demo.example.invalid/library/Folder"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/:f:/r",
+      "matched": {
+        "error": "the SharePoint URL points to a site, not a document library or folder"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/:f:/R/teams",
+      "matched": {
+        "error": "the SharePoint URL points to a site, not a document library or folder"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/:f:/s",
+      "matched": {
+        "error": "sharing links are not supported; open the folder in SharePoint and paste the URL from the browser's address bar"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/:z:/x/y",
+      "matched": {
+        "error": "sharing links are not supported; open the folder in SharePoint and paste the URL from the browser's address bar"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/lib/Forms/View.aspx?RootFolder=%2Flib%2FTeam+Folder",
+      "matched": {
+        "url": "https://demo.example.invalid/lib/Team%20Folder"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/lib/FORMS/list.ASPX?id=&RootFolder=%2Froot",
+      "matched": {
+        "url": "https://demo.example.invalid/root"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/lib/forms/list.aspx?id=%2Fa&id=%2Fb",
+      "matched": {
+        "url": "https://demo.example.invalid/a"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/lib/Forms/list.aspx?id=bad%XX",
+      "matched": {
+        "url": "https://demo.example.invalid/lib"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/lib/_LAYOUTS/file",
+      "matched": {
+        "error": "the SharePoint URL is a page, not a document library or folder; open the folder in SharePoint and paste the URL from the browser's address bar"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/lib/folder.aspx/child",
+      "matched": {
+        "error": "the SharePoint URL is a page, not a document library or folder; open the folder in SharePoint and paste the URL from the browser's address bar"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/sites/team/lib/folder/",
+      "matched": {
+        "url": "https://demo.example.invalid/sites/team/lib/folder"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/Documents/A%23B%3Fv",
+      "matched": {
+        "url": "https://demo.example.invalid/Documents/A%23B%3Fv"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/Documents/\u65e5\u672c\u8a9e",
+      "matched": {
+        "url": "https://demo.example.invalid/Documents/%E6%97%A5%E6%9C%AC%E8%AA%9E"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/a/!$&'()*+,;=:@~[]",
+      "matched": {
+        "url": "https://demo.example.invalid/a/%21$&%27%28%29%2A+,;=:@~%5B%5D"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/a/#bad%zz",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid:443/library",
+      "matched": {
+        "error": "the SharePoint URL must not contain a user name or port"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid:abc/lib",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/library?access=unused",
+      "matched": {
+        "url": "https://demo.example.invalid/library"
+      }
+    },
+    {
+      "raw": "HTTPS://DEMO.EXAMPLE.INVALID/library",
+      "matched": {
+        "url": "https://demo.example.invalid/library"
+      }
+    },
+    {
+      "raw": "https://user@demo.example.invalid/lib",
+      "matched": {
+        "error": "the SharePoint URL must not contain a user name or port"
+      }
+    },
+    {
+      "raw": "//demo.example.invalid/lib",
+      "matched": {
+        "error": "the SharePoint URL must start with https://"
+      }
+    },
+    {
+      "raw": "https:///lib",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    },
+    {
+      "raw": "https://\u00c9.example.invalid/test",
+      "matched": {
+        "url": "https://%C3%A9.example.invalid/test"
+      }
+    },
+    {
+      "raw": "https://%C3%89.example.invalid/test",
+      "matched": {
+        "url": "https://%C3%A9.example.invalid/test"
+      }
+    },
+    {
+      "raw": "https://bad%2Fhost.invalid/lib",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    },
+    {
+      "raw": "https://bad|host.invalid/lib",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    },
+    {
+      "raw": "https://demo.example.invalid/Lib\nFolder",
+      "matched": {
+        "error": "enter the full SharePoint URL of a document library or folder, starting with https://"
+      }
+    }
+  ]
+}

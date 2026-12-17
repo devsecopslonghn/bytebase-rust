@@ -1,0 +1,1334 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 43,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "successfulSyncTime": "2025-01-01T00:00:00Z",
+          "project": "projects/alpha",
+          "release": "v1",
+          "effectiveEnvironment": "environments/prod",
+          "labels": {
+            "env": "demo"
+          },
+          "instanceResource": {
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "engineVersion": "16",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "tester",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "name": "instances/shared",
+            "environment": "environments/prod"
+          },
+          "backupAvailable": true,
+          "syncStatus": "FAILED",
+          "syncError": "offline"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "environment": "environments/local-env",
+          "effectiveEnvironment": "environments/local-env",
+          "instanceResource": {
+            "engine": "MYSQL",
+            "dataSources": [
+              {
+                "id": "azure",
+                "type": "ADMIN",
+                "authenticationType": "AZURE_IAM",
+                "azureCredential": {
+                  "tenantId": "tenant",
+                  "clientId": "client"
+                }
+              },
+              {
+                "id": "aws",
+                "type": "READ_ONLY",
+                "authenticationType": "AWS_RDS_IAM",
+                "awsCredential": {}
+              },
+              {
+                "id": "gcp",
+                "type": "READ_ONLY",
+                "authenticationType": "GOOGLE_CLOUD_SQL_IAM",
+                "gcpCredential": {}
+              },
+              {
+                "id": "vault",
+                "type": "READ_ONLY",
+                "externalSecret": {
+                  "secretType": "VAULT_KV_V2",
+                  "url": "https://example.invalid",
+                  "authType": "TOKEN",
+                  "token": "",
+                  "tokenType": "PLAIN"
+                },
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "role",
+                "type": "READ_ONLY",
+                "externalSecret": {
+                  "secretType": "VAULT_KV_V2",
+                  "authType": "VAULT_APP_ROLE",
+                  "appRole": {
+                    "type": "PLAIN",
+                    "mountPath": "path"
+                  }
+                },
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true,
+            "name": "projects/alpha/instances/local"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "user",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "successfulSyncTime": "2025-01-01T00:00:00Z",
+          "project": "projects/alpha",
+          "release": "v1",
+          "effectiveEnvironment": "environments/prod",
+          "labels": {
+            "env": "demo"
+          },
+          "instanceResource": {
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "engineVersion": "16",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "tester",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "name": "instances/shared",
+            "environment": "environments/prod"
+          },
+          "backupAvailable": true,
+          "syncStatus": "FAILED",
+          "syncError": "offline"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetDatabase\", user does not have permission \"bb.databases.get\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CigvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldERhdGFiYXNlEhBiYi5kYXRhYmFzZXMuZ2V0GhFwcm9qZWN0cy9hcmNoaXZlZA",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetDatabase",
+                "requiredPermissions": [
+                  "bb.databases.get"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/denied",
+          "state": "ACTIVE",
+          "project": "projects/archived",
+          "effectiveEnvironment": "environments/prod",
+          "instanceResource": {
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "engineVersion": "16",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "tester",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "name": "instances/shared",
+            "environment": "environments/prod"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "deleted",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/gone",
+          "state": "DELETED",
+          "project": "projects/alpha",
+          "effectiveEnvironment": "environments/prod",
+          "instanceResource": {
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "engineVersion": "16",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "tester",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "name": "instances/shared",
+            "environment": "environments/prod"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "retired",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/retired/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "instanceResource": {
+            "name": "instances/retired"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "archived owner",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/none\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no owner",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"local\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "wrong owner",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"projects/beta/instances/local\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo",
+          "state": "ACTIVE",
+          "successfulSyncTime": "2025-01-01T00:00:00Z",
+          "project": "projects/alpha",
+          "release": "v1",
+          "effectiveEnvironment": "environments/prod",
+          "labels": {
+            "env": "demo"
+          },
+          "instanceResource": {
+            "title": "Shared PG",
+            "engine": "POSTGRES",
+            "engineVersion": "16",
+            "dataSources": [
+              {
+                "id": "main",
+                "type": "ADMIN",
+                "username": "tester",
+                "useSsl": true,
+                "host": "localhost",
+                "port": "5432",
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "name": "instances/shared",
+            "environment": "environments/prod"
+          },
+          "backupAvailable": true,
+          "syncStatus": "FAILED",
+          "syncError": "offline"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local/databases/demo",
+          "state": "ACTIVE",
+          "project": "projects/alpha",
+          "environment": "environments/local-env",
+          "effectiveEnvironment": "environments/local-env",
+          "instanceResource": {
+            "engine": "MYSQL",
+            "dataSources": [
+              {
+                "id": "azure",
+                "type": "ADMIN",
+                "authenticationType": "AZURE_IAM",
+                "azureCredential": {
+                  "tenantId": "tenant",
+                  "clientId": "client"
+                }
+              },
+              {
+                "id": "aws",
+                "type": "READ_ONLY",
+                "authenticationType": "AWS_RDS_IAM",
+                "awsCredential": {}
+              },
+              {
+                "id": "gcp",
+                "type": "READ_ONLY",
+                "authenticationType": "GOOGLE_CLOUD_SQL_IAM",
+                "gcpCredential": {}
+              },
+              {
+                "id": "vault",
+                "type": "READ_ONLY",
+                "externalSecret": {
+                  "secretType": "VAULT_KV_V2",
+                  "url": "https://example.invalid",
+                  "authType": "TOKEN",
+                  "token": "",
+                  "tokenType": "PLAIN"
+                },
+                "authenticationType": "PASSWORD"
+              },
+              {
+                "id": "role",
+                "type": "READ_ONLY",
+                "externalSecret": {
+                  "secretType": "VAULT_KV_V2",
+                  "authType": "VAULT_APP_ROLE",
+                  "appRole": {
+                    "type": "PLAIN",
+                    "mountPath": "path"
+                  }
+                },
+                "authenticationType": "PASSWORD"
+              }
+            ],
+            "activation": true,
+            "name": "projects/alpha/instances/local"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous batch",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid parent \"wrong\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "environment": "environments/local-env",
+              "effectiveEnvironment": "environments/local-env",
+              "instanceResource": {
+                "engine": "MYSQL",
+                "dataSources": [
+                  {
+                    "id": "azure",
+                    "type": "ADMIN",
+                    "authenticationType": "AZURE_IAM",
+                    "azureCredential": {
+                      "tenantId": "tenant",
+                      "clientId": "client"
+                    }
+                  },
+                  {
+                    "id": "aws",
+                    "type": "READ_ONLY",
+                    "authenticationType": "AWS_RDS_IAM",
+                    "awsCredential": {}
+                  },
+                  {
+                    "id": "gcp",
+                    "type": "READ_ONLY",
+                    "authenticationType": "GOOGLE_CLOUD_SQL_IAM",
+                    "gcpCredential": {}
+                  },
+                  {
+                    "id": "vault",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "url": "https://example.invalid",
+                      "authType": "TOKEN",
+                      "token": "",
+                      "tokenType": "PLAIN"
+                    },
+                    "authenticationType": "PASSWORD"
+                  },
+                  {
+                    "id": "role",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "authType": "VAULT_APP_ROLE",
+                      "appRole": {
+                        "type": "PLAIN",
+                        "mountPath": "path"
+                      }
+                    },
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "activation": true,
+                "name": "projects/alpha/instances/local"
+              }
+            },
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "successfulSyncTime": "2025-01-01T00:00:00Z",
+              "project": "projects/alpha",
+              "release": "v1",
+              "effectiveEnvironment": "environments/prod",
+              "labels": {
+                "env": "demo"
+              },
+              "instanceResource": {
+                "title": "Shared PG",
+                "engine": "POSTGRES",
+                "engineVersion": "16",
+                "dataSources": [
+                  {
+                    "id": "main",
+                    "type": "ADMIN",
+                    "username": "tester",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "name": "instances/shared",
+                "environment": "environments/prod"
+              },
+              "backupAvailable": true,
+              "syncStatus": "FAILED",
+              "syncError": "offline"
+            },
+            {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "environment": "environments/local-env",
+              "effectiveEnvironment": "environments/local-env",
+              "instanceResource": {
+                "engine": "MYSQL",
+                "dataSources": [
+                  {
+                    "id": "azure",
+                    "type": "ADMIN",
+                    "authenticationType": "AZURE_IAM",
+                    "azureCredential": {
+                      "tenantId": "tenant",
+                      "clientId": "client"
+                    }
+                  },
+                  {
+                    "id": "aws",
+                    "type": "READ_ONLY",
+                    "authenticationType": "AWS_RDS_IAM",
+                    "awsCredential": {}
+                  },
+                  {
+                    "id": "gcp",
+                    "type": "READ_ONLY",
+                    "authenticationType": "GOOGLE_CLOUD_SQL_IAM",
+                    "gcpCredential": {}
+                  },
+                  {
+                    "id": "vault",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "url": "https://example.invalid",
+                      "authType": "TOKEN",
+                      "token": "",
+                      "tokenType": "PLAIN"
+                    },
+                    "authenticationType": "PASSWORD"
+                  },
+                  {
+                    "id": "role",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "authType": "VAULT_APP_ROLE",
+                      "appRole": {
+                        "type": "PLAIN",
+                        "mountPath": "path"
+                      }
+                    },
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "activation": true,
+                "name": "projects/alpha/instances/local"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch bad id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch forbidden",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/denied\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/demox\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch parent absent",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/none\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch parent project",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "environment": "environments/local-env",
+              "effectiveEnvironment": "environments/local-env",
+              "instanceResource": {
+                "engine": "MYSQL",
+                "dataSources": [
+                  {
+                    "id": "azure",
+                    "type": "ADMIN",
+                    "authenticationType": "AZURE_IAM",
+                    "azureCredential": {
+                      "tenantId": "tenant",
+                      "clientId": "client"
+                    }
+                  },
+                  {
+                    "id": "aws",
+                    "type": "READ_ONLY",
+                    "authenticationType": "AWS_RDS_IAM",
+                    "awsCredential": {}
+                  },
+                  {
+                    "id": "gcp",
+                    "type": "READ_ONLY",
+                    "authenticationType": "GOOGLE_CLOUD_SQL_IAM",
+                    "gcpCredential": {}
+                  },
+                  {
+                    "id": "vault",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "url": "https://example.invalid",
+                      "authType": "TOKEN",
+                      "token": "",
+                      "tokenType": "PLAIN"
+                    },
+                    "authenticationType": "PASSWORD"
+                  },
+                  {
+                    "id": "role",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "authType": "VAULT_APP_ROLE",
+                      "appRole": {
+                        "type": "PLAIN",
+                        "mountPath": "path"
+                      }
+                    },
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "activation": true,
+                "name": "projects/alpha/instances/local"
+              }
+            },
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "successfulSyncTime": "2025-01-01T00:00:00Z",
+              "project": "projects/alpha",
+              "release": "v1",
+              "effectiveEnvironment": "environments/prod",
+              "labels": {
+                "env": "demo"
+              },
+              "instanceResource": {
+                "title": "Shared PG",
+                "engine": "POSTGRES",
+                "engineVersion": "16",
+                "dataSources": [
+                  {
+                    "id": "main",
+                    "type": "ADMIN",
+                    "username": "tester",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "name": "instances/shared",
+                "environment": "environments/prod"
+              },
+              "backupAvailable": true,
+              "syncStatus": "FAILED",
+              "syncError": "offline"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch wrong project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"z\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch wrong instance",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "database \"demo\" does not belong to parent instance"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch local parent",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "environment": "environments/local-env",
+              "effectiveEnvironment": "environments/local-env",
+              "instanceResource": {
+                "engine": "MYSQL",
+                "dataSources": [
+                  {
+                    "id": "azure",
+                    "type": "ADMIN",
+                    "authenticationType": "AZURE_IAM",
+                    "azureCredential": {
+                      "tenantId": "tenant",
+                      "clientId": "client"
+                    }
+                  },
+                  {
+                    "id": "aws",
+                    "type": "READ_ONLY",
+                    "authenticationType": "AWS_RDS_IAM",
+                    "awsCredential": {}
+                  },
+                  {
+                    "id": "gcp",
+                    "type": "READ_ONLY",
+                    "authenticationType": "GOOGLE_CLOUD_SQL_IAM",
+                    "gcpCredential": {}
+                  },
+                  {
+                    "id": "vault",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "url": "https://example.invalid",
+                      "authType": "TOKEN",
+                      "token": "",
+                      "tokenType": "PLAIN"
+                    },
+                    "authenticationType": "PASSWORD"
+                  },
+                  {
+                    "id": "role",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "authType": "VAULT_APP_ROLE",
+                      "appRole": {
+                        "type": "PLAIN",
+                        "mountPath": "path"
+                      }
+                    },
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "activation": true,
+                "name": "projects/alpha/instances/local"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch wrong owner",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "database \"demo\" does not belong to parent instance"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "successfulSyncTime": "2025-01-01T00:00:00Z",
+              "project": "projects/alpha",
+              "release": "v1",
+              "effectiveEnvironment": "environments/prod",
+              "labels": {
+                "env": "demo"
+              },
+              "instanceResource": {
+                "title": "Shared PG",
+                "engine": "POSTGRES",
+                "engineVersion": "16",
+                "dataSources": [
+                  {
+                    "id": "main",
+                    "type": "ADMIN",
+                    "username": "tester",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "name": "instances/shared",
+                "environment": "environments/prod"
+              },
+              "backupAvailable": true,
+              "syncStatus": "FAILED",
+              "syncError": "offline"
+            },
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "successfulSyncTime": "2025-01-01T00:00:00Z",
+              "project": "projects/alpha",
+              "release": "v1",
+              "effectiveEnvironment": "environments/prod",
+              "labels": {
+                "env": "demo"
+              },
+              "instanceResource": {
+                "title": "Shared PG",
+                "engine": "POSTGRES",
+                "engineVersion": "16",
+                "dataSources": [
+                  {
+                    "id": "main",
+                    "type": "ADMIN",
+                    "username": "tester",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "name": "instances/shared",
+                "environment": "environments/prod"
+              },
+              "backupAvailable": true,
+              "syncStatus": "FAILED",
+              "syncError": "offline"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch REST local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "environment": "environments/local-env",
+              "effectiveEnvironment": "environments/local-env",
+              "instanceResource": {
+                "engine": "MYSQL",
+                "dataSources": [
+                  {
+                    "id": "azure",
+                    "type": "ADMIN",
+                    "authenticationType": "AZURE_IAM",
+                    "azureCredential": {
+                      "tenantId": "tenant",
+                      "clientId": "client"
+                    }
+                  },
+                  {
+                    "id": "aws",
+                    "type": "READ_ONLY",
+                    "authenticationType": "AWS_RDS_IAM",
+                    "awsCredential": {}
+                  },
+                  {
+                    "id": "gcp",
+                    "type": "READ_ONLY",
+                    "authenticationType": "GOOGLE_CLOUD_SQL_IAM",
+                    "gcpCredential": {}
+                  },
+                  {
+                    "id": "vault",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "url": "https://example.invalid",
+                      "authType": "TOKEN",
+                      "token": "",
+                      "tokenType": "PLAIN"
+                    },
+                    "authenticationType": "PASSWORD"
+                  },
+                  {
+                    "id": "role",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "authType": "VAULT_APP_ROLE",
+                      "appRole": {
+                        "type": "PLAIN",
+                        "mountPath": "path"
+                      }
+                    },
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "activation": true,
+                "name": "projects/alpha/instances/local"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch REST project",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "projects/alpha/instances/local/databases/demo",
+              "state": "ACTIVE",
+              "project": "projects/alpha",
+              "environment": "environments/local-env",
+              "effectiveEnvironment": "environments/local-env",
+              "instanceResource": {
+                "engine": "MYSQL",
+                "dataSources": [
+                  {
+                    "id": "azure",
+                    "type": "ADMIN",
+                    "authenticationType": "AZURE_IAM",
+                    "azureCredential": {
+                      "tenantId": "tenant",
+                      "clientId": "client"
+                    }
+                  },
+                  {
+                    "id": "aws",
+                    "type": "READ_ONLY",
+                    "authenticationType": "AWS_RDS_IAM",
+                    "awsCredential": {}
+                  },
+                  {
+                    "id": "gcp",
+                    "type": "READ_ONLY",
+                    "authenticationType": "GOOGLE_CLOUD_SQL_IAM",
+                    "gcpCredential": {}
+                  },
+                  {
+                    "id": "vault",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "url": "https://example.invalid",
+                      "authType": "TOKEN",
+                      "token": "",
+                      "tokenType": "PLAIN"
+                    },
+                    "authenticationType": "PASSWORD"
+                  },
+                  {
+                    "id": "role",
+                    "type": "READ_ONLY",
+                    "externalSecret": {
+                      "secretType": "VAULT_KV_V2",
+                      "authType": "VAULT_APP_ROLE",
+                      "appRole": {
+                        "type": "PLAIN",
+                        "mountPath": "path"
+                      }
+                    },
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "activation": true,
+                "name": "projects/alpha/instances/local"
+              }
+            },
+            {
+              "name": "instances/shared/databases/demo",
+              "state": "ACTIVE",
+              "successfulSyncTime": "2025-01-01T00:00:00Z",
+              "project": "projects/alpha",
+              "release": "v1",
+              "effectiveEnvironment": "environments/prod",
+              "labels": {
+                "env": "demo"
+              },
+              "instanceResource": {
+                "title": "Shared PG",
+                "engine": "POSTGRES",
+                "engineVersion": "16",
+                "dataSources": [
+                  {
+                    "id": "main",
+                    "type": "ADMIN",
+                    "username": "tester",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "name": "instances/shared",
+                "environment": "environments/prod"
+              },
+              "backupAvailable": true,
+              "syncStatus": "FAILED",
+              "syncError": "offline"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch unauthorized parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "database \"demo\" does not belong to parent project"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch project mismatch",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "database \"denied\" does not belong to parent project"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch owner mismatch",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"local\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch owner absent",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/local\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch foreign parent",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch deleted parent",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "batch archived",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            {
+              "name": "instances/shared/databases/denied",
+              "state": "ACTIVE",
+              "project": "projects/archived",
+              "effectiveEnvironment": "environments/prod",
+              "instanceResource": {
+                "title": "Shared PG",
+                "engine": "POSTGRES",
+                "engineVersion": "16",
+                "dataSources": [
+                  {
+                    "id": "main",
+                    "type": "ADMIN",
+                    "username": "tester",
+                    "useSsl": true,
+                    "host": "localhost",
+                    "port": "5432",
+                    "authenticationType": "PASSWORD"
+                  }
+                ],
+                "name": "instances/shared",
+                "environment": "environments/prod"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": 7,
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetDatabase\", user does not have permission \"bb.databases.get\", extra [projects/archived]",
+          "details": [
+            {
+              "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+              "method": "/bytebase.v1.DatabaseService/GetDatabase",
+              "requiredPermissions": [
+                "bb.databases.get"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad get",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"instance/foo/databases/bar\": invalid request \"instance/foo/databases/bar\""
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetDatabase"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "BatchGetDatabases"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetDatabase"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "BatchGetDatabases"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetDatabase"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "BatchGetDatabases"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetDatabase"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "BatchGetDatabases"
+    }
+  ]
+}

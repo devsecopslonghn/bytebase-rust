@@ -1,0 +1,1032 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 52,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous list",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "project list",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/masking_exemption",
+            "inheritFromParent": true,
+            "type": "MASKING_EXEMPTION",
+            "maskingExemptionPolicy": {
+              "exemptions": [
+                {
+                  "members": [
+                    "user:b@example.com",
+                    "group:team",
+                    "serviceAccount:demo",
+                    "workloadIdentity:robot",
+                    "allUsers"
+                  ],
+                  "condition": {
+                    "expression": "true"
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/data_query",
+            "inheritFromParent": true,
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 123,
+              "disableCopyData": true,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "owner list",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/masking_exemption",
+            "inheritFromParent": true,
+            "type": "MASKING_EXEMPTION",
+            "maskingExemptionPolicy": {
+              "exemptions": [
+                {
+                  "members": [
+                    "user:b@example.com",
+                    "group:team",
+                    "serviceAccount:demo",
+                    "workloadIdentity:robot",
+                    "allUsers"
+                  ],
+                  "condition": {
+                    "expression": "true"
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/data_query",
+            "inheritFromParent": true,
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 123,
+              "disableCopyData": true,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "REST list",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/masking_exemption",
+            "inheritFromParent": true,
+            "type": "MASKING_EXEMPTION",
+            "maskingExemptionPolicy": {
+              "exemptions": [
+                {
+                  "members": [
+                    "user:b@example.com",
+                    "group:team",
+                    "serviceAccount:demo",
+                    "workloadIdentity:robot",
+                    "allUsers"
+                  ],
+                  "condition": {
+                    "expression": "true"
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/data_query",
+            "inheritFromParent": true,
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 123,
+              "disableCopyData": true,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "archived list",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/archived/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "outside list",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "unknown list",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"unknown\" not found"
+      }
+    },
+    {
+      "name": "anonymous get",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "project get",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/tag",
+        "inheritFromParent": true,
+        "type": "TAG",
+        "tagPolicy": {
+          "tags": {
+            "bb.tag.review_config": "reviewConfigs/sample",
+            "keep": "value"
+          }
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      }
+    },
+    {
+      "name": "owner get",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/tag",
+        "inheritFromParent": true,
+        "type": "TAG",
+        "tagPolicy": {
+          "tags": {
+            "bb.tag.review_config": "reviewConfigs/sample",
+            "keep": "value"
+          }
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      }
+    },
+    {
+      "name": "REST get",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/tag",
+        "inheritFromParent": true,
+        "type": "TAG",
+        "tagPolicy": {
+          "tags": {
+            "bb.tag.review_config": "reviewConfigs/sample",
+            "keep": "value"
+          }
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      }
+    },
+    {
+      "name": "archived get",
+      "status": 200,
+      "body": {
+        "name": "projects/archived/policies/tag",
+        "inheritFromParent": true,
+        "type": "TAG",
+        "tagPolicy": {
+          "tags": {
+            "bb.tag.review_config": "reviewConfigs/sample",
+            "keep": "value"
+          }
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      }
+    },
+    {
+      "name": "outside get",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "unknown get",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"unknown\" not found"
+      }
+    },
+    {
+      "name": "workspace",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "workspaces/ws-a/policies/masking_rule",
+            "inheritFromParent": true,
+            "type": "MASKING_RULE",
+            "maskingRulePolicy": {
+              "rules": [
+                {
+                  "id": "one",
+                  "condition": {
+                    "expression": "true"
+                  },
+                  "algorithm": {
+                    "fullMask": {
+                      "substitution": "x"
+                    }
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "WORKSPACE"
+          },
+          {
+            "name": "workspaces/ws-a/policies/data_query",
+            "inheritFromParent": true,
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 42,
+              "allowAdminDataSource": true
+            },
+            "enforce": true,
+            "resourceType": "WORKSPACE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "environment",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "environments/prod/policies/rollout_policy",
+            "inheritFromParent": true,
+            "type": "ROLLOUT_POLICY",
+            "rolloutPolicy": {
+              "automatic": true,
+              "roles": [
+                "roles/projectOwner"
+              ]
+            },
+            "enforce": true,
+            "resourceType": "ENVIRONMENT"
+          },
+          {
+            "name": "environments/prod/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "ENVIRONMENT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "member list",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.OrgPolicyService/ListPolicies\", user does not have permission \"bb.policies.list\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiovYnl0ZWJhc2UudjEuT3JnUG9saWN5U2VydmljZS9MaXN0UG9saWNpZXMSEGJiLnBvbGljaWVzLmxpc3Q",
+            "debug": {
+              "method": "/bytebase.v1.OrgPolicyService/ListPolicies",
+              "requiredPermissions": [
+                "bb.policies.list"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "project wild",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/masking_exemption",
+            "inheritFromParent": true,
+            "type": "MASKING_EXEMPTION",
+            "maskingExemptionPolicy": {
+              "exemptions": [
+                {
+                  "members": [
+                    "user:b@example.com",
+                    "group:team",
+                    "serviceAccount:demo",
+                    "workloadIdentity:robot",
+                    "allUsers"
+                  ],
+                  "condition": {
+                    "expression": "true"
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/data_query",
+            "inheritFromParent": true,
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 123,
+              "disableCopyData": true,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/archived/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/missing/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "env wild",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "environments/gone/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "ENVIRONMENT"
+          },
+          {
+            "name": "environments/prod/policies/rollout_policy",
+            "inheritFromParent": true,
+            "type": "ROLLOUT_POLICY",
+            "rolloutPolicy": {
+              "automatic": true,
+              "roles": [
+                "roles/projectOwner"
+              ]
+            },
+            "enforce": true,
+            "resourceType": "ENVIRONMENT"
+          },
+          {
+            "name": "environments/prod/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "ENVIRONMENT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "member wild",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.OrgPolicyService/ListPolicies\", user does not have permission \"bb.policies.list\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiovYnl0ZWJhc2UudjEuT3JnUG9saWN5U2VydmljZS9MaXN0UG9saWNpZXMSEGJiLnBvbGljaWVzLmxpc3Q",
+            "debug": {
+              "method": "/bytebase.v1.OrgPolicyService/ListPolicies",
+              "requiredPermissions": [
+                "bb.policies.list"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "filter",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "disabled filter",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "name": "include disabled",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/masking_exemption",
+            "inheritFromParent": true,
+            "type": "MASKING_EXEMPTION",
+            "maskingExemptionPolicy": {
+              "exemptions": [
+                {
+                  "members": [
+                    "user:b@example.com",
+                    "group:team",
+                    "serviceAccount:demo",
+                    "workloadIdentity:robot",
+                    "allUsers"
+                  ],
+                  "condition": {
+                    "expression": "true"
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/data_query",
+            "inheritFromParent": true,
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 123,
+              "disableCopyData": true,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/review_ai",
+            "inheritFromParent": true,
+            "type": "REVIEW_AI",
+            "reviewAiPolicy": {
+              "content": "review this"
+            },
+            "resourceType": "PROJECT"
+          },
+          {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "REST filter",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/data_query",
+            "inheritFromParent": true,
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 123,
+              "disableCopyData": true,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "REST show",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/review_ai",
+            "inheritFromParent": true,
+            "type": "REVIEW_AI",
+            "reviewAiPolicy": {
+              "content": "review this"
+            },
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unspecified",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy type POLICY_TYPE_UNSPECIFIED"
+      }
+    },
+    {
+      "name": "invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy type 100"
+      }
+    },
+    {
+      "name": "workspace mismatch",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "workspace mismatch"
+      }
+    },
+    {
+      "name": "rollout",
+      "status": 200,
+      "body": {
+        "name": "environments/prod/policies/rollout_policy",
+        "inheritFromParent": true,
+        "type": "ROLLOUT_POLICY",
+        "rolloutPolicy": {
+          "automatic": true,
+          "roles": [
+            "roles/projectOwner"
+          ]
+        },
+        "enforce": true,
+        "resourceType": "ENVIRONMENT"
+      }
+    },
+    {
+      "name": "rollout default",
+      "status": 200,
+      "body": {
+        "name": "environments/dev/policies/rollout_policy",
+        "type": "ROLLOUT_POLICY",
+        "rolloutPolicy": {},
+        "enforce": true,
+        "resourceType": "ENVIRONMENT"
+      }
+    },
+    {
+      "name": "review default",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/review_rule",
+        "type": "REVIEW_RULE",
+        "reviewRulePolicy": {
+          "rules": [
+            "SYNTAX",
+            "WALK_THROUGH",
+            "ONLINE_MIGRATION",
+            "PRIOR_BACKUP",
+            "REQUIRE_IS_NULL",
+            "REQUIRE_WHERE",
+            "DISALLOW_DROP_OBJECT",
+            "DISALLOW_TRUNCATE",
+            "DISALLOW_DROP_CONSTRAINT",
+            "DISALLOW_RENAME",
+            "REQUIRE_PRIMARY_KEY"
+          ]
+        },
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      }
+    },
+    {
+      "name": "missing project review",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot found the policy projects/alpha/policies/review_rule"
+      }
+    },
+    {
+      "name": "query data",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/data_query",
+        "inheritFromParent": true,
+        "type": "DATA_QUERY",
+        "queryDataPolicy": {
+          "maximumResultRows": 42,
+          "allowAdminDataSource": true
+        },
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      }
+    },
+    {
+      "name": "masking",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/masking_rule",
+        "inheritFromParent": true,
+        "type": "MASKING_RULE",
+        "maskingRulePolicy": {
+          "rules": [
+            {
+              "id": "one",
+              "condition": {
+                "expression": "true"
+              },
+              "algorithm": {
+                "fullMask": {
+                  "substitution": "x"
+                }
+              }
+            }
+          ]
+        },
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      }
+    },
+    {
+      "name": "masking denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.policies.getMaskingRulePolicy\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CicvYnl0ZWJhc2UudjEuT3JnUG9saWN5U2VydmljZS9HZXRQb2xpY3kSIGJiLnBvbGljaWVzLmdldE1hc2tpbmdSdWxlUG9saWN5",
+            "debug": {
+              "method": "/bytebase.v1.OrgPolicyService/GetPolicy",
+              "requiredPermissions": [
+                "bb.policies.getMaskingRulePolicy"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "exemption",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/masking_exemption",
+        "inheritFromParent": true,
+        "type": "MASKING_EXEMPTION",
+        "maskingExemptionPolicy": {
+          "exemptions": [
+            {
+              "members": [
+                "user:b@example.com",
+                "group:team",
+                "serviceAccount:demo",
+                "workloadIdentity:robot",
+                "allUsers"
+              ],
+              "condition": {
+                "expression": "true"
+              }
+            }
+          ]
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      }
+    },
+    {
+      "name": "disabled get",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/review_ai",
+        "inheritFromParent": true,
+        "type": "REVIEW_AI",
+        "reviewAiPolicy": {
+          "content": "review this"
+        },
+        "resourceType": "PROJECT"
+      }
+    },
+    {
+      "name": "missing tag",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot found the policy workspaces/ws-a/policies/tag"
+      }
+    },
+    {
+      "name": "invalid key",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy type invalid"
+      }
+    },
+    {
+      "name": "invalid scope",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid_argument: policy ROLLOUT is not allowed in resource PROJECT"
+      }
+    },
+    {
+      "name": "wild get",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"-\" not found"
+      }
+    },
+    {
+      "name": "foreign workspace get",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "workspace mismatch"
+      }
+    },
+    {
+      "name": "unknown parent",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unknown request name other/key"
+      }
+    },
+    {
+      "name": "empty parent",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid_argument: policy parent resource name must not be empty"
+      }
+    },
+    {
+      "name": "env wildcard get",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "resource for ENVIRONMENT must be specific"
+      }
+    },
+    {
+      "name": "member query data",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/data_query",
+        "inheritFromParent": true,
+        "type": "DATA_QUERY",
+        "queryDataPolicy": {
+          "maximumResultRows": 42,
+          "allowAdminDataSource": true
+        },
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      }
+    },
+    {
+      "name": "review rule on env",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot found the policy environments/prod/policies/review_rule"
+      }
+    },
+    {
+      "name": "missing member exemption",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot found the policy projects/archived/policies/masking_exemption"
+      }
+    },
+    {
+      "name": "REST invalid enum",
+      "status": 400,
+      "body": {
+        "code": 3,
+        "message": "parsing field \"policy_type\": \"nope\" is not a valid value"
+      }
+    },
+    {
+      "name": "REST numeric filter",
+      "status": 200,
+      "body": {
+        "policies": [
+          {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "bb.tag.review_config": "reviewConfigs/sample",
+                "keep": "value"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "REST invalid bool",
+      "status": 400,
+      "body": {
+        "code": 3,
+        "message": "parsing field \"show_deleted\": strconv.ParseBool: parsing \"maybe\": invalid syntax"
+      }
+    },
+    {
+      "name": "unset key",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy type POLICY_TYPE_UNSPECIFIED"
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}
