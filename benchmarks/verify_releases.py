@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Compare release history, categories, immutability and state changes."""
 import argparse
+import base64
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import subprocess
@@ -10,6 +12,22 @@ from verify_logout import auth_descriptor
 from verify_project_create import snapshot
 from verify_roles import rest_call
 from verify_org_read import OWNER,USER
+
+
+@contextmanager
+def insert_limit(urls,engine,level,limit):
+    where="WHERE id='sample' AND workspace='ws-a'"
+    saved=[sql(url,'SELECT payload FROM review_config '+where) for url in urls]
+    config=json.dumps(dict(sqlReviewRules=[dict(engine=engine,level=level,
+        type='STATEMENT_INSERT_ROW_LIMIT',numberPayload=dict(number=limit))]))
+    assert all(saved)
+    try:
+        for url in urls:
+            sql(url,f"UPDATE review_config SET payload='{config}' {where}")
+        yield
+    finally:
+        for url,payload in zip(urls,saved):
+            sql(url,f"UPDATE review_config SET payload=$saved${payload}$saved$ {where}")
 
 
 def seed(urls):
@@ -130,6 +148,13 @@ def verify(urls,ports,number,managed_url):
             INSERT INTO db(instance,project,name) VALUES ('ready','alpha','alpha');
             INSERT INTO db_schema(instance,db_name) VALUES ('ready','alpha')""")
     dry('check configured postgres',files=(inline,ref),targets=['instances/ready/databases/alpha'])
+    values="INSERT INTO public.accounts (id, label) VALUES (1, 'Đà; Nẵng'),(2, 'a');"
+    batch=dict(version='34',path='limit.sql',statement=base64.b64encode(
+        ('  '+values+'\n  '+values[:-1]).encode()).decode())
+    with insert_limit(urls,'POSTGRES','ERROR',1):
+        result=dry('multiple insert violations',files=(batch,),targets=['instances/ready/databases/alpha'],rest=True)
+        assert result['affectedRows']=='4' and result['riskLevel']=='LOW',result
+        assert [a['startPosition']['line'] for a in result['results'][0]['advices']]==[1,2],result
     sql(managed_url,"""CREATE ROLE report_owner; ALTER DATABASE alpha OWNER TO report_owner;
         CREATE ROLE report_login LOGIN NOINHERIT PASSWORD 'synthetic-pg-fixture'""")
     for url in urls:

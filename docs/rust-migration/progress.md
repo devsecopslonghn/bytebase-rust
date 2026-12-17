@@ -3203,17 +3203,24 @@ General expressions and unsupported schemas remain open. [CI on 14db48e](https:/
 
 The task executor supports a bounded subset of standalone Redis
 migration scripts. Cluster, Sentinel, general syntax, mid-command crash
-reconciliation and releases remain open. Full CI pending.
+reconciliation and releases remain open. [CI on f1ed09d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49942275923) passed all seven jobs in 0:32:41.
 
 ### 2026-12-17 Redis arguments and backup markers
 
 Standalone Redis scripts support quoted and escaped arguments,
 selected integer, hash, list and set operations, and backup skip handling.
 Cluster, Sentinel, unrestricted syntax and reconciliation after uncertain
-writes remain open. Full CI pending.
+writes remain open. [CI on f1ed09d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49942275923) passed all seven jobs in 0:32:41.
 
 ### 2026-12-17 Redis editor arguments
 
 Standalone Redis reads and exports reuse the migration tokenizer
 while retaining read-only command and window validation. Arbitrary
 binary values and general command support remain open. Full CI pending.
+
+### 2026-12-17 Release INSERT limits
+
+CheckRelease evaluates configured INSERT limits on bounded VALUES
+batches for PostgreSQL, MySQL and MariaDB. Default ReviewRun now checks
+InnoDB insert operands and upsert keys. Query estimates, arbitrary
+SQL and custom rules remain open. Full CI pending.

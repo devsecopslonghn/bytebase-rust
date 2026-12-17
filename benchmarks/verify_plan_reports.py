@@ -198,6 +198,18 @@ def insert_reports(urls,ports,target,postgres=False):
         dict(version='31',path='first.sql',statement=base64.b64encode(first.encode()).decode()),
         dict(version='32',path='batch.sql',sheet='projects/alpha/sheets/'+digest)])
     records.extend(check_files(urls,ports,target,release,'Insert',[2,4]))
+    from verify_releases import insert_limit
+    instance=target.split('/')[-3]
+    engine=sql(urls[0],f"SELECT metadata->>'engine' FROM instance WHERE resource_id='{instance}'")
+    assert engine in ('POSTGRES','MYSQL','MARIADB'),engine
+    for level,limit in [('WARNING',1),('ERROR',1),('WARNING',2)]:
+        with insert_limit(urls,engine,level,limit):
+            checks=check_files(urls,ports,target,release,f'Insert {level} {limit}',[2,4])
+            for check in checks[1:]:
+                for item in check['reply']['body']['results']:
+                    findings=[(a['status'],a['code'],a['startPosition']['line']) for a in item.get('advices',[])]
+                    assert findings==([(level,1101,1)] if limit==1 else []),item
+            records.extend(checks)
     return records
 
 

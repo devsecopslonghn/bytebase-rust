@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 37,
+    "cases": 46,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1609,6 +1609,294 @@
                   "ruleType": "PARSER_BASED"
                 }
               ],
+              "affectedRows": "4",
+              "riskLevel": "LOW"
+            }
+          ],
+          "affectedRows": "6",
+          "riskLevel": "LOW"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert WARNING 1 release anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert WARNING 1 release connect",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "file": "first.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "WARNING",
+                  "code": 1101,
+                  "title": "STATEMENT_INSERT_ROW_LIMIT",
+                  "content": "The statement \"INSERT INTO public.accounts (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x')\" inserts 2 rows. The count exceeds 1.",
+                  "startPosition": {
+                    "line": 1
+                  },
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "2",
+              "riskLevel": "LOW"
+            },
+            {
+              "file": "batch.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "WARNING",
+                  "code": 1101,
+                  "title": "STATEMENT_INSERT_ROW_LIMIT",
+                  "content": "The statement \"INSERT INTO public.ledger (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x')\" inserts 2 rows. The count exceeds 1.",
+                  "startPosition": {
+                    "line": 1
+                  },
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "4",
+              "riskLevel": "LOW"
+            }
+          ],
+          "affectedRows": "6",
+          "riskLevel": "LOW"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert WARNING 1 release rest",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "file": "first.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "WARNING",
+                  "code": 1101,
+                  "title": "STATEMENT_INSERT_ROW_LIMIT",
+                  "content": "The statement \"INSERT INTO public.accounts (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x')\" inserts 2 rows. The count exceeds 1.",
+                  "startPosition": {
+                    "line": 1
+                  },
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "2",
+              "riskLevel": "LOW"
+            },
+            {
+              "file": "batch.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "WARNING",
+                  "code": 1101,
+                  "title": "STATEMENT_INSERT_ROW_LIMIT",
+                  "content": "The statement \"INSERT INTO public.ledger (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x')\" inserts 2 rows. The count exceeds 1.",
+                  "startPosition": {
+                    "line": 1
+                  },
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "4",
+              "riskLevel": "LOW"
+            }
+          ],
+          "affectedRows": "6",
+          "riskLevel": "LOW"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert ERROR 1 release anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert ERROR 1 release connect",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "file": "first.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "ERROR",
+                  "code": 1101,
+                  "title": "STATEMENT_INSERT_ROW_LIMIT",
+                  "content": "The statement \"INSERT INTO public.accounts (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x')\" inserts 2 rows. The count exceeds 1.",
+                  "startPosition": {
+                    "line": 1
+                  },
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "2",
+              "riskLevel": "LOW"
+            },
+            {
+              "file": "batch.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "ERROR",
+                  "code": 1101,
+                  "title": "STATEMENT_INSERT_ROW_LIMIT",
+                  "content": "The statement \"INSERT INTO public.ledger (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x')\" inserts 2 rows. The count exceeds 1.",
+                  "startPosition": {
+                    "line": 1
+                  },
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "4",
+              "riskLevel": "LOW"
+            }
+          ],
+          "affectedRows": "6",
+          "riskLevel": "LOW"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert ERROR 1 release rest",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "file": "first.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "ERROR",
+                  "code": 1101,
+                  "title": "STATEMENT_INSERT_ROW_LIMIT",
+                  "content": "The statement \"INSERT INTO public.accounts (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x')\" inserts 2 rows. The count exceeds 1.",
+                  "startPosition": {
+                    "line": 1
+                  },
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "2",
+              "riskLevel": "LOW"
+            },
+            {
+              "file": "batch.sql",
+              "target": "instances/ready/databases/alpha",
+              "advices": [
+                {
+                  "status": "ERROR",
+                  "code": 1101,
+                  "title": "STATEMENT_INSERT_ROW_LIMIT",
+                  "content": "The statement \"INSERT INTO public.ledger (id, amount, label) VALUES (1, 7, 'a),('),(2, 9, 'O''Brien; x')\" inserts 2 rows. The count exceeds 1.",
+                  "startPosition": {
+                    "line": 1
+                  },
+                  "ruleType": "PARSER_BASED"
+                }
+              ],
+              "affectedRows": "4",
+              "riskLevel": "LOW"
+            }
+          ],
+          "affectedRows": "6",
+          "riskLevel": "LOW"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert WARNING 2 release anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert WARNING 2 release connect",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "file": "first.sql",
+              "target": "instances/ready/databases/alpha",
+              "affectedRows": "2",
+              "riskLevel": "LOW"
+            },
+            {
+              "file": "batch.sql",
+              "target": "instances/ready/databases/alpha",
+              "affectedRows": "4",
+              "riskLevel": "LOW"
+            }
+          ],
+          "affectedRows": "6",
+          "riskLevel": "LOW"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "Insert WARNING 2 release rest",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "file": "first.sql",
+              "target": "instances/ready/databases/alpha",
+              "affectedRows": "2",
+              "riskLevel": "LOW"
+            },
+            {
+              "file": "batch.sql",
+              "target": "instances/ready/databases/alpha",
               "affectedRows": "4",
               "riskLevel": "LOW"
             }

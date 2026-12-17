@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 90,
+    "cases": 91,
     "status": "passed",
     "services_cleaned": true
   },
@@ -958,6 +958,45 @@
       "audit": null
     },
     {
+      "name": "multiple insert violations",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "limit.sql",
+            "target": "instances/ready/databases/alpha",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1101,
+                "title": "STATEMENT_INSERT_ROW_LIMIT",
+                "content": "The statement \"INSERT INTO public.accounts (id, label) VALUES (1, '\u0110\u00e0; N\u1eb5ng'),(2, 'a')\" inserts 2 rows. The count exceeds 1.",
+                "startPosition": {
+                  "line": 1
+                },
+                "ruleType": "PARSER_BASED"
+              },
+              {
+                "status": "ERROR",
+                "code": 1101,
+                "title": "STATEMENT_INSERT_ROW_LIMIT",
+                "content": "The statement \"INSERT INTO public.accounts (id, label) VALUES (1, '\u0110\u00e0; N\u1eb5ng'),(2, 'a')\" inserts 2 rows. The count exceeds 1.",
+                "startPosition": {
+                  "line": 2
+                },
+                "ruleType": "PARSER_BASED"
+              }
+            ],
+            "affectedRows": "4",
+            "riskLevel": "LOW"
+          }
+        ],
+        "affectedRows": "4",
+        "riskLevel": "LOW"
+      },
+      "audit": null
+    },
+    {
       "name": "tenant anonymous",
       "status": 401,
       "body": {
@@ -1690,7 +1729,7 @@
       "name": "mixed",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261216-RC00",
+        "name": "projects/alpha/releases/release_20261217-RC00",
         "category": "patch",
         "files": [
           {
@@ -1738,7 +1777,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261216-RC00",
+            "name": "projects/alpha/releases/release_20261217-RC00",
             "category": "patch",
             "files": [
               {
@@ -1767,7 +1806,7 @@
       "name": "iteration",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261216-RC01",
+        "name": "projects/alpha/releases/release_20261217-RC01",
         "category": "patch",
         "files": [
           {
@@ -1804,7 +1843,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261216-RC01",
+            "name": "projects/alpha/releases/release_20261217-RC01",
             "category": "patch",
             "files": [
               {
@@ -1827,7 +1866,7 @@
       "name": "declarative",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/new_20261216_00",
+        "name": "projects/alpha/releases/new_20261217_00",
         "category": "patch",
         "files": [
           {
@@ -1873,7 +1912,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/new_20261216_00",
+            "name": "projects/alpha/releases/new_20261217_00",
             "category": "patch",
             "files": [
               {
@@ -1963,7 +2002,7 @@
       "name": "vcs",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261216-RC02",
+        "name": "projects/alpha/releases/release_20261217-RC02",
         "files": [
           {
             "path": "test.sql",
@@ -2014,7 +2053,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261216-RC02",
+            "name": "projects/alpha/releases/release_20261217-RC02",
             "files": [
               {
                 "path": "test.sql",

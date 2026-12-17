@@ -32,6 +32,65 @@ fn unsupported() -> ConnectError {
     ConnectError::unimplemented("release check requires additional analysis")
 }
 
+struct ReleaseBatch {
+    summary: Batch,
+    inserts: Vec<Insert>,
+}
+
+struct Insert {
+    sql: String,
+    line: usize,
+    rows: usize,
+}
+
+impl ReleaseBatch {
+    fn parse(sql: &str) -> Option<Self> {
+        let mut inserts = Vec::new();
+        let mut cursor = 0;
+        let mut line = 1;
+        let summary = Batch::parse_with(sql, |start, end, rows| {
+            line += sql[cursor..start].matches('\n').count();
+            cursor = start;
+            inserts.push(Insert {
+                sql: sql[start..end].to_owned(),
+                line,
+                rows,
+            });
+        })?;
+        Some(Self { summary, inserts })
+    }
+
+    fn check_limit(&self, rule: &Value, advices: &mut Vec<Value>) -> Result<(), ConnectError> {
+        if self.inserts.is_empty() {
+            return Ok(());
+        }
+        let limit = rule["numberPayload"]["number"]
+            .as_u64()
+            .ok_or_else(unsupported)?;
+        for insert in &self.inserts {
+            let rows = insert.rows;
+            if rows as u64 <= limit {
+                continue;
+            }
+            let Some(status @ ("WARNING" | "ERROR")) = rule["level"].as_str() else {
+                return Err(unsupported());
+            };
+            let sql = &insert.sql;
+            let statement = if rule["engine"] == "POSTGRES" {
+                format!("The statement \"{sql}\"")
+            } else {
+                format!("\"{sql};\"")
+            };
+            let content = format!("{statement} inserts {rows} rows. The count exceeds {limit}.");
+            advices.push(
+                json!({"status":status,"code":1101,"title":"STATEMENT_INSERT_ROW_LIMIT",
+                "content":content,"startPosition":{"line":insert.line},"ruleType":"PARSER_BASED"}),
+            );
+        }
+        Ok(())
+    }
+}
+
 fn validate_user(req: &CheckReleaseRequest) -> Result<(), ConnectError> {
     let Some(v) = req.vcs_user.as_option() else {
         return Ok(());
@@ -212,7 +271,7 @@ async fn run(
     for item in &files.inline {
         if let Some(sheet) = item.sheet.as_option()
             && let Ok(sql) = std::str::from_utf8(&sheet.content)
-            && let Some(batch) = Batch::parse(sql)
+            && let Some(batch) = ReleaseBatch::parse(sql)
         {
             batches.insert(
                 data_encoding::HEXLOWER.encode(&Sha256::digest(&sheet.content)),
@@ -228,7 +287,7 @@ async fn run(
         let mut found = HashSet::new();
         for row in rows {
             let hash: String = row.get(0);
-            if let Some(batch) = row.get::<_, Option<&str>>(1).and_then(Batch::parse) {
+            if let Some(batch) = row.get::<_, Option<&str>>(1).and_then(ReleaseBatch::parse) {
                 batches.insert(hash.clone(), batch);
             }
             found.insert(hash);
@@ -275,9 +334,10 @@ async fn run(
                 }
                 continue;
             }
-            let rows = batches
-                .get(hash)
-                .and_then(|batch| batch.affected_rows(&target.engine))
+            let batch = batches.get(hash).ok_or_else(unsupported)?;
+            let rows = batch
+                .summary
+                .affected_rows(&target.engine)
                 .ok_or_else(unsupported)?;
             if !matches!(target.engine.as_str(), "MYSQL" | "MARIADB" | "POSTGRES") {
                 return Err(unsupported());
@@ -315,6 +375,10 @@ async fn run(
                 if rule["engine"] != target.engine {
                     continue;
                 }
+                if rule["type"] == "STATEMENT_INSERT_ROW_LIMIT" {
+                    batch.check_limit(rule, &mut advices)?;
+                    continue;
+                }
                 if target.engine != "POSTGRES" {
                     return Err(unsupported());
                 }
@@ -322,7 +386,6 @@ async fn run(
                     Some("NAMING_IDENTIFIER_CASE")=>advices.push(json!({"status":"ERROR","code":1,
                         "title":"NAMING_IDENTIFIER_CASE","ruleType":"PARSER_BASED",
                         "content":"Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES"})),
-                    Some("STATEMENT_INSERT_ROW_LIMIT") if rows == 0 || rule["numberPayload"]["number"].as_u64().is_some_and(|limit| rows as u64 <= limit) => {},
                     Some("NAMING_TABLE"|"COLUMN_REQUIRED"|"COLUMN_COMMENT"|"STATEMENT_SELECT_NO_SELECT_ALL")=>{},
                     _=>return Err(unsupported()),
                 }

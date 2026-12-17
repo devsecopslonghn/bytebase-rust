@@ -95,10 +95,19 @@ pub(super) const MYSQL_DUPLICATE: &str = " ON DUPLICATE KEY UPDATE ";
 // Rollback reconstruction still accepts only plain inserts. An upsert can
 // change existing rows even when every supplied key is explicit.
 pub(super) fn mysql_write_insert(body: &str) -> Option<(&str, Vec<&str>)> {
+    mysql_write_insert_with(body, |_, _| {})
+}
+
+// Review collects typed operands only for sheets that pass the entire
+// grammar, including every ON DUPLICATE KEY assignment.
+pub(super) fn mysql_write_insert_with<'a>(
+    body: &'a str,
+    visit: impl FnMut(&'a str, &'a str),
+) -> Option<(&'a str, Vec<&'a str>)> {
     let Some((insert, assignments)) = body.split_once(MYSQL_DUPLICATE) else {
-        return mysql_insert(body);
+        return mysql_insert_with(body, visit);
     };
-    let (table, columns) = mysql_insert(insert)?;
+    let (table, columns) = mysql_insert_with(insert, visit)?;
     let mut updated = Vec::new();
     for assignment in assignments.split(',') {
         let (field, value) = assignment.split_once('=')?;
@@ -119,6 +128,13 @@ pub(super) fn mysql_write_insert(body: &str) -> Option<(&str, Vec<&str>)> {
 // Review and execution must agree on the entire INSERT. The caller
 // supplies a single statement without its trailing semicolon.
 pub(super) fn mysql_insert(body: &str) -> Option<(&str, Vec<&str>)> {
+    mysql_insert_with(body, |_, _| {})
+}
+
+fn mysql_insert_with<'a>(
+    body: &'a str,
+    mut visit: impl FnMut(&'a str, &'a str),
+) -> Option<(&'a str, Vec<&'a str>)> {
     use regex::Regex;
     use std::sync::LazyLock;
     static HEADER: LazyLock<Regex> = LazyLock::new(|| {
@@ -157,6 +173,7 @@ pub(super) fn mysql_insert(body: &str) -> Option<(&str, Vec<&str>)> {
         for &column in &columns {
             let value = values.next()?;
             let value = value.strip_prefix(' ').unwrap_or(value);
+            visit(column, value);
             // Keep the key explicit. DEFAULT never substitutes for a key,
             // even when a release lists id after the other columns.
             if column != "id" && value == "DEFAULT" {

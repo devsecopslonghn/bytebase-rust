@@ -13,7 +13,7 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
      JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
      WHERE jsonb_array_length(sample.targets)<=16 AND t.target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
      ORDER BY t.ord),
- CASE WHEN (b.content LIKE 'INSERT INTO public.%' OR b.content LIKE 'DELETE FROM %' OR b.content LIKE 'UPDATE %'
+ CASE WHEN (b.content LIKE 'INSERT INTO %' OR b.content LIKE 'DELETE FROM %' OR b.content LIKE 'UPDATE %'
      OR b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %' OR b.content LIKE '% DROP COLUMN %') AND jsonb_array_length(sample.targets) <= 16
  THEN ARRAY(SELECT CASE WHEN octet_length(ds.metadata::text) <= 65536 THEN ds.metadata::text ELSE 'null' END
      FROM jsonb_array_elements_text(sample.targets) WITH ORDINALITY AS t(target,ord)
@@ -290,6 +290,23 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
     for (index, line) in sql.lines().enumerate() {
         if index >= 64 {
             return false;
+        }
+        if mysql && line.starts_with("INSERT INTO ") {
+            use crate::auth::rollouts::{MYSQL_DUPLICATE, mysql_write_insert_with};
+            let Some(body) = line.strip_suffix(';') else {
+                return false;
+            };
+            let mut fields = Vec::new();
+            let Some((table, _)) =
+                mysql_write_insert_with(body, |name, value| fields.push((name, value)))
+            else {
+                return false;
+            };
+            if body.contains(MYSQL_DUPLICATE) {
+                keys.insert(table, "id");
+            }
+            writes.entry(table).or_insert_with(Vec::new).extend(fields);
+            continue;
         }
         if !mysql && line.starts_with("INSERT INTO ") {
             if let Some(insert) = crate::auth::projections::reports::review_insert(line) {
@@ -887,6 +904,27 @@ mod tests {
         for bad in ["excluded.id", "other.amount", "excluded.amount WHERE id=1"] {
             assert!(!check(&sql.replace("excluded.amount", bad), db));
         }
+    }
+
+    #[test]
+    fn innodb_insert_reviews_validate_all_targets_and_conflict_keys() {
+        let db = r#"{"schemas":[{"tables":[{"name":"items","engine":"InnoDB","columns":[{"name":"id","type":"int(11)"},{"name":"amount","type":"bigint"}],"indexes":[{"primary":true,"unique":true,"expressions":["id"]}]}]}]}"#;
+        let check = |stmt: &str, other: &str| {
+            super::known_writes(
+                stmt,
+                &["MYSQL".into(), "MARIADB".into()],
+                &[db.into(), other.into()],
+            )
+        };
+        let plain = "INSERT INTO items (amount, id) VALUES (1, 7),(-9, 2);";
+        let upsert = plain.replace(';', " ON DUPLICATE KEY UPDATE amount=VALUES(amount);");
+        assert!(check(plain, db));
+        assert!(check(&format!("{plain}\n{upsert}"), db));
+        assert!(!check(plain, &db.replace("bigint", "text")));
+        assert!(!check(&plain.replace("-9", "DEFAULT"), db));
+        assert!(!check(&upsert, &db.replace("[\"id\"]", "[\"amount\"]")));
+        assert!(!check(&upsert.replace("VALUES(amount)", "VALUES(id)"), db));
+        assert!(!check(&upsert, &db.replace("InnoDB", "MyISAM")));
     }
 
     #[test]

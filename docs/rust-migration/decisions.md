@@ -3208,3 +3208,16 @@ Keep separate command allowlists. Decode the full read batch before
 opening a target connection. Reject writes, database switches, control
 bytes, semicolons and invalid UTF-8 operands. Preserve the eight-command
 limit and the aggregate read window of sixteen.
+
+### Release INSERT limits
+
+Compare each VALUES list against STATEMENT_INSERT_ROW_LIMIT. File
+and release totals still include every statement. PostgreSQL quotes
+the statement without a terminator. MySQL and MariaDB include one.
+Query-sourced inserts still require a separate estimation path.
+
+### Default InnoDB insert reviews
+
+For ON DUPLICATE KEY UPDATE require a single primary index on id
+and assignments from matching VALUES columns. Leave ambiguous indexes,
+DEFAULT expressions and unresolved column types outside this path.

@@ -1004,7 +1004,8 @@
         "Create a role request through CreateIssue or allowMissing, validate the workspace cap and apply the approval workflow.",
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Bind approval variables to the completed plan generation, database target and sheet digest. Evaluate table names individually and sum synchronized table rows.",
-        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target."
+        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
+        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1046,7 +1047,8 @@
         "src/auth/plans/worker/approval/rules.rs",
         "src/auth/projections/reports.rs",
         "src/auth/plans/worker/reports.rs",
-        "src/auth/releases/check.rs"
+        "src/auth/releases/check.rs",
+        "src/auth/rollouts.rs"
       ],
       "checks": [
         "benchmarks/verify_issue_draft.py",
@@ -1102,7 +1104,8 @@
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-insert-reports-affected.json",
-        "benchmarks/results/m2-insert-review-affected.json"
+        "benchmarks/results/m2-insert-review-affected.json",
+        "benchmarks/results/m2-release-limits-affected.json"
       ],
       "status": "implementing"
     },
@@ -1195,7 +1198,8 @@
         "backend/api/v1/release_service_check.go",
         "backend/plugin/db/drivers/engines.go",
         "backend/store/model/changed_resources.go",
-        "backend/component/review/evaluator.go"
+        "backend/component/review/evaluator.go",
+        "backend/runner/reviewrun/rule_executor.go"
       ],
       "source_symbols": [
         "PlanService",
@@ -1217,7 +1221,8 @@
         "calculateAffectedRows",
         "buildCELVariablesForDatabaseChange",
         "changedTables",
-        "expandCELVars"
+        "expandCELVars",
+        "RuleExecutor.review"
       ],
       "contracts": [
         "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
@@ -1236,7 +1241,8 @@
         "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target.",
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Bind approval variables to the completed plan generation, database target and sheet digest. Evaluate table names individually and sum synchronized table rows.",
-        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target."
+        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
+        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1263,7 +1269,8 @@
         "src/auth/plans/worker/approval/rules.rs",
         "src/auth/projections/reports.rs",
         "src/auth/review_run/worker/projections.rs",
-        "src/auth/review_run/worker/findings.rs"
+        "src/auth/review_run/worker/findings.rs",
+        "src/auth/rollouts.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_read.py",
@@ -1312,7 +1319,8 @@
         "benchmarks/verify_plan_rules.py",
         "benchmarks/results/m2-insert-reports-affected.json",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-insert-review-affected.json"
+        "benchmarks/results/m2-insert-review-affected.json",
+        "benchmarks/results/m2-release-limits-affected.json"
       ],
       "status": "implementing"
     },
@@ -1542,7 +1550,8 @@
         "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice.",
         "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target.",
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
-        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target."
+        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
+        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1586,7 +1595,8 @@
         "benchmarks/results/m2-insert-reports-affected.json",
         "benchmarks/verify_plan_rules.py",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-insert-review-affected.json"
+        "benchmarks/results/m2-insert-review-affected.json",
+        "benchmarks/results/m2-release-limits-affected.json"
       ],
       "status": "implementing"
     },
@@ -3287,7 +3297,8 @@
         "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target.",
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Bind approval variables to the completed plan generation, database target and sheet digest. Evaluate table names individually and sum synchronized table rows.",
-        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target."
+        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
+        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals."
       ],
       "dependencies": [
         "metadata"
@@ -3332,7 +3343,8 @@
         "benchmarks/connect-web-client/plan-reports.mjs",
         "benchmarks/results/m2-insert-reports-affected.json",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-insert-review-affected.json"
+        "benchmarks/results/m2-insert-review-affected.json",
+        "benchmarks/results/m2-release-limits-affected.json"
       ],
       "status": "implementing"
     },
@@ -3452,7 +3464,8 @@
         "Resolve typed predicates, integer lists and ranges against every sampled PostgreSQL, MySQL or MariaDB catalog before the full-policy review claim.",
         "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings.",
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
-        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target."
+        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
+        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts."
       ],
       "dependencies": [
         "metadata"
@@ -3553,7 +3566,8 @@
         "benchmarks/results/m2-task-upserts-affected.json",
         "benchmarks/results/m2-mysql-upserts-affected.json",
         "benchmarks/verify_plan_rules.py",
-        "benchmarks/results/m2-insert-review-affected.json"
+        "benchmarks/results/m2-insert-review-affected.json",
+        "benchmarks/results/m2-release-limits-affected.json"
       ],
       "status": "implementing"
     },
@@ -4431,7 +4445,9 @@
         "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
         "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target.",
-        "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows."
+        "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
+        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals.",
+        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4521,7 +4537,9 @@
         "benchmarks/results/m2-innodb-reports-affected.json",
         "benchmarks/verify_plan_reports.py",
         "benchmarks/connect-web-client/plan-reports.mjs",
-        "benchmarks/results/m2-insert-reports-affected.json"
+        "benchmarks/results/m2-insert-reports-affected.json",
+        "benchmarks/verify_releases.py",
+        "benchmarks/results/m2-release-limits-affected.json"
       ],
       "status": "implementing"
     },
@@ -4735,7 +4753,9 @@
         "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
         "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target.",
-        "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows."
+        "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
+        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals.",
+        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4852,7 +4872,9 @@
         "benchmarks/results/m2-innodb-reports-affected.json",
         "benchmarks/verify_plan_reports.py",
         "benchmarks/connect-web-client/plan-reports.mjs",
-        "benchmarks/results/m2-insert-reports-affected.json"
+        "benchmarks/results/m2-insert-reports-affected.json",
+        "benchmarks/verify_releases.py",
+        "benchmarks/results/m2-release-limits-affected.json"
       ],
       "status": "implementing"
     },
@@ -5018,7 +5040,8 @@
         "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice.",
         "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target.",
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
-        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target."
+        "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
+        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -5124,7 +5147,8 @@
         "benchmarks/connect-web-client/plan-reports.mjs",
         "benchmarks/results/m2-insert-reports-affected.json",
         "benchmarks/verify_plan_rules.py",
-        "benchmarks/results/m2-insert-review-affected.json"
+        "benchmarks/results/m2-insert-review-affected.json",
+        "benchmarks/results/m2-release-limits-affected.json"
       ],
       "status": "implementing"
     },

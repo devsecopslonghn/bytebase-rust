@@ -2933,3 +2933,17 @@ The Redis editor and task executor share argument decoding.
 Editor parsing retains the raw statement for history and the validated
 argument bytes for RESP requests. Query and Export reuse these bytes
 after checking access to the database.
+
+### Release INSERT limits
+
+CheckRelease collects the original SQL, line number and tuple count for
+each statement during the bounded VALUES parse. Plan summaries use the
+same parser without retaining statement text. Inline and referenced
+sheets share the review path.
+
+### Default InnoDB insert reviews
+
+Default-policy ReviewRun collects InnoDB insert operands from the task
+parser. It checks every sampled schema before claiming the sheet.
+Existing rule evaluation and thread reconciliation handle following
+updates and deletes in the same sheet.

@@ -468,6 +468,20 @@ def verify(root, urls, ports, source, scope=None):
         check('UPDATE accounts SET amount=42;',both,2,keptCount=2)
         check('UPDATE accounts SET amount=42 WHERE id = NULL;',both,2,postedCount=2,supersededCount=2)
         check('UPDATE accounts SET amount=42 WHERE id <=> NULL;',both,0,supersededCount=2)
+        insert='INSERT INTO accounts (amount, id) VALUES (7, 1), (-2, 2);'
+        check(insert,both,0)
+        unsafe=insert+'\nDELETE FROM accounts;'
+        check(unsafe,both,2,postedCount=2)
+        check(unsafe,both[::-1],2,keptCount=2)
+        check(insert,both,0,supersededCount=2)
+        for url in urls:
+            sql(url,"""UPDATE db_schema SET metadata=jsonb_set(metadata::jsonb,'{schemas,0,tables,0,indexes}',
+                    '[{"name":"PRIMARY","primary":true,"unique":true,"expressions":["id"]}]')
+                WHERE instance IN ('mysql','maria') AND db_name='app'""")
+        upsert=insert[:-1]+' ON DUPLICATE KEY UPDATE amount=VALUES(amount);'
+        check(upsert,both,0)
+        check(upsert+'\nUPDATE accounts SET amount=1;',both,2,postedCount=2)
+        check(insert+'\n'+upsert,both,0,supersededCount=2)
         for url in urls:
             sql(url,"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
                 VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,'{"rules":[1,2,5,6]}')""")

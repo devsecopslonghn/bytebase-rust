@@ -7233,7 +7233,7 @@ took 43 s. The debug build took 48 s. The debug comparison took
 31 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (587 passed, 5 ignored). One release build took 728 s.
 The 8 affected suites took 980 s, including standalone loopback tests, with 238 paired
-cases, 36 Connect-Web calls and 24 Rust checks. Full CI pending.
+cases, 36 Connect-Web calls and 24 Rust checks. [CI on f1ed09d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49942275923) passed all seven jobs in 0:32:41.
 
 Compared independent Valkey targets using the pinned Go and Rust servers.
 Checked initial baseline, command offsets, missing keys, session-local SELECT,
@@ -7251,7 +7251,7 @@ took 43 s. The debug build took 50 s. The debug comparison took
 61 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (588 passed, 5 ignored). One release build took 727 s.
 The 5 affected suites took 186 s, including standalone loopback tests, with 202 paired
-cases, 36 Connect-Web calls and 21 Rust checks. Full CI pending.
+cases, 36 Connect-Web calls and 21 Rust checks. [CI on f1ed09d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49942275923) passed all seven jobs in 0:32:41.
 
 Compared command ranges for UTF-8, quoted and escaped values, blank
 lines, CRLF and binary replies. Verified integer and collection mutations,
@@ -7278,3 +7278,30 @@ and anonymous access, history and audit. Included task command recovery
 and related SQL editor and grant checks. MySQL and MariaDB ran with
 --editor-only and --schema-only respectively.
 See benchmarks/results/m2-redis-arguments-* for timing and suite totals.
+
+### 2026-12-17 Release INSERT limits
+
+
+Redis editor e6e25ee shares this integration run.
+
+An initial ReviewRun fixture failed after 10 s because db_schema.metadata
+uses json. Casting the fixture to jsonb let the same binary complete
+all 26 MySQL and MariaDB review comparisons. The timings below count
+successful comparisons.
+The first debug pass on e6e25ee covered the release and report paths
+before integrating the InnoDB ReviewRun changes. The timings file
+separates these initial debug binaries from the integrated revision.
+For the combined changes, incremental check took 5 s and 107 focused tests
+took 46 s. The debug build took 48 s. All debug comparisons took
+128 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (591 passed, 5 ignored). One release build took 730 s.
+The 16 affected suites took 1256 s, including standalone loopback tests, with 1128 paired
+cases, 188 Connect-Web calls and 135 Rust checks. Full CI pending.
+
+Compared Connect and REST replies, authorization, audit and release
+state on inline and stored sheets. Checked repeated findings, UTF-8,
+warning and error levels, statement boundaries and combined totals.
+MySQL and MariaDB ran editor and schema checks respectively, plus DML
+and backup suites on both. Checked default ReviewRun thread posting,
+retention and supersession on synchronized InnoDB multi-target writes.
+See benchmarks/results/m2-release-limits-* for timing and suite totals.

@@ -97,10 +97,20 @@ pub(in crate::auth) fn review_insert(line: &str) -> Option<PgInsert<'_>> {
 
 impl Batch {
     pub(in crate::auth) fn parse(sql: &str) -> Option<Self> {
+        Self::parse_with(sql, |_, _, _| {})
+    }
+
+    // Release rules need the original statement boundaries. Summary-only
+    // callers need no retained copy of the SQL.
+    pub(in crate::auth) fn parse_with(
+        sql: &str,
+        mut visit: impl FnMut(usize, usize, usize),
+    ) -> Option<Self> {
         if super::constant_projections(sql) {
             return Some(Self::Constants);
         }
-        let mut rest = sql.trim_matches([' ', '\t', '\r', '\n']);
+        let sql = sql.trim_end_matches([' ', '\t', '\r', '\n']);
+        let mut rest = sql.trim_start_matches([' ', '\t', '\r', '\n']);
         let postgres = rest.starts_with("INSERT INTO public.");
         let mut tables = Vec::new();
         let mut rows = 0;
@@ -108,6 +118,8 @@ impl Batch {
             if tables.len() == 32 {
                 return None;
             }
+            let start = sql.len() - rest.len();
+            let previous = rows;
             if postgres {
                 let (insert, tail) = pg_values(rest)?;
                 rows += insert.rows;
@@ -123,6 +135,7 @@ impl Batch {
                 rest = &rest[end..];
             }
             rest = rest.trim_start_matches([' ', '\t', '\r', '\n']);
+            visit(start, sql.len() - rest.len(), rows - previous);
             if !rest.is_empty() {
                 rest = rest
                     .strip_prefix(';')?
@@ -168,6 +181,20 @@ impl Batch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn release_rules_use_statement_counts_and_utf8_byte_offsets() {
+        let first = "INSERT INTO public.items (id, label) VALUES (1, 'a;b'),(2, 'Đà Nẵng')";
+        let second = "INSERT INTO public.items (id) VALUES (3)";
+        let sql = format!("  {first};\n  {second};");
+        let mut parts = Vec::new();
+        let batch = Batch::parse_with(&sql, |start, end, count| {
+            parts.push((&sql[start..end], count))
+        })
+        .unwrap();
+        assert_eq!(parts, [(first, 2), (second, 1)]);
+        assert_eq!(batch.affected_rows("POSTGRES"), Some(3));
+    }
 
     #[test]
     fn pg_values_preserve_tuple_and_statement_boundaries() {
