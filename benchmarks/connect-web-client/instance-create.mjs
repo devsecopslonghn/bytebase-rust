@@ -25,6 +25,21 @@ for(const binary of [false,true]){
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
+    if (process.argv[5] === "neon") {
+      const page = await client.discoverNeonBranches({
+        parent: "projects/alpha", projectId: "project", apiKey: "synthetic-neon-key-ok"
+      }, opts);
+      assert.deepEqual(page.branches.map(branch=>branch.branchId), ["br1","br2","br3"]);
+      assert.equal(page.nextPageToken,"");
+      records.push({backend,binary,method:"DiscoverNeonBranches",branches:page.branches.length});
+      continue;
+    }
+    await assert.rejects(client.prepareSampleProjectInstance({parent:"projects/alpha"},opts), error => {
+      assert.equal(error.code,9);
+      assert.equal(error.rawMessage,"self-host sample requires embedded PostgreSQL");
+      records.push({backend,binary,method:"PrepareSampleProjectInstance",code:error.code});
+      return true;
+    });
     for(const parent of [undefined,"projects/alpha"]){
       const instanceId="web-"+(binary?"binary":"json")+(parent?"-local":"");
       const instance=fromJson(registry.getMessage("bytebase.v1.Instance"),{

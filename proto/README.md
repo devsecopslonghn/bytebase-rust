@@ -225,3 +225,9 @@ expiration oneof preserves the distinction between TTL and expire time.
 DiffMetadataRequest embeds the complete target DatabaseMetadata. DiffSchemaRequest
 uses a oneof for SDL text and changelog names, including an explicitly empty
 schema string. The REST bindings take the source name from the URL.
+
+Sample project instance admission includes PrepareSampleProjectInstanceRequest
+for the retained Connect-Web client and the project-scoped REST binding.
+DiscoverNeonBranches uses the pinned request, response, branch, database
+and project failure messages. Register the existing Google RPC detail
+descriptors for JSON serialization of partial failures inside Status.

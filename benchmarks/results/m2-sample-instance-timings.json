@@ -1,0 +1,208 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-17T10:57:45+07:00",
+      "end": "2026-12-17T10:57:55+07:00",
+      "outcome": "pass",
+      "seconds": 10
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-17T10:57:55+07:00",
+      "end": "2026-12-17T10:58:59+07:00",
+      "outcome": "pass",
+      "seconds": 64
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-17T10:58:59+07:00",
+      "end": "2026-12-17T11:00:09+07:00",
+      "outcome": "pass",
+      "seconds": 70
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-17T11:01:24+07:00",
+      "end": "2026-12-17T11:01:25+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-17T11:01:25+07:00",
+      "end": "2026-12-17T11:01:25+07:00",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-17T11:01:25+07:00",
+      "end": "2026-12-17T11:01:27+07:00",
+      "outcome": "pass",
+      "seconds": 2
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-17T11:01:27+07:00",
+      "end": "2026-12-17T11:02:35+07:00",
+      "outcome": "pass",
+      "seconds": 68
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-17T11:02:35+07:00",
+      "end": "2026-12-17T11:04:15+07:00",
+      "outcome": "pass",
+      "seconds": 100
+    },
+    {
+      "name": "release",
+      "start": "2026-12-17T11:04:15+07:00",
+      "end": "2026-12-17T11:19:48+07:00",
+      "outcome": "pass",
+      "seconds": 933
+    }
+  ],
+  "debug": [
+    {
+      "name": "instance_create_debug",
+      "start": "2026-12-17T11:00:12+07:00",
+      "end": "2026-12-17T11:00:28+07:00",
+      "outcome": "pass",
+      "seconds": 16
+    },
+    {
+      "name": "neon_debug",
+      "start": "2026-12-17T11:00:28+07:00",
+      "end": "2026-12-17T11:00:35+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "audit_search_debug",
+      "start": "2026-12-17T11:00:35+07:00",
+      "end": "2026-12-17T11:01:21+07:00",
+      "outcome": "pass",
+      "seconds": 46
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "instance_create",
+      "start": "2026-12-17T11:19:49+07:00",
+      "end": "2026-12-17T11:20:03+07:00",
+      "outcome": "pass",
+      "seconds": 14
+    },
+    {
+      "name": "neon",
+      "start": "2026-12-17T11:20:03+07:00",
+      "end": "2026-12-17T11:20:10+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "instance_read",
+      "start": "2026-12-17T11:20:10+07:00",
+      "end": "2026-12-17T11:20:15+07:00",
+      "outcome": "pass",
+      "seconds": 5
+    },
+    {
+      "name": "instance_lifecycle",
+      "start": "2026-12-17T11:20:15+07:00",
+      "end": "2026-12-17T11:20:23+07:00",
+      "outcome": "pass",
+      "seconds": 8
+    },
+    {
+      "name": "instance_update",
+      "start": "2026-12-17T11:20:23+07:00",
+      "end": "2026-12-17T11:20:32+07:00",
+      "outcome": "pass",
+      "seconds": 9
+    },
+    {
+      "name": "actuator",
+      "start": "2026-12-17T11:20:32+07:00",
+      "end": "2026-12-17T11:20:41+07:00",
+      "outcome": "pass",
+      "seconds": 9
+    },
+    {
+      "name": "mail",
+      "start": "2026-12-17T11:20:41+07:00",
+      "end": "2026-12-17T11:20:54+07:00",
+      "outcome": "pass",
+      "seconds": 13
+    },
+    {
+      "name": "project_delete",
+      "start": "2026-12-17T11:20:54+07:00",
+      "end": "2026-12-17T11:21:01+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "audit_search",
+      "start": "2026-12-17T11:21:01+07:00",
+      "end": "2026-12-17T11:21:18+07:00",
+      "outcome": "pass",
+      "seconds": 17
+    },
+    {
+      "name": "audit_export",
+      "start": "2026-12-17T11:21:18+07:00",
+      "end": "2026-12-17T11:21:33+07:00",
+      "outcome": "pass",
+      "seconds": 15
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 1248,
+    "debug": 69,
+    "release_verifiers": 104
+  },
+  "binaries": {
+    "bytebase-rust": "f027e21a0dc7fdff1a50d52cd287e099267446ac0434e5c56e31da3227c58a94",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "initial_gates": [
+    {
+      "name": "check",
+      "start": "2026-12-17T10:48:46+07:00",
+      "end": "2026-12-17T10:49:30+07:00",
+      "outcome": "pass",
+      "seconds": 44
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-17T10:49:30+07:00",
+      "end": "2026-12-17T10:52:19+07:00",
+      "outcome": "pass",
+      "seconds": 169
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-17T10:52:19+07:00",
+      "end": "2026-12-17T10:54:06+07:00",
+      "outcome": "pass",
+      "seconds": 107
+    }
+  ],
+  "initial_debug": [
+    {
+      "name": "instance_create_debug",
+      "start": "2026-12-17T10:54:09+07:00",
+      "end": "2026-12-17T10:54:26+07:00",
+      "outcome": "pass",
+      "seconds": 17
+    }
+  ],
+  "initial_binaries": {
+    "bytebase-rust": "0602c0c714b04e03b79c7859fc94dadbc67a37df3606f2b2722d4e8107adf33d",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "lock_observation": "Sampled at 1 s intervals. Observed waits are lower bounds included in elapsed time. Missing values indicate no complete wait observed."
+}

@@ -1,0 +1,32 @@
+   Compiling bytebase-rust v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 03s
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/c1e21c8bb8d56d59/out/bytebase_rust-c1e21c8bb8d56d59)
+
+running 25 tests
+test auth::gateway_json::connect_diagnostics::discovery_keeps_unknown_fields_and_handler_errors_separate ... ok
+test auth::gateway_json::tests::duplicate_alias_retains_source_position ... ok
+test auth::gateway_json::tests::empty_message_rejects_first_extra_key ... ok
+test auth::gateway_json::tests::pending_timestamp_accepts_both_rest_names_and_preserves_microseconds ... ok
+test auth::instances::mysql::tables::tests::generated_columns_require_an_expression_and_known_storage ... ok
+test auth::instances::mysql::tables::tests::rejects_missing_key_columns_and_ordinal_gaps ... ok
+test auth::instances::mysql::tests::account_quoting_rejects_ambiguous_sql_modes ... ok
+test auth::instances::mysql::tests::catalog_versions_are_engine_specific ... ok
+test auth::instances::mysql::tests::plain_mysql_preview_is_loopback_only ... ok
+test auth::instances::mysql::tests::tablespace_filename_tracks_mysql_ascii_encoding ... ok
+test auth::instances::mysql::tests::tls_never_falls_back_to_plaintext_or_default_trust ... ok
+test auth::instances::neon::client::tests::only_direct_neon_hosts_are_eligible ... ok
+test auth::instances::neon::token::tests::tokens_bind_deployment_workspace_destination_and_filter ... ok
+test auth::instances::periodic::tests::database_due_at_exact_boundary ... ok
+test auth::instances::periodic::tests::only_schedule_engines_with_catalog_and_schema_readers ... ok
+test auth::instances::preview::tests::connection_rejects_unsupported_transport_before_dialing ... ok
+test auth::instances::preview::tests::connection_uses_discrete_parameters ... ok
+test auth::instances::redis::editor::tests::decoded_arguments_apply_the_read_budget_before_connecting ... ok
+test auth::instances::redis::editor::tests::field_replies_and_signed_indexes_are_bounded ... ok
+test auth::instances::redis::editor::tests::validate_the_batch_and_reject_database_switches ... ok
+test auth::instances::redis::editor::tests::windows_bound_the_whole_batch_before_execution ... ok
+test auth::instances::redis::tests::acl_diagnostics_match_the_requested_user_and_command ... ok
+test auth::instances::redis::tests::fallback_is_limited_to_command_unavailability ... ok
+test auth::instances::redis::tests::reject_unverified_connection_options_before_dial ... ok
+test auth::instances::sync::tests::missing_empty_and_scoped_database_lists_are_distinct ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 201 filtered out; finished in 0.09s

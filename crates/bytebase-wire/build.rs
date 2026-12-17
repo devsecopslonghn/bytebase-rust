@@ -5,6 +5,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .files(&[
             "auth.proto",
             "google/rpc/status.proto",
+            "google/rpc/error_details.proto",
             "google/type/color.proto",
             "google/type/expr.proto",
             "google/api/expr/v1alpha1/syntax.proto",

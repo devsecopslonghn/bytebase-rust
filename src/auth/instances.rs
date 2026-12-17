@@ -13,6 +13,10 @@ pub(super) const ADD_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/AddDataSo
 pub(super) const REMOVE_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/RemoveDataSource";
 pub(super) const UPDATE_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/UpdateDataSource";
 mod create;
+mod neon;
+mod sample;
+pub(super) const DISCOVER_NEON: &str = "/bytebase.v1.InstanceService/DiscoverNeonBranches";
+pub(super) const PREPARE_SAMPLE: &str = "/bytebase.v1.InstanceService/PrepareSampleProjectInstance";
 pub(super) const CREATE: &str = "/bytebase.v1.InstanceService/CreateInstance";
 mod sources;
 mod update;

@@ -218,6 +218,7 @@ impl AuthService {
         REGISTER.call_once(|| {
             let mut registry = buffa::type_registry::TypeRegistry::new();
             super::wire::bytebase::v1::__buffa::register_types(&mut registry);
+            super::wire::google::rpc::__buffa::register_types(&mut registry);
             let denial = registry
                 .json_any_by_url("type.googleapis.com/bytebase.v1.PermissionDeniedDetail")
                 .expect("registered API denial detail");
@@ -414,7 +415,8 @@ impl AuthService {
             CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest,
             CreatePlanRequest, CreateRolloutRequest, Database, DatabaseCatalog, DatabaseMetadata,
             DatabaseSDLSchema, DatabaseSchema, DeleteInstanceRequest, DiffMetadataRequest,
-            DiffMetadataResponse, DiffSchemaRequest, DiffSchemaResponse, GetDatabaseCatalogRequest,
+            DiffMetadataResponse, DiffSchemaRequest, DiffSchemaResponse,
+            DiscoverNeonBranchesRequest, DiscoverNeonBranchesResponse, GetDatabaseCatalogRequest,
             GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSDLSchemaRequest,
             GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest,
             GetPlanCheckRunRequest, GetPlanRequest, GetReviewRunRequest, GetRolloutRequest,
@@ -425,15 +427,15 @@ impl AuthService {
             ListIssueCommentsRequest, ListIssueCommentsResponse, ListIssuesRequest,
             ListIssuesResponse, ListPlansRequest, ListPlansResponse, ListRolloutsRequest,
             ListRolloutsResponse, ListTaskRunsRequest, ListTaskRunsResponse, Plan, PlanCheckRun,
-            PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse, RejectIssueRequest,
-            RemoveDataSourceRequest, RequestIssueRequest, RetryIssueApprovalRequest, ReviewRun,
-            Rollout, RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest,
-            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
-            SearchIssuesResponse, SyncDatabaseRequest, SyncDatabaseResponse, SyncInstanceRequest,
-            SyncInstanceResponse, TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest,
-            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
-            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
-            UpdatePlanRequest,
+            PrepareSampleProjectInstanceRequest, PreviewTaskRunRollbackRequest,
+            PreviewTaskRunRollbackResponse, RejectIssueRequest, RemoveDataSourceRequest,
+            RequestIssueRequest, RetryIssueApprovalRequest, ReviewRun, Rollout,
+            RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest, SearchDatabasesRequest,
+            SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse,
+            SyncDatabaseRequest, SyncDatabaseResponse, SyncInstanceRequest, SyncInstanceResponse,
+            TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest, UpdateDataSourceRequest,
+            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
+            UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -488,6 +490,8 @@ impl AuthService {
         let batch_sync_instances = self.clone();
         let batch_update_instances = self.clone();
         let create_instance = self.clone();
+        let prepare_sample = self.clone();
+        let discover_neon = self.clone();
         let add_data_source = self.clone();
         let remove_data_source = self.clone();
         let update_data_source = self.clone();
@@ -1352,6 +1356,22 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = batch_update_instances.clone();
                     async move { service.batch_update_instances(ctx, req).await }
+                }),
+            )
+            .route::<_, DiscoverNeonBranchesRequest, DiscoverNeonBranchesResponse>(
+                "bytebase.v1.InstanceService",
+                "DiscoverNeonBranches",
+                handler_fn(move |ctx, req| {
+                    let service = discover_neon.clone();
+                    async move { service.discover_neon_branches(ctx, req).await }
+                }),
+            )
+            .route::<_, PrepareSampleProjectInstanceRequest, Instance>(
+                "bytebase.v1.InstanceService",
+                "PrepareSampleProjectInstance",
+                handler_fn(move |ctx, req| {
+                    let service = prepare_sample.clone();
+                    async move { service.prepare_sample_project_instance(ctx, req).await }
                 }),
             )
             .route::<_, CreateInstanceRequest, Instance>(
@@ -2412,6 +2432,8 @@ impl AuthService {
             .route_service(super::instances::UPDATE, service.clone())
             .route_service(super::instances::BATCH_UPDATE, service.clone())
             .route_service(super::instances::CREATE, service.clone())
+            .route_service(super::instances::PREPARE_SAMPLE, service.clone())
+            .route_service(super::instances::DISCOVER_NEON, service.clone())
             .route_service(super::instances::ADD_DATA_SOURCE, service.clone())
             .route_service(super::instances::REMOVE_DATA_SOURCE, service.clone())
             .route_service(super::instances::UPDATE_DATA_SOURCE, service.clone())

@@ -7317,7 +7317,7 @@ took 77 s. The debug build took 89 s. The versioned-only debug comparison took
 19 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (592 passed, 5 ignored). One release build took 730 s.
 The 9 affected suites took 685 s, including standalone loopback tests, with 313 paired
-cases, 44 Connect-Web calls and 27 Rust checks. Full CI pending.
+cases, 44 Connect-Web calls and 27 Rust checks. [CI on 02e58b3](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49967334800) passed all seven jobs in 0:28:59.
 
 The earlier debug cancellation and transaction checks took
 86 s and
@@ -7349,7 +7349,7 @@ took 52 s. The debug build took 54 s. The debug comparison took
 61 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (594 passed, 5 ignored). One release build took 727 s.
 The 10 affected suites took 453 s, including standalone loopback tests, with 689 paired
-cases, 92 Connect-Web calls and 89 Rust checks. Full CI pending.
+cases, 92 Connect-Web calls and 89 Rust checks. [CI on 4465000](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49971414852) passed all seven jobs in 0:35:30.
 
 Compared unsupported advice and report results, release file ordering
 for referenced and inline SQL, and mixed target risk levels. Checked
@@ -7358,3 +7358,31 @@ a PostgreSQL target. A Rust guard left a stale cross-project target
 unclaimed while a sibling completed. Engine capability fixtures use
 metadata only for the additional engines.
 See benchmarks/results/m2-check-capabilities-* for timing and suite totals.
+
+### 2026-12-17 Instance onboarding and Neon discovery
+
+
+[CI 49971414852](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49971414852) passed all seven jobs on
+4465000ddfa1de10ea8d22b204736e04e5721344 in 35 min 30 s.
+
+On base 4465000, incremental check took 10 s and 25 focused tests
+took 64 s. The debug build took 70 s. The debug comparison took
+69 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (596 passed, 5 ignored). One release build took 933 s.
+The 10 affected suites took 104 s, including standalone loopback tests, with 473 paired
+cases, 88 Connect-Web calls and 2 Rust checks. Full CI pending.
+
+Compared project resolution, workspace and project IAM, consumed
+reservations, audit records and unchanged sample and instance tables.
+Exercised Connect, the REST path binding and JSON and binary Connect-Web
+clients against external PostgreSQL metadata. A loopback TLS fixture
+covered Neon pagination, provider errors and partial branch results.
+The initial fixture required an unavailable openssl executable. The shared
+Go certificate helper now issues the provider test certificate. The first
+paired run exposed extra error details in Rust audit records. Preserve
+those details on the wire and omit them from persisted provider statuses.
+Go and Rust exchanged continuation tokens in both directions. No live
+Neon credentials were used. Two previously reviewed differences in
+instance host and port filters are excluded from the matched count.
+Go returns SQLSTATE 42P18 where Rust returns the filtered instance.
+See benchmarks/results/m2-sample-instance-* for timing and suite totals.

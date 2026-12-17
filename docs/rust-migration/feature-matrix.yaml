@@ -748,7 +748,13 @@
         "proto/v1/v1/sql_service.proto",
         "backend/plugin/db/drivers/engines.go",
         "backend/plugin/db/ssl.go",
-        "backend/plugin/db/drivers/network.go"
+        "backend/plugin/db/drivers/network.go",
+        "backend/api/v1/audit.go",
+        "backend/api/v1/instance_service_neon.go",
+        "backend/api/v1/instance_service_neon_token.go",
+        "backend/plugin/neon/discovery.go",
+        "backend/plugin/neon/neon.go",
+        "frontend/src/components/instance/NeonImportForm.tsx"
       ],
       "source_symbols": [
         "InstanceService",
@@ -785,7 +791,15 @@
         "InstanceService.UpdateDataSource",
         "InstanceService.UpdateInstance",
         "convertV1RedisType",
-        "GetTLSConfig"
+        "GetTLSConfig",
+        "InstanceService.PrepareSampleProjectInstance",
+        "InstanceService.getSampleProjectInstanceParent",
+        "Manager.CheckAvailable",
+        "InstanceService.DiscoverNeonBranches",
+        "Client.DiscoverPage",
+        "Client.enrichBranches",
+        "decodeNeonPageToken",
+        "encodeNeonPageToken"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -806,7 +820,9 @@
         "Discover due MariaDB instances on the periodic tick and queue schema reads.",
         "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys.",
         "Validate and persist standalone Redis connections while preserving masked credentials.",
-        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials."
+        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials.",
+        "Check bb.instances.create, project eligibility, consumed sample entitlement and availability before provisioning. Audit rejected requests after IAM.",
+        "Preserve project and workspace IAM and audit without persisting credentials. Support scoped cursors, partial failures and provider errors. ImportInstances remains open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -840,7 +856,12 @@
         "src/auth/sql_query.rs",
         "src/auth/sql_query/mysql.rs",
         "src/auth/sql_query/export.rs",
-        "src/auth/instances/redis.rs"
+        "src/auth/instances/redis.rs",
+        "src/auth/instances/sample.rs",
+        "src/auth/instances/neon.rs",
+        "src/auth/instances/neon/client.rs",
+        "src/auth/instances/neon/token.rs",
+        "src/auth/instances/neon/error.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_sync.py",
@@ -882,7 +903,9 @@
         "benchmarks/results/m2-redis-discovery-affected.json",
         "benchmarks/results/m2-redis-lifecycle-affected.json",
         "benchmarks/verify_pg_tls.py",
-        "benchmarks/results/m2-mysql-tls-affected.json"
+        "benchmarks/results/m2-mysql-tls-affected.json",
+        "benchmarks/results/m2-sample-instance-affected.json",
+        "benchmarks/verify_neon.py"
       ],
       "status": "implementing"
     },
@@ -5513,20 +5536,39 @@
     {
       "id": "integration-neon",
       "source_paths": [
-        "backend/plugin/neon"
+        "backend/plugin/neon",
+        "backend/api/v1/instance_service_neon.go",
+        "backend/api/v1/instance_service_neon_token.go",
+        "backend/plugin/neon/discovery.go",
+        "backend/plugin/neon/neon.go",
+        "frontend/src/components/instance/NeonImportForm.tsx"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "InstanceService.DiscoverNeonBranches",
+        "Client.DiscoverPage",
+        "Client.enrichBranches",
+        "decodeNeonPageToken",
+        "encodeNeonPageToken"
+      ],
       "contracts": [
-        "Configuration, authentication, failure and side effects need independent coverage"
+        "Configuration, authentication, failure and side effects need independent coverage",
+        "Preserve project and workspace IAM and audit without persisting credentials. Support scoped cursors, partial failures and provider errors. ImportInstances remains open."
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/instances/neon.rs",
+        "src/auth/instances/neon/client.rs",
+        "src/auth/instances/neon/token.rs",
+        "src/auth/instances/neon/error.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_neon.py",
+        "benchmarks/connect-web-client/instance-create.mjs",
+        "benchmarks/results/m2-sample-instance-affected.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "integration-sharepoint",

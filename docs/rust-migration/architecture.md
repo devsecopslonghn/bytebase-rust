@@ -2977,3 +2977,17 @@ The ReviewRun worker also skips standard reviews for BigQuery,
 CockroachDB, DynamoDB and Redshift. Each claim path uses the same
 reviewer list. Mixed reviews preserve sampling order and evaluate
 the remaining supported targets against their own catalogs.
+
+### Sample instance admission
+
+Connect and project REST routes share sample admission. The handler
+uses the instance creation permission and reads project status and the
+workspace reservation from one metadata snapshot after IAM.
+
+### Neon branch discovery
+
+Neon discovery checks the destination permission before provider
+requests. Each call has a two-minute budget. Branch inspection uses
+at most four concurrent tasks and restores request order. The client
+checks direct endpoint eligibility without opening database sessions.
+A request-scoped client holds the API key and rejects redirects.

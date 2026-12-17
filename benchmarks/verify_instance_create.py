@@ -16,9 +16,52 @@ from verify_project_create import snapshot
 def state(url):
     return json.loads(sql(url,"SELECT json_agg(json_build_array(resource_id,project,deleted,environment,metadata) ORDER BY resource_id) FROM instance"))
 
+def sample_admission(urls,ports,saas=False):
+    records=[]
+    def check(label,parent,subject=OWNER,rest=False):
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            before=state(url)
+            setup="SELECT COALESCE(json_agg(s ORDER BY workspace)::text,'[]') FROM sample_instance_setup s"
+            old=sql(url,setup)
+            headers={'Authorization':'Bearer '+jwt(subject)} if subject else {}
+            if rest:
+                reply=rest_call(port,'POST',f'/v1/{parent}/instances:prepareSampleProjectInstance',
+                                {'parent':'projects/archived'},headers)
+            else:
+                reply=call(port,dict(parent=parent),'','/bytebase.v1.InstanceService/PrepareSampleProjectInstance',headers)
+            assert before==state(url) and old==sql(url,setup),label
+            answers.append(dict(reply=reply,audit=snapshot(url)['audit']))
+        assert answers[0]==answers[1],(label,answers)
+        reply=answers[0]['reply']
+        assert reply['status'] in (400,401,403,404), (label,reply)
+        if label in ('valid parent','REST'):
+            reason='Sample Project Instance is not configured' if saas else 'self-host sample requires embedded PostgreSQL'
+            assert reason in json.dumps(reply),reply
+            assert len(answers[0]['audit'])==1
+        records.append(dict(name='sample '+label,saas=saas,**answers[0]))
+    check('anonymous','projects/alpha','')
+    check('member','projects/alpha',USER)
+    check('valid parent','projects/alpha')
+    check('REST','projects/alpha',rest=True)
+    for parent in ('','malformed','projects/-','projects/none','projects/default','projects/default-ws-a',
+                   'projects/archived','projects/outside'):
+        check('parent '+parent,parent)
+    for url in urls:
+        sql(url,"""INSERT INTO sample_instance_setup(workspace,replica_id,activated_at,deleted_at,payload)
+            VALUES ('ws-a','fixture',now(),now(),'{"instances":[{"projectId":"archived","instanceId":"example",
+                "title":"Example","roleName":"reader","databaseName":"demo"}]}')""")
+    for parent in ('projects/archived','projects/none','projects/alpha','projects/default'):
+        check('consumed '+parent,parent)
+    for url in urls:
+        sql(url,"DELETE FROM sample_instance_setup WHERE workspace='ws-a'")
+    return records
+
+
 def verify(urls,ports):
     seed(urls)
-    records=[]
+    records=sample_admission(urls,ports)
     def create(ident='test',**fields):
         instance=dict(title='Test',engine='POSTGRES',dataSources=[dict(id='admin',type='ADMIN',username='test',host='127.0.0.1',port='1',password='hidden-fixture')])
         instance.update(fields)
@@ -107,6 +150,11 @@ def main():
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
 
+        saas=root/'saas'
+        saas.mkdir()
+        with servers(saas,go,args.binary.resolve(),saas=True,prefix='sample-saas') as (urls,port,rust):
+            seed(urls)
+            records.extend(sample_admission(urls,[port,rust],True))
     summary=dict(quota_races=races,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/instance-create-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)

@@ -3231,7 +3231,7 @@ Redis migration workers support bounded MULTI, EXEC and DISCARD and
 versioned file retries. Workers recheck ownership after command logging.
 Cancellation before the first command matched Go. After the first
 write, Rust stops and Go can continue. Late cancellation parity is
-open. Full CI pending.
+open. [CI on 02e58b3](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49967334800) passed all seven jobs in 0:28:59.
 
 ### 2026-12-17 Engine selection for plan, release and review checks
 
@@ -3239,4 +3239,11 @@ Plan workers recognize ten more engines without statement checks.
 ReviewRun skips fourteen additional engines without standard reviewers.
 CheckRelease emits file and target results for six engines without a
 parser. Live driver support and other evaluator paths remain open.
-Full CI pending.
+[CI on 4465000](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49971414852) passed all seven jobs in 0:35:30.
+
+### 2026-12-17 Instance onboarding and Neon discovery
+
+PrepareSampleProjectInstance handles admission on external metadata
+deployments with no sample target. Neon discovery supports scoped and organization listings.
+ImportInstances, provisioning, startup reconciliation,
+hourly cleanup and managed embedded PostgreSQL remain open. Full CI pending.

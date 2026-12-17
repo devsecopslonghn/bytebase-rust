@@ -10,13 +10,398 @@
         429
       ]
     ],
-    "web_calls": 8,
+    "web_calls": 12,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 29,
+    "cases": 61,
     "status": "passed",
     "services_cleaned": true
   },
   "cases": [
+    {
+      "name": "sample anonymous",
+      "saas": false,
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample member",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "self-host sample requires embedded PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "self-host sample requires embedded PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample valid parent",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "self-host sample requires embedded PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "self-host sample requires embedded PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample REST",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": 9,
+          "message": "self-host sample requires embedded PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "self-host sample requires embedded PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent ",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"\""
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent malformed",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"malformed\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"malformed\""
+          },
+          "request": {
+            "parent": "malformed"
+          },
+          "resource": "malformed",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/-",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"projects/-\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"projects/-\""
+          },
+          "request": {
+            "parent": "projects/-"
+          },
+          "resource": "projects/-",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/none",
+      "saas": false,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample parent projects/default",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/default-ws-a",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default-ws-a\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default-ws-a\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default-ws-a"
+          },
+          "resource": "projects/default-ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/archived",
+      "saas": false,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/outside",
+      "saas": false,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample consumed projects/archived",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance entitlement is already consumed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance entitlement is already consumed"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample consumed projects/none",
+      "saas": false,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample consumed projects/alpha",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "self-host sample requires embedded PostgreSQL"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "self-host sample requires embedded PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample consumed projects/default",
+      "saas": false,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
     {
       "name": "anonymous",
       "reply": {
@@ -1324,12 +1709,403 @@
         }
       ],
       "changed": false
+    },
+    {
+      "name": "sample anonymous",
+      "saas": true,
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample member",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance is not configured"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance is not configured"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample valid parent",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance is not configured"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance is not configured"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample REST",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": 9,
+          "message": "Sample Project Instance is not configured"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance is not configured"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent ",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"\""
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent malformed",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"malformed\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"malformed\""
+          },
+          "request": {
+            "parent": "malformed"
+          },
+          "resource": "malformed",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/-",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance parent \"projects/-\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance parent \"projects/-\""
+          },
+          "request": {
+            "parent": "projects/-"
+          },
+          "resource": "projects/-",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/none",
+      "saas": true,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample parent projects/default",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/default-ws-a",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default-ws-a\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default-ws-a\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default-ws-a"
+          },
+          "resource": "projects/default-ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/archived",
+      "saas": true,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample parent projects/outside",
+      "saas": true,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample consumed projects/archived",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance entitlement is already consumed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/archived",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance entitlement is already consumed"
+          },
+          "request": {
+            "parent": "projects/archived"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample consumed projects/none",
+      "saas": true,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "sample consumed projects/alpha",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "Sample Project Instance is not configured"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "Sample Project Instance is not configured"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sample consumed projects/default",
+      "saas": true,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "default project \"projects/default\" cannot own instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/PrepareSampleProjectInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
     }
   ],
   "web": [
     {
       "backend": "go",
       "binary": false,
+      "method": "PrepareSampleProjectInstance",
+      "code": 9
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "method": "CreateInstance",
       "name": "instances/web-json"
     },
@@ -1342,6 +2118,12 @@
     {
       "backend": "rust",
       "binary": false,
+      "method": "PrepareSampleProjectInstance",
+      "code": 9
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "method": "CreateInstance",
       "name": "instances/web-json"
     },
@@ -1350,6 +2132,12 @@
       "binary": false,
       "method": "CreateInstance",
       "name": "projects/alpha/instances/web-json-local"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "PrepareSampleProjectInstance",
+      "code": 9
     },
     {
       "backend": "go",
@@ -1362,6 +2150,12 @@
       "binary": true,
       "method": "CreateInstance",
       "name": "projects/alpha/instances/web-binary-local"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "PrepareSampleProjectInstance",
+      "code": 9
     },
     {
       "backend": "rust",

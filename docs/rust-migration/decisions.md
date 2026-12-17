@@ -3255,3 +3255,19 @@ A stale database outside the issue project stays unclaimed on the
 direct no-reviewer path. CheckRelease uses a narrower list because
 the summary may need a driver even when plan reports are disabled.
 Keep schema and revision checks ahead of the file-only result.
+
+### Sample instance admission
+
+Mirror the external PostgreSQL deployment and unconfigured SaaS
+target responses. A deleted reservation still consumes the sample
+entitlement for a missing project. A valid project reaches the manager
+availability check before any quota or provisioning step.
+
+### Neon branch discovery
+
+Bind Neon continuation tokens to the deployment secret, workspace,
+destination and project filter with the pinned HMAC and AES-GCM format.
+Allow page size changes. Preserve per-project and per-branch failures
+as RPC status details and return shared provider failures to the caller.
+Tests use a local TLS provider and a synthetic CA scoped to child
+processes. Live provider behavior and database import remain open.

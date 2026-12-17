@@ -56,7 +56,7 @@ class Discovery(BaseHTTPRequestHandler):
             pass
 
 
-def fixture_tls(root, go, certificate=None):
+def fixture_tls(root, go, certificate=None, *, dns_names=()):
     generator = root/'fixture.go'
     generator.write_text("""package main
 import ("crypto/ed25519"; "crypto/rand"; "crypto/x509"; "encoding/pem"; "math/big"; "net"; "os"; "time")
@@ -64,7 +64,7 @@ func main() {
     pub, key, err := ed25519.GenerateKey(rand.Reader)
     if err != nil { panic(err) }
     template := &x509.Certificate{SerialNumber:big.NewInt(1), NotBefore:time.Now().Add(-time.Hour),
-        NotAfter:time.Now().Add(time.Hour), IPAddresses:[]net.IP{net.ParseIP("127.0.0.1")}}
+        NotAfter:time.Now().Add(time.Hour), DNSNames:os.Args[1:], IPAddresses:[]net.IP{net.ParseIP("127.0.0.1")}}
     cert, err := x509.CreateCertificate(rand.Reader, template, template, pub, key)
     if err != nil { panic(err) }
     der, err := x509.MarshalPKCS8PrivateKey(key)
@@ -73,7 +73,7 @@ func main() {
     pem.Encode(os.Stdout, &pem.Block{Type:"PRIVATE KEY", Bytes:der})
 }""")
     with tempfile.NamedTemporaryFile(dir=root) as f:
-        subprocess.run([go,'run',generator],stdout=f,check=True)
+        subprocess.run([go,'run',generator,*dns_names],stdout=f,check=True)
         ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(f.name)
         if certificate is not None:

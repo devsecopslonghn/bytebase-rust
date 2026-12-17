@@ -1,0 +1,1298 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 23,
+    "web_calls": 4,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "more": false
+    },
+    {
+      "name": "permission",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/DiscoverNeonBranches\", user does not have permission \"bb.instances.create\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjEvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0Rpc2NvdmVyTmVvbkJyYW5jaGVzEhNiYi5pbnN0YW5jZXMuY3JlYXRl",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+                "requiredPermissions": [
+                  "bb.instances.create"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "more": false
+    },
+    {
+      "name": "violations",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "api_key: enter a valid Neon API key",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CiUKB2FwaV9rZXkSGmVudGVyIGEgdmFsaWQgTmVvbiBBUEkga2V5Ci0KCnByb2plY3RfaWQSH211c3QgYmUgYSB2YWxpZCBOZW9uIHByb2plY3QgSUQKIQoJcGFnZV9zaXplEhRtdXN0IG5vdCBiZSBuZWdhdGl2ZQ",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "api_key",
+                    "description": "enter a valid Neon API key"
+                  },
+                  {
+                    "field": "project_id",
+                    "description": "must be a valid Neon project ID"
+                  },
+                  {
+                    "field": "page_size",
+                    "description": "must not be negative"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "api_key: enter a valid Neon API key"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "BAD",
+            "pageSize": -1
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "newline",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "api_key: enter a valid Neon API key",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CiUKB2FwaV9rZXkSGmVudGVyIGEgdmFsaWQgTmVvbiBBUEkga2V5",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "api_key",
+                    "description": "enter a valid Neon API key"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "api_key: enter a valid Neon API key"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "default",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "parent: default project \"projects/default\" cannot own instances",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CkEKBnBhcmVudBI3ZGVmYXVsdCBwcm9qZWN0ICJwcm9qZWN0cy9kZWZhdWx0IiBjYW5ub3Qgb3duIGluc3RhbmNlcw",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "parent",
+                    "description": "default project \"projects/default\" cannot own instances"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "parent: default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default",
+            "projectId": "project"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "more": false
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChVERVNUSU5BVElPTl9OT1RfRk9VTkQSDGJ5dGViYXNlLmNvbQ",
+              "debug": {
+                "reason": "DESTINATION_NOT_FOUND",
+                "domain": "bytebase.com"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived",
+            "projectId": "project"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "bad cursor",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "Invalid discovery page token",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChJJTlZBTElEX1BBR0VfVE9LRU4SDGJ5dGViYXNlLmNvbQ",
+              "debug": {
+                "reason": "INVALID_PAGE_TOKEN",
+                "domain": "bytebase.com"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "Invalid discovery page token"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project",
+            "pageToken": "invalid"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "first",
+      "reply": {
+        "status": 200,
+        "body": {
+          "branches": [
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br1",
+              "branchTitle": "Main",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "roles": [
+                "owner",
+                "reader"
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project",
+            "pageSize": 1
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "branches": [
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br1",
+                "branchTitle": "Main",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "roles": [
+                  "owner",
+                  "reader"
+                ]
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": true
+    },
+    {
+      "name": "wrong filter",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "Invalid discovery page token",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChJJTlZBTElEX1BBR0VfVE9LRU4SDGJ5dGViYXNlLmNvbQ",
+              "debug": {
+                "reason": "INVALID_PAGE_TOKEN",
+                "domain": "bytebase.com"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "Invalid discovery page token"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "other"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "wrong destination",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "Invalid discovery page token",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChJJTlZBTElEX1BBR0VfVE9LRU4SDGJ5dGViYXNlLmNvbQ",
+              "debug": {
+                "reason": "INVALID_PAGE_TOKEN",
+                "domain": "bytebase.com"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "Invalid discovery page token"
+          },
+          "request": {
+            "projectId": "project"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "cross-server cursor",
+      "reply": {
+        "status": 200,
+        "body": {
+          "branches": [
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br2",
+              "branchTitle": "Preview",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "roles": [
+                "owner",
+                "reader"
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project",
+            "pageSize": 1
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "branches": [
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br2",
+                "branchTitle": "Preview",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "roles": [
+                  "owner",
+                  "reader"
+                ]
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": true
+    },
+    {
+      "name": "provider cursor",
+      "reply": {
+        "status": 200,
+        "body": {
+          "branches": [
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br3",
+              "branchTitle": "Third",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "roles": [
+                "owner",
+                "reader"
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project",
+            "pageSize": 3
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "branches": [
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br3",
+                "branchTitle": "Third",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "roles": [
+                  "owner",
+                  "reader"
+                ]
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "partial",
+      "reply": {
+        "status": 200,
+        "body": {
+          "branches": [
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br1",
+              "branchTitle": "Main",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "roles": [
+                "owner",
+                "reader"
+              ]
+            },
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br2",
+              "branchTitle": "Preview",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "discoveryError": {
+                "code": 9,
+                "message": "The Neon resource was not found",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_RESOURCE_NOT_FOUND",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br3",
+              "branchTitle": "Third",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "roles": [
+                "owner",
+                "reader"
+              ],
+              "discoveryError": {
+                "code": 9,
+                "message": "A direct read-write endpoint is required",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_ENDPOINT_UNAVAILABLE",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project",
+            "pageSize": 500
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "branches": [
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br1",
+                "branchTitle": "Main",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "roles": [
+                  "owner",
+                  "reader"
+                ]
+              },
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br2",
+                "branchTitle": "Preview",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "discoveryError": {
+                  "code": 9,
+                  "message": "The Neon resource was not found"
+                }
+              },
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br3",
+                "branchTitle": "Third",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "roles": [
+                  "owner",
+                  "reader"
+                ],
+                "discoveryError": {
+                  "code": 9,
+                  "message": "A direct read-write endpoint is required"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "organizations",
+      "reply": {
+        "status": 200,
+        "body": {
+          "branches": [
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br1",
+              "branchTitle": "Main",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "roles": [
+                "owner",
+                "reader"
+              ]
+            },
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br2",
+              "branchTitle": "Preview",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "discoveryError": {
+                "code": 9,
+                "message": "The Neon resource was not found",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_RESOURCE_NOT_FOUND",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "projectId": "project",
+              "projectTitle": "Demo",
+              "branchId": "br3",
+              "branchTitle": "Third",
+              "databases": [
+                {
+                  "name": "app",
+                  "owner": "owner"
+                }
+              ],
+              "roles": [
+                "owner",
+                "reader"
+              ],
+              "discoveryError": {
+                "code": 9,
+                "message": "A direct read-write endpoint is required",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_ENDPOINT_UNAVAILABLE",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "failures": [
+            {
+              "projectId": "paused",
+              "status": {
+                "code": 14,
+                "message": "Neon is temporarily unavailable",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_UNAVAILABLE",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "projectId": "denied",
+              "status": {
+                "code": 9,
+                "message": "The Neon API key cannot access this resource",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_ACCESS_DENIED",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "workspaces/ws-a",
+          "request": {},
+          "response": {
+            "branches": [
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br1",
+                "branchTitle": "Main",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "roles": [
+                  "owner",
+                  "reader"
+                ]
+              },
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br2",
+                "branchTitle": "Preview",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "discoveryError": {
+                  "code": 9,
+                  "message": "The Neon resource was not found"
+                }
+              },
+              {
+                "projectId": "project",
+                "projectTitle": "Demo",
+                "branchId": "br3",
+                "branchTitle": "Third",
+                "databases": [
+                  {
+                    "name": "app",
+                    "owner": "owner"
+                  }
+                ],
+                "roles": [
+                  "owner",
+                  "reader"
+                ],
+                "discoveryError": {
+                  "code": 9,
+                  "message": "A direct read-write endpoint is required"
+                }
+              }
+            ],
+            "failures": [
+              {
+                "projectId": "paused",
+                "status": {
+                  "code": 14,
+                  "message": "Neon is temporarily unavailable"
+                }
+              },
+              {
+                "projectId": "denied",
+                "status": {
+                  "code": 9,
+                  "message": "The Neon API key cannot access this resource"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "provider 401",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "The Neon API key is invalid or expired",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChlWRU5ET1JfQ1JFREVOVElBTF9JTlZBTElEEgxieXRlYmFzZS5jb20aDgoGdmVuZG9yEgRORU9O",
+              "debug": {
+                "reason": "VENDOR_CREDENTIAL_INVALID",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "vendor": "NEON"
+                }
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "The Neon API key is invalid or expired"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "provider 403",
+      "reply": {
+        "status": 200,
+        "body": {
+          "failures": [
+            {
+              "projectId": "project",
+              "status": {
+                "code": 9,
+                "message": "The Neon API key cannot access this resource",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_ACCESS_DENIED",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "failures": [
+              {
+                "projectId": "project",
+                "status": {
+                  "code": 9,
+                  "message": "The Neon API key cannot access this resource"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "provider 404",
+      "reply": {
+        "status": 200,
+        "body": {
+          "failures": [
+            {
+              "projectId": "project",
+              "status": {
+                "code": 9,
+                "message": "The Neon resource was not found",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_RESOURCE_NOT_FOUND",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "failures": [
+              {
+                "projectId": "project",
+                "status": {
+                  "code": 9,
+                  "message": "The Neon resource was not found"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "provider 429",
+      "reply": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "Neon rate limit exceeded",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChNWRU5ET1JfUkFURV9MSU1JVEVEEgxieXRlYmFzZS5jb20aDgoGdmVuZG9yEgRORU9O",
+              "debug": {
+                "reason": "VENDOR_RATE_LIMITED",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "vendor": "NEON"
+                }
+              }
+            },
+            {
+              "type": "google.rpc.RetryInfo",
+              "value": "CgIIAw",
+              "debug": {
+                "retryDelay": "3s"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 8,
+            "message": "Neon rate limit exceeded"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "provider 503",
+      "reply": {
+        "status": 503,
+        "body": {
+          "code": "unavailable",
+          "message": "Neon is temporarily unavailable",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChJWRU5ET1JfVU5BVkFJTEFCTEUSDGJ5dGViYXNlLmNvbRoOCgZ2ZW5kb3ISBE5FT04",
+              "debug": {
+                "reason": "VENDOR_UNAVAILABLE",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "vendor": "NEON"
+                }
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 14,
+            "message": "Neon is temporarily unavailable"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "provider bad",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "Neon returned a response Bytebase does not understand",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChdWRU5ET1JfUkVTUE9OU0VfSU5WQUxJRBIMYnl0ZWJhc2UuY29tGg4KBnZlbmRvchIETkVPTg",
+              "debug": {
+                "reason": "VENDOR_RESPONSE_INVALID",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "vendor": "NEON"
+                }
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "Neon returned a response Bytebase does not understand"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "provider cycle",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "Neon returned a response Bytebase does not understand",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChdWRU5ET1JfUkVTUE9OU0VfSU5WQUxJRBIMYnl0ZWJhc2UuY29tGg4KBnZlbmRvchIETkVPTg",
+              "debug": {
+                "reason": "VENDOR_RESPONSE_INVALID",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "vendor": "NEON"
+                }
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "Neon returned a response Bytebase does not understand"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    },
+    {
+      "name": "provider 302",
+      "reply": {
+        "status": 200,
+        "body": {
+          "failures": [
+            {
+              "projectId": "project",
+              "status": {
+                "code": 13,
+                "message": "Neon returned a response Bytebase does not understand",
+                "details": [
+                  {
+                    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                    "reason": "VENDOR_RESPONSE_INVALID",
+                    "domain": "bytebase.com",
+                    "metadata": {
+                      "vendor": "NEON"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DiscoverNeonBranches",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "projectId": "project"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "failures": [
+              {
+                "projectId": "project",
+                "status": {
+                  "code": 13,
+                  "message": "Neon returned a response Bytebase does not understand"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ],
+      "more": false
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiscoverNeonBranches",
+      "branches": 3
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiscoverNeonBranches",
+      "branches": 3
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiscoverNeonBranches",
+      "branches": 3
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiscoverNeonBranches",
+      "branches": 3
+    }
+  ]
+}
