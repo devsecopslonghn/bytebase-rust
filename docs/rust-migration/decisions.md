@@ -3193,3 +3193,11 @@ errors. Drain read replies without retaining values. Stop on the first
 error. Commands already accepted by Redis remain committed. Never retry
 a write after losing its response. Leave unsupported scripts, releases
 and prior backup requests outside this path.
+
+### Redis arguments and backup markers
+
+Mirror the pinned Redis tokenizer for whitespace, quotes, escapes and
+adjacent fragments. Bound the number of commands and arguments before
+claiming. Prior backup emits only a start marker when requested because
+the pinned driver has no backup generator. An explicit skip suppresses
+that marker. No archive or prior backup flag is created.

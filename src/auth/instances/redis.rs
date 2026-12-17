@@ -362,6 +362,12 @@ impl Migration {
         let header = line(&mut self.0).await.map_err(|_| failed())?;
         match header.as_str() {
             "+OK" | "$-1" => Ok(()),
+            _ if header
+                .strip_prefix(':')
+                .is_some_and(|n| n.parse::<i64>().is_ok()) =>
+            {
+                Ok(())
+            }
             _ if header.starts_with('-') => Err(header[1..].to_owned()),
             _ => {
                 // Read commands can return binary values. Drain without

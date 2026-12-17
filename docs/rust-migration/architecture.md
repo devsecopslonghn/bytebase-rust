@@ -2919,3 +2919,10 @@ registration and changelog lifecycle with SQL tasks. The worker validates
 all commands before claiming and opens a dedicated RESP2 connection for
 the sheet. SELECT changes only that connection. Final schema sync uses
 the original database, even after a command fails.
+
+### Redis arguments and backup markers
+
+Redis task parsing tracks raw line offsets separately from decoded
+arguments. Byte strings remain binary through RESP framing. Integer
+replies indicate command success without changing the task row count.
+The original database remains the schema sync target after SELECT.

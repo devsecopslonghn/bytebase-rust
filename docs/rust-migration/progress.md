@@ -3197,10 +3197,17 @@ over-limit release findings remain open. [CI on 9427d13](https://github.com/devs
 
 The PostgreSQL review worker resolves typed VALUES on synchronized
 tables. Reports and approval recognize the same literal boundaries.
-General expressions and unsupported schemas remain open. Full CI pending.
+General expressions and unsupported schemas remain open. [CI on 14db48e](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49935468872) passed all seven jobs in 0:35:03.
 
 ### 2026-12-17 Redis migration scripts
 
 The task executor supports a bounded subset of standalone Redis
 migration scripts. Cluster, Sentinel, general syntax, mid-command crash
 reconciliation and releases remain open. Full CI pending.
+
+### 2026-12-17 Redis arguments and backup markers
+
+Standalone Redis scripts support quoted and escaped arguments,
+selected integer, hash, list and set operations, and backup skip handling.
+Cluster, Sentinel, unrestricted syntax and reconciliation after uncertain
+writes remain open. Full CI pending.

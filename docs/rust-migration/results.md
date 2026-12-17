@@ -7215,7 +7215,7 @@ took 43 s. The debug build took 44 s. The debug comparison took
 78 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (586 passed, 5 ignored). One release build took 727 s.
 The 9 affected suites took 507 s, including licensed loopback tests, with 628 paired
-cases, 88 Connect-Web calls and 89 Rust checks. Full CI pending.
+cases, 88 Connect-Web calls and 89 Rust checks. [CI on 14db48e](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49935468872) passed all seven jobs in 0:35:03.
 
 Compared multi-row text with escaped quotes and nested punctuation,
 boolean and NULL values, and mixed write batches. Checked thread posting,
@@ -7240,3 +7240,22 @@ Checked initial baseline, command offsets, missing keys, session-local SELECT,
 partial effects after WRONGTYPE, canceled work, queued work on restart
 and expiry of a stale owner. Verified schema and changelog state.
 See benchmarks/results/m2-redis-task-* for timing and suite totals.
+
+### 2026-12-17 Redis arguments and backup markers
+
+
+Prior grouped CI pending.
+
+On base 39cc6b8, incremental check took 3 s and 65 focused tests
+took 43 s. The debug build took 50 s. The debug comparison took
+61 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (588 passed, 5 ignored). One release build took 727 s.
+The 5 affected suites took 186 s, including standalone loopback tests, with 202 paired
+cases, 36 Connect-Web calls and 21 Rust checks. Full CI pending.
+
+Compared command ranges for UTF-8, quoted and escaped values, blank
+lines, CRLF and binary replies. Verified integer and collection mutations,
+prior backup and skip markers, partial effects after errors, cancellation
+before claim and recovery of queued tasks. The 600 s HA grace window
+was measured on the parent and awaits exact-revision CI here.
+See benchmarks/results/m2-redis-scripts-* for timing and suite totals.

@@ -140,14 +140,13 @@ impl Attempt {
             (Work::Versioned(release), backup::Plan::Disabled)
         } else if meta["engine"] == "REDIS" {
             let sql: &str = row.get(7);
-            if Sha256::digest(sql.as_bytes())[..] != *row.get::<_, &[u8]>(8)
-                || (row.get::<_, &str>(11).parse::<bool>().ok()?
-                    && !row.get::<_, &str>(12).parse::<bool>().ok()?)
-            {
+            if Sha256::digest(sql.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
                 return None;
             }
+            let backup = row.get::<_, &str>(11).parse::<bool>().ok()?
+                && !row.get::<_, &str>(12).parse::<bool>().ok()?;
             (
-                Work::Redis(redis::Script::parse(sql)?),
+                Work::Redis(redis::Script::parse(sql, backup)?),
                 backup::Plan::Disabled,
             )
         } else if maria || meta["engine"] == "MYSQL" {

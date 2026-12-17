@@ -1,0 +1,123 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-17T07:13:04+07:00",
+      "end": "2026-12-17T07:13:07+07:00",
+      "outcome": "pass",
+      "seconds": 3
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-17T07:13:07+07:00",
+      "end": "2026-12-17T07:13:50+07:00",
+      "outcome": "pass",
+      "seconds": 43
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-17T07:13:50+07:00",
+      "end": "2026-12-17T07:14:40+07:00",
+      "outcome": "pass",
+      "seconds": 50
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-17T07:15:47+07:00",
+      "end": "2026-12-17T07:15:47+07:00",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-17T07:15:47+07:00",
+      "end": "2026-12-17T07:15:48+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-17T07:15:48+07:00",
+      "end": "2026-12-17T07:15:49+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-17T07:15:49+07:00",
+      "end": "2026-12-17T07:16:00+07:00",
+      "outcome": "pass",
+      "seconds": 11
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-17T07:16:00+07:00",
+      "end": "2026-12-17T07:17:01+07:00",
+      "outcome": "pass",
+      "seconds": 61
+    },
+    {
+      "name": "release",
+      "start": "2026-12-17T07:17:01+07:00",
+      "end": "2026-12-17T07:29:08+07:00",
+      "outcome": "pass",
+      "seconds": 727
+    }
+  ],
+  "debug": [
+    {
+      "name": "task_redis_debug",
+      "start": "2026-12-17T07:14:43+07:00",
+      "end": "2026-12-17T07:15:44+07:00",
+      "outcome": "pass",
+      "seconds": 61
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "task_redis",
+      "start": "2026-12-17T07:29:09+07:00",
+      "end": "2026-12-17T07:30:10+07:00",
+      "outcome": "pass",
+      "seconds": 61
+    },
+    {
+      "name": "redis_discovery",
+      "start": "2026-12-17T07:30:10+07:00",
+      "end": "2026-12-17T07:30:22+07:00",
+      "outcome": "pass",
+      "seconds": 12
+    },
+    {
+      "name": "task_executor",
+      "start": "2026-12-17T07:30:22+07:00",
+      "end": "2026-12-17T07:31:39+07:00",
+      "outcome": "pass",
+      "seconds": 77
+    },
+    {
+      "name": "task_run_cancel",
+      "start": "2026-12-17T07:31:39+07:00",
+      "end": "2026-12-17T07:31:46+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "rollout_automatic",
+      "start": "2026-12-17T07:31:46+07:00",
+      "end": "2026-12-17T07:32:15+07:00",
+      "outcome": "pass",
+      "seconds": 29
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 897,
+    "debug": 61,
+    "release_verifiers": 186
+  },
+  "binaries": {
+    "bytebase-rust": "e061867c950ac59a81a98d242d2bf6bfbc482b6c1c976c930137ce86cc1c904d",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "lock_observation": "Sampled at 1 s intervals. Observed waits are lower bounds included in elapsed time. Missing values indicate no complete wait observed."
+}

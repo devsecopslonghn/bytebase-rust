@@ -16,8 +16,12 @@ from verify_task_pg import task_sql, wait_for
 
 def enqueue(url, i, statement, status='AVAILABLE'):
     definition = task_sql(i, statement).replace("'prod','alpha'", "'prod','1'")
-    sql(url, definition + f"""INSERT INTO task_run(project,id,task_id,attempt,status)
-        VALUES ('alpha',{i},{i},0,'{status}')""")
+    if i in (8, 9):
+        definition += f"""UPDATE task SET payload=payload || '{{"enablePriorBackup":true}}'
+            WHERE project='alpha' AND id={i};"""
+    payload = json.dumps(dict(skipPriorBackup=True) if i == 9 else {})
+    sql(url, definition + f"""INSERT INTO task_run(project,id,task_id,attempt,status,payload)
+        VALUES ('alpha',{i},{i},0,'{status}','{payload}')""")
 
 
 def observe(url, run, i):
@@ -79,10 +83,24 @@ def verify(root, prefix, binaries):
                 (2, 'SET fixture second\nGET absent\nSELECT 2\nSET fixture separate', 'DONE', ['second','separate']),
                 (3, 'SET fixture partial\nHGET fixture name\nSET fixture after', 'FAILED', ['partial','separate']),
                 (4, 'GET fixture\nSET fixture finished', 'DONE', ['finished','separate']),
+                (8, '\n  seT\tfixture "Việt\\x20Nam"\'!\'\r\n\nGET fixture', 'DONE', ['Việt Nam!','separate']),
+                (9, 'SET fixture 40\nINCR fixture\nINCR fixture\nEXISTS fixture absent', 'DONE', ['42','separate']),
+                (10, 'HSET hash name "two words" empty ""\nHGET hash name\nRPUSH queue a b\nSADD members a b a', 'DONE', ['42','separate']),
+                (11, 'DECR fixture\nHSET fixture field value\nDEL fixture', 'FAILED', ['41','separate']),
+                (12, 'DEL fixture absent\nSET fixture a\\ b', 'DONE', ['a b','separate']),
+                (13, 'SET fixture "\\x00\\xff"\nGET fixture\nSET fixture finished', 'DONE', ['finished','separate']),
             ]:
                 for url in urls:
                     enqueue(url, i, statement)
                 check(urls, i, status, expected)
+                if i in (8,9):
+                    events = [entry['type'] for _,entry in records[-1]['logs']]
+                    assert events.count('PRIOR_BACKUP_START') == int(i==8) and 'PRIOR_BACKUP_END' not in events
+                if i == 10:
+                    for _,run in targets:
+                        assert run('-n','1','HGET','hash','name')=='two words'
+                        assert run('-n','1','LLEN','queue')=='2'
+                        assert run('-n','1','SCARD','members')=='2'
             for url in urls:
                 enqueue(url, 7, 'SET fixture canceled', 'CANCELED')
             check(urls, 7, 'CANCELED', ['finished','separate'])

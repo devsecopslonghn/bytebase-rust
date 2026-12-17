@@ -48,8 +48,8 @@ user preview on >synthetic-cache +ping +client|setname +info +config|get +select
 user limited on >synthetic-cache +ping +client|setname +info +select
 user no_ping on >synthetic-cache +client|setname +info +select
 user unnamed on >synthetic-cache +ping +info +select
-user migration on >synthetic-cache +ping +client|setname +info +config|get +select +get +set +hget ~fixture ~absent ~hash
-user seed on >synthetic-cache +ping +select +get +set +hset +rpush +sadd +zadd ~fixture ~hash ~queue ~members ~scores
+user migration on >synthetic-cache +ping +client|setname +info +config|get +select +get +set +hget +hset +incr +decr +exists +del +rpush +sadd ~fixture ~absent ~hash ~queue ~members
+user seed on >synthetic-cache +ping +select +get +set +hset +hget +llen +scard +rpush +sadd +zadd ~fixture ~hash ~queue ~members ~scores
 ''')
     with (root/'target.log').open('w') as log:
         proc = subprocess.Popen([server,config],cwd=root,env=env,stdout=log,stderr=log)

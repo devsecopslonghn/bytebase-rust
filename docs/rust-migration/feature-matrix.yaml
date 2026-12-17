@@ -1875,7 +1875,8 @@
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
         "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
         "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file.",
-        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart."
+        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart.",
+        "Preserve byte ranges through quoted Redis arguments, escaped bytes, integer results, collection writes and prior backup logging."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2022,7 +2023,8 @@
         "benchmarks/results/m2-tenant-provisioning-affected.json",
         "benchmarks/verify_task_redis.py",
         "benchmarks/verify_redis_discovery.py",
-        "benchmarks/results/m2-redis-task-affected.json"
+        "benchmarks/results/m2-redis-task-affected.json",
+        "benchmarks/results/m2-redis-scripts-affected.json"
       ],
       "status": "implementing"
     },
@@ -3876,7 +3878,8 @@
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
         "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
         "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file.",
-        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart."
+        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart.",
+        "Preserve byte ranges through quoted Redis arguments, escaped bytes, integer results, collection writes and prior backup logging."
       ],
       "dependencies": [
         "metadata",
@@ -4048,7 +4051,8 @@
         "benchmarks/results/m2-tenant-provisioning-affected.json",
         "benchmarks/verify_task_redis.py",
         "benchmarks/verify_redis_discovery.py",
-        "benchmarks/results/m2-redis-task-affected.json"
+        "benchmarks/results/m2-redis-task-affected.json",
+        "benchmarks/results/m2-redis-scripts-affected.json"
       ],
       "status": "implementing"
     },
@@ -5149,7 +5153,8 @@
         "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering.",
         "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup.",
         "Bound Redis list and sorted set windows, preserve missing ranks, key types and signed expiry values under database-scoped authorization.",
-        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart."
+        "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart.",
+        "Preserve byte ranges through quoted Redis arguments, escaped bytes, integer results, collection writes and prior backup logging."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -5185,7 +5190,8 @@
         "benchmarks/results/m2-task-admin-source-affected.json",
         "benchmarks/results/m2-redis-ranges-affected.json",
         "benchmarks/verify_task_redis.py",
-        "benchmarks/results/m2-redis-task-affected.json"
+        "benchmarks/results/m2-redis-task-affected.json",
+        "benchmarks/results/m2-redis-scripts-affected.json"
       ],
       "status": "implementing"
     },
