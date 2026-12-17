@@ -347,6 +347,13 @@ pub(in crate::auth) async fn schema(
 /// A task owns its connection so SELECT affects only subsequent commands
 /// in this script. Never reconnect after a write with an unknown outcome.
 pub(in crate::auth) struct Migration(Session);
+#[derive(Clone, Copy)]
+pub(in crate::auth) enum MigrationReply {
+    Scalar,
+    Status,
+    Queued,
+    Batch(usize),
+}
 impl Migration {
     pub(in crate::auth) async fn open(
         source: &Value,
@@ -358,11 +365,39 @@ impl Migration {
             .map(Self)
     }
 
-    pub(in crate::auth) async fn execute(&mut self, args: &[&[u8]]) -> Result<(), String> {
+    pub(in crate::auth) async fn execute(
+        &mut self,
+        args: &[&[u8]],
+        reply: MigrationReply,
+    ) -> Result<(), String> {
         let failed = || "Redis command failed".to_owned();
         command(&mut self.0, args).await.map_err(|_| failed())?;
         let header = line(&mut self.0).await.map_err(|_| failed())?;
-        match header.as_str() {
+        if let Some(error) = header.strip_prefix('-') {
+            return Err(error.to_owned());
+        }
+        match reply {
+            MigrationReply::Scalar => self.drain_scalar(&header).await,
+            MigrationReply::Status if header == "+OK" => Ok(()),
+            MigrationReply::Queued if header == "+QUEUED" => Ok(()),
+            MigrationReply::Batch(n) if header == format!("*{n}") => {
+                // The pinned driver only checks the outer EXEC error. Redis
+                // executes the other commands even when one element fails.
+                for _ in 0..n {
+                    let item = line(&mut self.0).await.map_err(|_| failed())?;
+                    if !item.starts_with('-') {
+                        self.drain_scalar(&item).await?;
+                    }
+                }
+                Ok(())
+            }
+            _ => Err(failed()),
+        }
+    }
+
+    async fn drain_scalar(&mut self, header: &str) -> Result<(), String> {
+        let failed = || "Redis command failed".to_owned();
+        match header {
             "+OK" | "$-1" => Ok(()),
             _ if header
                 .strip_prefix(':')
@@ -370,7 +405,6 @@ impl Migration {
             {
                 Ok(())
             }
-            _ if header.starts_with('-') => Err(header[1..].to_owned()),
             _ => {
                 // Read commands can return binary values. Drain without
                 // materializing them or writing their contents to task logs.

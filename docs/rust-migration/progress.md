@@ -3216,11 +3216,19 @@ writes remain open. [CI on f1ed09d](https://github.com/devsecopslonghn/bytebase-
 
 Standalone Redis reads and exports reuse the migration tokenizer
 while retaining read-only command and window validation. Arbitrary
-binary values and general command support remain open. Full CI pending.
+binary values and general command support remain open. [CI on 29afb2e](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49961438812) passed all seven jobs in 0:34:46.
 
 ### 2026-12-17 Release INSERT limits
 
 CheckRelease evaluates configured INSERT limits on bounded VALUES
 batches for PostgreSQL, MySQL and MariaDB. Default ReviewRun now checks
 InnoDB insert operands and upsert keys. Query estimates, arbitrary
-SQL and custom rules remain open. Full CI pending.
+SQL and custom rules remain open. [CI on 29afb2e](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49961438812) passed all seven jobs in 0:34:46.
+
+### 2026-12-17 Redis transactions and versioned releases
+
+Redis migration workers support bounded MULTI, EXEC and DISCARD and
+versioned file retries. Workers recheck ownership after command logging.
+Cancellation before the first command matched Go. After the first
+write, Rust stops and Go can continue. Late cancellation parity is
+open. Full CI pending.

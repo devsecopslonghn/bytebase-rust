@@ -1,0 +1,79 @@
+{
+  "task_redis": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "rust_guards": 2,
+    "known_differences": 1,
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "redis_discovery": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 97,
+    "web_calls": 28,
+    "rust_guards": 17,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_versioned": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 22,
+    "status": "passed",
+    "web_calls": 0,
+    "services_cleaned": true
+  },
+  "rollout_release": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 16,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_executor": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 51,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_run_cancel": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_automatic": {
+    "rust_guards": 8,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 28,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "mysql_preview": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "scope": "dml-only",
+    "cases": 30,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true,
+    "mutual_tls": [
+      "crash after autocommit debit",
+      "crash after schema sync"
+    ],
+    "sync_denial": 3
+  },
+  "mariadb_preview": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "scope": "dml-only",
+    "cases": 27,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true,
+    "mutual_tls": [
+      "crash after autocommit debit",
+      "crash after schema sync"
+    ]
+  }
+}

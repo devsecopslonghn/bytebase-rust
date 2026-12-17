@@ -470,7 +470,11 @@ impl Attempt {
                 .run(
                     self,
                     db,
-                    super::release::Target::Mysql(secret),
+                    if release.is_redis() {
+                        super::release::Target::Redis(secret)
+                    } else {
+                        super::release::Target::Mysql(secret)
+                    },
                     &mut canceled,
                     &history,
                 )

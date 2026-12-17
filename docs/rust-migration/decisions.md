@@ -3221,3 +3221,28 @@ Query-sourced inserts still require a separate estimation path.
 For ON DUPLICATE KEY UPDATE require a single primary index on id
 and assignments from matching VALUES columns. Leave ambiguous indexes,
 DEFAULT expressions and unresolved column types outside this path.
+
+### Redis task cancellation boundaries
+
+Keep the existing Rust stop between Redis commands pending a decision
+on late cancellation. The pinned Go driver uses a sticky session.
+On the tested path it executes the remaining commands, including DEL,
+after accepting cancellation. Rust retains earlier writes and stops.
+The verifier reports this difference separately. Neither behavior
+provides rollback of a completed Redis command.
+
+### Redis transaction groups
+
+An error inside the EXEC array does not undo other queued writes.
+Match the pinned driver by evaluating the outer result and draining
+all elements before the next command. Refuse nested groups and
+unterminated transactions before claim. A worker that loses ownership
+before EXEC closes its connection without sending EXEC.
+
+### Versioned Redis migration files
+
+Use the committed revision to skip a file on retry. A prior SELECT
+cannot redirect the next file. Ordinary Redis commands commit separately
+and MULTI only groups writes on its connection. Neither makes the Redis
+write and PostgreSQL revision insert atomic. A crash between them can
+leave unrecorded effects.

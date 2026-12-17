@@ -3,14 +3,22 @@
 use super::{
     Attempt, Client, Error, Row, Value,
     execute::{Execution, Script},
-    json, mysql, oneshot,
+    json, mysql, oneshot, redis,
 };
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use tokio_postgres::Transaction;
 use tokio_postgres_rustls::MakeRustlsConnect;
 
+#[derive(Clone, Copy)]
+pub(super) enum Engine {
+    Postgres,
+    Mysql,
+    Redis,
+}
+
 pub(super) struct Release {
+    engine: Engine,
     name: String,
     entries: Vec<Value>,
     files: Vec<File>,
@@ -27,19 +35,25 @@ struct File {
 enum FileScript {
     Postgres(Script),
     Mysql(mysql::Script),
+    Redis(redis::Script),
 }
 
 pub(super) enum Target<'a> {
     Postgres(&'a mut Client, Option<MakeRustlsConnect>),
     Mysql(&'a str),
+    Redis(&'a str),
 }
 
 impl Release {
+    pub(super) fn is_redis(&self) -> bool {
+        matches!(self.engine, Engine::Redis)
+    }
+
     pub(super) async fn load(
         tx: &Transaction<'_>,
         row: &Row,
         retries: u32,
-        mysql: bool,
+        engine: Engine,
     ) -> Option<Self> {
         let mut payload: Value = serde_json::from_str(row.get(17)).ok()?;
         let entries = std::mem::take(payload.get_mut("files")?.as_array_mut()?);
@@ -60,8 +74,9 @@ impl Release {
         let skipped = Self::applied(tx, row.get(4), row.get(5), &versions)
             .await
             .ok()?;
-        let files = Self::pending(tx, project, &entries, &skipped, retries, mysql).await?;
+        let files = Self::pending(tx, project, &entries, &skipped, retries, engine).await?;
         Some(Self {
+            engine,
             name: row.get(16),
             entries,
             files,
@@ -75,7 +90,7 @@ impl Release {
         entries: &[Value],
         skipped: &HashSet<String>,
         retries: u32,
-        mysql: bool,
+        engine: Engine,
     ) -> Option<Vec<File>> {
         let mut pending = Vec::new();
         let mut hashes = Vec::new();
@@ -117,14 +132,16 @@ impl Release {
         let mut files = Vec::new();
         for (version, path, sha) in pending {
             let text = sheets.get(&sha.to_ascii_lowercase())?;
-            let script = if mysql {
-                FileScript::Mysql(mysql::Script::parse(text)?)
-            } else {
-                let script = Script::parse(text)?;
-                if !script.can_execute(retries) {
-                    return None;
+            let script = match engine {
+                Engine::Redis => FileScript::Redis(redis::Script::parse(text, false)?),
+                Engine::Mysql => FileScript::Mysql(mysql::Script::parse(text)?),
+                Engine::Postgres => {
+                    let script = Script::parse(text)?;
+                    if !script.can_execute(retries) {
+                        return None;
+                    }
+                    FileScript::Postgres(script)
                 }
-                FileScript::Postgres(script)
             };
             files.push(File {
                 path: path.into(),
@@ -145,7 +162,7 @@ impl Release {
             .iter()
             .map(|file| match &file.script {
                 FileScript::Mysql(script) => Some(script),
-                FileScript::Postgres(_) => None,
+                FileScript::Postgres(_) | FileScript::Redis(_) => None,
             })
             .collect::<Option<Vec<_>>>();
         scripts.is_some_and(|scripts| mysql::Script::supports_sequence(metadata, scripts))
@@ -254,7 +271,7 @@ impl Release {
                     &self.entries,
                     &applied,
                     job.retries,
-                    matches!(target, Target::Mysql(_)),
+                    self.engine,
                 )
                 .await
                 .ok_or_else(|| Error::Other("release sheets unavailable after claim".into()))?;
@@ -294,6 +311,9 @@ impl Release {
                             Err(err) => Err(err),
                         }
                     }
+                    (FileScript::Redis(script), Target::Redis(secret)) => {
+                        script.commands(job, db, secret, canceled).await
+                    }
                     _ => return Err(Error::Other("release engine mismatch".into())),
                 };
                 match result {
@@ -314,6 +334,9 @@ impl Release {
             Target::Postgres(client, _) => {
                 job.finish_with_snapshot(db, client, history, result.is_ok())
                     .await?
+            }
+            Target::Redis(secret) => {
+                redis::Script::finish(job, db, secret, history, result.is_ok()).await?
             }
             Target::Mysql(secret) => {
                 mysql::Script::finish(job, db, secret, history, result.is_ok()).await?

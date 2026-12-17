@@ -7270,7 +7270,7 @@ took 60 s. The debug build took 64 s. The debug comparison took
 16 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (589 passed, 5 ignored). One release build took 724 s.
 The 6 affected suites took 252 s, including standalone loopback tests, with 776 paired
-cases, 204 Connect-Web calls and 91 Rust checks. Full CI pending.
+cases, 204 Connect-Web calls and 91 Rust checks. [CI on 29afb2e](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49961438812) passed all seven jobs in 0:34:46.
 
 Compared quoted UTF-8 fields, escaped spaces, empty arguments,
 case-insensitive commands, REST and Connect-Web reads, exports, member
@@ -7296,7 +7296,7 @@ took 46 s. The debug build took 48 s. All debug comparisons took
 128 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (591 passed, 5 ignored). One release build took 730 s.
 The 16 affected suites took 1256 s, including standalone loopback tests, with 1128 paired
-cases, 188 Connect-Web calls and 135 Rust checks. Full CI pending.
+cases, 188 Connect-Web calls and 135 Rust checks. [CI on 29afb2e](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49961438812) passed all seven jobs in 0:34:46.
 
 Compared Connect and REST replies, authorization, audit and release
 state on inline and stored sheets. Checked repeated findings, UTF-8,
@@ -7305,3 +7305,36 @@ MySQL and MariaDB ran editor and schema checks respectively, plus DML
 and backup suites on both. Checked default ReviewRun thread posting,
 retention and supersession on synchronized InnoDB multi-target writes.
 See benchmarks/results/m2-release-limits-* for timing and suite totals.
+
+### 2026-12-17 Redis transactions and versioned releases
+
+
+[CI 49961438812](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49961438812) passed all seven jobs on
+29afb2e6db540b2f2968ae702bafed2a09c60f25 in 34 min 46 s.
+
+On base 29afb2e, the final incremental check took 17 s and 67 focused tests
+took 77 s. The debug build took 89 s. The versioned-only debug comparison took
+19 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (592 passed, 5 ignored). One release build took 730 s.
+The 9 affected suites took 685 s, including standalone loopback tests, with 313 paired
+cases, 44 Connect-Web calls and 27 Rust checks. Full CI pending.
+
+The earlier debug cancellation and transaction checks took
+86 s and
+112 s respectively.
+One known difference after the first Redis command remains.
+An initial validator probe emitted four Go observations, then failed
+while unpacking its scratch return value. Only the paired verifier
+counts toward this result. The combined verifier covers EXEC, DISCARD,
+a nested command error followed by a successful write and a failing
+command after EXEC. A Rust guard checks revocation before EXEC.
+Versioned tasks compared GetTaskRunLog, revisions, a second-file failure, retry and an already
+applied release. MySQL and MariaDB ran their DML suites.
+A metadata trigger held the first command log while BatchCancelTaskRuns
+ran. Both servers returned 200, recorded one audit entry and canceled
+the run without changing the key. After restart, cancellation before
+the second command diverged. Go completed the script and deleted the
+key. Rust stopped and kept the first SET. This difference is excluded
+from the matched count. A Rust guard revoked the running status at
+log insertion and checked that the following DEL never executed.
+See benchmarks/results/m2-redis-cancel-* for timing and suite totals.

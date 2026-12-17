@@ -55,7 +55,7 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  LEFT JOIN release v ON v.project=t.project AND NOT v.deleted
     AND t.payload->>'release'='projects/'||t.project||'/releases/'||v.release_id
  WHERE r.status='AVAILABLE' AND (i.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')
-   OR (i.metadata->>'engine'='REDIS' AND t.type='DATABASE_MIGRATE' AND NOT t.payload ? 'release'))
+   OR (i.metadata->>'engine'='REDIS' AND t.type='DATABASE_MIGRATE' AND (NOT t.payload ? 'release' OR v.payload->>'type'='VERSIONED')))
  AND ((t.type='DATABASE_MIGRATE' AND d.instance IS NOT NULL AND t.environment=COALESCE(d.environment,i.environment))
    OR (t.type='DATABASE_CREATE' AND t.db_name IS NOT NULL AND t.environment IS NOT NULL
        AND octet_length(pl.config::text)<=32768 AND NOT t.payload ? 'release'
@@ -84,6 +84,12 @@ enum Work {
     Single(execute::Script),
     Versioned(release::Release),
     Declarative(declarative::Change),
+}
+
+impl Work {
+    fn is_redis(&self) -> bool {
+        matches!(self, Self::Redis(_)) || matches!(self,Self::Versioned(r) if r.is_redis())
+    }
 }
 
 struct Attempt {
@@ -129,14 +135,19 @@ impl Attempt {
                 backup::Plan::Disabled,
             )
         } else if !row.get::<_, &str>(16).is_empty() {
-            let mysql = maria || meta["engine"] == "MYSQL";
-            if mysql {
+            if meta["engine"] != "POSTGRES" {
                 row.get::<_, &str>(11).parse::<bool>().ok()?;
                 row.get::<_, &str>(12).parse::<bool>().ok()?;
             }
             // Go dispatches versioned releases before standard sheet backup.
             // Each file records a revision, regardless of the task backup flag.
-            let release = release::Release::load(tx, &row, retries, mysql).await?;
+            let engine = match meta["engine"].as_str()? {
+                "POSTGRES" => release::Engine::Postgres,
+                "MYSQL" | "MARIADB" => release::Engine::Mysql,
+                "REDIS" => release::Engine::Redis,
+                _ => return None,
+            };
+            let release = release::Release::load(tx, &row, retries, engine).await?;
             (Work::Versioned(release), backup::Plan::Disabled)
         } else if meta["engine"] == "REDIS" {
             let sql: &str = row.get(7);
@@ -198,7 +209,7 @@ impl Attempt {
             && row.get::<_, &str>(24).parse::<bool>().ok()?;
         let database: String = row.get(5);
         let id: i64 = row.get(1);
-        let config = if matches!(work, Work::Redis(_)) {
+        let config = if work.is_redis() {
             None
         } else if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
             if !matches!(work, Work::Create(_) | Work::Mysql(_) | Work::Versioned(_)) {
@@ -430,7 +441,7 @@ impl AuthService {
             // managed I/O. Revalidate the exact candidate before claiming.
             tx.rollback().await?;
             let inspect = async {
-                if matches!(job.work, Work::Redis(_)) {
+                if job.work.is_redis() {
                     return Ok(crate::auth::instances::redis::schema(
                         &job.source,
                         &self.secret,

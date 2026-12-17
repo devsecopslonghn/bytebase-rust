@@ -2947,3 +2947,25 @@ Default-policy ReviewRun collects InnoDB insert operands from the task
 parser. It checks every sampled schema before claiming the sheet.
 Existing rule evaluation and thread reconciliation handle following
 updates and deletes in the same sheet.
+
+### Redis task cancellation boundaries
+
+The Redis worker verifies that its replica still owns the running
+attempt after each COMMAND_EXECUTE log insert. A blocked insert can
+outlive a cancellation or ownership change. A final check narrows the
+window between metadata validation and the separate Redis write.
+It cannot make those operations atomic.
+
+### Redis transaction groups
+
+The Redis parser pairs each MULTI with EXEC or DISCARD and records
+the expected reply count. Each task keeps one connection. EXEC drains
+the exact number of scalar replies, including nulls, binary values and
+element errors. A disconnected session cannot replay the group.
+
+### Versioned Redis migration files
+
+Versioned Redis tasks use the shared release loader, reference locks
+and revision checks. Each pending file opens a new Redis session on the
+task database. One changelog covers the attempt. The stored release
+name advances only after every pending file succeeds.

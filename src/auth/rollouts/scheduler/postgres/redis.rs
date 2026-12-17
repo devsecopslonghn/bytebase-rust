@@ -1,12 +1,13 @@
 //! Standalone Redis migrations. The server commits each command separately.
 use super::{Attempt, Client, Duration, Error, json, oneshot};
-use crate::auth::instances::redis::{Migration, arguments, schema};
+use crate::auth::instances::redis::{Migration, MigrationReply, arguments, schema};
 
 pub(super) struct Script {
     commands: Vec<Command>,
     backup_requested: bool,
 }
 struct Command {
+    reply: MigrationReply,
     start: usize,
     end: usize,
     args: Vec<Vec<u8>>,
@@ -16,17 +17,21 @@ impl Script {
     pub(super) fn parse(sql: &str, backup_requested: bool) -> Option<Self> {
         let mut commands = Vec::new();
         let mut start = 0;
+        let mut queued = None;
         for line in sql.split('\n') {
             let end = start + line.len();
             let args = arguments(line)?;
             if let Some((name, params)) = args.split_first() {
                 if commands.len() == 64
-                    || name.len() > 6
+                    || name.len() > 7
                     || !name.iter().all(u8::is_ascii_alphabetic)
                 {
                     return None;
                 }
-                match (name.to_ascii_uppercase().as_slice(), params) {
+                let name = name.to_ascii_uppercase();
+                match (name.as_slice(), params) {
+                    (b"MULTI", []) if queued.is_none() => {}
+                    (b"EXEC" | b"DISCARD", []) if queued.is_some() => {}
                     (b"SET" | b"HGET", [_, _]) | (b"GET" | b"INCR" | b"DECR", [_]) => {}
                     (b"SELECT", [index])
                         if std::str::from_utf8(index)
@@ -37,11 +42,34 @@ impl Script {
                     (b"HSET", [_, _, _, ..]) if params.len() % 2 == 1 => {}
                     _ => return None,
                 }
-                commands.push(Command { start, end, args });
+                let reply = match name.as_slice() {
+                    b"MULTI" => {
+                        queued = Some(0);
+                        MigrationReply::Status
+                    }
+                    b"EXEC" => MigrationReply::Batch(queued.take()?),
+                    b"DISCARD" => {
+                        queued = None;
+                        MigrationReply::Status
+                    }
+                    _ => match queued.as_mut() {
+                        Some(count) => {
+                            *count += 1;
+                            MigrationReply::Queued
+                        }
+                        None => MigrationReply::Scalar,
+                    },
+                };
+                commands.push(Command {
+                    start,
+                    end,
+                    args,
+                    reply,
+                });
             }
             start = end + 1;
         }
-        (!commands.is_empty()).then_some(Self {
+        (queued.is_none() && !commands.is_empty()).then_some(Self {
             commands,
             backup_requested,
         })
@@ -68,16 +96,26 @@ impl Script {
         }
         let history = job.history(db).await?;
         let result = self.commands(job, db, secret, &mut canceled).await;
-        job.finish_snapshot(db, &history, result.is_ok(), async {
+        Self::finish(job, db, secret, &history, result.is_ok()).await?;
+        result
+    }
+
+    pub(super) async fn finish(
+        job: &Attempt,
+        db: &mut Client,
+        secret: &str,
+        history: &str,
+        success: bool,
+    ) -> Result<(), Error> {
+        job.finish_snapshot(db, history, success, async {
             schema(&job.source, secret, &job.instance, &job.database)
                 .await
                 .map_err(|e| Error::Other(e.to_string()))
         })
-        .await?;
-        result
+        .await
     }
 
-    async fn commands(
+    pub(super) async fn commands(
         &self,
         job: &Attempt,
         db: &Client,
@@ -104,11 +142,16 @@ impl Script {
                 json!({"type":"COMMAND_EXECUTE","commandExecute":{"range":range}}),
             )
             .await?;
+            // The command log can wait on metadata locks. Recheck the
+            // attempt after that wait, before a non-transactional write.
+            if !job.owned(db).await? || *job.stopping.borrow() {
+                return Err(Error::Cancelled);
+            }
             let args: Vec<_> = command.args.iter().map(Vec::as_slice).collect();
             let outcome = tokio::select! {
                 biased;
                 _=&mut *canceled =>Err(Error::Cancelled),
-                reply=tokio::time::timeout(Duration::from_secs(10),stream.execute(&args))=>match reply {
+                reply=tokio::time::timeout(Duration::from_secs(10),stream.execute(&args, command.reply))=>match reply {
                     Ok(result)=>result.map_err(Error::Other),
                     Err(_)=>Err(Error::Other("Redis command timeout".into())),
                 }
@@ -157,6 +200,25 @@ mod tests {
             "   \n ",
         ] {
             assert!(Script::parse(invalid, false).is_none());
+        }
+    }
+
+    #[test]
+    fn transactions_balance_before_claim_and_count_queued_replies() {
+        let sql = "multi\nSET x a\nGET x\nexec\nMULTI\nDEL x\nDISCARD\nGET x";
+        let script = Script::parse(sql, false).unwrap();
+        assert!(matches!(script.commands[1].reply, MigrationReply::Queued));
+        assert!(matches!(script.commands[3].reply, MigrationReply::Batch(2)));
+        assert!(matches!(script.commands[7].reply, MigrationReply::Scalar));
+        for bad in [
+            "DISCARD",
+            "EXEC",
+            "MULTI\nMULTI\nEXEC",
+            "MULTI\nGET x",
+            "MULTI\nFLUSHDB\nEXEC",
+            "MULTI\nEXEC x",
+        ] {
+            assert!(Script::parse(bad, false).is_none(), "{bad}");
         }
     }
 

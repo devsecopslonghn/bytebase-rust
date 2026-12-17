@@ -1539,7 +1539,8 @@
         "mysqlLogin",
         "ChangedResources.Build",
         "calculateAffectedRows",
-        "expandCELVars"
+        "expandCELVars",
+        "DatabaseMigrateExecutor.runVersionedRelease"
       ],
       "contracts": [
         "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open.",
@@ -1551,7 +1552,8 @@
         "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target.",
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
-        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals."
+        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals.",
+        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1573,7 +1575,9 @@
         "src/auth/plans/worker/reports.rs",
         "src/auth/projections/reports.rs",
         "src/auth/review_run/worker/projections.rs",
-        "src/auth/review_run/worker/findings.rs"
+        "src/auth/review_run/worker/findings.rs",
+        "src/auth/rollouts/scheduler/postgres/release.rs",
+        "src/auth/rollouts/scheduler/postgres/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_releases.py",
@@ -1596,7 +1600,9 @@
         "benchmarks/verify_plan_rules.py",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-insert-review-affected.json",
-        "benchmarks/results/m2-release-limits-affected.json"
+        "benchmarks/results/m2-release-limits-affected.json",
+        "benchmarks/verify_task_redis.py",
+        "benchmarks/results/m2-redis-cancel-affected.json"
       ],
       "status": "implementing"
     },
@@ -1644,17 +1650,20 @@
       "source_paths": [
         "proto/v1/v1/revision_service.proto",
         "backend/api/v1/revision_service.go",
-        "frontend/src/stores/app/revision.ts"
+        "frontend/src/stores/app/revision.ts",
+        "backend/runner/taskrun/database_migrate_executor.go"
       ],
       "source_symbols": [
         "RevisionService",
         "ListRevisions",
         "GetRevision",
         "BatchCreateRevisions",
-        "DeleteRevision"
+        "DeleteRevision",
+        "DatabaseMigrateExecutor.runVersionedRelease"
       ],
       "contracts": [
-        "ListRevisions, GetRevision, BatchCreateRevisions and DeleteRevision with sheet provenance, task and release links, paging and soft deletion"
+        "ListRevisions, GetRevision, BatchCreateRevisions and DeleteRevision with sheet provenance, task and release links, paging and soft deletion",
+        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1665,12 +1674,16 @@
         "src/auth/revisions.rs",
         "src/auth/database_target.rs",
         "src/auth/gateway.rs",
-        "src/auth/service.rs"
+        "src/auth/service.rs",
+        "src/auth/rollouts/scheduler/postgres/release.rs",
+        "src/auth/rollouts/scheduler/postgres/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_revisions.py",
         "benchmarks/connect-web-client/revisions.mjs",
-        "benchmarks/results/revisions-cases.json"
+        "benchmarks/results/revisions-cases.json",
+        "benchmarks/verify_task_redis.py",
+        "benchmarks/results/m2-redis-cancel-affected.json"
       ],
       "status": "implementing"
     },
@@ -1835,7 +1848,8 @@
         "DatabaseService.DiffSchema",
         "RuleExecutor.review",
         "DatabaseMigrateExecutor.adminDriver",
-        "pgMode"
+        "pgMode",
+        "RolloutService.BatchCancelTaskRuns"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1891,7 +1905,10 @@
         "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
         "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file.",
         "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart.",
-        "Preserve byte ranges through quoted Redis arguments, escaped bytes, integer results, collection writes and prior backup logging."
+        "Preserve byte ranges through quoted Redis arguments, escaped bytes, integer results, collection writes and prior backup logging.",
+        "Recheck ownership before sending a Redis command after a blocked log insert. Cancellation after the first command differs from pinned Go.",
+        "Validate bounded MULTI and EXEC or DISCARD groups before claim. Consume all scalar EXEC elements and distinguish queue failures from per-command runtime errors.",
+        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2039,7 +2056,8 @@
         "benchmarks/verify_task_redis.py",
         "benchmarks/verify_redis_discovery.py",
         "benchmarks/results/m2-redis-task-affected.json",
-        "benchmarks/results/m2-redis-scripts-affected.json"
+        "benchmarks/results/m2-redis-scripts-affected.json",
+        "benchmarks/results/m2-redis-cancel-affected.json"
       ],
       "status": "implementing"
     },
@@ -3828,7 +3846,8 @@
         "DatabaseMigrateExecutor.adminDriver",
         "pgMode",
         "SQLService.Query",
-        "SQLService.Export"
+        "SQLService.Export",
+        "RolloutService.BatchCancelTaskRuns"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3908,7 +3927,10 @@
         "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file.",
         "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart.",
         "Preserve byte ranges through quoted Redis arguments, escaped bytes, integer results, collection writes and prior backup logging.",
-        "Preserve raw Redis statement text and decode quoted and escaped keys before validating the full read batch."
+        "Preserve raw Redis statement text and decode quoted and escaped keys before validating the full read batch.",
+        "Recheck ownership before sending a Redis command after a blocked log insert. Cancellation after the first command differs from pinned Go.",
+        "Validate bounded MULTI and EXEC or DISCARD groups before claim. Consume all scalar EXEC elements and distinguish queue failures from per-command runtime errors.",
+        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success."
       ],
       "dependencies": [
         "metadata",
@@ -3961,7 +3983,8 @@
         "src/auth/rollouts/scheduler/postgres/redis.rs",
         "src/auth/instances/redis/arguments.rs",
         "src/auth/instances/redis/editor.rs",
-        "src/auth/sql_query.rs"
+        "src/auth/sql_query.rs",
+        "src/auth/rollouts/runs/cancel.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -4086,7 +4109,8 @@
         "benchmarks/results/m2-redis-task-affected.json",
         "benchmarks/results/m2-redis-scripts-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
-        "benchmarks/results/m2-redis-arguments-affected.json"
+        "benchmarks/results/m2-redis-arguments-affected.json",
+        "benchmarks/results/m2-redis-cancel-affected.json"
       ],
       "status": "implementing"
     },
@@ -5167,7 +5191,8 @@
         "backend/component/export/sql.go",
         "backend/component/export/json.go",
         "backend/component/dbfactory/dbfactory.go",
-        "backend/plugin/parser/engines_test.go"
+        "backend/plugin/parser/engines_test.go",
+        "backend/api/v1/rollout_service.go"
       ],
       "source_symbols": [
         "storepb.Engine_REDIS",
@@ -5185,7 +5210,9 @@
         "buildExportFiles",
         "SQLStatementPrefix",
         "DBFactory.GetAdminDatabaseDriver",
-        "DatabaseMigrateExecutor.runStandardMigration"
+        "DatabaseMigrateExecutor.runStandardMigration",
+        "RolloutService.BatchCancelTaskRuns",
+        "DatabaseMigrateExecutor.runVersionedRelease"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -5199,7 +5226,10 @@
         "Bound Redis list and sorted set windows, preserve missing ranks, key types and signed expiry values under database-scoped authorization.",
         "Run bounded standalone Redis migration commands sequentially. Keep earlier effects on error, record command ranges and sync history, and skip expired owners on restart.",
         "Preserve byte ranges through quoted Redis arguments, escaped bytes, integer results, collection writes and prior backup logging.",
-        "Preserve raw Redis statement text and decode quoted and escaped keys before validating the full read batch."
+        "Preserve raw Redis statement text and decode quoted and escaped keys before validating the full read batch.",
+        "Recheck ownership before sending a Redis command after a blocked log insert. Cancellation after the first command differs from pinned Go.",
+        "Validate bounded MULTI and EXEC or DISCARD groups before claim. Consume all scalar EXEC elements and distinguish queue failures from per-command runtime errors.",
+        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -5221,7 +5251,9 @@
         "src/auth/sql_query/export.rs",
         "src/auth/rollouts/scheduler/postgres.rs",
         "src/auth/rollouts/scheduler/postgres/redis.rs",
-        "src/auth/instances/redis/arguments.rs"
+        "src/auth/instances/redis/arguments.rs",
+        "src/auth/rollouts/runs/cancel.rs",
+        "src/auth/rollouts/scheduler/postgres/release.rs"
       ],
       "checks": [
         "benchmarks/verify_redis_discovery.py",
@@ -5238,7 +5270,8 @@
         "benchmarks/verify_task_redis.py",
         "benchmarks/results/m2-redis-task-affected.json",
         "benchmarks/results/m2-redis-scripts-affected.json",
-        "benchmarks/results/m2-redis-arguments-affected.json"
+        "benchmarks/results/m2-redis-arguments-affected.json",
+        "benchmarks/results/m2-redis-cancel-affected.json"
       ],
       "status": "implementing"
     },
