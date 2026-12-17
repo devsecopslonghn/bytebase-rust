@@ -1,6 +1,9 @@
 //! Bounded Neon project and branch discovery for instance onboarding.
+mod admission;
 mod client;
 mod error;
+mod import;
+mod outcome;
 mod token;
 use self::{
     client::Client,

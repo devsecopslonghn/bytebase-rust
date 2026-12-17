@@ -3271,3 +3271,17 @@ Allow page size changes. Preserve per-project and per-branch failures
 as RPC status details and return shared provider failures to the caller.
 Tests use a local TLS provider and a synthetic CA scoped to child
 processes. Live provider behavior and database import remain open.
+
+### Neon instance import
+
+After admission, surface per-entry errors to the React import form.
+Report UNKNOWN when a write might have committed so that callers can
+reconcile the instance list before retrying. Forward provider error details
+on the wire and omit them in audit records. Never include raw driver
+diagnostics or provider credentials in the response.
+
+The Linux TLS verifier runs both servers with private mount namespaces.
+Only those children see the fixture endpoint at 127.0.0.2. The target
+uses a disposable certificate and SCRAM credentials. On a runner without
+user namespaces this comparison must run locally. The ordinary provider
+and authorization comparisons run on every CI runner.

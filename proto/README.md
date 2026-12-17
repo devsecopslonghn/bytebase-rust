@@ -231,3 +231,8 @@ for the retained Connect-Web client and the project-scoped REST binding.
 DiscoverNeonBranches uses the pinned request, response, branch, database
 and project failure messages. Register the existing Google RPC detail
 descriptors for JSON serialization of partial failures inside Status.
+
+ImportInstances includes the credential, source and outcome oneofs.
+A missing password requests provider resolution. An explicitly empty password
+fails admission. Each accepted entry returns an imported instance or a
+failure with a creation outcome and Google RPC Status.

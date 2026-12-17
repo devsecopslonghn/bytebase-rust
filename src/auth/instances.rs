@@ -15,6 +15,7 @@ pub(super) const UPDATE_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/Update
 mod create;
 mod neon;
 mod sample;
+pub(super) const IMPORT: &str = "/bytebase.v1.InstanceService/ImportInstances";
 pub(super) const DISCOVER_NEON: &str = "/bytebase.v1.InstanceService/DiscoverNeonBranches";
 pub(super) const PREPARE_SAMPLE: &str = "/bytebase.v1.InstanceService/PrepareSampleProjectInstance";
 pub(super) const CREATE: &str = "/bytebase.v1.InstanceService/CreateInstance";

@@ -62,16 +62,20 @@ class Provider(http.server.BaseHTTPRequestHandler):
             else:
                 body=dict(branches=[dict(id='br1',name='Main'),dict(id='br2',name='Preview')],
                           pagination=dict(next='next /?'))
+        elif case=='target' and path.endswith('/roles/preview/reveal_password'):
+            body=dict(password='synthetic-pg-fixture')
+        elif path.endswith('/roles/owner/reveal_password'):
+            body=dict(password='')
         elif path.startswith('/projects/project/branches/'):
             branch,kind=path.split('/')[-2:]
-            assert branch in ('br1','br2','br3')
+            assert branch in ('br1','br2','br3','br4','br5')
             if kind=='databases':
-                body=dict(databases=[dict(name='app',owner_name='owner')])
+                body=dict(databases=[dict(name='postgres' if case=='target' else 'app',owner_name='owner')])
             elif kind=='roles':
                 if case=='partial' and branch=='br2':
                     status,body=404,{}
                 else:
-                    body=dict(roles=[dict(name='owner'),dict(name='reader')])
+                    body=dict(roles=[dict(name='owner'),dict(name='reader'),dict(name='preview')] if case=='target' else [dict(name='owner'),dict(name='reader')])
             else:
                 assert kind=='endpoints'
                 host='ep-pooler.neon.tech' if case=='partial' and branch=='br3' else 'ep.neon.tech'
@@ -195,6 +199,76 @@ def verify(urls,ports,requests):
     return records
 
 
+
+def verify_import(urls,ports,hits):
+    """Every valid resolver path stops before a database dial."""
+    sentinel='synthetic-manual-password'
+    def entry(branch='br1', **kwargs):
+        item=dict(instanceId='import-'+branch, instance=dict(title='Import',environment='environments/not-present'),
+                  username='owner',connectionDatabase='app',neonBranch=dict(projectId='project',branchId=branch))
+        item.update(kwargs)
+        return item
+    records=[]
+    def check(name,items,*,parent='projects/alpha',subject=OWNER,case='ok',status=200,rest=False,reasons=None):
+        replies=[]
+        paths=[]
+        for url,port in zip(urls,ports):
+            before=len(hits)
+            sql(url,'DELETE FROM audit_log')
+            state='SELECT json_agg(i ORDER BY resource_id) FROM instance i'
+            old=sql(url,state)
+            headers={'Authorization':'Bearer '+jwt(subject)} if subject else {}
+            body=dict(imports=items)
+            if parent is not None:
+                body['parent']=parent
+            if case is not None:
+                body['neonCredential']=dict(apiKey=SECRET+case)
+            if rest:
+                path='/v1/'+(parent+'/' if parent else '')+'instances:import'
+                reply=rest_call(port,'POST',path,body,headers)
+            else:
+                reply=call(port,body,'','/bytebase.v1.InstanceService/ImportInstances',headers)
+            assert old==sql(url,state),name
+            audit=snapshot(url)['audit']
+            for secret in (sentinel,SECRET,'private-provider-message'):
+                assert secret not in json.dumps([audit,reply]),name
+                assert secret not in sql(url,'SELECT payload FROM audit_log'),name
+            assert reply['status']==status,(name,reply)
+            if status!=200:
+                assert len(hits)==before,name
+            else:
+                failures=[item['failure'] for item in reply['body']['results']]
+                assert all(f['creationOutcome']=='NOT_CREATED' for f in failures)
+                assert [f['status']['details'][0]['reason'] for f in failures]==reasons,(name,failures)
+            paths.append(sorted(path for _,path in hits[before:]))
+            replies.append(dict(reply=reply,audit=audit))
+        assert paths[0]==paths[1],(name,paths)
+        assert replies[0]==replies[1],(name,replies)
+        records.append(dict(name=name,requests=len(paths[0]),**replies[0]))
+    check('anonymous',[entry()],subject='',status=401)
+    check('unauthorized',[entry()],subject=USER,parent=None,status=403)
+    check('no credential',[entry()],case=None,status=400)
+    check('no entries',[],status=400)
+    check('batch cap',[entry()]*21,status=400)
+    check('overlapping IDs and sources',[entry()]*3,status=400)
+    check('field order',[{},entry(instanceId='INVALID',password='',username='',connectionDatabase='',
+          instance=dict(title=' ',engine='POSTGRES',vendor='NEON',dataSources=[dict(password=sentinel)]))],status=400)
+    check('credential newline',[entry()],case='bad\nkey',status=400)
+    check('invalid source',[entry(neonBranch=dict(projectId='BAD'))],status=400)
+    check('default destination',[entry()],parent='projects/default',status=400)
+    check('missing destination',[entry()],parent='projects/missing',status=404)
+    check('archived destination',[entry()],parent='projects/archived',status=404)
+    check('REST workspace',[entry(connectionDatabase='missing')],parent=None,rest=True,reasons=['VENDOR_DATABASE_NOT_FOUND'])
+    check('REST project',[entry(username='missing')],rest=True,reasons=['VENDOR_USER_NOT_FOUND'])
+    check('manual password',[entry(password=sentinel)],reasons=['INSTANCE_SETTINGS_INVALID'])
+    check('provider password',[entry()],reasons=['VENDOR_PASSWORD_REQUIRED'])
+    check('ordered mixed results',[entry('br1',username='missing'),entry('br2'),entry('br3'),entry('br4',connectionDatabase='missing'),entry('br5',password=sentinel)],case='partial',
+          reasons=['VENDOR_USER_NOT_FOUND','VENDOR_RESOURCE_NOT_FOUND','VENDOR_ENDPOINT_UNAVAILABLE','VENDOR_DATABASE_NOT_FOUND','INSTANCE_SETTINGS_INVALID'])
+    for code,reason in [('401','CREDENTIAL_INVALID'),('403','ACCESS_DENIED'),('429','RATE_LIMITED'),('500','UNAVAILABLE')]:
+        check('upstream '+code,[entry()],case=code,reasons=['VENDOR_'+reason])
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     for name in ('source','binary','go-binary'):
@@ -208,10 +282,11 @@ def main():
         with provider(root) as (env,hits), servers(root,args.go_binary.resolve(),args.binary.resolve(),
                                                    prefix='neon',fixture_env=env) as (urls,go,rust):
             cases=verify(urls,[go,rust],hits)
+            cases.extend(verify_import(urls,[go,rust],hits))
             desc=auth_descriptor(src,'go',root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/instance-create.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'neon'],input=jwt(OWNER),text=True))
-            assert len(web)==4
+            assert len(web)==8
             for url in urls:
                 assert SECRET not in sql(url,'SELECT payload FROM audit_log')
     for log in Path('benchmarks/results').glob('neon-*.log'):

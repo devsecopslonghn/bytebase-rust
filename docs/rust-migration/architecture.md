@@ -2991,3 +2991,14 @@ requests. Each call has a two-minute budget. Branch inspection uses
 at most four concurrent tasks and restores request order. The client
 checks direct endpoint eligibility without opening database sessions.
 A request-scoped client holds the API key and rejects redirects.
+
+### Neon instance import
+
+ImportInstances shares the project and workspace creation permission.
+Validate one to twenty entries, duplicate IDs and duplicate branches before
+contacting the provider. At most four workers resolve connection settings,
+validate the PostgreSQL connection and register instances without starting
+an immediate schema sync. A workspace advisory lock serializes the write
+and quota check. No metadata connection is held during provider requests
+or target validation. Each success commits independently. The response
+retains input order even when provider requests finish out of order.

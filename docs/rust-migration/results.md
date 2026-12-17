@@ -7370,7 +7370,7 @@ took 64 s. The debug build took 70 s. The debug comparison took
 69 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (596 passed, 5 ignored). One release build took 933 s.
 The 10 affected suites took 104 s, including standalone loopback tests, with 473 paired
-cases, 88 Connect-Web calls and 2 Rust checks. Full CI pending.
+cases, 88 Connect-Web calls and 2 Rust checks. [CI on e1cfa8c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/50003045347) passed all seven jobs in 0:33:26.
 
 Compared project resolution, workspace and project IAM, consumed
 reservations, audit records and unchanged sample and instance tables.
@@ -7386,3 +7386,34 @@ Neon credentials were used. Two previously reviewed differences in
 instance host and port filters are excluded from the matched count.
 Go returns SQLSTATE 42P18 where Rust returns the filtered instance.
 See benchmarks/results/m2-sample-instance-* for timing and suite totals.
+
+### 2026-12-17 Ordered Neon instance import
+
+
+[CI 50003045347](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/50003045347) passed all seven jobs on
+e1cfa8cd2b47fd3b1a2f97e737fa7ff4cb07c958 in 33 min 26 s.
+
+On base e1cfa8c, incremental check took 3 s and 26 focused tests
+took 45 s. The debug build took 45 s. The debug comparison took
+32 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (597 passed, 5 ignored). One release build took 935 s.
+The 10 affected suites took 130 s, including standalone loopback tests, with 439 paired
+cases, 92 Connect-Web calls and 2 Rust checks. Full CI pending.
+
+An initial check caught message ownership and enum errors. The first
+debug comparison found a missing HTTP mount. After mounting the route,
+the paired audit exposed an absent password field. Preserve its presence
+with an empty value, including on invalid requests.
+The web verifier now registers google.rpc.ErrorInfo as the React client
+does. Its initial JSON probe failed without the Google RPC registry.
+
+Compared batch admission, project and workspace authorization, REST
+bindings, JSON and binary Connect-Web, provider errors, credential
+redaction and input order across more than four entries. Ran
+benchmarks/verify_neon_target.py with the same --source, --binary and
+--go-binary as verify_neon.py. An isolated Linux namespace resolved the
+test endpoint to a local PostgreSQL TLS server. Compared provider and
+manual passwords, partial success, failed authentication, metadata
+rollback, duplicate registration and concurrent writes. Two previously
+reviewed SQLSTATE 42P18 differences in instance filtering remain excluded.
+See benchmarks/results/m2-neon-import-* for timing and suite totals.

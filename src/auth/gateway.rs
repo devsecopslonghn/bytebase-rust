@@ -222,6 +222,8 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/instances:batchSync",any(instance_resource))
         .route("/v1/projects/{project}/instances:batchUpdate",any(instance_resource))
         .route("/v1/projects/{project}/instances:prepareSampleProjectInstance",any(instance_resource))
+        .route("/v1/instances:import",any(instance_resource))
+        .route("/v1/projects/{project}/instances:import",any(instance_resource))
         .route("/v1/instances:discoverNeonBranches",any(instance_resource))
         .route("/v1/projects/{project}/instances:discoverNeonBranches",any(instance_resource))
         .route("/v1/projects/{project}/instances:batchSync",any(instance_resource))
@@ -3972,6 +3974,24 @@ async fn instance_resource(
     let parent = ids.get("project").map(|p| format!("projects/{p}"));
     if !ids.contains_key("instance") {
         use super::wire::bytebase::v1::BatchSyncInstancesRequest;
+        if parts.uri.path().ends_with("instances:import") {
+            use super::wire::bytebase::v1::ImportInstancesRequest;
+            if parts.method != Method::POST {
+                return method_error(parts.method, parts.uri);
+            }
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: ImportInstancesRequest =
+                match gateway_json::typed_body("bytebase.v1.ImportInstancesRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            if parent.is_some() {
+                req.parent = parent;
+            }
+            return gateway_response(service.import_instances(ctx, req).await);
+        }
         if parts.uri.path().ends_with("instances:discoverNeonBranches") {
             use super::wire::bytebase::v1::DiscoverNeonBranchesRequest;
             if parts.method != Method::POST {

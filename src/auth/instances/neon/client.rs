@@ -204,7 +204,60 @@ impl Client {
         )
         .await
     }
+    pub async fn resolve(
+        &self,
+        project: &str,
+        branch_id: &str,
+        role: &str,
+        database: &str,
+        password: Option<&str>,
+    ) -> Result<(String, String), Failure> {
+        let mut branch = NeonBranch {
+            project_id: project.into(),
+            branch_id: branch_id.into(),
+            ..Default::default()
+        };
+        let host = self
+            .inspect_target(&mut branch, Some((database, role)))
+            .await?;
+        if let Some(value) = password {
+            return Ok((host, value.to_owned()));
+        }
+        #[derive(Deserialize)]
+        struct Secret {
+            #[serde(default)]
+            password: String,
+        }
+        if matches!(role, "." | "..") {
+            return Err(Failure::Response);
+        }
+        let mut url =
+            reqwest::Url::parse("https://console.neon.tech").map_err(|_| Failure::Response)?;
+        url.path_segments_mut()
+            .map_err(|_| Failure::Response)?
+            .extend([
+                "projects",
+                project,
+                "branches",
+                branch_id,
+                "roles",
+                role,
+                "reveal_password",
+            ]);
+        let secret: Secret = self.get(url.path(), &[]).await?;
+        if secret.password.is_empty() {
+            return Err(Failure::Password);
+        }
+        Ok((host, secret.password))
+    }
     async fn inspect(&self, branch: &mut NeonBranch) -> Result<(), Failure> {
+        self.inspect_target(branch, None).await.map(|_| ())
+    }
+    async fn inspect_target(
+        &self,
+        branch: &mut NeonBranch,
+        selection: Option<(&str, &str)>,
+    ) -> Result<String, Failure> {
         let path = format!(
             "/projects/{}/branches/{}",
             branch.project_id, branch.branch_id
@@ -220,12 +273,22 @@ impl Client {
                 ..Default::default()
             });
         }
+        if let Some((database, _)) = selection
+            && !branch.databases.iter().any(|db| db.name == database)
+        {
+            return Err(Failure::Database);
+        }
         let roles: Roles = self.get(&format!("{path}/roles"), &[]).await?;
         for role in roles.roles {
             if role.name.is_empty() {
                 return Err(Failure::Response);
             }
             branch.roles.push(role.name);
+        }
+        if let Some((_, username)) = selection
+            && !branch.roles.iter().any(|role| role == username)
+        {
+            return Err(Failure::Role);
         }
         let endpoints: Endpoints = self.get(&format!("{path}/endpoints"), &[]).await?;
         let Some(ep) = endpoints
@@ -238,7 +301,7 @@ impl Client {
         if !direct(&ep.host) {
             return Err(Failure::Endpoint);
         }
-        Ok(())
+        Ok(ep.host.clone())
     }
     pub async fn inspect_page(
         &self,

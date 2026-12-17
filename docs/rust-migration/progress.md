@@ -3246,4 +3246,11 @@ parser. Live driver support and other evaluator paths remain open.
 PrepareSampleProjectInstance handles admission on external metadata
 deployments with no sample target. Neon discovery supports scoped and organization listings.
 ImportInstances, provisioning, startup reconciliation,
-hourly cleanup and managed embedded PostgreSQL remain open. Full CI pending.
+hourly cleanup and managed embedded PostgreSQL remain open. [CI on e1cfa8c](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/50003045347) passed all seven jobs in 0:33:26.
+
+### 2026-12-17 Ordered Neon instance import
+
+ImportInstances validates the full request, then resolves credentials
+and validates and registers each entry independently. Compared local
+TLS imports and failures on both servers. Live Neon and interruption
+during a committed write remain open. Full CI pending.

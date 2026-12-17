@@ -23,7 +23,7 @@ const service=registry.getService("bytebase.v1.InstanceService");
 const records=[];
 for(const binary of [false,true]){
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
-    const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
+    const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary,jsonOptions:{registry}}));
     const opts={headers:{Authorization:"Bearer "+token}};
     if (process.argv[5] === "neon") {
       const page = await client.discoverNeonBranches({
@@ -32,6 +32,20 @@ for(const binary of [false,true]){
       assert.deepEqual(page.branches.map(branch=>branch.branchId), ["br1","br2","br3"]);
       assert.equal(page.nextPageToken,"");
       records.push({backend,binary,method:"DiscoverNeonBranches",branches:page.branches.length});
+      const result = await client.importInstances({
+        parent: "projects/alpha",
+        credential: {case: "neonCredential", value: {apiKey: "synthetic-neon-key-ok"}},
+        imports: [{instanceId: "import-web", instance: {title: "Web", environment: "environments/not-present"},
+          username: "owner", connectionDatabase: "missing",
+          source: {case: "neonBranch", value: {projectId: "project", branchId: "br1"}}}]
+      }, opts);
+      assert.equal(result.results.length, 1);
+      const {outcome} = result.results[0];
+      assert.equal(outcome.case, "failure");
+      assert.equal(outcome.value.creationOutcome, 1);
+      assert.equal(outcome.value.status.code, 9);
+      assert.equal(outcome.value.status.details[0].typeUrl,"type.googleapis.com/google.rpc.ErrorInfo");
+      records.push({backend,binary,method:"ImportInstances",code:outcome.value.status.code});
       continue;
     }
     await assert.rejects(client.prepareSampleProjectInstance({parent:"projects/alpha"},opts), error => {

@@ -190,51 +190,8 @@ impl AuthService {
                     "invalid instance parent {parent:?}"
                 )));
             }
-            let plan = SessionPolicy::new(self.pool.clone(), self.license.clone())
-                .with_deadline(ctx.deadline())
-                .effective(&ws, now_seconds())
-                .await;
-            let secret = self.secret.clone();
-            let preview = req.validate_only.then(|| json!(req.instance));
-            let db = RequestDb::new(self.pool.clone(), ctx.deadline());
-            let target = super::update::Target {
-                id: req.instance_id.clone(),
-                owner: project.clone(),
-                deleted: false,
-            };
-            let unified = plan.unified_instances();
-            let instance = db
-                .run(move |client| {
-                    Box::pin(async move {
-                        let tx = client.transaction().await?;
-                        tx.query_one("SELECT pg_advisory_xact_lock(1009,hashtext($1))", &[&ws])
-                            .await?;
-                        let create = Creation {
-                            id: &req.instance_id,
-                            owner: project.as_deref(),
-                            instance: &req.instance,
-                            validate_only: req.validate_only,
-                        };
-                        let result = create.insert(&tx, &ws, &plan, &secret).await?;
-                        if result.is_ok() {
-                            tx.commit().await?
-                        }
-                        Ok(result)
-                    })
-                })
+            self.create_checked(&ws, ctx.deadline(), project, req, true)
                 .await
-                .map_err(internal)??;
-            // Release metadata locks and the connection before contacting the target.
-            if let Some(input) = preview {
-                for source in input["dataSources"].as_array().into_iter().flatten() {
-                    let stored = sources::store_source(source, &self.secret)?;
-                    super::preview::validate(&input["engine"], &stored, &self.secret).await?;
-                }
-                return Ok(instance);
-            }
-            Ok(target
-                .after_creation(self, &db, &claims.workspace_id, unified, instance)
-                .await)
         }
         .await;
         let data = result.as_ref().map(|i| json!(i)).map_err(Clone::clone);
@@ -242,5 +199,66 @@ impl AuthService {
             audit.write(self, &ctx, &user, claims, &data).await;
         }
         result.map(Response::new)
+    }
+
+    // IAM and destination validation belong to the enclosing RPC. Both paths
+    // recheck the owner and quota under the workspace lock at write time.
+    pub(super) async fn create_checked(
+        &self,
+        workspace: &str,
+        deadline: Option<Instant>,
+        project: Option<String>,
+        req: CreateInstanceRequest,
+        sync: bool,
+    ) -> Result<Instance, ConnectError> {
+        let ws = workspace.to_owned();
+        let plan = SessionPolicy::new(self.pool.clone(), self.license.clone())
+            .with_deadline(deadline)
+            .effective(&ws, now_seconds())
+            .await;
+        let secret = self.secret.clone();
+        let preview = req.validate_only.then(|| json!(req.instance));
+        let db = RequestDb::new(self.pool.clone(), deadline);
+        let target = super::update::Target {
+            id: req.instance_id.clone(),
+            owner: project.clone(),
+            deleted: false,
+        };
+        let unified = plan.unified_instances();
+        let instance = db
+            .run(move |client| {
+                Box::pin(async move {
+                    let tx = client.transaction().await?;
+                    tx.query_one("SELECT pg_advisory_xact_lock(1009,hashtext($1))", &[&ws])
+                        .await?;
+                    let create = Creation {
+                        id: &req.instance_id,
+                        owner: project.as_deref(),
+                        instance: &req.instance,
+                        validate_only: req.validate_only,
+                    };
+                    let result = create.insert(&tx, &ws, &plan, &secret).await?;
+                    if result.is_ok() {
+                        tx.commit().await?
+                    }
+                    Ok(result)
+                })
+            })
+            .await
+            .map_err(internal)??;
+        // Release metadata locks and the connection before contacting the target.
+        if let Some(input) = preview {
+            for source in input["dataSources"].as_array().into_iter().flatten() {
+                let stored = sources::store_source(source, &self.secret)?;
+                super::preview::validate(&input["engine"], &stored, &self.secret).await?;
+            }
+            return Ok(instance);
+        }
+        if !sync {
+            return Ok(instance);
+        }
+        Ok(target
+            .after_creation(self, &db, workspace, unified, instance)
+            .await)
     }
 }

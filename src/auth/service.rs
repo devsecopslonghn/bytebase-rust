@@ -421,21 +421,22 @@ impl AuthService {
             GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest,
             GetPlanCheckRunRequest, GetPlanRequest, GetReviewRunRequest, GetRolloutRequest,
             GetSchemaStringRequest, GetSchemaStringResponse, GetTaskRunLogRequest,
-            GetTaskRunRequest, GetTaskRunSessionRequest, Instance, Issue, IssueComment,
-            ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
-            ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
-            ListIssueCommentsRequest, ListIssueCommentsResponse, ListIssuesRequest,
-            ListIssuesResponse, ListPlansRequest, ListPlansResponse, ListRolloutsRequest,
-            ListRolloutsResponse, ListTaskRunsRequest, ListTaskRunsResponse, Plan, PlanCheckRun,
-            PrepareSampleProjectInstanceRequest, PreviewTaskRunRollbackRequest,
-            PreviewTaskRunRollbackResponse, RejectIssueRequest, RemoveDataSourceRequest,
-            RequestIssueRequest, RetryIssueApprovalRequest, ReviewRun, Rollout,
-            RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest, SearchDatabasesRequest,
-            SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse,
-            SyncDatabaseRequest, SyncDatabaseResponse, SyncInstanceRequest, SyncInstanceResponse,
-            TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest, UpdateDataSourceRequest,
-            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
-            UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
+            GetTaskRunRequest, GetTaskRunSessionRequest, ImportInstancesRequest,
+            ImportInstancesResponse, Instance, Issue, IssueComment, ListDatabasesRequest,
+            ListDatabasesResponse, ListInstanceDatabaseRequest, ListInstanceDatabaseResponse,
+            ListInstancesRequest, ListInstancesResponse, ListIssueCommentsRequest,
+            ListIssueCommentsResponse, ListIssuesRequest, ListIssuesResponse, ListPlansRequest,
+            ListPlansResponse, ListRolloutsRequest, ListRolloutsResponse, ListTaskRunsRequest,
+            ListTaskRunsResponse, Plan, PlanCheckRun, PrepareSampleProjectInstanceRequest,
+            PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse, RejectIssueRequest,
+            RemoveDataSourceRequest, RequestIssueRequest, RetryIssueApprovalRequest, ReviewRun,
+            Rollout, RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest,
+            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
+            SearchIssuesResponse, SyncDatabaseRequest, SyncDatabaseResponse, SyncInstanceRequest,
+            SyncInstanceResponse, TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest,
+            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
+            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
+            UpdatePlanRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -491,6 +492,7 @@ impl AuthService {
         let batch_update_instances = self.clone();
         let create_instance = self.clone();
         let prepare_sample = self.clone();
+        let import_instances = self.clone();
         let discover_neon = self.clone();
         let add_data_source = self.clone();
         let remove_data_source = self.clone();
@@ -1356,6 +1358,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = batch_update_instances.clone();
                     async move { service.batch_update_instances(ctx, req).await }
+                }),
+            )
+            .route::<_, ImportInstancesRequest, ImportInstancesResponse>(
+                "bytebase.v1.InstanceService",
+                "ImportInstances",
+                handler_fn(move |ctx, req| {
+                    let service = import_instances.clone();
+                    async move { service.import_instances(ctx, req).await }
                 }),
             )
             .route::<_, DiscoverNeonBranchesRequest, DiscoverNeonBranchesResponse>(
@@ -2433,6 +2443,7 @@ impl AuthService {
             .route_service(super::instances::BATCH_UPDATE, service.clone())
             .route_service(super::instances::CREATE, service.clone())
             .route_service(super::instances::PREPARE_SAMPLE, service.clone())
+            .route_service(super::instances::IMPORT, service.clone())
             .route_service(super::instances::DISCOVER_NEON, service.clone())
             .route_service(super::instances::ADD_DATA_SOURCE, service.clone())
             .route_service(super::instances::REMOVE_DATA_SOURCE, service.clone())

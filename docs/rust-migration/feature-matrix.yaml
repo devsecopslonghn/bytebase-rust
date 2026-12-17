@@ -754,7 +754,8 @@
         "backend/api/v1/instance_service_neon_token.go",
         "backend/plugin/neon/discovery.go",
         "backend/plugin/neon/neon.go",
-        "frontend/src/components/instance/NeonImportForm.tsx"
+        "frontend/src/components/instance/NeonImportForm.tsx",
+        "backend/api/v1/instance_service_import.go"
       ],
       "source_symbols": [
         "InstanceService",
@@ -799,7 +800,14 @@
         "Client.DiscoverPage",
         "Client.enrichBranches",
         "decodeNeonPageToken",
-        "encodeNeonPageToken"
+        "encodeNeonPageToken",
+        "InstanceService.ImportInstances",
+        "validateImportRequest",
+        "runImport",
+        "importInstance",
+        "instanceCreateError",
+        "Client.Resolve",
+        "InstanceService.createInstanceWithSync"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -822,7 +830,8 @@
         "Validate and persist standalone Redis connections while preserving masked credentials.",
         "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials.",
         "Check bb.instances.create, project eligibility, consumed sample entitlement and availability before provisioning. Audit rejected requests after IAM.",
-        "Preserve project and workspace IAM and audit without persisting credentials. Support scoped cursors, partial failures and provider errors. ImportInstances remains open."
+        "Preserve project and workspace IAM and audit without persisting credentials. Support scoped cursors, partial failures and provider errors.",
+        "Validate the entire import batch before resolving credentials. Preserve partial writes and return ordered results with NOT_CREATED or UNKNOWN for failures. Exclude credentials from audits."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -861,7 +870,10 @@
         "src/auth/instances/neon.rs",
         "src/auth/instances/neon/client.rs",
         "src/auth/instances/neon/token.rs",
-        "src/auth/instances/neon/error.rs"
+        "src/auth/instances/neon/error.rs",
+        "src/auth/instances/neon/import.rs",
+        "src/auth/instances/neon/admission.rs",
+        "src/auth/instances/neon/outcome.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_sync.py",
@@ -905,7 +917,9 @@
         "benchmarks/verify_pg_tls.py",
         "benchmarks/results/m2-mysql-tls-affected.json",
         "benchmarks/results/m2-sample-instance-affected.json",
-        "benchmarks/verify_neon.py"
+        "benchmarks/verify_neon.py",
+        "benchmarks/verify_neon_target.py",
+        "benchmarks/results/m2-neon-import-affected.json"
       ],
       "status": "implementing"
     },
@@ -5541,18 +5555,28 @@
         "backend/api/v1/instance_service_neon_token.go",
         "backend/plugin/neon/discovery.go",
         "backend/plugin/neon/neon.go",
-        "frontend/src/components/instance/NeonImportForm.tsx"
+        "frontend/src/components/instance/NeonImportForm.tsx",
+        "backend/api/v1/instance_service_import.go",
+        "proto/v1/v1/instance_service.proto"
       ],
       "source_symbols": [
         "InstanceService.DiscoverNeonBranches",
         "Client.DiscoverPage",
         "Client.enrichBranches",
         "decodeNeonPageToken",
-        "encodeNeonPageToken"
+        "encodeNeonPageToken",
+        "InstanceService.ImportInstances",
+        "validateImportRequest",
+        "runImport",
+        "importInstance",
+        "instanceCreateError",
+        "Client.Resolve",
+        "InstanceService.createInstanceWithSync"
       ],
       "contracts": [
         "Configuration, authentication, failure and side effects need independent coverage",
-        "Preserve project and workspace IAM and audit without persisting credentials. Support scoped cursors, partial failures and provider errors. ImportInstances remains open."
+        "Preserve project and workspace IAM and audit without persisting credentials. Support scoped cursors, partial failures and provider errors.",
+        "Validate the entire import batch before resolving credentials. Preserve partial writes and return ordered results with NOT_CREATED or UNKNOWN for failures. Exclude credentials from audits."
       ],
       "dependencies": [
         "metadata"
@@ -5561,12 +5585,18 @@
         "src/auth/instances/neon.rs",
         "src/auth/instances/neon/client.rs",
         "src/auth/instances/neon/token.rs",
-        "src/auth/instances/neon/error.rs"
+        "src/auth/instances/neon/error.rs",
+        "src/auth/instances/neon/import.rs",
+        "src/auth/instances/neon/admission.rs",
+        "src/auth/instances/neon/outcome.rs",
+        "src/auth/instances/create.rs"
       ],
       "checks": [
         "benchmarks/verify_neon.py",
         "benchmarks/connect-web-client/instance-create.mjs",
-        "benchmarks/results/m2-sample-instance-affected.json"
+        "benchmarks/results/m2-sample-instance-affected.json",
+        "benchmarks/verify_neon_target.py",
+        "benchmarks/results/m2-neon-import-affected.json"
       ],
       "status": "implementing"
     },

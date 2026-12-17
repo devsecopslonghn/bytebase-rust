@@ -1,8 +1,8 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 23,
-    "web_calls": 4,
+    "cases": 44,
+    "web_calls": 8,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1267,6 +1267,1722 @@
         }
       ],
       "more": false
+    },
+    {
+      "name": "anonymous",
+      "requests": 0,
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "unauthorized",
+      "requests": 0,
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/ImportInstances\", user does not have permission \"bb.instances.create\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiwvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0ltcG9ydEluc3RhbmNlcxITYmIuaW5zdGFuY2VzLmNyZWF0ZQ",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/ImportInstances",
+                "requiredPermissions": [
+                  "bb.instances.create"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "no credential",
+      "requests": 0,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "credential: a credential is required",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CiYKCmNyZWRlbnRpYWwSGGEgY3JlZGVudGlhbCBpcyByZXF1aXJlZApAChZpbXBvcnRzWzBdLm5lb25fYnJhbmNoEiZhIE5lb24gYnJhbmNoIHJlcXVpcmVzIG5lb25fY3JlZGVudGlhbA",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "credential",
+                    "description": "a credential is required"
+                  },
+                  {
+                    "field": "imports[0].neon_branch",
+                    "description": "a Neon branch requires neon_credential"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "credential: a credential is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no entries",
+      "requests": 0,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "imports: must contain between 1 and 20 entries",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CjAKB2ltcG9ydHMSJW11c3QgY29udGFpbiBiZXR3ZWVuIDEgYW5kIDIwIGVudHJpZXM",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "imports",
+                    "description": "must contain between 1 and 20 entries"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "imports: must contain between 1 and 20 entries"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {}
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch cap",
+      "requests": 0,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "imports: must contain between 1 and 20 entries",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CjAKB2ltcG9ydHMSJW11c3QgY29udGFpbiBiZXR3ZWVuIDEgYW5kIDIwIGVudHJpZXM",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "imports",
+                    "description": "must contain between 1 and 20 entries"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "imports: must contain between 1 and 20 entries"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "overlapping IDs and sources",
+      "requests": 0,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "imports[1].instance_id: duplicates imports[0].instance_id",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CjsKFmltcG9ydHNbMV0uaW5zdGFuY2VfaWQSIWR1cGxpY2F0ZXMgaW1wb3J0c1swXS5pbnN0YW5jZV9pZAo4ChFpbXBvcnRzWzFdLnNvdXJjZRIjZHVwbGljYXRlcyB0aGUgc291cmNlIG9mIGltcG9ydHNbMF0KOwoWaW1wb3J0c1syXS5pbnN0YW5jZV9pZBIhZHVwbGljYXRlcyBpbXBvcnRzWzBdLmluc3RhbmNlX2lkCjgKEWltcG9ydHNbMl0uc291cmNlEiNkdXBsaWNhdGVzIHRoZSBzb3VyY2Ugb2YgaW1wb3J0c1swXQ",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "imports[1].instance_id",
+                    "description": "duplicates imports[0].instance_id"
+                  },
+                  {
+                    "field": "imports[1].source",
+                    "description": "duplicates the source of imports[0]"
+                  },
+                  {
+                    "field": "imports[2].instance_id",
+                    "description": "duplicates imports[0].instance_id"
+                  },
+                  {
+                    "field": "imports[2].source",
+                    "description": "duplicates the source of imports[0]"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "imports[1].instance_id: duplicates imports[0].instance_id"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "field order",
+      "requests": 0,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "imports[0].instance_id: must be a valid resource ID",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CjUKFmltcG9ydHNbMF0uaW5zdGFuY2VfaWQSG211c3QgYmUgYSB2YWxpZCByZXNvdXJjZSBJRAouChNpbXBvcnRzWzBdLmluc3RhbmNlEhdhbiBpbnN0YW5jZSBpcyByZXF1aXJlZAotChNpbXBvcnRzWzBdLnVzZXJuYW1lEhZhIHVzZXJuYW1lIGlzIHJlcXVpcmVkCkMKHmltcG9ydHNbMF0uY29ubmVjdGlvbl9kYXRhYmFzZRIhYSBjb25uZWN0aW9uIGRhdGFiYXNlIGlzIHJlcXVpcmVkCikKEWltcG9ydHNbMF0uc291cmNlEhRhIHNvdXJjZSBpcyByZXF1aXJlZAo1ChZpbXBvcnRzWzFdLmluc3RhbmNlX2lkEhttdXN0IGJlIGEgdmFsaWQgcmVzb3VyY2UgSUQKMAoZaW1wb3J0c1sxXS5pbnN0YW5jZS50aXRsZRITYSB0aXRsZSBpcyByZXF1aXJlZApNChppbXBvcnRzWzFdLmluc3RhbmNlLmVuZ2luZRIvbXVzdCBiZSB1bnNldDsgdGhlIHNvdXJjZSBkZXRlcm1pbmVzIHRoZSBlbmdpbmUKTQoaaW1wb3J0c1sxXS5pbnN0YW5jZS52ZW5kb3ISL211c3QgYmUgdW5zZXQ7IHRoZSBzb3VyY2UgZGV0ZXJtaW5lcyB0aGUgdmVuZG9yClgKIGltcG9ydHNbMV0uaW5zdGFuY2UuZGF0YV9zb3VyY2VzEjRtdXN0IGJlIGVtcHR5OyB0aGUgc291cmNlIGRldGVybWluZXMgdGhlIGRhdGEgc291cmNlCi0KE2ltcG9ydHNbMV0udXNlcm5hbWUSFmEgdXNlcm5hbWUgaXMgcmVxdWlyZWQKQwoeaW1wb3J0c1sxXS5jb25uZWN0aW9uX2RhdGFiYXNlEiFhIGNvbm5lY3Rpb24gZGF0YWJhc2UgaXMgcmVxdWlyZWQKPAoTaW1wb3J0c1sxXS5wYXNzd29yZBIlYSBzdXBwbGllZCBwYXNzd29yZCBtdXN0IG5vdCBiZSBlbXB0eQ",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "imports[0].instance_id",
+                    "description": "must be a valid resource ID"
+                  },
+                  {
+                    "field": "imports[0].instance",
+                    "description": "an instance is required"
+                  },
+                  {
+                    "field": "imports[0].username",
+                    "description": "a username is required"
+                  },
+                  {
+                    "field": "imports[0].connection_database",
+                    "description": "a connection database is required"
+                  },
+                  {
+                    "field": "imports[0].source",
+                    "description": "a source is required"
+                  },
+                  {
+                    "field": "imports[1].instance_id",
+                    "description": "must be a valid resource ID"
+                  },
+                  {
+                    "field": "imports[1].instance.title",
+                    "description": "a title is required"
+                  },
+                  {
+                    "field": "imports[1].instance.engine",
+                    "description": "must be unset; the source determines the engine"
+                  },
+                  {
+                    "field": "imports[1].instance.vendor",
+                    "description": "must be unset; the source determines the vendor"
+                  },
+                  {
+                    "field": "imports[1].instance.data_sources",
+                    "description": "must be empty; the source determines the data source"
+                  },
+                  {
+                    "field": "imports[1].username",
+                    "description": "a username is required"
+                  },
+                  {
+                    "field": "imports[1].connection_database",
+                    "description": "a connection database is required"
+                  },
+                  {
+                    "field": "imports[1].password",
+                    "description": "a supplied password must not be empty"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "imports[0].instance_id: must be a valid resource ID"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {},
+              {
+                "instanceId": "INVALID",
+                "instance": {
+                  "title": " ",
+                  "engine": "POSTGRES",
+                  "dataSources": [
+                    {}
+                  ],
+                  "vendor": "NEON"
+                },
+                "password": "",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "credential newline",
+      "requests": 0,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "neon_credential.api_key: enter a valid Neon API key",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CjUKF25lb25fY3JlZGVudGlhbC5hcGlfa2V5EhplbnRlciBhIHZhbGlkIE5lb24gQVBJIGtleQ",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "neon_credential.api_key",
+                    "description": "enter a valid Neon API key"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "neon_credential.api_key: enter a valid Neon API key"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid source",
+      "requests": 0,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "imports[0].neon_branch.project_id: must be a valid Neon project ID",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CkQKIWltcG9ydHNbMF0ubmVvbl9icmFuY2gucHJvamVjdF9pZBIfbXVzdCBiZSBhIHZhbGlkIE5lb24gcHJvamVjdCBJRA",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "imports[0].neon_branch.project_id",
+                    "description": "must be a valid Neon project ID"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "imports[0].neon_branch.project_id: must be a valid Neon project ID"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "BAD"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "default destination",
+      "requests": 0,
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "parent: default project \"projects/default\" cannot own instances",
+          "details": [
+            {
+              "type": "google.rpc.BadRequest",
+              "value": "CkEKBnBhcmVudBI3ZGVmYXVsdCBwcm9qZWN0ICJwcm9qZWN0cy9kZWZhdWx0IiBjYW5ub3Qgb3duIGluc3RhbmNlcw",
+              "debug": {
+                "fieldViolations": [
+                  {
+                    "field": "parent",
+                    "description": "default project \"projects/default\" cannot own instances"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "parent: default project \"projects/default\" cannot own instances"
+          },
+          "request": {
+            "parent": "projects/default",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing destination",
+      "requests": 0,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "archived destination",
+      "requests": 0,
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archived\" not found",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "value": "ChVERVNUSU5BVElPTl9OT1RfRk9VTkQSDGJ5dGViYXNlLmNvbQ",
+              "debug": {
+                "reason": "DESTINATION_NOT_FOUND",
+                "domain": "bytebase.com"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" not found"
+          },
+          "request": {
+            "parent": "projects/archived",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REST workspace",
+      "requests": 1,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "The selected database no longer exists on this branch. Discover branches again.",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_DATABASE_NOT_FOUND",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "missing",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "The selected database no longer exists on this branch. Discover branches again."
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REST project",
+      "requests": 2,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "The selected role no longer exists on this branch. Discover branches again.",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_USER_NOT_FOUND",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "missing",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "The selected role no longer exists on this branch. Discover branches again."
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "manual password",
+      "requests": 3,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 3,
+                  "message": "environment \"not-present\" not found",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "INSTANCE_SETTINGS_INVALID",
+                      "domain": "bytebase.com"
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "password": "",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 3,
+                    "message": "environment \"not-present\" not found"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "provider password",
+      "requests": 4,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "Enter the database role password",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_PASSWORD_REQUIRED",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "Enter the database role password"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "ordered mixed results",
+      "requests": 11,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "The selected role no longer exists on this branch. Discover branches again.",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_USER_NOT_FOUND",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            },
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "The Neon resource was not found",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_RESOURCE_NOT_FOUND",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            },
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "A direct read-write endpoint is required",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_ENDPOINT_UNAVAILABLE",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            },
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "The selected database no longer exists on this branch. Discover branches again.",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_DATABASE_NOT_FOUND",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            },
+            {
+              "failure": {
+                "status": {
+                  "code": 3,
+                  "message": "environment \"not-present\" not found",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "INSTANCE_SETTINGS_INVALID",
+                      "domain": "bytebase.com"
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "missing",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              },
+              {
+                "instanceId": "import-br2",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br2"
+                }
+              },
+              {
+                "instanceId": "import-br3",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br3"
+                }
+              },
+              {
+                "instanceId": "import-br4",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "missing",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br4"
+                }
+              },
+              {
+                "instanceId": "import-br5",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "password": "",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br5"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "The selected role no longer exists on this branch. Discover branches again."
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              },
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "The Neon resource was not found"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              },
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "A direct read-write endpoint is required"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              },
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "The selected database no longer exists on this branch. Discover branches again."
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              },
+              {
+                "failure": {
+                  "status": {
+                    "code": 3,
+                    "message": "environment \"not-present\" not found"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "upstream 401",
+      "requests": 1,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "The Neon API key is invalid or expired",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_CREDENTIAL_INVALID",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "The Neon API key is invalid or expired"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "upstream 403",
+      "requests": 1,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 9,
+                  "message": "The Neon API key cannot access this resource",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_ACCESS_DENIED",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 9,
+                    "message": "The Neon API key cannot access this resource"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "upstream 429",
+      "requests": 1,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 8,
+                  "message": "Neon rate limit exceeded",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_RATE_LIMITED",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    },
+                    {
+                      "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                      "retryDelay": "3s"
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 8,
+                    "message": "Neon rate limit exceeded"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "upstream 500",
+      "requests": 1,
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "failure": {
+                "status": {
+                  "code": 14,
+                  "message": "Neon is temporarily unavailable",
+                  "details": [
+                    {
+                      "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                      "reason": "VENDOR_UNAVAILABLE",
+                      "domain": "bytebase.com",
+                      "metadata": {
+                        "vendor": "NEON"
+                      }
+                    }
+                  ]
+                },
+                "creationOutcome": "NOT_CREATED"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/ImportInstances",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "neonCredential": {},
+            "imports": [
+              {
+                "instanceId": "import-br1",
+                "instance": {
+                  "title": "Import",
+                  "environment": "environments/not-present"
+                },
+                "username": "owner",
+                "connectionDatabase": "app",
+                "neonBranch": {
+                  "projectId": "project",
+                  "branchId": "br1"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "results": [
+              {
+                "failure": {
+                  "status": {
+                    "code": 14,
+                    "message": "Neon is temporarily unavailable"
+                  },
+                  "creationOutcome": "NOT_CREATED"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
     }
   ],
   "web": [
@@ -1277,10 +2993,22 @@
       "branches": 3
     },
     {
+      "backend": "go",
+      "binary": false,
+      "method": "ImportInstances",
+      "code": 9
+    },
+    {
       "backend": "rust",
       "binary": false,
       "method": "DiscoverNeonBranches",
       "branches": 3
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ImportInstances",
+      "code": 9
     },
     {
       "backend": "go",
@@ -1289,10 +3017,22 @@
       "branches": 3
     },
     {
+      "backend": "go",
+      "binary": true,
+      "method": "ImportInstances",
+      "code": 9
+    },
+    {
       "backend": "rust",
       "binary": true,
       "method": "DiscoverNeonBranches",
       "branches": 3
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ImportInstances",
+      "code": 9
     }
   ]
 }

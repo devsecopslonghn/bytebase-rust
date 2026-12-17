@@ -34,6 +34,7 @@ func main() {
 	serverKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	check(err)
 	server := &x509.Certificate{SerialNumber: big.NewInt(2), Subject: pkix.Name{CommonName: "PostgreSQL fixture"}, NotBefore: ca.NotBefore, NotAfter: ca.NotAfter, IPAddresses: []net.IP{net.ParseIP("127.0.0.1")}, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, KeyUsage: x509.KeyUsageDigitalSignature}
+	server.DNSNames = os.Args[2:]
 	der, err = x509.CreateCertificate(rand.Reader, server, ca, &serverKey.PublicKey, caKey)
 	check(err)
 	save("server.crt", "CERTIFICATE", der)

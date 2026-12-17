@@ -6,7 +6,7 @@ use prost_reflect::{DynamicMessage, prost::Message};
 use serde_json::{Value, json};
 use std::time::Duration;
 
-fn detail(error: ConnectError, name: &str, debug: Value) -> ConnectError {
+pub(super) fn detail(error: ConnectError, name: &str, debug: Value) -> ConnectError {
     let desc = POOL
         .get_message_by_name(name)
         .expect("registered Google RPC detail");
@@ -43,6 +43,9 @@ pub(super) enum Failure {
     Token,
     Encode,
     Endpoint,
+    Database,
+    Role,
+    Password,
     Timeout,
     Unavailable,
     Response,
@@ -97,7 +100,17 @@ impl Failure {
                 "VENDOR_RESOURCE_NOT_FOUND",
                 "The Neon resource was not found",
             ),
-            Self::Api(412, _) => (
+            Self::Database => (
+                FailedPrecondition,
+                "VENDOR_DATABASE_NOT_FOUND",
+                "The selected database no longer exists on this branch. Discover branches again.",
+            ),
+            Self::Role => (
+                FailedPrecondition,
+                "VENDOR_USER_NOT_FOUND",
+                "The selected role no longer exists on this branch. Discover branches again.",
+            ),
+            Self::Password | Self::Api(412, _) => (
                 FailedPrecondition,
                 "VENDOR_PASSWORD_REQUIRED",
                 "Enter the database role password",
@@ -140,23 +153,25 @@ impl Failure {
         result
     }
     pub(super) fn status(self) -> Status {
-        let error = self.connect();
-        let mut result = Status {
-            code: error.code.grpc_code() as i32,
-            message: error.message.unwrap_or_default(),
-            ..Default::default()
-        };
-        for entry in error.details {
-            if let Some(data) = entry.value
-                && let Ok(bytes) = STANDARD_NO_PAD.decode(data)
-            {
-                result.details.push(buffa_types::google::protobuf::Any {
-                    type_url: format!("type.googleapis.com/{}", entry.type_url),
-                    value: bytes.into(),
-                    ..Default::default()
-                });
-            }
-        }
-        result
+        status(self.connect())
     }
+}
+pub(super) fn status(error: ConnectError) -> Status {
+    let mut result = Status {
+        code: error.code.grpc_code() as i32,
+        message: error.message.unwrap_or_default(),
+        ..Default::default()
+    };
+    for entry in error.details {
+        if let Some(data) = entry.value
+            && let Ok(bytes) = STANDARD_NO_PAD.decode(data)
+        {
+            result.details.push(buffa_types::google::protobuf::Any {
+                type_url: format!("type.googleapis.com/{}", entry.type_url),
+                value: bytes.into(),
+                ..Default::default()
+            });
+        }
+    }
+    result
 }
