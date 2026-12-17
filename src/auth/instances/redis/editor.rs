@@ -39,25 +39,31 @@ fn window(first: &[u8], last: &[u8]) -> Option<usize> {
     Some(distance as usize + 1)
 }
 
-fn parse(statement: &str) -> Option<(Vec<&[u8]>, Reply)> {
-    // Bound allocation even if a line has thousands of operands.
-    let args: Vec<_> = statement
-        .split_ascii_whitespace()
-        .take(18)
-        .map(str::as_bytes)
-        .collect();
+pub(in crate::auth) struct Read<'a> {
+    statement: &'a str,
+    args: Vec<Vec<u8>>,
+    reply: Reply,
+}
+
+fn parse(statement: &str) -> Option<Read<'_>> {
+    // The editor and migration executor share quoting syntax but have
+    // separate command allowlists. Forward only the exact validated bytes.
+    if statement.len() > 16384 {
+        return None;
+    }
+    let args = super::arguments(statement)?;
     let (verb, keys) = args.split_first()?;
     if !(1..=16).contains(&keys.len())
+        || !verb.iter().all(u8::is_ascii_alphabetic)
         || !keys.iter().all(|key| {
             key.len() <= 512
-                && key
-                    .iter()
-                    .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(b))
+                && std::str::from_utf8(key)
+                    .is_ok_and(|s| !s.chars().any(|c| c.is_control() || c == ';'))
         })
     {
         return None;
     }
-    let reply = match (*verb, keys) {
+    let reply = match (verb.to_ascii_uppercase().as_slice(), keys) {
         (b"GET", [_]) | (b"HGET" | b"ZSCORE", [_, _]) => Reply::Bulk,
         (b"LINDEX", [_, position]) => {
             index(position)?;
@@ -76,28 +82,35 @@ fn parse(statement: &str) -> Option<(Vec<&[u8]>, Reply)> {
         (b"HMGET", [_, fields @ ..]) if !fields.is_empty() => Reply::Array(fields.len()),
         _ => return None,
     };
-    Some((args, reply))
+    Some(Read {
+        statement,
+        args,
+        reply,
+    })
 }
 
-pub(in crate::auth) fn statements(script: &str) -> Option<Vec<&str>> {
+pub(in crate::auth) fn statements(script: &str) -> Option<Vec<Read<'_>>> {
     let lines: Vec<_> = script
         .lines()
-        .map(str::trim)
+        .map(|s| s.trim_matches([' ', '\t', '\r']))
         .filter(|s| !s.is_empty())
         .take(9)
         .collect();
     if !(1..=8).contains(&lines.len()) {
         return None;
     }
+    let mut commands = Vec::with_capacity(lines.len());
     let mut keys = 0;
     for line in &lines {
-        let (args, reply) = parse(line)?;
-        keys += match reply {
+        let parsed = parse(line)?;
+        let args = &parsed.args;
+        keys += match parsed.reply {
             Reply::Window(n) => n.max(args.len() - 1),
             _ => args.len() - 1,
         };
+        commands.push(parsed);
     }
-    (keys <= 16).then_some(lines)
+    (keys <= 16).then_some(commands)
 }
 
 async fn scalar(stream: &mut Session, header: &str, integer: bool) -> Result<Kind, ConnectError> {
@@ -130,12 +143,17 @@ pub(in crate::auth) async fn read(
     source: &Value,
     secret: &str,
     database: &str,
-    statements: Vec<&str>,
+    statements: Vec<Read<'_>>,
 ) -> Result<QueryResponse, ConnectError> {
     let mut stream = database_session(source, secret, Operation::Query, database).await?;
     let mut results = Vec::with_capacity(statements.len());
-    for statement in statements {
-        let (args, reply) = parse(statement).ok_or_else(failed)?;
+    for Read {
+        statement,
+        args,
+        reply,
+    } in statements
+    {
+        let args: Vec<_> = args.iter().map(Vec::as_slice).collect();
         let started = Instant::now();
         command(&mut stream, &args).await?;
         let header = line(&mut stream).await?;
@@ -211,6 +229,16 @@ pub(in crate::auth) async fn read(
 mod tests {
     use super::*;
     #[test]
+    fn decoded_arguments_apply_the_read_budget_before_connecting() {
+        let reads = statements(r#"hmget hash 'họ tên' "a\x20b" ''"#).unwrap();
+        assert_eq!(reads[0].args[2], "họ tên".as_bytes());
+        assert_eq!(reads[0].args[3], b"a b");
+        assert!(reads[0].args[4].is_empty());
+        assert!(statements(&format!("GET '{}'", "a".repeat(513))).is_none());
+        assert!(statements(&format!("MGET {}", "'a b' ".repeat(17))).is_none());
+    }
+
+    #[test]
     fn windows_bound_the_whole_batch_before_execution() {
         assert!(statements("LRANGE q 0 15").is_some());
         assert!(statements("ZRANGE z -16 -1").is_some());
@@ -235,7 +263,13 @@ mod tests {
 
     #[test]
     fn field_replies_and_signed_indexes_are_bounded() {
-        assert!(matches!(parse("HMGET h a b a"), Some((_, Reply::Array(3)))));
+        assert!(matches!(
+            parse("HMGET h a b a"),
+            Some(Read {
+                reply: Reply::Array(3),
+                ..
+            })
+        ));
         assert!(statements("LINDEX l -1\nSCARD s\nHGET h x\nZSCORE z m").is_some());
         assert!(statements(&format!("HMGET h {}", "a ".repeat(16))).is_none());
         assert!(statements(&format!("HMGET h {}", "a ".repeat(15))).is_some());
@@ -244,7 +278,8 @@ mod tests {
     #[test]
     fn validate_the_batch_and_reject_database_switches() {
         assert_eq!(
-            statements("GET a:b\r\nEXISTS x-1"),
+            statements("GET a:b\r\nEXISTS x-1")
+                .map(|v| v.into_iter().map(|r| r.statement).collect::<Vec<_>>()),
             Some(vec!["GET a:b", "EXISTS x-1"])
         );
         for script in [
@@ -265,7 +300,12 @@ mod tests {
             "GET a\nSET b c",
             "SELECT 2\nGET b",
             "MGET x;GET y",
-            "GET 'x'",
+            "GET 'unclosed",
+            "GET a\n'COMMAND' INFO",
+            "GET a\nS\\ET x y",
+            "GET a\n\"SELECT\" 1",
+            "MGET \"a\\x00b\"",
+            "GET x\nHSET h a 'b'",
             "GET a\0b",
         ] {
             assert!(statements(script).is_none());

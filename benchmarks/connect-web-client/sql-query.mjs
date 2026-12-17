@@ -37,6 +37,9 @@ for(const binary of [false,true]){
       assert.deepEqual(fields.rows.map(r=>r.values[1].kind.case),["stringValue","nullValue","stringValue","stringValue"]);
       assert.deepEqual(fields.rows.map(r=>r.values[1].kind.value),["Đà Nẵng",0,"","Đà Nẵng"]);
       records.push({backend,binary,name,columns:fields.columnNames,types:fields.columnTypeNames,fields:4});
+      const [quoted]=(await client.query({name,statement:"HMGET hash 'họ tên' 'two words' ''"},opts)).results;
+      assert.deepEqual(quoted.rows.map(r=>r.values[1].kind.value),["Nguyễn An","space","blank"]);
+      records.push({backend,binary,name,quoted:true});
       const [window,rank,expiry]=(await client.query({name,statement:"ZREVRANGE scores 0 3\nZRANK scores absent\nTTL fixture"},opts)).results;
       const ordered=window.rows.map(row=>row.values.map(v=>v.kind.value));
       assert.deepEqual(ordered,[[1,"two"],[2,"one"]]);

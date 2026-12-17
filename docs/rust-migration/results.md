@@ -7259,3 +7259,22 @@ prior backup and skip markers, partial effects after errors, cancellation
 before claim and recovery of queued tasks. The 600 s HA grace window
 was measured on the parent and awaits exact-revision CI here.
 See benchmarks/results/m2-redis-scripts-* for timing and suite totals.
+
+### 2026-12-17 Redis editor arguments
+
+
+[CI 49942275923](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49942275923) on f1ed09da765419ca39720d6904dc7f7a3a5e0922 was pending at local freeze.
+
+On base f1ed09d, incremental check took 10 s and 74 focused tests
+took 60 s. The debug build took 64 s. The debug comparison took
+16 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (589 passed, 5 ignored). One release build took 724 s.
+The 6 affected suites took 252 s, including standalone loopback tests, with 776 paired
+cases, 204 Connect-Web calls and 91 Rust checks. Full CI pending.
+
+Compared quoted UTF-8 fields, escaped spaces, empty arguments,
+case-insensitive commands, REST and Connect-Web reads, exports, member
+and anonymous access, history and audit. Included task command recovery
+and related SQL editor and grant checks. MySQL and MariaDB ran with
+--editor-only and --schema-only respectively.
+See benchmarks/results/m2-redis-arguments-* for timing and suite totals.

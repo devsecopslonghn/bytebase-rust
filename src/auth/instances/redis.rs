@@ -1,5 +1,7 @@
 //! Standalone Redis catalog reads. Use one disposable RESP2 session per
 //! operation and never fetch keys or values to construct schema metadata.
+mod arguments;
+pub(in crate::auth) use arguments::arguments;
 pub(in crate::auth) mod editor;
 use super::{catalog::Catalog, preview::decode};
 use crate::store::schema_history::Snapshot;

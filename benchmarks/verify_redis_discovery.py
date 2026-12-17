@@ -203,12 +203,19 @@ def editor(ports,urls,desc,run):
     from verify_sql_query import checked, invoke, compare_export
     assert run('-n','3','SET','fixture','database-three')=='OK'
     assert run('-n','1','HSET','hash','city','Đà Nẵng','empty','')=='2'
+    assert run('-n','1','HSET','hash','họ tên','Nguyễn An','two words','space','','blank')=='3'
     assert run('-n','1','RPUSH','queue','one','two')=='2'
     assert run('-n','1','SADD','members','one','two')=='2'
     assert run('-n','1','ZADD','scores','1.25','one','2','two')=='2'
     name='projects/alpha/instances/local/databases/'
     records=[]
     for label,n,statement,count,options in [
+        ('quoted hash','1',"HMGET hash 'họ tên' \"two words\" ''",3,{}),
+        ('hex field','1',r'HGET hash "two\x20words"',1,dict(rest=True)),
+        ('escaped field','1',r'HGET hash two\ words',1,dict(subject=USER)),
+        ('quoted key','1',"get 'fixture'",1,{}),
+        ('quoted batch','1',"HGET hash 'họ tên'\nGET \"fixture\"",1,{}),
+        ('quoted anonymous','1',"GET 'fixture'",0,dict(subject=None)),
         ('single','1','GET fixture',1,{}),
         ('REST other database','3','GET fixture',1,dict(rest=True)),
         ('missing','1','GET absent',1,{}),
@@ -244,6 +251,9 @@ def editor(ports,urls,desc,run):
         pair=[checked(obs,count) for obs in pair]
         assert pair[0]==pair[1],(label,pair)
         assert (pair[0]['reply']['status']==200)==bool(count),(label,pair)
+        if label=='quoted hash':
+            values=[row['values'][1]['stringValue'] for row in pair[0]['reply']['body']['results'][0]['rows']]
+            assert values==['Nguyễn An','space','blank'],pair
         if label=='REST other database':
             assert pair[0]['reply']['body']['results'][0]['rows'][0]['values'][1]==dict(stringValue='database-three')
         records.append(dict(name=label,**pair[0]))
@@ -252,6 +262,8 @@ def editor(ports,urls,desc,run):
         assert pair[0]==pair[1] and pair[0]['reply']['status']==200,(stmt,pair)
         records.append(dict(name='empty '+stmt,**pair[0]))
     for label,n,statement,fmt,status,options in [
+        ('quoted fields','1',"HMGET hash 'họ tên' 'two words' ''",'JSON',200,dict(rest=True)),
+        ('escaped field','1',r'HGET hash two\ words','CSV',200,dict(subject=USER)),
         ('descending','1','ZREVRANGE scores 0 1','JSON',200,dict(rest=True)),
         ('tail','1','LRANGE queue -2 -1','CSV',200,{}),
         ('score workbook','1','ZRANGE scores 0 2','XLSX',200,{}),
@@ -284,7 +296,8 @@ def editor(ports,urls,desc,run):
                   export=True,format='CSV')
     assert denied['reply']['status']==501 and not denied['history'],denied
     assert run('-n','1','GET','fixture')=='synthetic'
-    for statement in ['HGET hash city\nHSET hash city changed','HMGET hash','LINDEX queue 01',
+    for statement in ["GET 'fixture'\n'SET' fixture changed", 'GET fixture\n"SELECT" 3',
+                      "HGET hash 'unterminated",r'MGET "a\x00b"', 'HGET hash city\nHSET hash city changed','HMGET hash','LINDEX queue 01',
                       'LRANGE queue 0 -1','ZRANGE scores 0 16','LRANGE queue 0 9\nZRANGE scores 0 9',
                       'ZREVRANGE scores 0 2 WITHSCORES','TTL fixture\nEXPIRE fixture 1',
                       'SMEMBERS members','GET fixture\nSET fixture changed','SELECT 3\nGET fixture','GET fixture; GET absent']:
@@ -486,7 +499,7 @@ def main():
                     pair.append(observation)
                 assert pair[0]==pair[1]
                 cases.append(dict(name='mutual TLS hash',**pair[0]))
-    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=13,status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=17,status='passed',services_cleaned=True)
     Path('benchmarks/results/redis-discovery-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases,web=web),indent=2)+'\n')
     print(summary)
 

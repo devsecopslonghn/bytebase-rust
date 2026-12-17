@@ -3211,3 +3211,9 @@ Standalone Redis scripts support quoted and escaped arguments,
 selected integer, hash, list and set operations, and backup skip handling.
 Cluster, Sentinel, unrestricted syntax and reconciliation after uncertain
 writes remain open. Full CI pending.
+
+### 2026-12-17 Redis editor arguments
+
+Standalone Redis reads and exports reuse the migration tokenizer
+while retaining read-only command and window validation. Arbitrary
+binary values and general command support remain open. Full CI pending.

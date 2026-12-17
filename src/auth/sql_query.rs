@@ -315,11 +315,13 @@ impl AuthService {
         } else {
             export::Engine::Postgres
         };
+        let mut redis_reads = None;
         let statements = if is_redis {
             if req.explain || req.schema.as_deref().is_some_and(|v| !v.is_empty()) {
                 return Err(unsupported());
             }
-            editor::statements(&req.statement)
+            redis_reads = Some(editor::statements(&req.statement).ok_or_else(unsupported)?);
+            Some(Vec::new())
         } else if is_mysql {
             if req.schema.as_deref().is_some_and(|s| !s.is_empty()) {
                 return Err(unsupported());
@@ -461,8 +463,8 @@ impl AuthService {
         };
         let started = Instant::now();
         let outcome = tokio::time::timeout(Duration::from_secs(10), async {
-            if is_redis {
-                editor::read(source, &self.secret, &target.database, statements).await
+            if let Some(reads) = redis_reads {
+                editor::read(source, &self.secret, &target.database, reads).await
             } else if let Some(db) = &mut postgres {
                 read(db, statements, policy.limit, masking, explain).await
             } else {

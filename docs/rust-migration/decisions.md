@@ -3201,3 +3201,10 @@ adjacent fragments. Bound the number of commands and arguments before
 claiming. Prior backup emits only a start marker when requested because
 the pinned driver has no backup generator. An explicit skip suppresses
 that marker. No archive or prior backup flag is created.
+
+### Redis editor arguments
+
+Keep separate command allowlists. Decode the full read batch before
+opening a target connection. Reject writes, database switches, control
+bytes, semicolons and invalid UTF-8 operands. Preserve the eight-command
+limit and the aggregate read window of sixteen.

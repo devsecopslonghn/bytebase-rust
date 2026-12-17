@@ -2926,3 +2926,10 @@ Redis task parsing tracks raw line offsets separately from decoded
 arguments. Byte strings remain binary through RESP framing. Integer
 replies indicate command success without changing the task row count.
 The original database remains the schema sync target after SELECT.
+
+### Redis editor arguments
+
+The Redis editor and task executor share argument decoding.
+Editor parsing retains the raw statement for history and the validated
+argument bytes for RESP requests. Query and Export reuse these bytes
+after checking access to the database.

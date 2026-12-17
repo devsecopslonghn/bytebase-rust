@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 89,
-    "web_calls": 24,
-    "rust_guards": 13,
+    "cases": 97,
+    "web_calls": 28,
+    "rust_guards": 17,
     "status": "passed",
     "services_cleaned": true
   },
@@ -430,6 +430,445 @@
         "",
         true
       ]
+    },
+    {
+      "name": "quoted hash",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "Nguy\u1ec5n An"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 2
+                    },
+                    {
+                      "stringValue": "space"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 3
+                    },
+                    {
+                      "stringValue": "blank"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "3",
+              "statement": "HMGET hash 'h\u1ecd t\u00ean' \"two words\" ''"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HMGET hash 'h\u1ecd t\u00ean' \"two words\" ''",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HMGET hash 'h\u1ecd t\u00ean' \"two words\" ''"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "3",
+                "statement": "HMGET hash 'h\u1ecd t\u00ean' \"two words\" ''"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "hex field",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "space"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HGET hash \"two\\x20words\""
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash \"two\\x20words\"",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash \"two\\x20words\""
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HGET hash \"two\\x20words\""
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "escaped field",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "space"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HGET hash two\\ words"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash two\\ words",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash two\\ words"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HGET hash two\\ words"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "quoted key",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "get 'fixture'"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "get 'fixture'",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "get 'fixture'"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "get 'fixture'"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "quoted batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "Nguy\u1ec5n An"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HGET hash 'h\u1ecd t\u00ean'"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET \"fixture\""
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash 'h\u1ecd t\u00ean'\nGET \"fixture\"",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash 'h\u1ecd t\u00ean'\nGET \"fixture\""
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HGET hash 'h\u1ecd t\u00ean'"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET \"fixture\""
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "quoted anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
     },
     {
       "name": "single",
@@ -1207,7 +1646,7 @@
                       "int32Value": 1
                     },
                     {
-                      "stringValue": "2"
+                      "stringValue": "5"
                     }
                   ]
                 }
@@ -2932,6 +3371,94 @@
       ]
     },
     {
+      "label": "export quoted fields",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "HMGET hash 'h\u1ecd t\u00ean' 'two words' ''"
+            ],
+            [
+              "local/1/statement-1.result.json",
+              "[\n  {\n    \"#\": 1,\n    \"Value\": \"Nguy\u1ec5n An\"\n  },\n  {\n    \"#\": 2,\n    \"Value\": \"space\"\n  },\n  {\n    \"#\": 3,\n    \"Value\": \"blank\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HMGET hash 'h\u1ecd t\u00ean' 'two words' ''",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HMGET hash 'h\u1ecd t\u00ean' 'two words' ''",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export escaped field",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "HGET hash two\\ words"
+            ],
+            [
+              "local/1/statement-1.result.csv",
+              "#,Value\n1,\"space\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash two\\ words",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash two\\ words",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "export descending",
       "reply": {
         "status": 200,
@@ -4547,6 +5074,12 @@
       "backend": "go",
       "binary": false,
       "name": "projects/alpha/instances/local/databases/1",
+      "quoted": true
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
       "ordered": [
         [
           1,
@@ -4605,6 +5138,12 @@
       "backend": "rust",
       "binary": false,
       "name": "projects/alpha/instances/local/databases/1",
+      "quoted": true
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
       "ordered": [
         [
           1,
@@ -4663,6 +5202,12 @@
       "backend": "go",
       "binary": true,
       "name": "projects/alpha/instances/local/databases/1",
+      "quoted": true
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
       "ordered": [
         [
           1,
@@ -4716,6 +5261,12 @@
         "TEXT"
       ],
       "fields": 4
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
+      "quoted": true
     },
     {
       "backend": "rust",
