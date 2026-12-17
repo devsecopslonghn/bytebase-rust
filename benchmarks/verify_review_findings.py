@@ -370,6 +370,39 @@ def verify(root, urls, ports, source, scope=None):
         check([('mixed',DELETE,[columnar,pg,cache])],1,postedCount=1)
         check([('mixed',fixed,[columnar,pg,cache])],0,supersededCount=1)
 
+        # These targets have no standard V2 reviewer. They still consume
+        # sampling slots and must resolve before the reviewer is skipped.
+        skipped=['bigquery','cassandra','cockroachdb','cosmosdb','databricks','doris','dynamodb',
+                 'elasticsearch','hive','mongodb','redshift','spanner','starrocks','trino']
+        for url in urls:
+            names=','.join(f"'{name}'" for name in skipped)
+            sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata)
+                    SELECT 'ws-a','cap-'||name,jsonb_build_object('engine',upper(name))
+                    FROM unnest(ARRAY[{names}]) AS name;
+                INSERT INTO db(instance,project,name)
+                    SELECT 'cap-'||name,'alpha','app' FROM unnest(ARRAY[{names}]) AS name""")
+        others=[f'instances/cap-{name}/databases/app' for name in skipped]
+        # A stale cross-project target must stay unclaimed even when its
+        # engine has no reviewer. A later sibling proves the worker ran.
+        rust=urls[1]
+        sql(rust,"""INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','other-cap','Other');
+            INSERT INTO db(instance,project,name) VALUES ('cap-trino','other-cap','other');
+            INSERT INTO plan(project,id,creator,name,description,config)
+            SELECT project,299,creator,name,description,jsonb_set(config,
+                '{specs,0,changeDatabaseConfig,targets}', '["instances/cap-trino/databases/other"]')
+              FROM plan WHERE project='alpha' AND id=301;
+            INSERT INTO issue(project,id,plan_id,creator,name,type,status,payload)
+              VALUES ('alpha',299,299,'a@example.com','Review','DATABASE_CHANGE','OPEN','{"draft":true}');
+            INSERT INTO review_run(project,issue_id,status,payload)
+              VALUES ('alpha',299,'AVAILABLE','{"approvalInputVersion":"9007199254740993"}')""")
+        check([('caps',DELETE,others)],0)
+        check([('caps',DELETE,others+[pg])],1,postedCount=1)
+        check([('caps',DELETE,[pg]+others)],1,keptCount=1)
+        check([('caps',DELETE,others)],0,supersededCount=1)
+        assert sql(rust,"""SELECT status FROM review_run WHERE project='alpha' AND issue_id=299
+            AND NOT EXISTS(SELECT FROM issue_comment WHERE project='alpha' AND issue_id=299)""")=='AVAILABLE'
+        sql(rust,"DELETE FROM review_run WHERE project='alpha' AND issue_id=299")
+
     def default_writes():
         accounts_catalog(urls)
         def check(stmt,opened,**counts):
@@ -1112,7 +1145,7 @@ def main():
     crash_round(prepare_predicate_crash, 'NU101')
     crash_round(prepare_crash, 'WH101')
     crash_round(prepare_constraint_crash, 'DC101')
-    summary = dict(source=PIN, cases=len(cases), rust_guards=18, web_calls=len(web), status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=len(cases), rust_guards=19, web_calls=len(web), status='passed', services_cleaned=True)
     Path('benchmarks/results/review-findings-cases.json').write_text(
         json.dumps(dict(summary=summary, history=history, cases=cases, web=web),
                    ensure_ascii=False, separators=(',', ':')) + '\n')

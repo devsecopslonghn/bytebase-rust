@@ -73,7 +73,7 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
         SELECT FROM instance ins JOIN db d ON d.instance=ins.resource_id
         LEFT JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
         WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT d.deleted
-        AND (ins.metadata->>'engine' IN ('REDIS','CLICKHOUSE') OR
+        AND (ins.metadata->>'engine'=ANY($3::text[]) OR
           (ds.instance IS NOT NULL AND ins.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')))
         AND d.project=r.project AND (ins.project IS NULL OR ins.project=d.project)
         AND target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
@@ -132,7 +132,7 @@ impl Cursor {
         let issue = self.1;
         let (next,job)=db.run(move |client| Box::pin(async move {
             let tx=client.transaction().await?;
-            let rows=tx.query(PAGE,&[&project,&issue]).await?;
+            let rows=tx.query(PAGE,&[&project,&issue,&crate::auth::engine_checks::without_reviewer()]).await?;
             let mut next=Self::default();
             let mut consumed = 0;
             for group in rows.chunk_by(|a,b| a.get::<_,&str>(0)==b.get::<_,&str>(0)
@@ -684,7 +684,7 @@ fn evaluate_units(
     } in units
     {
         // These targets consume a sampling slot but have no V2 reviewer.
-        if matches!(engine.as_str(), "REDIS" | "CLICKHOUSE") {
+        if crate::auth::engine_checks::without_reviewer().contains(&engine.as_str()) {
             continue;
         }
         let dialect = review_dialect(&engine, sql)?;
@@ -1007,6 +1007,15 @@ mod tests {
                 schemas,
             )
         };
+        assert_eq!(
+            review(&["BIGQUERY", "MYSQL", "TRINO"], None).unwrap().len(),
+            1
+        );
+        assert!(
+            review(&["DYNAMODB", "TRINO", "REDSHIFT"], None)
+                .unwrap()
+                .is_empty()
+        );
         let ordered = ["MYSQL", "MARIADB", "MYSQL"];
         let findings = review(&ordered, None).unwrap();
         assert_eq!(findings.len(), 2);

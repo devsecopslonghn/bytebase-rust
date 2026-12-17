@@ -20,15 +20,15 @@ const CLAIM: &str = r#"WITH candidate AS (
        WHEN ins.project IS NOT NULL AND parts.scope IS NULL THEN format('project instance "%s" must be addressed through its project',parts.id)
        WHEN ins.project IS DISTINCT FROM parts.scope THEN format('instance "%s" does not belong to project "%s"',parts.id,parts.scope)
        WHEN d.name IS NULL THEN format('database not found "%s"',parts.dbname)
-       WHEN ins.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB','MSSQL','TIDB','OCEANBASE','ORACLE','SNOWFLAKE') AND ds.instance IS NULL THEN 'metadata not synced'
+       WHEN ins.metadata->>'engine' =ANY($3::text[]) AND ds.instance IS NULL THEN 'metadata not synced'
       END AS reason,
       b.sha256 IS NOT NULL AND position('gh-ost' IN lower(b.content))=0
       AND (parts.scope IS NULL OR parts.scope=p.resource_id)
       AND (ins.workspace IS NULL OR ins.workspace=p.workspace)
       AND (d.name IS NULL OR d.project=p.resource_id)
       AND (ins.resource_id IS NULL OR ins.deleted OR d.name IS NULL OR (
-       ins.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB','MSSQL','TIDB','OCEANBASE','ORACLE','SNOWFLAKE','CLICKHOUSE','REDIS')
-       AND (ds.instance IS NULL OR ins.metadata->>'engine' IN ('CLICKHOUSE','REDIS'))))
+       ins.metadata->>'engine'=ANY($2::text[])
+       OR (ds.instance IS NULL AND ins.metadata->>'engine' =ANY($3::text[]))))
       AND (target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
        OR target ~ '^(projects/[a-zA-Z0-9_-]+/)?instances/[a-zA-Z0-9_-]+/databases/[a-zA-Z0-9_-]+$') AS safe
    FROM jsonb_array_elements(pl.config->'specs') WITH ORDINALITY specs(spec,spec_idx)
@@ -73,7 +73,14 @@ pub(super) async fn process(
     replica: String,
 ) -> Result<Option<(String, i64, bool)>, Error> {
     let rows = db
-        .query(CLAIM.into(), vec![Box::new(replica.clone())])
+        .query(
+            CLAIM.into(),
+            vec![
+                Box::new(replica.clone()),
+                Box::new(crate::auth::engine_checks::without_reviewer()),
+                Box::new(crate::auth::engine_checks::STANDARD_REVIEWERS),
+            ],
+        )
         .await?;
     let Some(row) = rows.first() else {
         return Ok(None);

@@ -334,6 +334,10 @@ async fn run(
                 }
                 continue;
             }
+            if crate::auth::engine_checks::file_only(&target.engine) {
+                results.push(json!({"target":target.name,"file":path}));
+                continue;
+            }
             let batch = batches.get(hash).ok_or_else(unsupported)?;
             let rows = batch
                 .summary

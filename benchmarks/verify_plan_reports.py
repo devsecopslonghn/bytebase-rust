@@ -49,8 +49,13 @@ def verify(urls,ports,number,managed_url):
     for engine in engines:
         cases.extend([(engine+' unsynced',f'instances/{engine}/databases/db',small),
                       (engine+' no admin',f'instances/{engine}/databases/synced',batch)])
+    no_checks=['cassandra','cosmosdb','databricks','doris','elasticsearch',
+               'hive','mongodb','spanner','starrocks','trino']
+    cases.extend((name,f'instances/{name}/databases/db',small) for name in no_checks)
+    legacy=['bigquery','dynamodb','cockroachdb','redshift']
+    cases.extend((name+' legacy',f'instances/{name}/databases/db',small) for name in legacy)
     for url in urls:
-        for engine in engines:
+        for engine in engines+no_checks+legacy:
             sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata)
                 VALUES ('ws-a','{engine}',jsonb_build_object('engine',upper('{engine}')));
                 INSERT INTO db(instance,project,name) VALUES ('{engine}','alpha','db'),('{engine}','alpha','synced');
@@ -107,7 +112,16 @@ def verify(urls,ports,number,managed_url):
         assert answers[0]['reply']['status']==200
         items=state[1]['results']
         assert all(item['sheetSha256']==sha for item in items)
-        assert items[-1]['status']==('WARNING' if sha==large else 'SUCCESS' if label in ['Redis','ClickHouse','Snowflake','postgres constants','postgres multi','postgres quoted'] else 'ERROR')
+        assert items[-1]['status']==('WARNING' if sha==large else 'SUCCESS' if label in no_checks+['bigquery legacy','dynamodb legacy','Redis','ClickHouse','Snowflake','postgres constants','postgres multi','postgres quoted'] else 'ERROR')
+        if label.endswith(' legacy'):
+            assert len(items)==2 and items[0]['status']=='ERROR',items
+            assert items[0]['content'].startswith('database schema '),items
+            if label.split()[0] in ['cockroachdb','redshift']:
+                assert items[1]['content']==items[0]['content'],items
+        if label in no_checks:
+            assert [item['title'] for item in items]==[
+                f'Statement {kind} is not supported for {label.upper()}' for kind in ['advise','report']],items
+            assert all(item['status']=='SUCCESS' and 'sqlSummaryReport' not in item for item in items),items
         if label in ('postgres constants','postgres multi','postgres quoted'):
             assert len(items)==1 and items[0]['sqlSummaryReport']=={'changedResources':{}},items
         if label.endswith(('unsynced','no admin')):

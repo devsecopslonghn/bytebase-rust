@@ -147,6 +147,24 @@ def verify(urls,ports,number,managed_url):
         sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata) VALUES ('ws-a','ready','{admin_metadata(number)}');
             INSERT INTO db(instance,project,name) VALUES ('ready','alpha','alpha');
             INSERT INTO db_schema(instance,db_name) VALUES ('ready','alpha')""")
+    engines=['clickhouse','cosmosdb','databricks','elasticsearch','hive','redis']
+    names=','.join(f"'{engine}'" for engine in engines)
+    for url in urls:
+        sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata)
+                SELECT 'ws-a','check-'||name,jsonb_build_object('engine',upper(name))
+                FROM unnest(ARRAY[{names}]) AS name;
+            INSERT INTO db(instance,project,name)
+                SELECT 'check-'||name,'alpha','1' FROM unnest(ARRAY[{names}]) AS name;
+            INSERT INTO db_schema(instance,db_name)
+                SELECT 'check-'||name,'1' FROM unnest(ARRAY[{names}]) AS name""")
+    targets=[f'instances/check-{engine}/databases/1' for engine in engines]
+    cache=dict(version='30',path='cache.redis',statement=base64.b64encode(b'SET key value').decode())
+    for rest in (False,True):
+        result=dry(f'no release evaluator REST={rest}',files=(ref,cache),targets=targets,rest=rest)
+        assert result==dict(results=[dict(file=file['path'],target=target)
+                                     for target in targets for file in (ref,cache)]),result
+    mixed=dry('mixed report support',targets=[targets[-1],'instances/ready/databases/alpha'])
+    assert mixed['riskLevel']=='LOW' and 'riskLevel' not in mixed['results'][0],mixed
     dry('check configured postgres',files=(inline,ref),targets=['instances/ready/databases/alpha'])
     values="INSERT INTO public.accounts (id, label) VALUES (1, 'Đà; Nẵng'),(2, 'a');"
     batch=dict(version='34',path='limit.sql',statement=base64.b64encode(

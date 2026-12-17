@@ -42,6 +42,18 @@ def verify(urls,ports):
                 INSERT INTO db(instance,project,name) VALUES ('{engine}','alpha','db')""")
         cases.append([f'instances/{engine}/databases/db'])
     cases.append([f'instances/{engine}/databases/db' for engine in extra])
+    # A skipped reviewer consumes a sample slot. Target resolution still
+    # runs first, and the error total includes every sampled target.
+    for url in urls:
+        sql(url,"""INSERT INTO instance(workspace,resource_id,metadata)
+            VALUES ('ws-a','lake','{"engine":"TRINO"}'),('ws-a','bq','{"engine":"BIGQUERY"}');
+            INSERT INTO db(instance,project,name) VALUES ('lake','alpha','db'),('bq','alpha','db')""")
+    lake='instances/lake/databases/db'
+    bq='instances/bq/databases/db'
+    absent='instances/lake/databases/missing'
+    missing=missing+[absent]
+    cases.extend([[absent],[lake,targets[0],bq],[bq,absent,lake,targets[2]],
+                  [lake,bq,targets[0],targets[2],absent,maria]])
     for i,subset in enumerate(cases,1):
         config=dict(approvalInputVersion='9007199254740993',specs=[dict(id='s',changeDatabaseConfig=dict(targets=subset,sheetSha256=SHA))])
         answers=[]

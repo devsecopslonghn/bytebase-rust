@@ -3232,3 +3232,11 @@ versioned file retries. Workers recheck ownership after command logging.
 Cancellation before the first command matched Go. After the first
 write, Rust stops and Go can continue. Late cancellation parity is
 open. Full CI pending.
+
+### 2026-12-17 Engine selection for plan, release and review checks
+
+Plan workers recognize ten more engines without statement checks.
+ReviewRun skips fourteen additional engines without standard reviewers.
+CheckRelease emits file and target results for six engines without a
+parser. Live driver support and other evaluator paths remain open.
+Full CI pending.

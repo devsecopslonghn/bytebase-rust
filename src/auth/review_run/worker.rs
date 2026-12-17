@@ -36,8 +36,8 @@ const CLAIM: &str = r#"WITH candidate AS (
     WHERE COALESCE(spec#>>'{changeDatabaseConfig,release}','')=''
     AND NOT EXISTS(
        SELECT FROM instance ins JOIN db ON db.instance=ins.resource_id
-       WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT db.deleted
-       AND ins.metadata->>'engine' IN ('CLICKHOUSE','REDIS')
+       WHERE ins.workspace=p.workspace AND db.project=r.project AND NOT ins.deleted AND NOT db.deleted
+       AND ins.metadata->>'engine'=ANY($2::text[])
        AND (ins.project IS NULL OR ins.project=db.project)
        AND target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||db.name
     )
@@ -112,7 +112,13 @@ impl AuthService {
         let db = self.review_db();
         let replica = self.replica_id.to_string();
         let rows = db
-            .query(CLAIM.into(), vec![Box::new(replica.clone())])
+            .query(
+                CLAIM.into(),
+                vec![
+                    Box::new(replica.clone()),
+                    Box::new(crate::auth::engine_checks::without_reviewer()),
+                ],
+            )
             .await?;
         let claim = if let Some(row) = rows.first() {
             Claim {

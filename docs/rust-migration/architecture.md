@@ -2969,3 +2969,11 @@ Versioned Redis tasks use the shared release loader, reference locks
 and revision checks. Each pending file opens a new Redis session on the
 task database. One changelog covers the attempt. The stored release
 name advances only after every pending file succeeds.
+
+### Engine selection for plan, release and review checks
+
+Plan advice and reports use the pinned engine capability list.
+The ReviewRun worker also skips standard reviews for BigQuery,
+CockroachDB, DynamoDB and Redshift. Each claim path uses the same
+reviewer list. Mixed reviews preserve sampling order and evaluate
+the remaining supported targets against their own catalogs.

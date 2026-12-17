@@ -3246,3 +3246,12 @@ cannot redirect the next file. Ordinary Redis commands commit separately
 and MULTI only groups writes on its connection. Neither makes the Redis
 write and PostgreSQL revision insert atomic. A crash between them can
 leave unrecorded effects.
+
+### Engine selection for plan, release and review checks
+
+Use explicit engine identities for checks that Go skips. An unknown
+engine or a missing Rust evaluator cannot establish a clean review.
+A stale database outside the issue project stays unclaimed on the
+direct no-reviewer path. CheckRelease uses a narrower list because
+the summary may need a driver even when plan reports are disabled.
+Keep schema and revision checks ahead of the file-only result.

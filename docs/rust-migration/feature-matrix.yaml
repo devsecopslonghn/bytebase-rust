@@ -934,7 +934,8 @@
         "backend/api/v1/audit.go",
         "backend/runner/plancheck/statement_report_executor.go",
         "backend/api/v1/release_service_check.go",
-        "backend/store/model/changed_resources.go"
+        "backend/store/model/changed_resources.go",
+        "backend/common/engines/engines.go"
       ],
       "source_symbols": [
         "IssueService",
@@ -981,7 +982,8 @@
         "calculateAffectedRows",
         "buildCELVariablesForDatabaseChange",
         "changedTables",
-        "expandCELVars"
+        "expandCELVars",
+        "RuleExecutor.resolveReviewTarget"
       ],
       "contracts": [
         "CreateIssue and allowMissing support drafts and direct database changes. Apply label requirements, snapshot plan defaults, enforce one issue per plan, record review submission and schedule approval after review admission. Grant creation and general text segmentation remain incomplete.",
@@ -1005,7 +1007,8 @@
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Bind approval variables to the completed plan generation, database target and sheet digest. Evaluate table names individually and sum synchronized table rows.",
         "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
-        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts."
+        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts.",
+        "Resolve direct ReviewRun targets and account for sampling before skipping engines without standard reviewers."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1048,7 +1051,10 @@
         "src/auth/projections/reports.rs",
         "src/auth/plans/worker/reports.rs",
         "src/auth/releases/check.rs",
-        "src/auth/rollouts.rs"
+        "src/auth/rollouts.rs",
+        "src/auth/engine_checks.rs",
+        "src/auth/review_run/worker.rs",
+        "src/auth/review_run/worker/unsynced.rs"
       ],
       "checks": [
         "benchmarks/verify_issue_draft.py",
@@ -1105,7 +1111,8 @@
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-insert-reports-affected.json",
         "benchmarks/results/m2-insert-review-affected.json",
-        "benchmarks/results/m2-release-limits-affected.json"
+        "benchmarks/results/m2-release-limits-affected.json",
+        "benchmarks/results/m2-check-capabilities-affected.json"
       ],
       "status": "implementing"
     },
@@ -1222,7 +1229,9 @@
         "buildCELVariablesForDatabaseChange",
         "changedTables",
         "expandCELVars",
-        "RuleExecutor.review"
+        "RuleExecutor.review",
+        "StatementAdviseExecutor.RunForTarget",
+        "StatementReportExecutor.RunForTarget"
       ],
       "contracts": [
         "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
@@ -1242,7 +1251,8 @@
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Bind approval variables to the completed plan generation, database target and sheet digest. Evaluate table names individually and sum synchronized table rows.",
         "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
-        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts."
+        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts.",
+        "Emit per-feature unsupported success messages for engines without statement advice and report support."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1270,7 +1280,8 @@
         "src/auth/projections/reports.rs",
         "src/auth/review_run/worker/projections.rs",
         "src/auth/review_run/worker/findings.rs",
-        "src/auth/rollouts.rs"
+        "src/auth/rollouts.rs",
+        "src/auth/engine_checks.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_read.py",
@@ -1320,7 +1331,8 @@
         "benchmarks/results/m2-insert-reports-affected.json",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-insert-review-affected.json",
-        "benchmarks/results/m2-release-limits-affected.json"
+        "benchmarks/results/m2-release-limits-affected.json",
+        "benchmarks/results/m2-check-capabilities-affected.json"
       ],
       "status": "implementing"
     },
@@ -1515,7 +1527,8 @@
         "backend/runner/plancheck/statement_report_executor.go",
         "backend/plugin/db/drivers/engines.go",
         "backend/store/model/changed_resources.go",
-        "backend/component/review/evaluator.go"
+        "backend/component/review/evaluator.go",
+        "backend/common/engines/engines.go"
       ],
       "source_symbols": [
         "ReleaseService",
@@ -1540,7 +1553,8 @@
         "ChangedResources.Build",
         "calculateAffectedRows",
         "expandCELVars",
-        "DatabaseMigrateExecutor.runVersionedRelease"
+        "DatabaseMigrateExecutor.runVersionedRelease",
+        "ReleaseService.checkReleaseVersioned"
       ],
       "contracts": [
         "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open.",
@@ -1553,7 +1567,8 @@
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
         "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals.",
-        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success."
+        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success.",
+        "Preserve target and file ordering when statement parsing ends before risk evaluation on engines without a parser."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1577,7 +1592,8 @@
         "src/auth/review_run/worker/projections.rs",
         "src/auth/review_run/worker/findings.rs",
         "src/auth/rollouts/scheduler/postgres/release.rs",
-        "src/auth/rollouts/scheduler/postgres/redis.rs"
+        "src/auth/rollouts/scheduler/postgres/redis.rs",
+        "src/auth/engine_checks.rs"
       ],
       "checks": [
         "benchmarks/verify_releases.py",
@@ -1602,7 +1618,8 @@
         "benchmarks/results/m2-insert-review-affected.json",
         "benchmarks/results/m2-release-limits-affected.json",
         "benchmarks/verify_task_redis.py",
-        "benchmarks/results/m2-redis-cancel-affected.json"
+        "benchmarks/results/m2-redis-cancel-affected.json",
+        "benchmarks/results/m2-check-capabilities-affected.json"
       ],
       "status": "implementing"
     },
@@ -3283,7 +3300,8 @@
         "backend/common/engines/engines.go",
         "backend/api/v1/release_service_check.go",
         "backend/plugin/db/drivers/engines.go",
-        "backend/store/model/changed_resources.go"
+        "backend/store/model/changed_resources.go",
+        "backend/runner/plancheck/statement_advise_executor.go"
       ],
       "source_symbols": [
         "Scheduler.markPlanCheckRunDone",
@@ -3303,7 +3321,8 @@
         "ChangedResources.Build",
         "calculateAffectedRows",
         "buildCELVariablesForDatabaseChange",
-        "changedTables"
+        "changedTables",
+        "StatementAdviseExecutor.RunForTarget"
       ],
       "contracts": [
         "Evaluate submitted database issues after a committed DONE transition. Preserve drafts, current findings and concurrent edits. Check approval versions and run generation before writing.",
@@ -3316,7 +3335,8 @@
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Bind approval variables to the completed plan generation, database target and sheet digest. Evaluate table names individually and sum synchronized table rows.",
         "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
-        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals."
+        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals.",
+        "Emit per-feature unsupported success messages for engines without statement advice and report support."
       ],
       "dependencies": [
         "metadata"
@@ -3334,7 +3354,8 @@
         "src/auth/releases/check.rs",
         "src/auth/projections/reports.rs",
         "src/auth/review_run/worker/projections.rs",
-        "src/auth/review_run/worker/findings.rs"
+        "src/auth/review_run/worker/findings.rs",
+        "src/auth/engine_checks.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_worker.py",
@@ -3362,7 +3383,8 @@
         "benchmarks/results/m2-insert-reports-affected.json",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-insert-review-affected.json",
-        "benchmarks/results/m2-release-limits-affected.json"
+        "benchmarks/results/m2-release-limits-affected.json",
+        "benchmarks/results/m2-check-capabilities-affected.json"
       ],
       "status": "implementing"
     },
@@ -3483,7 +3505,8 @@
         "Review one-row PostgreSQL conflict updates against all sampled primary keys and typed fields before superseding findings.",
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
         "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
-        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts."
+        "Resolve integer INSERT operands on every sampled InnoDB catalog under the default review policy and require a matching primary key for upserts.",
+        "Resolve direct ReviewRun targets and account for sampling before skipping engines without standard reviewers."
       ],
       "dependencies": [
         "metadata"
@@ -3515,7 +3538,8 @@
         "src/auth/rollouts/create/write.rs",
         "src/auth/rollouts/runs/rollback/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
-        "src/auth/projections/reports.rs"
+        "src/auth/projections/reports.rs",
+        "src/auth/engine_checks.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -3585,7 +3609,8 @@
         "benchmarks/results/m2-mysql-upserts-affected.json",
         "benchmarks/verify_plan_rules.py",
         "benchmarks/results/m2-insert-review-affected.json",
-        "benchmarks/results/m2-release-limits-affected.json"
+        "benchmarks/results/m2-release-limits-affected.json",
+        "benchmarks/results/m2-check-capabilities-affected.json"
       ],
       "status": "implementing"
     },

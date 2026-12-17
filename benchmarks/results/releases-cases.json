@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 91,
+    "cases": 94,
     "status": "passed",
     "services_cleaned": true
   },
@@ -916,6 +916,148 @@
             ]
           }
         ]
+      },
+      "audit": null
+    },
+    {
+      "name": "no release evaluator REST=False",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "test.sql",
+            "target": "instances/check-clickhouse/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-clickhouse/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-cosmosdb/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-cosmosdb/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-databricks/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-databricks/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-elasticsearch/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-elasticsearch/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-hive/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-hive/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-redis/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-redis/databases/1"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "no release evaluator REST=True",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "test.sql",
+            "target": "instances/check-clickhouse/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-clickhouse/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-cosmosdb/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-cosmosdb/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-databricks/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-databricks/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-elasticsearch/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-elasticsearch/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-hive/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-hive/databases/1"
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/check-redis/databases/1"
+          },
+          {
+            "file": "cache.redis",
+            "target": "instances/check-redis/databases/1"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "mixed report support",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/check-redis/databases/1"
+          },
+          {
+            "file": "inline.sql",
+            "target": "instances/ready/databases/alpha",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "NAMING_IDENTIFIER_CASE",
+                "content": "Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES",
+                "ruleType": "PARSER_BASED"
+              }
+            ],
+            "riskLevel": "LOW"
+          }
+        ],
+        "riskLevel": "LOW"
       },
       "audit": null
     },

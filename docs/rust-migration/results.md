@@ -7338,3 +7338,23 @@ key. Rust stopped and kept the first SET. This difference is excluded
 from the matched count. A Rust guard revoked the running status at
 log insertion and checked that the following DEL never executed.
 See benchmarks/results/m2-redis-cancel-* for timing and suite totals.
+
+### 2026-12-17 Engine selection for plan, release and review checks
+
+
+[CI 49967334800](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49967334800) on 02e58b3a5739d8e3ba634622e00b8e040d780f2a was pending at local freeze.
+
+On base 02e58b3, incremental check took 3 s and 45 focused tests
+took 52 s. The debug build took 54 s. The debug comparison took
+61 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (594 passed, 5 ignored). One release build took 727 s.
+The 10 affected suites took 453 s, including standalone loopback tests, with 689 paired
+cases, 92 Connect-Web calls and 89 Rust checks. Full CI pending.
+
+Compared unsupported advice and report results, release file ordering
+for referenced and inline SQL, and mixed target risk levels. Checked
+review comment creation, retention and supersession with and without
+a PostgreSQL target. A Rust guard left a stale cross-project target
+unclaimed while a sibling completed. Engine capability fixtures use
+metadata only for the additional engines.
+See benchmarks/results/m2-check-capabilities-* for timing and suite totals.

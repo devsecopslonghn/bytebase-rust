@@ -1,5 +1,6 @@
 //! Resolve checks whose outcome is known before parsing or opening a driver.
 use super::{RequestDb, Review, resource_ids};
+use crate::auth::engine_checks;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 
@@ -98,7 +99,7 @@ fn advice(
     let feature = if kind == REPORT { "report" } else { "advise" };
     match engine {
         "BIGQUERY" | "DYNAMODB" | "SNOWFLAKE" if kind == REPORT => {}
-        "CLICKHOUSE" | "REDIS" => {}
+        name if engine_checks::NO_STATEMENT_CHECKS.contains(&name) => {}
         _ => return None,
     }
     Some(
@@ -265,18 +266,10 @@ pub(super) async fn evaluate(
     for target in targets {
         let (owner, instance, name) = parts(target)?;
         let engine = resolve(owner, instance, name, &index);
-        let covered = v2
-            && matches!(
-                engine,
-                Ok("POSTGRES"
-                    | "MYSQL"
-                    | "MARIADB"
-                    | "MSSQL"
-                    | "TIDB"
-                    | "OCEANBASE"
-                    | "ORACLE"
-                    | "SNOWFLAKE")
-            );
+        let dialect = engine.as_ref().copied().unwrap_or_default();
+        let standard = engine_checks::STANDARD_REVIEWERS.contains(&dialect);
+        let legacy = engine_checks::LEGACY_REVIEWERS.contains(&dialect);
+        let covered = v2 && standard;
         for kind in [ADVISE, REPORT, "PLAN_CHECK_TYPE_GHOST_SYNC"] {
             if kind == "PLAN_CHECK_TYPE_GHOST_SYNC" && !ghost {
                 continue;
@@ -286,7 +279,16 @@ pub(super) async fn evaluate(
             }
             let mut result = if let Some(result) = advice(&engine, kind, size, sha) {
                 result
-            } else if kind == REPORT && covered && !matches!(engine, Ok("SNOWFLAKE")) {
+            } else if kind == ADVISE && (standard || legacy) {
+                // StatementAdviseExecutor loads the schema before applying
+                // V1 rules. A synchronized target still needs the advisor.
+                let row = index.get(&(instance, name))?;
+                if row.get::<_, Option<&str>>(5) != Some(project) || row.get::<_, bool>(6) {
+                    return None;
+                }
+                json!({"status":"ERROR","title":"Check failed","code":1,
+                    "content":format!("database schema instances/{instance}/databases/{name} not found")})
+            } else if kind == REPORT && (standard || legacy) {
                 let row = index.get(&(instance, name))?;
 
                 if batch.is_none() {
@@ -312,6 +314,28 @@ pub(super) async fn evaluate(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_explicit_engine_capabilities_can_skip_checks() {
+        for kind in [ADVISE, REPORT] {
+            for engine in ["", "FUTURE_ENGINE", "POSTGRES", "MYSQL", "REDSHIFT"] {
+                assert!(advice(&Ok(engine), kind, Some(1), "").is_none());
+            }
+            for engine in ["TRINO", "SPANNER", "CLICKHOUSE"] {
+                assert_eq!(
+                    advice(&Ok(engine), kind, Some(1), "").unwrap()["status"],
+                    "SUCCESS"
+                );
+                assert_eq!(
+                    advice(&Ok(engine), kind, None, "bad").unwrap()["status"],
+                    "ERROR"
+                );
+            }
+        }
+        for engine in ["BIGQUERY", "DYNAMODB", "SNOWFLAKE"] {
+            assert!(advice(&Ok(engine), ADVISE, Some(1), "").is_none());
+            assert!(advice(&Ok(engine), REPORT, Some(1), "").is_some());
+        }
+    }
     #[test]
     fn constant_reports_require_complete_statements() {
         for sql in [

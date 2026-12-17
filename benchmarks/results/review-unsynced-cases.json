@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 23,
+    "cases": 27,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -772,6 +772,146 @@
           "error": {
             "code": 9,
             "message": "5 of 5 review units failed: instances/mssql/databases/db: metadata not synced; instances/tidb/databases/db: metadata not synced; instances/oceanbase/databases/db: metadata not synced (+2 more)"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "UNKNOWN",
+          "error": "1 of 1 review units failed: instances/lake/databases/missing: database not found \"missing\"",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/23/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "1 of 1 review units failed: instances/lake/databases/missing: database not found \"missing\""
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "1 of 3 review units failed: instances/pg/databases/one: metadata not synced",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/24/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "1 of 3 review units failed: instances/pg/databases/one: metadata not synced"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "2 of 4 review units failed: instances/lake/databases/missing: database not found \"missing\"; instances/mysql/databases/b: metadata not synced",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/25/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "2 of 4 review units failed: instances/lake/databases/missing: database not found \"missing\"; instances/mysql/databases/b: metadata not synced"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "3 of 5 review units failed: instances/pg/databases/one: metadata not synced; instances/mysql/databases/b: metadata not synced; instances/lake/databases/missing: database not found \"missing\"",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/26/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "3 of 5 review units failed: instances/pg/databases/one: metadata not synced; instances/mysql/databases/b: metadata not synced; instances/lake/databases/missing: database not found \"missing\""
           }
         },
         "cookies": []

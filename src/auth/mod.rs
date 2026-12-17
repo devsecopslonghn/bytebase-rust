@@ -12,6 +12,7 @@ mod database_groups;
 mod database_target;
 mod discovery;
 mod email_login;
+mod engine_checks;
 mod exchange;
 mod gateway;
 mod gateway_json;
