@@ -14,7 +14,7 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
     let assignment = format!(r"{id}\s*=\s*{value}");
     let predicate = crate::auth::rollouts::postgres_dml::predicate();
     let update = format!(
-        r"UPDATE\s+{table}\s+SET\s+{assignment}(?:\s*,\s*{assignment})*\s+WHERE\s+{predicate}"
+        r"UPDATE\s+{table}\s+SET\s+(?P<assignments>{assignment}(?:\s*,\s*{assignment})*)\s+WHERE\s+{predicate}"
     );
     let delete = format!(r"DELETE\s+FROM\s+{table}\s+WHERE\s+{predicate}");
     // A conflict update can replace existing rows. Tag the parsed action
@@ -297,6 +297,11 @@ impl Script {
                 pos = prefix.len();
                 changes_schema = true;
             } else if let Some(parts) = WRITE.captures(rest) {
+                if let Some(assignments) = parts.name("assignments")
+                    && !crate::auth::rollouts::postgres_dml::valid_defaults(assignments.as_str())
+                {
+                    return None;
+                }
                 conflict_update |= parts.name("upsert").is_some();
                 pos += parts.get(0)?.end();
             } else if let Some(parts) = SCHEMA_CHANGE.captures(rest) {
@@ -994,7 +999,25 @@ mod tests {
             )));
         }
         assert!(!supported("INSERT INTO public.t SELECT 1;"));
-        assert!(!supported("UPDATE public.t SET id=DEFAULT WHERE id=1;"));
+        assert!(supported("UPDATE public.t SET id=DEFAULT WHERE id=1;"));
+        assert!(supported(
+            r#"UPDATE public.t SET a="default"+1, b='DEFAULT + 1' WHERE id=1;"#
+        ));
+        assert!(supported(
+            "UPDATE public.t SET a=COALESCE(a,'x,y'), b=NULLIF(b,0) WHERE id=1;"
+        ));
+        for invalid in [
+            "DEFAULT + 1",
+            "COALESCE(DEFAULT, 0)",
+            "COALESCE(a, now())",
+            "NULLIF(a,b)",
+            "COALESCE(a, 0, 1)",
+            "NULLIF(a, 1); TRUNCATE public.t",
+        ] {
+            assert!(!supported(&format!(
+                "UPDATE public.t SET a={invalid} WHERE id=1;"
+            )));
+        }
     }
 
     #[test]

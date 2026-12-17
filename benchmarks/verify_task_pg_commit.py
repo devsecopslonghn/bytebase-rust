@@ -262,7 +262,32 @@ def tenant_tasks(urls, targets):
             results.append(data)
         assert results[0]==results[1],(i,[d['runs'][-1] for d in results])
         phases.append(dict(task=i,status=status,actors=expected))
-    return phases,results[0]
+    # Exercise the same login without tenant role switching. A failed
+    # second command must roll back the first assignment in that task.
+    for _,managed in targets:
+        sql(managed,"GRANT SELECT, UPDATE ON tickets TO task_login")
+    for i,statement,status,note in [
+        (27,"UPDATE public.tickets SET note=NULLIF(note,'initial') WHERE id=1;",'DONE',None),
+        (28,"UPDATE public.tickets SET note=COALESCE(note,'a,b;c') WHERE id=1;",'DONE','a,b;c'),
+        (29,"UPDATE public.tickets SET note=DEFAULT WHERE id=1; UPDATE public.tickets SET id=2 WHERE id=1;",'FAILED','a,b;c'),
+        (30,"UPDATE public.tickets SET note=DEFAULT WHERE id=1;",'DONE','initial'),
+    ]:
+        for url in urls:
+            add(url,i,statement)
+        results=[]
+        for url,(_,managed) in zip(urls,targets):
+            wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+            data=state(url,managed)
+            if url==urls[1]:
+                data['runs'].remove([16,'AVAILABLE',{},False])
+            assert data['runs'][-1][:2]==[i,status],data['runs'][-1]
+            rows=json.loads(sql(managed,'SELECT json_agg(json_build_array(id,note,active) ORDER BY id) FROM tickets'))
+            assert rows[0]==[1,note,True],rows
+            assert sql(url,'SELECT count(*) FROM audit_log')=='0'
+            results.append((data,rows))
+        assert results[0]==results[1],(i,results)
+        phases.append(dict(task=i,status=status,rows=results[0][1]))
+    return phases,results[0][0]
 
 
 def main():

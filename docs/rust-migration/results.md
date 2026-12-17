@@ -7398,7 +7398,7 @@ took 45 s. The debug build took 45 s. The debug comparison took
 32 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (597 passed, 5 ignored). One release build took 935 s.
 The 10 affected suites took 130 s, including standalone loopback tests, with 439 paired
-cases, 92 Connect-Web calls and 2 Rust checks. Full CI pending.
+cases, 92 Connect-Web calls and 2 Rust checks. [CI on 9fb70b3](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/50008357022) passed all seven jobs in 0:36:59.
 
 An initial check caught message ownership and enum errors. The first
 debug comparison found a missing HTTP mount. After mounting the route,
@@ -7444,3 +7444,26 @@ the finding allowed exactly one completion. Verified replacement,
 shutdown cancellation, restart recovery and automatic rollout gates.
 Holding both writers indefinitely can still delay other completions.
 See benchmarks/results/m2-review-order-* for timing and suite totals.
+
+### 2026-12-17 PostgreSQL nullable updates
+
+
+[CI 50014788867](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/50014788867) on 09993012bd2dd0be5567b54523fc519941328022 was pending at local freeze.
+
+On base 0999301, incremental check took 3 s and 60 focused tests
+took 41 s. The debug build took 47 s. The debug comparison took
+139 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (599 passed, 5 ignored). One release build took 737 s.
+The 8 affected suites took 358 s with 187 paired
+cases, 8 Connect-Web calls and 11 Rust checks. Full CI pending.
+
+The first guard test exposed DEFAULT being accepted as an arithmetic
+operand through the identifier pattern. Restrict unquoted DEFAULT to a
+complete assignment while allowing quoted identifiers and literals.
+Compared target rows, task logs, changelog, delivery and audit for
+DEFAULT, COALESCE and NULLIF. A duplicate key in a second statement
+rolled back the first update. Verified that the prior backup contained
+the original row, preview preserved the intended assignment fields and
+applying the generated SQL restored the target. Coverage includes
+statement delimiters inside strings. Nested SQL expressions remain open.
+See benchmarks/results/m2-pg-null-writes-* for timing and suite totals.

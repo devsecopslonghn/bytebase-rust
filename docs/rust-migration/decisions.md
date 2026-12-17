@@ -3293,3 +3293,10 @@ A failed completion on a live replica is ineligible for heartbeat recovery.
 Use the scheduler lifetime for the write, as in the Go runner. Retain the
 two-writer cap and shutdown cancellation. Two indefinitely held locks can
 still occupy both writers until release or shutdown.
+
+### PostgreSQL nullable updates
+
+Limit COALESCE and NULLIF to one identifier and one literal. Preserve
+the guard on the entire sheet when an argument is an expression or a
+subquery. DEFAULT is valid as a complete assignment. Existing restrictions
+on primary key changes in restore preview remain in effect.

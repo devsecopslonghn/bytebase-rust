@@ -170,6 +170,13 @@ def verify(urls,ports,managed,web_check):
     sheet(f'UPDATE public.users SET balance=11 WHERE {negated};')
     restored=check('negated grouping retains original SQL')['body']['statement']
     assert negated in restored and 'EXCLUDED."balance"' in restored
+    for value in ['DEFAULT','COALESCE(balance, 42)','NULLIF(balance, 0)']:
+        sheet(f'UPDATE public.users SET balance={value} WHERE id=1;')
+        restored=check('nullable assignment '+value)['body']['statement']
+        assert value in restored and 'EXCLUDED."balance"' in restored and 'EXCLUDED."id"' not in restored
+    sheet("""UPDATE public.users SET "Display;Name"=COALESCE("Display;Name",'a,b;'),balance=NULLIF(balance,0) WHERE id=1;""")
+    restored=check('assignment commas preserve rollback fields')['body']['statement']
+    assert 'EXCLUDED."Display;Name"' in restored and 'EXCLUDED."balance"' in restored
     sheet(pattern)
     restored=check('concatenation and escaped pattern')['body']['statement']
     assert 'EXCLUDED."Display;Name"' in restored and 'EXCLUDED."balance"' not in restored

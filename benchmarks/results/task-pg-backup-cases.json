@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 8,
+    "cases": 9,
     "rust_guards": 1,
     "web_calls": 0,
     "status": "passed",
@@ -815,6 +815,187 @@
         ]
       ],
       "comment": "task 8, source table (public, removed)"
+    },
+    {
+      "run": [
+        109,
+        "DONE",
+        {
+          "hasPriorBackup": true
+        },
+        true
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {
+              "items": [
+                {
+                  "endPosition": {
+                    "line": 1,
+                    "column": 66
+                  },
+                  "sourceTable": {
+                    "table": "nullified",
+                    "schema": "public",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIME_nullified_public",
+                    "schema": "bbdataarchive",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "startPosition": {
+                    "line": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 66
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/103",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/105",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/107",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/108",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/9/rollout/stages/prod/tasks/9/taskRuns/109",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "delivery": [
+        [
+          1,
+          "PIPELINE_FAILED"
+        ],
+        [
+          2,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          3,
+          "PIPELINE_FAILED"
+        ],
+        [
+          5,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          7,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          8,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          9,
+          "PIPELINE_COMPLETED"
+        ]
+      ],
+      "owner": "archive_owner",
+      "preview": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.nullified SET balance=NULLIF(balance,42) WHERE id=1\n*/\nINSERT INTO \"public\".\"nullified\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"bbdataarchive\".\"_TIME_nullified_public\" ON CONFLICT ON CONSTRAINT \"nullified_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      },
+      "rows": [
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          44
+        ]
+      ],
+      "comment": "task 9, source table (public, nullified)"
     }
   ],
   "projection": {
@@ -824,6 +1005,26 @@
         {
           "name": "bbdataarchive",
           "tables": [
+            {
+              "name": "_TIME_nullified_public",
+              "columns": [
+                {
+                  "name": "id",
+                  "position": 1,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                {
+                  "name": "balance",
+                  "position": 2,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              ],
+              "dataSize": "8192",
+              "comment": "task 9, source table (public, nullified)",
+              "owner": "archive_owner"
+            },
             {
               "name": "_TIME_removed_public",
               "columns": [
@@ -961,6 +1162,48 @@
               "owner": "preview"
             },
             {
+              "name": "nullified",
+              "columns": [
+                {
+                  "name": "id",
+                  "position": 1,
+                  "type": "integer",
+                  "notNullConstraintName": "nullified_id_not_null"
+                },
+                {
+                  "name": "balance",
+                  "position": 2,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "nullified_pkey",
+                  "expressions": [
+                    "id"
+                  ],
+                  "descending": [
+                    false
+                  ],
+                  "type": "btree",
+                  "unique": true,
+                  "primary": true,
+                  "definition": "CREATE UNIQUE INDEX nullified_pkey ON public.nullified USING btree (id);",
+                  "isConstraint": true,
+                  "opclassNames": [
+                    "int4_ops"
+                  ],
+                  "opclassDefaults": [
+                    true
+                  ]
+                }
+              ],
+              "dataSize": "8192",
+              "indexSize": "16384",
+              "owner": "preview"
+            },
+            {
               "name": "removed",
               "columns": [
                 {
@@ -1054,6 +1297,6 @@
       "owner": "archive_owner",
       "searchPath": "\"$user\", public"
     },
-    "dump": "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"absent\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"absent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"absent\" ADD CONSTRAINT \"absent_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"removed\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"removed\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"removed\" ADD CONSTRAINT \"removed_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"saved\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"saved\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"saved\" ADD CONSTRAINT \"saved_pkey\" PRIMARY KEY (id);\n\n"
+    "dump": "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"absent\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"absent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"absent\" ADD CONSTRAINT \"absent_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"nullified\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"nullified\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"nullified\" ADD CONSTRAINT \"nullified_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"removed\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"removed\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"removed\" ADD CONSTRAINT \"removed_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"saved\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"saved\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"saved\" ADD CONSTRAINT \"saved_pkey\" PRIMARY KEY (id);\n\n"
   }
 }

@@ -11,7 +11,28 @@ pub(super) fn literal() -> String {
 // subtraction must never absorb a second minus and turn into a comment.
 pub(super) fn assigned_value(id: &str) -> String {
     let literal = literal();
-    format!(r"(?:{literal}|{id}\s*\|\|\s*{TEXT}|{id}\s*[+*/-]\s*[0-9]+(?:\.[0-9]+)?)")
+    // Named SQL expressions only. Keep argument commas inside the value
+    // so rollback extracts exactly the columns on the left of each SET.
+    let nullable = format!(r"(?:COALESCE|NULLIF)\s*\(\s*{id}\s*,\s*{literal}\s*\)");
+    format!(
+        r"(?:DEFAULT|{nullable}|{literal}|{id}\s*\|\|\s*{TEXT}|{id}\s*[+*/-]\s*[0-9]+(?:\.[0-9]+)?)"
+    )
+}
+
+// The identifier fragment also matches reserved words. DEFAULT cannot be
+// an operand, but quoted identifiers and literals may contain that word.
+pub(super) fn valid_defaults(assignments: &str) -> bool {
+    static TOKENS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(&format!(r"(?i-u){TEXT}|{IDENTIFIER}")).unwrap()
+    });
+    TOKENS.find_iter(assignments).all(|token| {
+        if !token.as_str().eq_ignore_ascii_case("DEFAULT") {
+            return true;
+        }
+        let rest = assignments[token.end()..].trim_ascii_start();
+        assignments[..token.start()].trim_ascii_end().ends_with('=')
+            && (rest.is_empty() || rest.starts_with(','))
+    })
 }
 
 // Conditions are intentionally distinct from SET assignments. Keep all

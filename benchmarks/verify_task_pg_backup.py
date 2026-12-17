@@ -94,15 +94,15 @@ def backup_projection(url):
         ON (s.instance,s.db_name)=(d.instance,d.name)
         WHERE d.instance='local' AND d.name='alpha' AND d.metadata->>'backupAvailable'='true'
         AND d.metadata->>'syncStatus'='SYNC_STATUS_OK'
-        AND s.metadata::text LIKE '%_removed_public%'""", '1')
+        AND s.metadata::text LIKE '%_nullified_public%'""", '1')
     result = json.loads(sql(url, """SELECT json_build_object('metadata',metadata,'dump',raw_dump)
         FROM db_schema WHERE instance='local' AND db_name='alpha'"""))
     assert 'bbdataarchive' not in result['dump'] and 'CREATE TABLE "public"."saved"' in result['dump']
     archive, public = result['metadata']['schemas']
     assert archive['name'] == 'bbdataarchive' and public['name'] == 'public'
-    assert len(archive['tables']) == 2
+    assert len(archive['tables']) == 3
     for table in archive['tables']:
-        match = re.fullmatch(r'_([0-9]{14})_(saved|removed)_public',table['name'])
+        match = re.fullmatch(r'_([0-9]{14})_(saved|removed|nullified)_public',table['name'])
         assert match and abs((datetime.now()-datetime.strptime(match[1],'%Y%m%d%H%M%S')).total_seconds())<120
         assert table['comment'].endswith(f'source table (public, {match[2]})')
         table['name'] = '_TIME_'+match[2]+'_public'
@@ -113,7 +113,7 @@ def backup_projection(url):
 
 def archive_and_restore(urls, ports, targets):
     from verify_task_rollback import METHOD as preview
-    tables = ['absent', 'saved', 'removed']
+    tables = ['absent', 'saved', 'removed', 'nullified']
     metadata = dict(schemas=[dict(name='public', tables=[
         dict(name=name, columns=[dict(name='id'),dict(name='balance')],
              indexes=[dict(name=name+'_pkey',primary=True,unique=True,expressions=['id'])])
@@ -128,6 +128,8 @@ def archive_and_restore(urls, ports, targets):
         statement = f'UPDATE public.{table} SET balance=29 WHERE id=1;' if i != 8 else 'DELETE FROM public.removed WHERE id=1;'
         if i==7:
             statement='UPDATE public.saved SET balance=29 WHERE NOT (id=2 OR NOT balance BETWEEN 40 AND 43);'
+        if i==9:
+            statement='UPDATE public.nullified SET balance=NULLIF(balance,42) WHERE id=1;'
         parent = f'projects/alpha/plans/{i}/rollout/stages/prod'
         task = parent+f'/tasks/{i}'
         headers = {'Authorization':'Bearer '+jwt(OWNER)}
@@ -135,7 +137,7 @@ def archive_and_restore(urls, ports, targets):
             if i == 7:
                 sql(managed, """CREATE ROLE archive_owner; ALTER DATABASE alpha OWNER TO archive_owner;
                     CREATE SCHEMA bbdataarchive AUTHORIZATION archive_owner;
-                    GRANT SELECT, UPDATE, DELETE ON saved, removed TO archive_owner""")
+                    GRANT SELECT, UPDATE, DELETE ON saved, removed, nullified TO archive_owner""")
                 sql(url, """UPDATE project SET setting='{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha'""")
             sql(url, prepare(i, statement))
             reply = call(port, dict(parent=parent,tasks=[task]), '', METHOD, headers)
@@ -160,7 +162,7 @@ def archive_and_restore(urls, ports, targets):
                 archive = match[0]
             else:
                 assert run[1:3]==['DONE',{'hasPriorBackup':True}],run
-                assert rows == ([[1,29],[2,44]] if i==7 else [[2,44]])
+                assert rows == {7:[[1,29],[2,44]],8:[[2,44]],9:[[1,None],[2,44]]}[i]
                 item, = logs[1]['priorBackupEnd']['priorBackupDetail']['items']
                 archive = item['targetTable']['table']
                 assert re.fullmatch(f'_[0-9]{{14}}_{table}_public',archive)
@@ -182,7 +184,7 @@ def archive_and_restore(urls, ports, targets):
         assert sides[0]==sides[1],sides
         archives.append(sides[0])
     audits = [snapshot(url)['audit'] for url in urls]
-    assert audits[0]==audits[1] and len(audits[0])==7
+    assert audits[0]==audits[1] and len(audits[0])==8
     return archives
 
 
@@ -202,7 +204,7 @@ def main():
             targets.append((port, f'postgresql://preview@/alpha?host={root}/{key}&port={port}'))
         urls, go, rust = stack.enter_context(servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='backup'))
         result = exercise(urls, [go,rust], targets)
-    summary = dict(source=PIN, cases=8, rust_guards=1, web_calls=0, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=9, rust_guards=1, web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/task-pg-backup-cases.json').write_text(json.dumps(dict(summary=summary, **result), indent=2)+'\n')
     print(summary)
 

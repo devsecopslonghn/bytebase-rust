@@ -3015,3 +3015,11 @@ The scanner uses a short database deadline. A claimed run completes in
 a separate transaction tied to the worker lifetime. The result writer
 locks prior findings in resource order, then checks replica and attempt
 before committing. Rollout lookup starts with a fresh query deadline.
+
+### PostgreSQL nullable updates
+
+PostgreSQL task admission, archive generation and rollback preview
+share the assignment grammar. A comma in a quoted literal or in the
+argument list of COALESCE or NULLIF belongs to the assignment. The
+rollback field list includes only the destination columns. PostgreSQL
+evaluates defaults and null handling inside the target transaction.

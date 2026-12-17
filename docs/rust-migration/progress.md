@@ -3253,7 +3253,7 @@ hourly cleanup and managed embedded PostgreSQL remain open. [CI on e1cfa8c](http
 ImportInstances validates the full request, then resolves credentials
 and validates and registers each entry independently. Compared local
 TLS imports and failures on both servers. Live Neon and interruption
-during a committed write remain open. Full CI pending.
+during a committed write remain open. [CI on 9fb70b3](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/50008357022) passed all seven jobs in 0:36:59.
 
 ### 2026-12-17 Review ordering and blocked completion
 
@@ -3261,3 +3261,8 @@ ReviewRun now posts findings by plan specification, statement line
 and priority across engines. A held comment no longer abandons a live
 attempt at the scanner deadline. The worker still checks the owner and
 attempt before commit. Full CI pending.
+
+### 2026-12-17 PostgreSQL nullable updates
+
+PostgreSQL update tasks, prior backup and restore preview support
+DEFAULT and bounded COALESCE and NULLIF assignments. Full CI pending.

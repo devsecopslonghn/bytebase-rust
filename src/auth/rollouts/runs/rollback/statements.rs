@@ -45,6 +45,11 @@ pub(super) fn parse(mut rest: &str, from: Position, to: Position) -> Option<Vec<
         }
         position = advance(position, &rest[..rest.len() - body.len()]);
         let captures = DML.captures(body)?;
+        if let Some(assignments) = captures.get(2)
+            && !crate::auth::rollouts::postgres_dml::valid_defaults(assignments.as_str())
+        {
+            return None;
+        }
         let command = captures.get(0)?.as_str();
         let original = command.strip_suffix(';').unwrap_or(command);
         let (line, col) = advance(position, original.trim_ascii_end());
@@ -110,6 +115,21 @@ mod tests {
         assert_eq!(selected[0].fields, ["a", "C"]);
         assert!(parse(sql, (2, 2), (2, end - 1)).unwrap().is_empty());
     }
+    #[test]
+    fn null_expressions_contribute_only_assignment_targets() {
+        let sql = r#"UPDATE public.x SET a=COALESCE(b,'c=7,;'),"D"=NULLIF("E", 2), f=DEFAULT WHERE id=1;"#;
+        let writes = parse(sql, (1, 0), (2, 0)).unwrap();
+        assert_eq!(writes[0].fields, ["a", "D", "f"]);
+        assert!(
+            parse(
+                &format!("{sql} UPDATE x SET b=COALESCE(c, now());"),
+                (1, 0),
+                (2, 0)
+            )
+            .is_none()
+        );
+    }
+
     #[test]
     fn no_partial_or_active_comment() {
         let sql = "UPDATE x SET a='/*/ */' WHERE id=2;";

@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 20,
+    "cases": 24,
     "rust_guards": 1,
     "web_calls": 0,
     "status": "passed",
@@ -421,6 +421,190 @@
       "task": 26,
       "status": "DONE",
       "actors": "2|tenant \"owner\n4|tenant \"owner\n5|task_login"
+    },
+    {
+      "task": 27,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          null,
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 28,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "a,b;c",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 29,
+      "status": "FAILED",
+      "rows": [
+        [
+          1,
+          "a,b;c",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
+    },
+    {
+      "task": 30,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          "initial",
+          true
+        ],
+        [
+          2,
+          "initial",
+          false
+        ],
+        [
+          3,
+          "a;b",
+          true
+        ],
+        [
+          5,
+          "initial",
+          true
+        ],
+        [
+          6,
+          "winner",
+          false
+        ],
+        [
+          7,
+          "initial",
+          true
+        ],
+        [
+          8,
+          "created",
+          true
+        ],
+        [
+          10,
+          "new",
+          true
+        ]
+      ]
     }
   ],
   "state": {
@@ -555,6 +739,32 @@
       ],
       [
         26,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        27,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        28,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        29,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"tickets_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        30,
         "DONE",
         {},
         true
@@ -706,6 +916,38 @@
         "DONE",
         {
           "taskRun": "projects/alpha/plans/26/rollout/stages/prod/tasks/26/taskRuns/26",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/27/rollout/stages/prod/tasks/27/taskRuns/27",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/28/rollout/stages/prod/tasks/28/taskRuns/28",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/29/rollout/stages/prod/tasks/29/taskRuns/29",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/30/rollout/stages/prod/tasks/30/taskRuns/30",
           "gitCommit": "unknown"
         },
         true
@@ -1811,6 +2053,191 @@
             "type": "COMMIT"
           }
         }
+      ],
+      [
+        27,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        27,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 65
+            }
+          }
+        }
+      ],
+      [
+        27,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        27,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        28,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        28,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 65
+            }
+          }
+        }
+      ],
+      [
+        28,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        28,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 50
+            }
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 93,
+              "start": 50
+            }
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"tickets_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        29,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        30,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        30,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 50
+            }
+          }
+        }
+      ],
+      [
+        30,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        30,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
       ]
     ],
     "delivery": [
@@ -1892,6 +2319,22 @@
       ],
       [
         26,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        27,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        28,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        29,
+        "PIPELINE_FAILED"
+      ],
+      [
+        30,
         "PIPELINE_COMPLETED"
       ]
     ],

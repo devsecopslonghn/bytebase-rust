@@ -1962,7 +1962,8 @@
         "Preserve byte ranges through quoted Redis arguments, escaped bytes, integer results, collection writes and prior backup logging.",
         "Recheck ownership before sending a Redis command after a blocked log insert. Cancellation after the first command differs from pinned Go.",
         "Validate bounded MULTI and EXEC or DISCARD groups before claim. Consume all scalar EXEC elements and distinguish queue failures from per-command runtime errors.",
-        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success."
+        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success.",
+        "Recognize DEFAULT and two-argument COALESCE and NULLIF assignments in bounded PostgreSQL updates. Keep the original WHERE and copy only affected rows. Restore assigned columns even when an operand contains commas."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2111,7 +2112,8 @@
         "benchmarks/verify_redis_discovery.py",
         "benchmarks/results/m2-redis-task-affected.json",
         "benchmarks/results/m2-redis-scripts-affected.json",
-        "benchmarks/results/m2-redis-cancel-affected.json"
+        "benchmarks/results/m2-redis-cancel-affected.json",
+        "benchmarks/results/m2-pg-null-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -3927,7 +3929,8 @@
         "pgMode",
         "SQLService.Query",
         "SQLService.Export",
-        "RolloutService.BatchCancelTaskRuns"
+        "RolloutService.BatchCancelTaskRuns",
+        "generateRestoreSQL"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -4010,7 +4013,8 @@
         "Preserve raw Redis statement text and decode quoted and escaped keys before validating the full read batch.",
         "Recheck ownership before sending a Redis command after a blocked log insert. Cancellation after the first command differs from pinned Go.",
         "Validate bounded MULTI and EXEC or DISCARD groups before claim. Consume all scalar EXEC elements and distinguish queue failures from per-command runtime errors.",
-        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success."
+        "Keep completed Redis file revisions after a later failure and restart each unapplied file in the original database. Set the database release only after success.",
+        "Recognize DEFAULT and two-argument COALESCE and NULLIF assignments in bounded PostgreSQL updates. Keep the original WHERE and copy only affected rows. Restore assigned columns even when an operand contains commas."
       ],
       "dependencies": [
         "metadata",
@@ -4190,7 +4194,8 @@
         "benchmarks/results/m2-redis-scripts-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
         "benchmarks/results/m2-redis-arguments-affected.json",
-        "benchmarks/results/m2-redis-cancel-affected.json"
+        "benchmarks/results/m2-redis-cancel-affected.json",
+        "benchmarks/results/m2-pg-null-writes-affected.json"
       ],
       "status": "implementing"
     },
@@ -5063,7 +5068,8 @@
         "backend/runner/plancheck/statement_report_executor.go",
         "backend/api/v1/release_service_check.go",
         "backend/store/model/changed_resources.go",
-        "backend/component/review/evaluator.go"
+        "backend/component/review/evaluator.go",
+        "backend/api/v1/rollout_service.go"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -5102,7 +5108,9 @@
         "mysqlLogin",
         "ChangedResources.Build",
         "calculateAffectedRows",
-        "expandCELVars"
+        "expandCELVars",
+        "RolloutService.PreviewTaskRunRollback",
+        "generateRestoreSQL"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -5145,7 +5153,8 @@
         "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target.",
         "Count bounded INSERT VALUES batches in plan reports and versioned releases. Preserve synced table statistics independently of affected rows.",
         "Validate typed PostgreSQL VALUES boundaries across plan summaries, approval and review findings. Resolve all reviewed columns on each synchronized target.",
-        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals."
+        "Evaluate configured INSERT row limits per VALUES statement and preserve file and release totals.",
+        "Recognize DEFAULT and two-argument COALESCE and NULLIF assignments in bounded PostgreSQL updates. Keep the original WHERE and copy only affected rows. Restore assigned columns even when an operand contains commas."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -5252,7 +5261,8 @@
         "benchmarks/results/m2-insert-reports-affected.json",
         "benchmarks/verify_plan_rules.py",
         "benchmarks/results/m2-insert-review-affected.json",
-        "benchmarks/results/m2-release-limits-affected.json"
+        "benchmarks/results/m2-release-limits-affected.json",
+        "benchmarks/results/m2-pg-null-writes-affected.json"
       ],
       "status": "implementing"
     },
